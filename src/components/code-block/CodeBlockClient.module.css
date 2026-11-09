@@ -60,10 +60,9 @@
   @apply absolute top-0 right-0 z-10 flex items-center gap-0.5 rounded-bl-md p-1.5;
 }
 
-/* the editor background behind them only while they show, so they cover the code under them without blocking it the rest of the time */
+/* the editor background behind them only while they show on hover, so they cover the code under them without blocking it the rest of the time */
 .block:hover .floatingActions,
-.block:focus-within .floatingActions,
-.floatingActions:has(.action[aria-pressed="true"]) {
+.block:has(:focus-visible) .floatingActions {
   background: #1e1e1e;
 }
 
@@ -87,10 +86,10 @@
   }
 }
 
-/* wrap stays visible while wrapping, so it's clear the code is wrapped */
+/* wrap stays visible while wrapping in the header, so it's clear the code is wrapped; floating over the code it shows only on hover like the rest. Keyboard focus shows the buttons too, but only focus you can see: a dialog focuses itself on opening, which shouldn't keep them showing */
 .block:hover .action,
-.block:focus-within .action,
-.action[aria-pressed="true"] {
+.block:has(:focus-visible) .action,
+.actions .action[aria-pressed="true"] {
   opacity: 1;
 }
 
@@ -148,14 +147,24 @@
   @apply flex;
 }
 
-/* file list beside the code; replaces the tabs from the site's wide breakpoint up. On the editor background, with a little room so the highlights don't touch the edges */
+/* file list beside the code; replaces the tabs from the site's wide breakpoint up. It's as tall as the block: the sizer inside sets its least height, and the list fills it */
 .explorer {
-  @apply hidden w-52 shrink-0 flex-col gap-0.5 px-1.5 pb-1.5 wide:flex;
+  @apply relative hidden w-52 shrink-0 wide:grid;
 }
 
-/* one file row: a soft grey highlight with rounded corners on hover and when selected, like the copy and wrap buttons; the selected name in the site blue */
+/* unseen rows the size of the list, capped at about half a screen so many files don't stretch the block; padding and gap match the list's */
+.explorerSizer {
+  @apply pointer-events-none invisible flex max-h-[min(30rem,80dvh)] flex-col gap-0.5 overflow-hidden px-1.5 pb-1.5;
+}
+
+/* the real list, over the sizer: on the editor background, with a little room so the highlights don't touch the edges. It scrolls only when it's taller than the block */
+.explorerList {
+  @apply scrollbar-blue absolute inset-0 flex flex-col gap-0.5 overflow-y-auto px-1.5 pb-1.5;
+}
+
+/* one file row: a soft grey highlight with rounded corners on hover and when selected, like the copy and wrap buttons; the selected name in the site blue. It keeps its height, so a long list scrolls instead of squashing the rows */
 .explorerItem {
-  @apply truncate rounded-sm px-2.5 py-1 text-left text-xs;
+  @apply shrink-0 truncate rounded-sm px-2.5 py-1 text-left text-xs;
   color: #cccccc;
 
   &:hover,
@@ -180,6 +189,9 @@
     @apply m-0 py-3 pr-4;
     @apply text-codeblock;
     line-height: 1.6;
+    /* as wide as its longest line, so the right padding sits after that line when scrolled to the end; padding on a box narrower than its content doesn't count as scrollable space */
+    width: max-content;
+    min-width: 100%;
   }
 
   & :global(code) {
@@ -206,6 +218,8 @@
 .block[data-wrap="true"] .code :global(pre) {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  /* wrapped lines fit the column, so no longest-line width */
+  width: auto;
 }
 
 /* wrap mode: a line's wrapped rows hang at its own indentation (--indent, set per line in highlight.ts) plus 2ch, so they don't read as new lines; capped at 40% of the code area so deep lines keep room on phones */
@@ -228,11 +242,100 @@
   }
 }
 
-/* no header: room on the right of the code so the floating buttons don't cover the end of a short first line; room for copy alone unless the wrap button shows too */
-.block[data-header="false"] .code :global(pre) {
-  @apply pr-10;
+/* dims the page behind the lightbox */
+.backdrop {
+  @apply fixed inset-0 z-50 bg-black/70 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none;
 }
 
-.block[data-header="false"][data-wrap-button="true"] .code :global(pre) {
-  @apply pr-16;
+/* the lightbox: centred in the window, as wide as its code and no wider. inset-0 with auto margins centres it both ways while letting it size to its content (a fixed box offset by left-1/2 could only grow to half the window) */
+.lightbox {
+  @apply fixed inset-0 z-50 m-auto h-fit w-fit max-w-[94vw] outline-none transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none;
+}
+
+/* text for screen readers only: the dialog's title */
+.srOnly {
+  @apply sr-only;
+}
+
+/* the lightbox's unseen copies of every file, stacked in one grid cell: the cell is as big as the biggest file, which sizes the box. visibility hides them from view, focus and find-in-page */
+.stack {
+  @apply pointer-events-none invisible grid;
+}
+
+/* the active file, over the stack: it fills the code area and scrolls on its own */
+.scroller {
+  @apply scrollbar-blue absolute inset-0 overflow-auto overscroll-x-none;
+}
+
+/* the header's language and path, stacked the same way, one unit per file */
+.valueStack {
+  @apply grid min-w-0;
+}
+
+/* a file's language and path together, with the header's usual gap between them */
+.headerUnit {
+  @apply flex min-w-0 items-center gap-3;
+}
+
+/* the path stack can shrink and truncate like a single path */
+.pathStack {
+  @apply flex-1;
+}
+
+.stacked {
+  grid-area: 1 / 1;
+}
+
+.stacked[data-active="false"] {
+  @apply invisible;
+}
+
+/* the block inside the lightbox: as wide as its code up to the window's width, and as tall up to nearly its height, scrolling inside past that. A size container takes no width from its content, so it's turned off here as for a fitted block */
+.block[data-expanded="lightbox"] {
+  @apply flex max-h-[92dvh] w-fit max-w-[94vw] flex-col shadow-2xl;
+
+  & .body {
+    @apply min-h-0 flex-1;
+  }
+
+  & .code {
+    @apply overflow-y-auto;
+    container-type: normal;
+  }
+
+  /* with files stacked, the scroller inside does the scrolling; this just clips the unseen copies that size it */
+  & .codeStacked {
+    @apply relative overflow-hidden;
+  }
+
+  & .explorerSizer {
+    @apply max-h-none;
+  }
+}
+
+/* the phone's drawer: half the screen for a small snippet, growing to fit larger code, up to the screen's full height less its margin. On the code's own background so the block inside looks like part of it; the shared drawer's swipe handle sits above it */
+.drawer {
+  height: auto;
+  min-height: 50dvh;
+  max-height: calc(100dvh - 1rem);
+  background: #1e1e1e;
+  border-color: rgb(255 255 255 / 8%);
+}
+
+/* the block inside the drawer: fills it and takes the height the drawer allows, with the frame and shadow left to the drawer. The code scrolls inside, sideways too unless wrapped */
+.block[data-expanded="drawer"] {
+  @apply flex min-h-0 w-full flex-1 flex-col rounded-none shadow-none;
+
+  & .body {
+    @apply min-h-0 flex-1;
+  }
+
+  & .code {
+    @apply overflow-y-auto;
+  }
+
+  /* with files stacked, the scroller inside does the scrolling; this just clips the unseen copies that give the drawer the tallest file's height */
+  & .codeStacked {
+    @apply relative overflow-hidden;
+  }
 }

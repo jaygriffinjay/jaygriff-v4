@@ -1,13 +1,15 @@
 @reference "../../../../globals.css";
 
-/* page heading */
-.title {
-  @apply text-title;
+/* ─── Tabs: this page is a gallery for developing the code block, so the tabs are its headings: big, and sharing the width ─── */
+
+/* the tab bar, at the content's full width */
+.tabList {
+  @apply w-full;
 }
 
-/* intro line under the heading */
-.intro {
-  @apply text-muted-foreground mt-3;
+/* each tab takes an equal share, centred, at a heading size; the bar scrolls sideways when five of them don't fit a phone */
+.tab {
+  @apply flex-1 justify-center py-4 text-2xl;
 }
 
 /* candidate name above each block */
