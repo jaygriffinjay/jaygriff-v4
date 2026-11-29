@@ -43,6 +43,8 @@ export type TreeNode = {
   path: string;
   type: ContentType;
   status: Status;
+  /** The status of the page's project, null when it has none. Optional until every goatboat deploy sends it. */
+  projectStatus?: Status | null;
   title: string;
 };
 
@@ -95,7 +97,7 @@ export type ContentItem = {
   createdAt: string;
   updatedAt: string;
   link: { contentId: string; targetUrl: string; targetTitle: string | null; viaUrl: string | null; viaName: string | null } | null;
-  project: { slug: string; title: string } | null;
+  project: { slug: string; title: string; status?: Status } | null;
   section: { slug: string; title: string } | null;
   assets: Asset[];
 };
@@ -105,7 +107,7 @@ export type PageLink = Pick<ContentItem, "path" | "type" | "title" | "descriptio
 export type ContentPage = {
   item: ContentItem;
   breadcrumbs: { id: string; title: string; path: string }[];
-  children: Pick<ContentItem, "id" | "path" | "type" | "status" | "title" | "description">[];
+  children: (Pick<ContentItem, "id" | "path" | "type" | "status" | "title" | "description"> & { projectStatus?: Status | null })[];
   // Optional until every goatboat deploy sends them
   prev?: PageLink | null;
   next?: PageLink | null;

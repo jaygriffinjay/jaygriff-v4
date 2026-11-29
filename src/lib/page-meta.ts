@@ -2,11 +2,20 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { getContentByPath, type ContentItem } from "@/lib/goatboat";
+import { getContentByPath, type ContentItem, type Status } from "@/lib/goatboat";
 
-// Drafts only show in local dev; in production they don't exist
-export const isVisible = (item: Pick<ContentItem, "status">) =>
-  item.status === "published" || process.env.NODE_ENV === "development";
+type Visibility = {
+  status: Status;
+  /** On a page: its project. */
+  project?: { status?: Status } | null;
+  /** On a tree node or a child: its project's status. */
+  projectStatus?: Status | null;
+};
+
+// Drafts and private pages only show in local dev; in production they don't exist. A page of a project that isn't published doesn't either, whatever its own status says
+export const isVisible = (item: Visibility) =>
+  process.env.NODE_ENV === "development" ||
+  (item.status === "published" && (item.project?.status ?? item.projectStatus ?? "published") === "published");
 
 /** The URL path being rendered, set by src/proxy.ts. */
 export async function currentPath() {

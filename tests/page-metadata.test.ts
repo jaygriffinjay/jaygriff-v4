@@ -141,4 +141,32 @@ describe("page visibility", () => {
     vi.stubEnv("NODE_ENV", "development");
     expect((await loadIsVisible())({ status: "draft" })).toBe(true);
   });
+
+  // Checks: a published page whose project is private never shows outside local dev.
+  // Expected: false.
+  it("hides a published page of a private project in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    expect((await loadIsVisible())({ status: "published", project: { status: "private" } })).toBe(false);
+  });
+
+  // Checks: the same for a tree node or child, which carry the project's status as projectStatus.
+  // Expected: false.
+  it("hides a published node of a draft project in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    expect((await loadIsVisible())({ status: "published", projectStatus: "draft" })).toBe(false);
+  });
+
+  // Checks: a published page of a published project.
+  // Expected: true.
+  it("shows a published page of a published project", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    expect((await loadIsVisible())({ status: "published", project: { status: "published" } })).toBe(true);
+  });
+
+  // Checks: a private project's pages show in local dev, so they can be previewed.
+  // Expected: true.
+  it("shows a private project's page in local dev", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    expect((await loadIsVisible())({ status: "published", project: { status: "private" } })).toBe(true);
+  });
 });

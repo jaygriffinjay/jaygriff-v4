@@ -66,6 +66,13 @@ describe("sitemap", () => {
     expect(urls).not.toContain("https://jaygriff.com/secret");
   });
 
+  // Checks: a published page whose project is private is left out.
+  // Expected: /vault/notes/secret is not in the list.
+  it("leaves out pages of a private project", async () => {
+    const urls = await sitemapFor([...TREE, { ...node("/vault/notes/secret"), projectStatus: "private" }]);
+    expect(urls).not.toContain("https://jaygriff.com/vault/notes/secret");
+  });
+
   // Checks: the test pages are left out even though they're published.
   // Expected: no URL starts with https://jaygriff.com/tests.
   it("leaves out the test pages", async () => {
