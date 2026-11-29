@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import { Muted } from "@/components/typography";
 import { Feed } from "@/components/site/feed";
-import { HomeProfile, HomeProfileSimulation } from "@/components/site/home-profile";
+import { HomeProfile } from "@/components/site/home-profile";
 import { HomeFeed } from "@/components/site/home-feed";
 import { HomeFeedControls } from "@/components/site/home-feed-controls";
 import { InfiniteFeed } from "@/components/site/infinite-feed";
 import { PageLayout } from "@/components/site/page-layout";
 import { ProjectEntry } from "@/components/site/project-entry";
-import { getContentByPath, getHomeFeed, listFeed, listNotes, listProjects } from "@/lib/goatboat";
+import { listFeed, listNotes, listProjects, getHomeFeed } from "@/lib/goatboat";
 import type { FeedItem, NoteListItem } from "@/lib/goatboat";
 import type { FeedKey, HomeFeedFilter, HomeFeedSort } from "@/components/site/infinite-feed-actions";
 import { isVisible } from "@/lib/page-meta";
@@ -18,18 +18,6 @@ const COOL_BATCH_SIZE = 10;
 const FEED_BATCH_SIZE = 20;
 const MAX_FEED_COUNT = 500;
 const filters: HomeFeedFilter[] = ["cool", "all", "projects", "posts", "notes"];
-
-const BANNER_PATH = "/artifacts/home-profile-field";
-
-/** Where the banner artifact's html file is hosted, or null when it isn't published (or goatboat can't be reached). */
-async function getBannerUrl() {
-  const page = await getContentByPath(BANNER_PATH).catch((error) => {
-    console.error(error);
-    return null;
-  });
-  if (!page || "redirectTo" in page || !isVisible(page.item)) return null;
-  return page.item.assets.find((a) => a.kind === "html" && a.role === "hero")?.url ?? null;
-}
 
 function parseFilter(value?: string): HomeFeedFilter {
   return filters.includes(value as HomeFeedFilter) ? (value as HomeFeedFilter) : "cool";
@@ -177,14 +165,9 @@ export default async function Home() {
   const activeFilter = parseFilter(cookieStore.get("home-feed-filter")?.value);
   const activeSort = parseSort(cookieStore.get("home-feed-sort")?.value);
   const taglineDismissed = cookieStore.has("home-tagline-dismissed");
-  const bannerUrl = await getBannerUrl();
 
   return (
     <PageLayout
-      background={
-        bannerUrl ? <HomeProfileSimulation src={bannerUrl} /> : null
-      }
-      hideNav
       hideRelated
       hideToc
       className={styles.pageLayout}
