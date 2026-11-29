@@ -63,6 +63,28 @@
   }
 }
 
+/* a gallery: several entries of one type from one day, with their pictures in a grid. Two across on a phone; from there as many as fit, the pictures stretching to fill the last row's width */
+.gallery {
+  @apply grid grid-cols-2 gap-x-3 gap-y-5;
+}
+
+@media (width >= 40rem) {
+  .gallery {
+    @apply gap-x-4;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+}
+
+/* one picture with its title and tags below */
+.tile {
+  @apply flex min-w-0 flex-col gap-2;
+}
+
+/* a gallery title: smaller than an entry's, since the picture leads */
+.tileTitle {
+  @apply m-0 text-base font-semibold;
+}
+
 /* an item's title, body and details */
 .entryContent {
   @apply flex min-w-0 flex-col gap-3;
@@ -78,9 +100,15 @@
   @apply m-0 text-h3;
 }
 
-/* a standard link: the title, the count, a tag */
+/* a standard link: the count, a tag */
 .link {
   @apply link;
+}
+
+/* an entry's or gallery tile's title link: the heading color, with the usual block on hover */
+.titleLink {
+  @apply link;
+  --link-color: var(--heading);
 }
 
 /* </> before a code page's title */

@@ -9,8 +9,8 @@ const nextConfig: NextConfig = {
   images: {
     loader: "custom",
     loaderFile: "./src/lib/cloudflare-image-loader.ts",
-    deviceSizes: [640, 1080, 1920],
-    imageSizes: [32, 48, 64, 96, 128, 200, 400],
+    deviceSizes: [640, 800, 1080, 1920],
+    imageSizes: [32, 48, 64, 96, 128, 200, 320, 400, 480],
     qualities: [75, 100],
     // Project and page images live in the assets bucket
     remotePatterns: [{ protocol: "https", hostname: "assets.jaygriff.com" }],

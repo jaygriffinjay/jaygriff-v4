@@ -53,6 +53,23 @@ function byDay(items: ContentItem[], sort: "latest" | "oldest") {
   return [...days];
 }
 
+/** A day's entries in order, with entries of one type collected into a single group at the first one's place. */
+function groupByType(items: ContentItem[]) {
+  const blocks: ContentItem[][] = [];
+  const groups = new Map<string, ContentItem[]>();
+  for (const item of items) {
+    const group = groups.get(item.type);
+    if (group) {
+      group.push(item);
+    } else {
+      const fresh = [item];
+      groups.set(item.type, fresh);
+      blocks.push(fresh);
+    }
+  }
+  return blocks;
+}
+
 /** The picture an entry leads with: its hero image, else its thumbnail. An artifact's hero is its html file, which is no picture. */
 const heroOf = (item: ContentItem) =>
   item.assets.find((a) => a.kind === "image" && a.role === "hero") ??
@@ -61,7 +78,16 @@ const heroOf = (item: ContentItem) =>
 const sectionsIn = (item: ContentItem) => (item.toc ?? []).filter((e) => e.depth === 2).length;
 
 /** A page's picture, as wide as the column, linking to the page. Pages with no picture have none. */
-function Hero({ item, shape }: { item: ContentItem; shape: "above" | "wide" | "between" }) {
+function Hero({
+  item,
+  shape,
+  sizes = "(min-width: 56rem) 42rem, calc(100vw - 2rem)",
+}: {
+  item: ContentItem;
+  shape: "above" | "wide" | "between";
+  /** How wide the picture shows, so the browser asks for no more pixels than it needs. */
+  sizes?: string;
+}) {
   const image = heroOf(item);
   if (!image) return null;
   const picture = (
@@ -72,7 +98,7 @@ function Hero({ item, shape }: { item: ContentItem; shape: "above" | "wide" | "b
         alt=""
         width={1280}
         height={720}
-        sizes="(min-width: 56rem) 42rem, calc(100vw - 2rem)"
+        sizes={sizes}
         unoptimized={image.url.startsWith("/") || image.url.endsWith(".svg")}
         className={styles.image}
       />
@@ -193,7 +219,7 @@ function Entry({
         <div className={styles.entryContent}>
           <div className={styles.titleRow}>
             <H4 className={styles.title}>
-              <NextLink href={item.path} className={styles.link}>
+              <NextLink href={item.path} className={styles.titleLink}>
                 {isCode && <CodeXml aria-label="Code page" className={styles.glyph} />}
                 {item.title}
               </NextLink>
@@ -223,6 +249,38 @@ function Entry({
   );
 }
 
+// Two tiles across on a phone, inside the page's 1rem padding and the grid's 0.75rem gap; from 40rem a tile is at most about 20rem
+const GALLERY_SIZES = "(min-width: 40rem) 20rem, calc((100vw - 2.75rem) / 2)";
+
+/** Several entries of one type from the same day: just their pictures, in a grid within the column, each with its title and tags under it. Everything is in view; nothing to scroll to. */
+function Gallery({ items }: { items: ContentItem[] }) {
+  const { type } = items[0];
+  return (
+    <article className={styles.entry}>
+      <div className={styles.entryFrame}>
+        <div className={styles.titleRow}>
+          <Badge variant="outline" render={type === "artifact" ? <NextLink href="/artifacts" /> : undefined}>
+            {items.length} {type}s
+          </Badge>
+        </div>
+        <div className={styles.gallery}>
+          {items.map((item) => (
+            <div key={item.id} className={styles.tile}>
+              <Hero item={item} shape="above" sizes={GALLERY_SIZES} />
+              <H4 className={styles.tileTitle}>
+                <NextLink href={item.path} className={styles.titleLink}>
+                  {item.title}
+                </NextLink>
+              </H4>
+              <TagLine item={item} order={["tags"]} layout="inline" separators={false} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export function HomeFeed({
   items,
   sort = "latest",
@@ -246,16 +304,20 @@ export function HomeFeed({
         <section key={day} className={styles.day}>
           <H3 className={styles.dayHeading}>{day}</H3>
           <div className={styles.stream}>
-            {dayItems.map((item) => (
-              <Entry
-                key={item.id}
-                item={item}
-                hero={hero}
-                metadataOrder={metadataOrder}
-                metadataLayout={metadataLayout}
-                metadataSeparators={metadataSeparators}
-              />
-            ))}
+            {groupByType(dayItems).map((block) =>
+              block.length > 1 ? (
+                <Gallery key={block[0].id} items={block} />
+              ) : (
+                <Entry
+                  key={block[0].id}
+                  item={block[0]}
+                  hero={hero}
+                  metadataOrder={metadataOrder}
+                  metadataLayout={metadataLayout}
+                  metadataSeparators={metadataSeparators}
+                />
+              ),
+            )}
           </div>
         </section>
       ))}
