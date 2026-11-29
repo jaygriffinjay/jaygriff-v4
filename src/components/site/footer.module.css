@@ -2,7 +2,7 @@
 
 /* full-width band under the page shell */
 .footer {
-  @apply border-border w-full border-t;
+  @apply border-separator w-full border-t;
 }
 
 /* a centered column: mark, then link groups */
@@ -10,9 +10,9 @@
   @apply mx-auto flex w-full max-w-3xl flex-col items-center gap-10 px-6 pt-12 pb-14;
 }
 
-/* the mark on its own, linking home */
+/* the mark on its own, linking home; brighter on hover, instantly */
 .brand {
-  @apply block h-fit w-fit opacity-85 transition-[opacity,filter] hover:opacity-100;
+  @apply block h-fit w-fit opacity-85 hover:opacity-100;
   filter: brightness(1);
 
   &:hover {
@@ -35,12 +35,13 @@
   @apply flex shrink-0 flex-col gap-3;
 }
 
-/* compact uppercase footer column heading */
+/* footer column heading; kept on one line */
 .columnTitle {
-  @apply text-foreground text-xs font-semibold tracking-widest whitespace-nowrap uppercase;
+  @apply whitespace-nowrap;
 }
 
 /* footer links use the shared site link treatment at compact navigation size */
 .link {
-  @apply link text-sm;
+  @apply link text-sm font-medium;
+  font-family: var(--font-inter), var(--font-geist-sans), sans-serif;
 }
