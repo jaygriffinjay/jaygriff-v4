@@ -1,0 +1,56 @@
+@reference "../../globals.css";
+
+/* one colour option: its label, then a sample page section */
+.option {
+  @apply border-border mt-16 border-t pt-4;
+}
+
+/* the option's name and value, kept out of the sample so they aren't coloured */
+.label {
+  @apply mb-8 flex items-baseline gap-3;
+}
+
+/* the option's colour value next to its name */
+.value {
+  @apply text-muted-foreground font-mono text-sm;
+}
+
+/* every heading in the sample, including the page title, takes the option's colour */
+.sample :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--gold);
+}
+
+/* row of buttons and badges in the sample card */
+.actions {
+  @apply mt-4 flex flex-wrap items-center gap-2;
+}
+
+/* option 0: the heading gray the site has now, for comparison */
+.current {
+  --gold: var(--heading);
+}
+
+/* option 1: pale and creamy, closest to the current heading gray */
+.champagne {
+  --gold: oklch(0.88 0.06 90);
+}
+
+/* option 2: soft, slightly warm, the safest all-rounder */
+.antique {
+  --gold: oklch(0.8 0.09 85);
+}
+
+/* option 3: richer and more amber, the boldest of the set */
+.honey {
+  --gold: oklch(0.79 0.11 78);
+}
+
+/* option 4: dimmer and earthier, for a quieter page */
+.brass {
+  --gold: oklch(0.72 0.09 82);
+}
+
+/* option 5: a touch greener, reads as old gold */
+.oldGold {
+  --gold: oklch(0.76 0.1 92);
+}

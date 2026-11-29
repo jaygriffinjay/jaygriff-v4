@@ -1,6 +1,6 @@
 // goatboat: b590afa7-fe47-40b5-8777-b084e357f208
 import NextLink from "next/link";
-import { H2, InlineCode, Paragraph, Small } from "@/components/typography";
+import { H2, InlineCode, Lead, Paragraph, Small } from "@/components/typography";
 import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { cn } from "@/lib/utils";
@@ -58,6 +58,12 @@ export default function BodyTextPage() {
   return (
     <PageLayout>
       <PageHeader />
+      <Lead>
+        Choosing a body-text color is easier when you can see it in context instead of judging a swatch by itself. Each
+        sample below repeats the same heading, muted introduction, paragraphs, inline link and code, so the body color
+        is the only thing changing. The first group compares neutral grays from lighter to darker; the second explores
+        purple-grays. These are visual candidates only and do not change the live site theme.
+      </Lead>
       {groups.map((group) => (
         <div key={group.label} className={styles.group}>
           <Small className={styles.groupLabel}>{group.label}</Small>
