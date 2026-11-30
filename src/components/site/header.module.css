@@ -1,8 +1,8 @@
 @reference "../../app/globals.css";
 
-/* below the wide breakpoint: a slim bar stuck to the top with the name and menu button, full width past the shell's padding; from there up, the intro block above the nav, moved in past the notes column on pages that have one (--notes-offset, set in site-chrome.module.css) */
+/* below the wide breakpoint: a slim bar stuck to the top with the name and menu button, full width past the shell's padding; 44px tall, the 36px title row and 4px above and below (the open menu's top row and My Stack's sticky bar match it). From there up, the intro block above the nav, moved in past the notes column on pages that have one (--notes-offset, set in site-chrome.module.css) */
 .header {
-  @apply bg-background sticky top-0 z-40 -mx-4 px-4 py-2 wide:static wide:mx-0 wide:px-0 wide:pt-8;
+  @apply bg-background sticky top-0 z-40 -mx-4 px-4 py-1 wide:static wide:mx-0 wide:px-0 wide:pt-8 wide:pb-2;
 
   @media (width >= 80rem) {
     padding-left: var(--notes-offset, 0rem);
@@ -21,9 +21,9 @@
   @apply flex items-center justify-between gap-4;
 }
 
-/* site name in Sekuya, white at rest; links home with the same blue hover block as other links */
+/* site name in Sekuya, white at rest; links home with the same blue hover block as other links. In the phone header 24px on a 28px line, so the hover block fits inside the 44px bar: it wraps the line box, with the fill and ring reaching 0.15em + 4px past it top and bottom (28 + 2 × 7.6 = 43.2px). 30px in the desktop intro, where there's room */
 .title {
-  @apply link text-3xl font-normal;
+  @apply link text-2xl/7 font-normal wide:text-3xl;
   font-family: var(--font-sekuya), var(--font-geist-sans), sans-serif;
   color: #fff;
 }

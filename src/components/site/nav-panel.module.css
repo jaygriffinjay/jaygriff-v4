@@ -15,7 +15,7 @@
   @apply m-0;
 }
 
-/* close (×) button */
+/* close (×) button, the size of the phone header's hamburger: a 36px box with a 20px icon. Pulled 12px out of the panel's 20px padding toward the corner, so the icon sits 16px from the top and right edges */
 .close {
-  @apply text-primary hover:bg-muted focus-visible:focus-ring -mt-1 -mr-2 ml-auto inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md p-2 [&>svg]:size-6;
+  @apply text-primary hover:bg-muted focus-visible:focus-ring -mt-3 -mr-3 ml-auto inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md [&>svg]:size-5;
 }

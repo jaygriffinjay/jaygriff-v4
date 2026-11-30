@@ -73,11 +73,10 @@
   }
 }
 
-/* content column: nav row on top, page content below; same width with or without an aside */
+/* content column: nav row on top, page content below; same width with or without an aside. No z-index: that would make the column its own layer and cap everything in it below the sticky phone header (z-40), so an expanded artifact (z-50) would end up under the header */
 .panel {
   @apply max-w-content min-w-0;
   position: relative;
-  z-index: 1;
 }
 
 /* nav row and breadcrumb strip, at every width */
