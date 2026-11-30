@@ -68,6 +68,38 @@ describe("goatboat client", () => {
     await expect(listContent()).rejects.toThrow("Can't reach goatboat at http://goatboat.test");
   });
 
+  // Checks: in dev, a missing GOATBOAT_URL falls back to goatboat's local dev server.
+  // Expected: the request goes to http://localhost:3100/api/content.
+  it("defaults to the local goatboat in dev", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("GOATBOAT_URL", "");
+    const mock = respondWith(json({ data: [] }));
+    await listContent();
+    const [url] = mock.mock.calls[0] as unknown as [URL];
+    expect(url.href).toBe("http://localhost:3100/api/content");
+  });
+
+  // Checks: outside dev, a missing GOATBOAT_URL is an error, never localhost.
+  // Expected: rejects with "GOATBOAT_URL is not set" in production.
+  it("needs GOATBOAT_URL outside dev", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("GOATBOAT_URL", "");
+    await expect(listContent()).rejects.toThrow("GOATBOAT_URL is not set");
+  });
+
+  // Checks: in dev, an unreachable default tells you how to fix it.
+  // Expected: the error says to start goatboat or set GOATBOAT_URL.
+  it("explains an unreachable dev default", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("GOATBOAT_URL", "");
+    vi.stubGlobal("fetch", async () => {
+      throw new TypeError("fetch failed");
+    });
+    await expect(listContent()).rejects.toThrow(
+      "Can't reach goatboat at http://localhost:3100 (dev default). Start goatboat with `npm run dev`, or set GOATBOAT_URL in .env.local.",
+    );
+  });
+
   // Checks: a missing read token is caught before any request is made.
   // Expected: rejects with "GOATBOAT_READ_TOKEN is not set".
   it("needs the read token", async () => {
