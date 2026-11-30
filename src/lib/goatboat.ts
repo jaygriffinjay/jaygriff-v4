@@ -114,8 +114,13 @@ export type ContentPage = {
   related?: PageLink[];
 };
 
+/** goatboat's `npm run dev` port. Override with GOATBOAT_URL (e.g. in .env.local). */
+const DEV_GOATBOAT_URL = "http://localhost:3100";
+
 async function get<T>(path: string, params?: Record<string, string | number | boolean | undefined>) {
-  const base = process.env.GOATBOAT_URL;
+  const isDev = process.env.NODE_ENV === "development";
+  // Production and previews must set it explicitly, so a missing var never points them at localhost
+  const base = process.env.GOATBOAT_URL || (isDev ? DEV_GOATBOAT_URL : undefined);
   if (!base) throw new Error("GOATBOAT_URL is not set");
   const token = process.env.GOATBOAT_READ_TOKEN;
   if (!token) throw new Error("GOATBOAT_READ_TOKEN is not set");
@@ -129,7 +134,12 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
   try {
     res = await fetch(url, { headers: { authorization: `Bearer ${token}` } });
   } catch (err) {
-    throw new Error(`Can't reach goatboat at ${url.origin}`, { cause: err });
+    const hint = isDev
+      ? process.env.GOATBOAT_URL
+        ? " (from GOATBOAT_URL). Is goatboat running there?"
+        : ` (dev default). Start goatboat with \`npm run dev\`, or set GOATBOAT_URL in .env.local.`
+      : "";
+    throw new Error(`Can't reach goatboat at ${url.origin}${hint}`, { cause: err });
   }
   if (res.status === 404) return null;
 
