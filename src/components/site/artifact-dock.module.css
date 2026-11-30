@@ -38,34 +38,7 @@
   }
 }
 
-/* ─── With a mouse: the ellipsis's card, opened by a click, above the dock ─── */
-
-/* where the card sits: above the fullscreen stage (z-50), placed by Base UI */
-.positioner {
-  @apply z-50;
-}
-
-/* the card: the artifact's name and description, then the ways to go from it; fades and lifts in */
-.card {
-  @apply bg-popover border-border text-foreground flex w-72 max-w-[calc(100vw-1rem)] flex-col gap-1 rounded-xl border p-3 text-left text-sm shadow-lg outline-none transition-[opacity,translate] duration-150 data-ending-style:translate-y-1 data-ending-style:opacity-0 data-starting-style:translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none;
-}
-
-/* the artifact's name */
-.cardTitle {
-  @apply m-0 text-sm font-semibold;
-}
-
-/* what the artifact is */
-.cardText {
-  @apply text-muted-foreground mt-0 mb-1;
-}
-
-/* one row on the card: an icon, and where it goes */
-.cardItem {
-  @apply text-foreground hover:bg-muted focus-visible:focus-ring -mx-1.5 flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1.5 text-left no-underline [&>svg]:size-4;
-}
-
-/* ─── On a touch screen: the same, in a Panel ─── */
+/* ─── The ellipsis's Panel: a drawer on a phone, a modal everywhere else ─── */
 
 /* the name, with the close button on its right */
 .panelHeader {
