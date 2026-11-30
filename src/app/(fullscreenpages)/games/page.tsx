@@ -61,9 +61,8 @@ async function games(): Promise<Game[]> {
 
 /**
  * The games, as a masonry wall of liquid-glass cards: each a pane of glass over a blur of its own screenshot, tinted
- * with its palette, with the screenshot inset in it, the game's name in its accent, and the start of its description,
- * whose length is what makes the cards uneven. A screenshot plays its game fullscreen right here; a name goes to the
- * game's page.
+ * with its palette, with the screenshot inset in it and the game's name in its accent (its description is in the info
+ * panel once it's playing). A screenshot plays its game fullscreen right here; a name goes to the game's page.
  */
 export default async function GamesPage() {
   const list = await games();
@@ -72,7 +71,6 @@ export default async function GamesPage() {
     <div className={styles.page}>
       <header className={styles.intro}>
         <Title className={styles.title}>Games</Title>
-        <p className={styles.lead}>Little games that run in the browser. Click one to play it.</p>
       </header>
       <ul className={styles.wall}>
         {list.map((game, index) => {
@@ -112,7 +110,6 @@ export default async function GamesPage() {
                 <NextLink href={game.path} className={styles.name}>
                   {game.title}
                 </NextLink>
-                {game.description && <p className={styles.description}>{game.description}</p>}
               </div>
             </li>
           );

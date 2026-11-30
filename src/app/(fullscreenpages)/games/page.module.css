@@ -18,7 +18,7 @@
   display: none;
 }
 
-/* the name of the page and a line under it, in a bar of liquid glass centred above the wall, the cards' recipe: a faint translucent surface over a light blur of the page's wash, a sheen of light from the top left, a bevel of light along the edges (brightest at the top), a hairline border and a soft shadow */
+/* the name of the page, in a bar of liquid glass centred above the wall, the cards' recipe: a faint translucent surface over a light blur of the page's wash, a sheen of light from the top left, a bevel of light along the edges (brightest at the top), a hairline border and a soft shadow */
 .intro {
   @apply mx-auto mb-10 flex w-fit max-w-full flex-col items-center gap-2 rounded-3xl px-8 py-6 text-center wide:px-12;
   background:
@@ -41,11 +41,6 @@
   background: linear-gradient(90deg, oklch(0.98 0 0), oklch(0.84 0.07 295));
   background-clip: text;
   color: transparent;
-}
-
-/* the line under it */
-.lead {
-  @apply text-muted-foreground m-0 text-lg;
 }
 
 /* the wall: masonry columns, as many as fit at 20rem or more each, up to three (one on a phone, two on a tablet), filled top to bottom, so cards of different heights pack without gaps */
@@ -108,19 +103,13 @@
     0 8px 20px -8px rgb(0 0 0 / 0.6);
 }
 
-/* the name and description under the screenshot; positioned, so it sits in front of the glass's sheen */
+/* the name under the screenshot; positioned, so it sits in front of the glass's sheen */
 .text {
-  @apply relative flex flex-col gap-1 px-1.5 pb-1.5;
+  @apply relative flex flex-col px-1.5 pb-1.5;
 }
 
-/* the game's name in its accent; links to the game's page, its hover block in the accent too */
+/* the game's name in its accent; links to the game's page, its hover block in the accent too. A name that wraps onto a second line makes its card taller, which is what keeps the wall uneven */
 .name {
   @apply link self-start text-xl leading-tight font-bold wide:text-2xl;
   --link-color: var(--card-accent);
-}
-
-/* the start of what the game is, up to three lines: descriptions of different lengths are what make the cards uneven */
-.description {
-  @apply m-0 line-clamp-3 text-sm leading-relaxed;
-  color: rgb(255 255 255 / 0.72);
 }
