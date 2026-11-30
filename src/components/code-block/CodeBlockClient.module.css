@@ -74,16 +74,10 @@
   }
 }
 
-/* wrap stays visible while wrapping in the header, so it's clear the code is wrapped; floating over the code it shows only on hover like the rest. Keyboard focus shows the buttons too, but only focus you can see: a dialog focuses itself on opening, which shouldn't keep them showing */
+/* the buttons show while the block is hovered, wrap included, whether or not the code is wrapped. Keyboard focus shows them too, but only focus you can see: a dialog focuses itself on opening, which shouldn't keep them showing */
 .block:hover .action,
-.block:has(:focus-visible) .action,
-.block[data-wrap="true"] .actions .wrapToggle {
+.block:has(:focus-visible) .action {
   opacity: 1;
-}
-
-/* the wrap button; named so the rule above can find it */
-.wrapToggle {
-  @apply shrink-0;
 }
 
 /* the touch screens' menu, in VS Code's own menu colours rather than the site's panel colour, so it reads as part of the editor it opens over: its dark grey with the block's own faint edge (.block) and a soft shadow, the editor's text colour, and the same faint wash as the file tabs and explorer on the highlighted row. Unlayered, so it wins over the shared menu's utility classes */

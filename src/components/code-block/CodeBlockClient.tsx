@@ -197,7 +197,7 @@ export function CodeBlockClient({
         <Button
           variant="ghost"
           size="icon-sm"
-          className={cn(styles.action, styles.wrapToggle)}
+          className={styles.action}
           aria-label={wrap ? "Unwrap lines" : "Wrap lines"}
           onClick={toggleWrap}
         >
