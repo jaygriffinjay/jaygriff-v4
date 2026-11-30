@@ -6,16 +6,16 @@ import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { Bold, H2, H3, InlineCode, Muted, Paragraph } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
-import { getContentByPath, listProjects, type ContentItem } from "@/lib/goatboat";
-import { isVisible } from "@/lib/page-meta";
+import { getContentByPath, listNotes, listProjects, type ContentItem } from "@/lib/goatboat";
 import { excerpt, plainExcerpt, wordsIn } from "@/lib/excerpt";
 import styles from "./page.module.css";
 
-const SAMPLE_PARENTS = ["/notes"];
+// Notes are flat under /notes now, so the sample is picked by project instead of by parent page
+const SAMPLE_PROJECTS = ["goatboat", "jaygriff-v4"];
 
 async function loadEntries() {
-  const parents = await Promise.all(SAMPLE_PARENTS.map((path) => getContentByPath(path)));
-  const paths = parents.flatMap((p) => (p && !("redirectTo" in p) ? p.children.filter(isVisible).map((c) => c.path) : []));
+  const notes = await listNotes();
+  const paths = notes.filter((n) => n.project && SAMPLE_PROJECTS.includes(n.project.slug)).map((n) => n.path);
   const pages = await Promise.all(paths.map((path) => getContentByPath(path)));
   return pages.flatMap((p) => (p && !("redirectTo" in p) ? [p.item] : []));
 }

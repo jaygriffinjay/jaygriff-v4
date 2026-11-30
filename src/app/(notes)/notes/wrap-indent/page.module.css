@@ -1,4 +1,4 @@
-@reference "../../../../../globals.css";
+@reference "../../../globals.css";
 
 /* today and trial side by side from the wide breakpoint, stacked on phones; narrow columns force wrapping */
 .pair {
