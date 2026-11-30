@@ -146,7 +146,7 @@ describe("device queries live in one place", () => {
   const allowed = [
     "app/globals.css",
     "lib/device.ts",
-    "app/(notes)/projects/jaygriff-v4/notes/responsive-report/page.tsx",
+    "app/(notes)/notes/responsive-report/page.tsx",
   ];
 
   // Checks: no file other than the allowed ones writes a hover or pointer media query by hand.

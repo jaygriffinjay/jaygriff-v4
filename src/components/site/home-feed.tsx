@@ -131,7 +131,7 @@ function Count({ item, moreWords }: { item: ContentItem; moreWords?: number }) {
 const tagHref = (item: ContentItem, tag: string) =>
   item.type === "artifact"
     ? `/artifacts?tag=${encodeURIComponent(tag)}`
-    : `/projects/goatboat/notes/feed?tag=${encodeURIComponent(tag)}`;
+    : `/notes/feed?tag=${encodeURIComponent(tag)}`;
 
 /** Time, project, hashtags and authors in the selected order. */
 function TagLine({
