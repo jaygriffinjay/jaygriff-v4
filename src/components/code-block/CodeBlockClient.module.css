@@ -37,7 +37,7 @@
   color: #858585;
 }
 
-/* wrap + copy buttons */
+/* expand, copy and wrap buttons */
 .actions {
   @apply ml-auto flex items-center gap-0.5;
 }
@@ -47,10 +47,9 @@
   @apply absolute top-0 right-0 z-10 flex items-center gap-0.5 rounded-bl-md p-1.5;
 }
 
-/* the editor background behind them only while they show, so they cover the code under them without blocking it the rest of the time */
+/* the editor background behind them only while they show on hover, so they cover the code under them without blocking it the rest of the time */
 .block:hover .floatingActions,
-.block:focus-within .floatingActions,
-.floatingActions:has(.action[aria-pressed="true"]) {
+.block:has(:focus-visible) .floatingActions {
   background: #1e1e1e;
 }
 
@@ -61,7 +60,7 @@
   }
 }
 
-/* icon button in the header; hidden until the block is hovered or focused, lit up while wrap is on */
+/* icon button in the header; hidden until the block is hovered or focused. No highlight on hover or when on: the icon itself says what a press does (copy turns to a check for a moment, wrap swaps its icon), so it stays the same grey; this rule undoes the ghost button's own grey wash and lighter text, on hover and while the phone's menu is open */
 .action {
   @apply rounded-md;
   color: #858585;
@@ -69,17 +68,40 @@
   transition: opacity 150ms;
 
   &:hover,
-  &[aria-pressed="true"] {
-    color: #e5e5e5;
-    background: rgb(255 255 255 / 8%);
+  &[aria-expanded="true"] {
+    color: #858585;
+    background: transparent;
   }
 }
 
-/* wrap stays visible while wrapping, so it's clear the code is wrapped */
+/* wrap stays visible while wrapping in the header, so it's clear the code is wrapped; floating over the code it shows only on hover like the rest. Keyboard focus shows the buttons too, but only focus you can see: a dialog focuses itself on opening, which shouldn't keep them showing */
 .block:hover .action,
-.block:focus-within .action,
-.action[aria-pressed="true"] {
+.block:has(:focus-visible) .action,
+.block[data-wrap="true"] .actions .wrapToggle {
   opacity: 1;
+}
+
+/* the wrap button; named so the rule above can find it */
+.wrapToggle {
+  @apply shrink-0;
+}
+
+/* on the page, the row of expand, copy and wrap, which show on hover; on a touch screen, which can't hover to reveal them, the menu below replaces it. contents: the buttons sit in the actions row as if this weren't here */
+.inlineButtons {
+  display: contents;
+
+  @variant touch {
+    display: none;
+  }
+}
+
+/* the ellipsis button that opens the same actions as a menu, on touch screens (phones and tablets) only: always there, so nothing is hidden behind a hover they can't do, and one button instead of three covering the code */
+.menuButton {
+  display: none;
+
+  @variant touch {
+    display: inline-flex;
+  }
 }
 
 /* nothing hovers on touch screens, so the buttons stay visible there */
@@ -136,14 +158,24 @@
   @apply flex;
 }
 
-/* file list beside the code; replaces the tabs from the site's wide breakpoint up. On the editor background, with a little room so the highlights don't touch the edges */
+/* file list beside the code; replaces the tabs from the site's wide breakpoint up. It's as tall as the block: the sizer inside sets its least height, and the list fills it */
 .explorer {
-  @apply hidden w-52 shrink-0 flex-col gap-0.5 px-1.5 pb-1.5 wide:flex;
+  @apply relative hidden w-52 shrink-0 wide:grid;
 }
 
-/* one file row: a soft grey highlight with rounded corners on hover and when selected, like the copy and wrap buttons; the selected name in the site blue */
+/* unseen rows the size of the list, capped at about half a screen so many files don't stretch the block; padding and gap match the list's */
+.explorerSizer {
+  @apply pointer-events-none invisible flex max-h-[min(30rem,80dvh)] flex-col gap-0.5 overflow-hidden px-1.5 pb-1.5;
+}
+
+/* the real list, over the sizer: on the editor background, with a little room so the highlights don't touch the edges. It scrolls only when it's taller than the block */
+.explorerList {
+  @apply scrollbar-blue absolute inset-0 flex flex-col gap-0.5 overflow-y-auto px-1.5 pb-1.5;
+}
+
+/* one file row: a soft grey highlight with rounded corners on hover and when selected; the selected name in the site blue. It keeps its height, so a long list scrolls instead of squashing the rows */
 .explorerItem {
-  @apply truncate rounded-sm px-2.5 py-1 text-left text-xs;
+  @apply shrink-0 truncate rounded-sm px-2.5 py-1 text-left text-xs;
   color: #cccccc;
 
   &:hover,
@@ -168,6 +200,9 @@
     @apply m-0 py-3 pr-4;
     @apply text-codeblock;
     line-height: 1.6;
+    /* as wide as its longest line, so the right padding sits after that line when scrolled to the end; padding on a box narrower than its content doesn't count as scrollable space */
+    width: max-content;
+    min-width: 100%;
   }
 
   & :global(code) {
@@ -194,6 +229,8 @@
 .block[data-wrap="true"] .code :global(pre) {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  /* wrapped lines fit the column, so no longest-line width */
+  width: auto;
 }
 
 /* wrap mode: a line's wrapped rows hang at its own indentation (--indent, set per line in highlight.ts) plus 2ch, so they don't read as new lines; capped at 40% of the code area so deep lines keep room on phones */
@@ -216,11 +253,89 @@
   }
 }
 
-/* no header: room on the right of the code so the floating buttons don't cover the end of a short first line; room for copy alone unless the wrap button shows too */
+/* no header, on touch screens: the ellipsis button always shows there, so the code keeps room on its right for it and a short first line isn't covered (0.75rem of box padding and 1.75rem for the button). With a mouse the buttons only show on hover, over their own background, so there's no room kept */
 .block[data-header="false"] .code :global(pre) {
-  @apply pr-10;
+  @variant touch {
+    padding-right: 2.5rem;
+  }
 }
 
-.block[data-header="false"][data-wrap-button="true"] .code :global(pre) {
-  @apply pr-16;
+/* text for screen readers only: the expanded view's title */
+.srOnly {
+  @apply sr-only;
+}
+
+/* the expanded view's unseen copies of every file, stacked in one grid cell: the cell is as big as the biggest file, which sizes the box. visibility hides them from view, focus and find-in-page */
+.stack {
+  @apply pointer-events-none invisible grid;
+}
+
+/* the active file, over the stack: it fills the code area and scrolls on its own */
+.scroller {
+  @apply scrollbar-blue absolute inset-0 overflow-auto overscroll-x-none;
+}
+
+/* the header's language and path, stacked the same way, one unit per file */
+.valueStack {
+  @apply grid min-w-0;
+}
+
+/* a file's language and path together, with the header's usual gap between them */
+.headerUnit {
+  @apply flex min-w-0 items-center gap-3;
+}
+
+/* the path stack can shrink and truncate like a single path */
+.pathStack {
+  @apply flex-1;
+}
+
+/* one of a stack's copies: all share the same grid cell */
+.stacked {
+  grid-area: 1 / 1;
+}
+
+.stacked[data-active="false"] {
+  @apply invisible;
+}
+
+/* the block in the lightbox (the Panel's bare modal, which centres it and sizes to it): as wide as its code, but never narrower than it was on the page (--page-width, measured as it opened), so expanding never shrinks it, and never wider than nearly the window. As tall as its code up to nearly the window's height, scrolling inside past that. A size container takes no width from its content, so it's turned off here as for a fitted block */
+.block[data-expanded="lightbox"] {
+  @apply flex max-h-[92dvh] w-fit max-w-[94vw] flex-col shadow-2xl;
+  min-width: min(var(--page-width, 0px), 94vw);
+
+  & .body {
+    @apply min-h-0 flex-1;
+  }
+
+  & .code {
+    @apply overflow-y-auto;
+    container-type: normal;
+  }
+
+  /* with files stacked, the scroller inside does the scrolling; this just clips the unseen copies that size it */
+  & .codeStacked {
+    @apply relative overflow-hidden;
+  }
+
+  & .explorerSizer {
+    @apply max-h-none;
+  }
+}
+/* the block in the phone's drawer (the Panel's bare drawer): fills it, at least half the screen for a small snippet and growing to fit larger code up to the drawer's own cap, with the frame left to the drawer. The code scrolls inside, sideways too unless wrapped */
+.block[data-expanded="drawer"] {
+  @apply flex min-h-[50dvh] w-full flex-1 flex-col rounded-none shadow-none;
+
+  & .body {
+    @apply min-h-0 flex-1;
+  }
+
+  & .code {
+    @apply overflow-y-auto;
+  }
+
+  /* with files stacked, the scroller inside does the scrolling; this just clips the unseen copies that give the drawer the tallest file's height */
+  & .codeStacked {
+    @apply relative overflow-hidden;
+  }
 }

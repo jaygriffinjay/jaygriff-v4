@@ -86,7 +86,15 @@
    touch: the main input is a finger (a phone, a tablet), not a mouse or trackpad (a desktop, a touch laptop, an iPad with a trackpad). For what depends on the input: controls that always show instead of showing on hover, 16px inputs, tap targets.
    handheld: touch on a phone-sized screen, its shorter side under 600px (Android's own tablet cutoff; phones are about 360-440, the smallest iPad 744). Either side, so a phone in landscape still counts; a desktop never does, however narrow the window. For what's about holding it in one hand: a drawer from the bottom instead of a modal */
 @custom-variant touch (@media (pointer: coarse));
-@custom-variant handheld (@media (pointer: coarse) and (width < 600px), (pointer: coarse) and (height < 600px));
+/* Two blocks, one per side, not one comma-separated query: Tailwind drops the @media from the first half of a comma list, which breaks the CSS */
+@custom-variant handheld {
+  @media (pointer: coarse) and (width < 600px) {
+    @slot;
+  }
+  @media (pointer: coarse) and (height < 600px) {
+    @slot;
+  }
+}
 
 /* matches any overscroll area to the page, turns off the rubber-band bounce, and makes the page's own scrollbar the slim blue one */
 html {

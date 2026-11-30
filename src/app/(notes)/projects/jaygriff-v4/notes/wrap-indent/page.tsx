@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { CodeBlock } from "@/components/code-block/CodeBlock";
 import type { CodeFile } from "@/components/code-block/types";
-import { deepNesting } from "../code-stress/samples";
+import { deepNesting } from "../code-blocks/stress-samples";
 import { IndentTrial } from "./indent-trial";
 import styles from "./page.module.css";
 

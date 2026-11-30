@@ -10,7 +10,17 @@
   @apply bg-background border-border fixed top-1/2 left-1/2 z-50 flex max-h-[85dvh] w-[min(36rem,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-6 overflow-y-auto overscroll-none rounded-xl border p-5 shadow-2xl transition-[opacity,scale] duration-200 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none;
 }
 
+/* bare modal: no surface of its own, just centred and as big as its content, up to nearly the whole window. inset-0 with auto margins centres it both ways while letting it size to its content (a box offset by left-1/2 could only grow to half the window) */
+.modalBare {
+  @apply fixed inset-0 z-50 m-auto h-fit max-h-[92dvh] w-fit max-w-[94vw] outline-none transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none;
+}
+
 /* drawer: its body, the same layout as the modal's; the drawer itself handles the sheet, the swipe and the height cap, and this scrolls inside it */
 .drawer {
   @apply flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-5;
+}
+
+/* bare drawer: the body only passes the drawer's height on, with no padding; the content fills it and scrolls itself */
+.drawerBare {
+  @apply flex min-h-0 flex-1 flex-col;
 }

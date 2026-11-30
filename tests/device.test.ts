@@ -77,7 +77,15 @@ describe("handheld", () => {
 
 describe("CSS and TypeScript agree", () => {
   const css = readFileSync(join(__dirname, "../src/app/globals.css"), "utf8");
-  const variant = (name: string) => css.match(new RegExp(`@custom-variant ${name} \\(@media (.+)\\);`))?.[1];
+
+  // A variant's media query: the one-line form "@custom-variant name (@media q);", or the block form with one
+  // "@media q { @slot; }" per part, read back as the comma list those parts add up to
+  function variant(name: string) {
+    const line = css.match(new RegExp(`@custom-variant ${name} \\(@media (.+)\\);`));
+    if (line) return line[1];
+    const block = css.match(new RegExp(`@custom-variant ${name} \\{([\\s\\S]*?)\\n\\}`));
+    return block && [...block[1].matchAll(/@media (.+?) \{/g)].map((part) => part[1]).join(", ");
+  }
 
   // Checks: the touch: variant in globals.css uses the same query as queries.touch in device.ts.
   // Expected: both are "(pointer: coarse)".
@@ -89,6 +97,39 @@ describe("CSS and TypeScript agree", () => {
   // Expected: both are "(pointer: coarse) and (width < 600px), (pointer: coarse) and (height < 600px)".
   it("handheld", () => {
     expect(variant("handheld")).toBe(queries.handheld);
+  });
+});
+
+describe("the variants compile", () => {
+  // Compiles a CSS module the way the site's modules are written, against the real globals.css
+  async function compile(source: string) {
+    const { default: postcss } = await import("postcss");
+    const { default: tailwind } = await import("@tailwindcss/postcss");
+    const from = join(__dirname, "../src/components/__device-test.module.css");
+    return (await postcss([tailwind()]).process(`@reference "../app/globals.css";\n${source}`, { from })).css;
+  }
+
+  // Every media query in the output, as written
+  const mediaQueries = (css: string) => [...css.matchAll(/@media ([^{]+?) \{/g)].map((match) => match[1]);
+
+  // Checks: touch: and handheld:, used in @apply and nested @variant, come out as real @media rules. Tailwind once
+  // dropped the @media from the first half of a comma-separated variant, which broke a page's CSS.
+  // Expected: each part of each query, under @media, and no query left bare.
+  it("as @media rules, with nothing bare", async () => {
+    const css = await compile(`
+      .a { @apply touch:hidden handheld:block; }
+      .b { @variant handheld { padding: 0; } }
+    `);
+    expect({ media: mediaQueries(css), bare: /^\s*\(pointer/m.test(css) }).toEqual({
+      media: [
+        "(pointer: coarse)",
+        "(pointer: coarse) and (width < 600px)",
+        "(pointer: coarse) and (height < 600px)",
+        "(pointer: coarse) and (width < 600px)",
+        "(pointer: coarse) and (height < 600px)",
+      ],
+      bare: false,
+    });
   });
 });
 

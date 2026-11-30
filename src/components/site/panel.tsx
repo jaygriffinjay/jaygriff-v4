@@ -75,19 +75,36 @@ export function PanelTrigger(props: Dialog.Trigger.Props) {
   return usePanelKind() === "drawer" ? <Drawer.Trigger {...(props as Drawer.Trigger.Props)} /> : <Dialog.Trigger {...props} />;
 }
 
-/** The panel itself, with the page dimmed behind it. Scrolls inside when its content is long. */
-export function PanelContent({ className, children }: { className?: string; children: React.ReactNode }) {
+/**
+ * The panel itself, with the page dimmed behind it.
+ *
+ * By default it's a card: a background, a border, padding, and scrolling inside when the content is long.
+ * With `bare`, the content is its own surface (an expanded code block, say): the modal only centres it and sizes to it,
+ * up to nearly the whole window, and the drawer's body only gives it the room; the content scrolls itself.
+ */
+export function PanelContent({
+  bare = false,
+  surface,
+  className,
+  children,
+}: {
+  bare?: boolean;
+  /** The drawer's own colour, for bare content with its own background: the strip with the swipe handle, above the content, is the drawer's, and this makes it match */
+  surface?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
   if (usePanelKind() === "drawer") {
     return (
-      <DrawerContent>
-        <div className={cn(styles.drawer, className)}>{children}</div>
+      <DrawerContent style={surface ? ({ "--drawer-surface": surface } as React.CSSProperties) : undefined}>
+        <div className={cn(bare ? styles.drawerBare : styles.drawer, className)}>{children}</div>
       </DrawerContent>
     );
   }
   return (
     <Dialog.Portal>
       <Dialog.Backdrop className={styles.backdrop} />
-      <Dialog.Popup className={cn(styles.modal, className)}>{children}</Dialog.Popup>
+      <Dialog.Popup className={cn(bare ? styles.modalBare : styles.modal, className)}>{children}</Dialog.Popup>
     </Dialog.Portal>
   );
 }
