@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     agentUpgrade: "security",
+    // Every production build starts from scratch. Turbopack's build cache (on by default, kept in .next/cache, which
+    // Vercel restores between deploys) once served a stale CSS module: production got the new artifact.tsx with the old
+    // artifact.module.css, while a clean build of the same commit was right. Slower builds, but what's committed is what ships
+    turbopackFileSystemCacheForBuild: false,
   },
 };
 
