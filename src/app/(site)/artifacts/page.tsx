@@ -81,7 +81,7 @@ function ArtifactCard({ item, src }: { item: FeedItem; src: string | null }) {
 
   return (
     <li className={styles.card}>
-      {/* An artifact with an html file gets the expand button on its picture; it loads that file right here, with its dock */}
+      {/* An artifact with an html file: its picture opens it fullscreen, loading that file right here, with its dock */}
       {src ? <Artifact src={src} title={item.title} description={item.description} poster={cover} href={item.path} /> : cover}
       <NextLink href={item.path} className={styles.cardLink}>
         <H3 className={styles.cardTitle}>{item.title}</H3>

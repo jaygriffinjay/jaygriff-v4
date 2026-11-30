@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useScrollLock } from "@base-ui/utils/useScrollLock";
-import { Maximize2Icon } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { ArtifactDock } from "./artifact-dock";
@@ -38,7 +37,7 @@ export function Artifact({
   description?: string | null;
   /** The frame's minimum height, and its height until the artifact reports its own. */
   size?: keyof typeof sizes;
-  /** A picture standing in for the artifact, as in a card. With one, the card is the picture and a fullscreen button: no frame or dock is loaded until Fullscreen is chosen, and minimizing removes them again. */
+  /** A picture standing in for the artifact, as in a card. With one, the picture itself opens the artifact fullscreen: no frame or dock is loaded until it's pressed, and minimizing removes them again. */
   poster?: React.ReactNode;
   /** The path of the artifact's own page, for the dock's About; left out on that page itself. */
   href?: string;
@@ -155,12 +154,8 @@ export function Artifact({
       )}
       {hasPoster && expanded && !loaded && <Spinner className={styles.spinner} />}
       {hasPoster && !expanded && (
-        // A card is the picture and this one button: it opens the artifact fullscreen, where its dock is
-        <div className={styles.controls}>
-          <button type="button" className={styles.control} aria-label={`Open ${title} fullscreen`} onClick={() => toggle(true)}>
-            <Maximize2Icon />
-          </button>
-        </div>
+        // The whole picture is the button: it opens the artifact fullscreen, where its dock is. It lies over the picture, invisible (a button can't wrap the picture's link)
+        <button type="button" className={styles.open} aria-label={`Open ${title} fullscreen`} onClick={() => toggle(true)} />
       )}
     </div>
   );

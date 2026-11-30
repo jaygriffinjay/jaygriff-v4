@@ -104,7 +104,7 @@ function Hero({
       />
     </NextLink>
   );
-  // An artifact's picture gets a fullscreen button; it loads the html file from where it's hosted, right here in the feed, with its dock
+  // An artifact's picture opens it fullscreen; it loads the html file from where it's hosted, right here in the feed, with its dock
   const file = item.type === "artifact" ? item.assets.find((a) => a.kind === "html") : undefined;
   return file ? (
     <Artifact src={file.url} title={item.title} description={item.description} poster={picture} href={item.path} />

@@ -66,28 +66,7 @@
   @apply text-muted-foreground pointer-events-none fixed top-1/2 left-1/2 z-50 size-6 -translate-x-1/2 -translate-y-1/2;
 }
 
-/* a card's fullscreen button: the picture's top-right corner, shown when the card is hovered or the button has keyboard focus, and all the time on touch screens, which can't hover */
-.controls {
-  @apply touch:opacity-100 absolute top-1.5 right-1.5 z-10 opacity-0;
-}
-
-.root:hover .controls,
-.root:has(:focus-visible) .controls {
-  @apply opacity-100;
-}
-
-/* the button itself: a dark editor chip like a code block's buttons, so it reads over any picture; hovering lightens it. No focus ring, since it only shows while the card is hovered or focused anyway */
-.control {
-  @apply inline-flex size-9 items-center justify-center rounded-md outline-none;
-  color: #858585;
-  background: #1e1e1e;
-
-  & svg {
-    @apply size-5;
-  }
-
-  &:hover {
-    color: #e5e5e5;
-    background: #2e2e2e;
-  }
+/* a card's picture as a button that opens the artifact fullscreen: laid over the whole picture with its corners, invisible, with nothing drawn on it; with a mouse the pointer cursor is the only sign, and keyboard focus gets the site's ring */
+.open {
+  @apply focus-visible:focus-ring absolute inset-0 z-10 cursor-pointer rounded-lg bg-transparent;
 }
