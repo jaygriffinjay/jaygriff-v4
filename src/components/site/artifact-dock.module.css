@@ -38,38 +38,30 @@
   }
 }
 
-/* ─── With a mouse: the ellipsis's card, opening above the dock on hover, keyboard focus or a click ─── */
+/* ─── With a mouse: the ellipsis's card, opened by a click, above the dock ─── */
 
-/* the ellipsis and its card */
-.info {
-  @apply relative inline-flex items-center;
+/* where the card sits: above the fullscreen stage (z-50), placed by Base UI */
+.positioner {
+  @apply z-50;
 }
 
-/* the card's holder: its bottom padding bridges the gap to the ellipsis, so moving the mouse onto the card doesn't close it */
-.flyout {
-  @apply invisible absolute right-0 bottom-full z-20 w-72 max-w-[80vw] pb-1.5 opacity-0;
-  transition:
-    opacity 120ms ease,
-    visibility 120ms;
+/* the card: the artifact's name and description, then the ways to go from it; fades and lifts in */
+.card {
+  @apply bg-popover border-border text-foreground flex w-72 max-w-[calc(100vw-1rem)] flex-col gap-1 rounded-xl border p-3 text-left text-sm shadow-lg outline-none transition-[opacity,translate] duration-150 data-ending-style:translate-y-1 data-ending-style:opacity-0 data-starting-style:translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none;
 }
 
-.info:hover .flyout,
-.info:has(:focus-visible) .flyout,
-.info[data-open] .flyout {
-  @apply visible opacity-100;
+/* the artifact's name */
+.cardTitle {
+  @apply m-0 text-sm font-semibold;
 }
 
-/* the card: the artifact's name and description, then the ways to go from it */
-.flyoutCard {
-  @apply bg-popover border-border text-foreground flex flex-col gap-1 rounded-xl border p-3 text-left text-sm shadow-lg;
-
-  & p {
-    @apply text-muted-foreground mt-0 mb-1;
-  }
+/* what the artifact is */
+.cardText {
+  @apply text-muted-foreground mt-0 mb-1;
 }
 
 /* one row on the card: an icon, and where it goes */
-.flyoutItem {
+.cardItem {
   @apply text-foreground hover:bg-muted focus-visible:focus-ring -mx-1.5 flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1.5 text-left no-underline [&>svg]:size-4;
 }
 

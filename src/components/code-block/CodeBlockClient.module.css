@@ -86,6 +86,24 @@
   @apply shrink-0;
 }
 
+/* the touch screens' menu, in VS Code's own menu colours rather than the site's panel colour, so it reads as part of the editor it opens over: its dark grey with the block's own faint edge (.block) and a soft shadow, the editor's text colour, and the same faint wash as the file tabs and explorer on the highlighted row. Unlayered, so it wins over the shared menu's utility classes */
+.menu {
+  background: #252526;
+  color: #cccccc;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 6%),
+    0 2px 8px rgb(0 0 0 / 36%);
+
+  & [role="menuitem"] {
+    color: #cccccc;
+  }
+
+  & [role="menuitem"][data-highlighted] {
+    color: #e5e5e5;
+    background: rgb(255 255 255 / 8%);
+  }
+}
+
 /* on the page, the row of expand, copy and wrap, which show on hover; on a touch screen, which can't hover to reveal them, the menu below replaces it. contents: the buttons sit in the actions row as if this weren't here */
 .inlineButtons {
   display: contents;
@@ -338,4 +356,9 @@
   & .codeStacked {
     @apply relative overflow-hidden;
   }
+}
+
+/* expanded, in the lightbox or the drawer: no overscroll bounce in any direction, like the page. On the page a block only stops sideways, so scrolling down it carries on down the page; expanded there's nothing behind to carry on to, and a bounce at the ends would only shake the code */
+.block[data-expanded] :is(.code, .scroller, .explorerList) {
+  @apply overscroll-none;
 }

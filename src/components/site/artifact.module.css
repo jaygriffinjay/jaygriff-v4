@@ -12,9 +12,9 @@
 
 /* expanded: the stage is the whole screen, above the site's header, on the page's background: the frame fills what the dock leaves. It's also a scroll boundary: once the artifact is scrolled to its end, the browser hands the rest of a scroll to what's behind it, which shows the locked page's scrollbar even though the page can't move. A stage that can scroll (auto) but contains its scrolls catches that hand-off instead; it never has anything to scroll, since its contents fit it exactly, and its scrollbar is hidden in case a rounding pixel ever says otherwise */
 .root[data-expanded] .stage {
-  @apply bg-background fixed inset-0 z-50 overflow-auto overscroll-contain p-2 pb-3;
+  @apply bg-background fixed inset-0 z-50 gap-3 overflow-auto overscroll-contain p-2 pb-3;
   scrollbar-width: none;
-  /* nothing scrolls here, so the dock doesn't ride up: a sticky box inside a scroll container measures its offset from the container's padding, so any offset would lift the dock onto the frame. It sits on the 12px of bottom padding instead, as far from the screen's edge as it rides on a page */
+  /* nothing scrolls here, so the dock doesn't ride up: a sticky box inside a scroll container measures its offset from the container's padding, so any offset would lift the dock onto the frame. It sits on the 12px of bottom padding instead, as far from the screen's edge as it rides on a page, with the same 12px (gap-3) above it, so it's centred between the frame and the screen's edge */
   --dock-sticky-offset: 0px;
 }
 

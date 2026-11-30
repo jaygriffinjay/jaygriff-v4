@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import NextLink from "next/link";
+import { Popover } from "@base-ui/react/popover";
 import { Ellipsis, ExternalLink, House, LayoutGrid, Maximize2, Minimize2, RotateCcw, X, type LucideIcon } from "lucide-react";
 import { Panel, PanelClose, PanelContent, PanelDescription, PanelTitle, PanelTrigger } from "@/components/site/panel";
 import { useMedia } from "@/lib/device";
@@ -62,8 +63,9 @@ export function ArtifactDock({
 }
 
 /**
- * The ellipsis and what it opens, chosen by device: with a mouse, a card that opens on hover or keyboard focus, just
- * above the dock; on a touch screen, which can't hover, a Panel (a drawer on a phone, a modal on a tablet).
+ * The ellipsis and what it opens, on a click or tap, chosen by device: with a mouse, a card just above the dock that
+ * opens to the right of the ellipsis, or to its left when the window has no room on the right; on a touch screen, a
+ * Panel (a drawer on a phone, a modal on a tablet).
  */
 function Info({ title, description, links }: { title: string; description?: string | null; links: InfoLink[] }) {
   const touch = useMedia("touch");
@@ -96,40 +98,33 @@ function Info({ title, description, links }: { title: string; description?: stri
     );
   }
 
+  // Escape and a click outside close it (Base UI); while it's open its button says so (aria-expanded), which the artifact's own Escape waits for, so a second Escape minimizes
   return (
-    <div
-      className={styles.info}
-      data-open={open ? "" : undefined}
-      onPointerLeave={(event) => event.pointerType === "mouse" && setOpen(false)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}
-      // Escape closes an opened card first; the artifact's own Escape (minimize) waits while it's open, so the next press minimizes
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && open) setOpen(false);
-      }}
-    >
-      <button
-        type="button"
-        className={styles.button}
-        aria-label="About this artifact"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger className={styles.button} aria-label="About this artifact">
         <Ellipsis aria-hidden="true" />
-      </button>
-      <div className={styles.flyout}>
-        <div className={styles.flyoutCard}>
-          <strong>{title}</strong>
-          {description && <p>{description}</p>}
-          {links.map((link) => (
-            <NextLink key={link.key} href={link.href} className={styles.flyoutItem}>
-              <link.icon aria-hidden="true" />
-              {link.label}
-            </NextLink>
-          ))}
-        </div>
-      </div>
-    </div>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner
+          className={styles.positioner}
+          side="top"
+          align="start"
+          sideOffset={8}
+          // flip to the left (align end) only when the window has no room on the right, and below the dock only when there's none above
+          collisionAvoidance={{ side: "flip", align: "flip", fallbackAxisSide: "end" }}
+        >
+          <Popover.Popup className={styles.card}>
+            <Popover.Title className={styles.cardTitle}>{title}</Popover.Title>
+            {description && <Popover.Description className={styles.cardText}>{description}</Popover.Description>}
+            {links.map((link) => (
+              <NextLink key={link.key} href={link.href} className={styles.cardItem}>
+                <link.icon aria-hidden="true" />
+                {link.label}
+              </NextLink>
+            ))}
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

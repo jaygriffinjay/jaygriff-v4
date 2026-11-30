@@ -223,7 +223,7 @@ export function CodeBlockClient({
             >
               <EllipsisIcon />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className={styles.menu}>
               <DropdownMenuItem onClick={openExpanded}>
                 <Maximize2 />
                 Expand
