@@ -1,22 +1,8 @@
-import * as React from "react"
+import { useMedia } from "@/lib/device"
 
-const MOBILE_BREAKPOINT = 768
-const MOBILE_QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px)`
-
-function subscribe(onStoreChange: () => void) {
-  const mediaQuery = window.matchMedia(MOBILE_QUERY)
-  mediaQuery.addEventListener("change", onStoreChange)
-  return () => mediaQuery.removeEventListener("change", onStoreChange)
-}
-
-function getSnapshot() {
-  return window.matchMedia(MOBILE_QUERY).matches
-}
-
-function getServerSnapshot() {
-  return false
-}
-
+// shadcn components (the sidebar, for one) import this to choose a phone layout, such as a sheet instead of a fixed
+// sidebar. It used to mean "the window is under 768px"; here it means a handheld, the same rule as the rest of the
+// site (see src/lib/device.ts)
 export function useIsMobile() {
-  return React.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+  return useMedia("handheld")
 }

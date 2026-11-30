@@ -8,10 +8,8 @@
 /* touch screens only: their number pads have no Return key to submit with */
 .go {
   display: none;
-}
 
-@media (hover: none) {
-  .go {
+  @variant touch {
     @apply border-border text-primary active:bg-primary active:text-primary-foreground inline-flex items-center justify-center border-l px-2 [&>svg]:size-4;
   }
 }
@@ -23,8 +21,8 @@
 }
 
 /* iOS zooms into any field under 16px and stays zoomed afterwards, so touch screens get 16px */
-@media (hover: none) {
-  .input {
+.input {
+  @variant touch {
     @apply py-0.5 text-base;
   }
 }

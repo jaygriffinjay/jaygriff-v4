@@ -29,7 +29,7 @@
 }
 
 /* on touch screens the name sits under the thumb while scrolling, so it gets no hover block or tap flash; it still links home */
-@media (hover: none) {
+@variant touch {
   .title {
     -webkit-tap-highlight-color: transparent;
   }

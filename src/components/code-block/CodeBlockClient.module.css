@@ -54,8 +54,9 @@
   background: #1e1e1e;
 }
 
-@media (hover: none) {
-  .floatingActions {
+/* on touch screens, where nothing hovers, they always show, so always on the background */
+.floatingActions {
+  @variant touch {
     background: #1e1e1e;
   }
 }
@@ -81,9 +82,9 @@
   opacity: 1;
 }
 
-/* no hover on touch screens, so the buttons stay visible there */
-@media (hover: none) {
-  .action {
+/* nothing hovers on touch screens, so the buttons stay visible there */
+.action {
+  @variant touch {
     opacity: 1;
   }
 }

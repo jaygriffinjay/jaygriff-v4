@@ -77,10 +77,16 @@
   --container-notes: 14rem;
 }
 
-/* The one width where the site switches between its phone and desktop layouts: the sticky header and menu, the contents above or beside the article. Use the `wide:` variant, and keep this in step with the matching width in mobile-menu.tsx. */
+/* The one width where the site switches between its narrow and wide layouts: the sticky header and menu, the contents above or beside the article. Use the `wide:` variant, and keep this in step with the matching width in mobile-menu.tsx. This is about room on the screen, not the device: a narrow desktop window is still a desktop (see below) */
 @theme {
   --breakpoint-wide: 56rem;
 }
+
+/* The device, never the window's width alone; keep both queries in step with src/lib/device.ts.
+   touch: the main input is a finger (a phone, a tablet), not a mouse or trackpad (a desktop, a touch laptop, an iPad with a trackpad). For what depends on the input: controls that always show instead of showing on hover, 16px inputs, tap targets.
+   handheld: touch on a phone-sized screen, its shorter side under 600px (Android's own tablet cutoff; phones are about 360-440, the smallest iPad 744). Either side, so a phone in landscape still counts; a desktop never does, however narrow the window. For what's about holding it in one hand: a drawer from the bottom instead of a modal */
+@custom-variant touch (@media (pointer: coarse));
+@custom-variant handheld (@media (pointer: coarse) and (width < 600px), (pointer: coarse) and (height < 600px));
 
 /* matches any overscroll area to the page, turns off the rubber-band bounce, and makes the page's own scrollbar the slim blue one */
 html {

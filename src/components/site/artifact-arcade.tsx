@@ -23,6 +23,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { matches } from "@/lib/device";
 import styles from "./artifact-arcade.module.css";
 
 export type ArcadeItem = {
@@ -209,7 +210,7 @@ type HoverMenuDetails = { reason: string; event: Event; cancel: () => void };
 
 /** A click of a mouse, as opposed to a tap or a key, on a menu's button */
 const isMousePress = (details: HoverMenuDetails) =>
-  details.reason === "trigger-press" && /^(mouse|pointer|click)/.test(details.event.type) && matchMedia("(hover: hover)").matches;
+  details.reason === "trigger-press" && /^(mouse|pointer|click)/.test(details.event.type) && !matches("touch");
 
 /** Deals the tags, in order, into the given number of rows, each to whichever row is shortest so far by a rough guess at its width, so the rows come out about as long as each other */
 function masonryRows(tags: RailTag[], rows: number) {

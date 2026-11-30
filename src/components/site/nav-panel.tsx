@@ -1,11 +1,11 @@
 "use client";
 
-import { Dialog } from "@base-ui/react/dialog";
 import { XIcon } from "lucide-react";
 import { CapsLabel, H2, Muted } from "@/components/typography";
+import { Panel, PanelClose, PanelContent, PanelTitle, PanelTrigger } from "./panel";
 import styles from "./nav-panel.module.css";
 
-/** A bar that opens a centred panel for in-page navigation: the project's notes, the page's contents. */
+/** A bar that opens a panel for in-page navigation: the project's notes, the page's contents. A drawer on a phone, a modal elsewhere. */
 export function NavPanel({
   open,
   onOpenChange,
@@ -33,24 +33,21 @@ export function NavPanel({
   children: React.ReactNode;
 }) {
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange} onOpenChangeComplete={onOpenChangeComplete}>
-      <Dialog.Trigger className={triggerClassName}>{trigger}</Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Backdrop className={styles.backdrop} />
-        <Dialog.Popup className={styles.panel}>
-          <div className={styles.header}>
-            <div className={styles.headerText}>
-              <CapsLabel>{eyebrow}</CapsLabel>
-              <Dialog.Title render={<H2 className={styles.title} />}>{title}</Dialog.Title>
-              {subtitle && <Muted>{subtitle}</Muted>}
-            </div>
-            <Dialog.Close className={styles.close} aria-label={closeLabel}>
-              <XIcon aria-hidden="true" />
-            </Dialog.Close>
+    <Panel open={open} onOpenChange={onOpenChange} onOpenChangeComplete={onOpenChangeComplete}>
+      <PanelTrigger className={triggerClassName}>{trigger}</PanelTrigger>
+      <PanelContent>
+        <div className={styles.header}>
+          <div className={styles.headerText}>
+            <CapsLabel>{eyebrow}</CapsLabel>
+            <PanelTitle render={<H2 className={styles.title} />}>{title}</PanelTitle>
+            {subtitle && <Muted>{subtitle}</Muted>}
           </div>
-          {children}
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+          <PanelClose className={styles.close} aria-label={closeLabel}>
+            <XIcon aria-hidden="true" />
+          </PanelClose>
+        </div>
+        {children}
+      </PanelContent>
+    </Panel>
   );
 }
