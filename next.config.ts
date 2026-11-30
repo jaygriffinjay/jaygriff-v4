@@ -15,12 +15,13 @@ const nextConfig: NextConfig = {
     // Project and page images live in the assets bucket
     remotePatterns: [{ protocol: "https", hostname: "assets.jaygriff.com" }],
   },
+  // Static files stay per deploy (requested with ?dpl=<deploy id>) instead of in Vercel's shared /_next/static/immutable/,
+  // which is shared across deploys and skips files whose names already exist. Twice a deploy changed a stylesheet's
+  // contents but not its name, so the live HTML (new) loaded the previous deploy's CSS (old): the artifact dock rendered
+  // unstyled. Browsers re-download static files after each deploy, which is fine here
+  supportsImmutableAssets: false,
   experimental: {
     agentUpgrade: "security",
-    // Every production build starts from scratch. Turbopack's build cache (on by default, kept in .next/cache, which
-    // Vercel restores between deploys) once served a stale CSS module: production got the new artifact.tsx with the old
-    // artifact.module.css, while a clean build of the same commit was right. Slower builds, but what's committed is what ships
-    turbopackFileSystemCacheForBuild: false,
   },
 };
 
