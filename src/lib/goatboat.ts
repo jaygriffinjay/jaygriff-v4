@@ -97,7 +97,8 @@ export type ContentItem = {
   createdAt: string;
   updatedAt: string;
   link: { contentId: string; targetUrl: string; targetTitle: string | null; viaUrl: string | null; viaName: string | null } | null;
-  project: { slug: string; title: string; status?: Status } | null;
+  /** `unfiled` marks goatboat's catch-all for notes with no project: a formality, never shown as a project. */
+  project: { slug: string; title: string; status?: Status; unfiled?: true } | null;
   section: { slug: string; title: string } | null;
   assets: Asset[];
 };
@@ -199,7 +200,11 @@ export type NotesPage = {
   source?: "db" | "approute";
 };
 export type NotesSection = { slug: string; title: string; pages: NotesPage[] };
-export type NotesNav = { project: { slug: string; title: string; tagline: string | null }; sections: NotesSection[] };
+export type NotesNav = {
+  /** `unfiled` marks the catch-all project, whose notes have no real project. */
+  project: { slug: string; title: string; tagline: string | null; unfiled?: true };
+  sections: NotesSection[];
+};
 
 /** A project's notes: its sections in order, each with its published pages in order. */
 export async function getNotesNav(project: string) {

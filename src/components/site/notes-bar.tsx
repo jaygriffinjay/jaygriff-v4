@@ -25,11 +25,11 @@ function NotesBarPanel({ nav }: { nav: NotesNav }) {
       trigger={
         <>
           <LayersIcon aria-hidden="true" className={styles.barIcon} />
-          Also in this project
+          {nav.project.unfiled ? "Other unfiled notes" : "Also in this project"}
         </>
       }
       eyebrow="Notes"
-      title={nav.project.title}
+      title={nav.project.unfiled ? "Unfiled notes" : nav.project.title}
       subtitle={nav.project.tagline}
       closeLabel="Close notes"
     >

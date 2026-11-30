@@ -15,7 +15,10 @@ const crumbsFromPath = (path: string): Crumb[] =>
       return { title: titleFromPath(crumbPath), path: crumbPath };
     });
 
-/** Section › … › current page for the current URL, from its goatboat row. A notes page's trail is Notes › project › section › page, the project coming from the row since the URL no longer carries it. */
+/**
+ * Section › … › current page for the current URL, from its goatboat row. A notes page's trail is Notes › project › section › page,
+ * the project coming from the row since the URL no longer carries it. A note with no real project skips the project: Notes › Unfiled › page.
+ */
 export async function getCrumbs(): Promise<Crumb[]> {
   const notes = await getCurrentNotes();
   if (notes) {
@@ -23,7 +26,7 @@ export async function getCrumbs(): Promise<Crumb[]> {
     const section = nav.sections.find((s) => s.slug === item.section?.slug);
     return [
       { title: "Notes", path: "/notes" },
-      { title: nav.project.title, path: `/projects/${nav.project.slug}/notes` },
+      ...(nav.project.unfiled ? [] : [{ title: nav.project.title, path: `/projects/${nav.project.slug}/notes` }]),
       ...(section ? [{ title: section.title, path: section.pages[0].path }] : []),
       { title: item.title, path: item.path },
     ];
