@@ -48,6 +48,7 @@ src/
 
 - **This site is read-only.** All content comes from the goatboat API (`../goatboat`) through `@/lib/goatboat`. Never add database access, write calls or admin features here; those belong in goatboat.
 - `app/[...path]` renders goatboat pages by path with `MarkdownRenderer`. Drafts render only in local dev.
+- **Code pages reach goatboat on their own; never run the stamp or the sync by hand.** The pre-commit hook (`.githooks/pre-commit`, `routes-stamp.mts --stage`) gives each new `page.tsx` its `// goatboat: <id>` first line as it's committed; keep that line when moving or merging a page. On every push to main that touches `src/app/**`, the `routes-sync.yml` action sends goatboat the full list of pages, so added, moved and deleted pages are picked up there. `npm run routes:sync:dry` prints the list without sending it.
 - `GOATBOAT_URL` (not a secret) points at production or a local goatboat. `GOATBOAT_READ_TOKEN` is the site's one secret: server-side only, never `NEXT_PUBLIC_`, and read-only on goatboat's side.
 
 ## Assets (R2)
