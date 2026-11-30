@@ -1,0 +1,109 @@
+"use client";
+
+import { createContext, useContext, useState } from "react";
+import { Dialog } from "@base-ui/react/dialog";
+import { Drawer } from "@base-ui/react/drawer";
+import { Drawer as DrawerRoot, DrawerContent } from "@/components/ui/drawer";
+import { useMedia } from "@/lib/device";
+import { cn } from "@/lib/utils";
+import styles from "./panel.module.css";
+
+/**
+ * A panel that opens over the page: a drawer from the bottom on a handheld (a phone), a centred modal everywhere else
+ * (a tablet, a desktop at any window width). The one place that choice is made; anything that would be a drawer on a
+ * phone uses this.
+ *
+ *   <Panel open={open} onOpenChange={setOpen}>
+ *     <PanelTrigger>Open</PanelTrigger>
+ *     <PanelContent>
+ *       <PanelTitle>Title</PanelTitle>
+ *       …
+ *       <PanelClose>Close</PanelClose>
+ *     </PanelContent>
+ *   </Panel>
+ */
+
+type Kind = "drawer" | "modal";
+
+const PanelKind = createContext<Kind>("modal");
+
+/** Which kind of panel this is, for parts that need to differ beyond what the panel does for them. */
+export const usePanelKind = () => useContext(PanelKind);
+
+export function Panel({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  onOpenChangeComplete,
+  children,
+}: {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Runs once the panel has finished opening or closing and released the page. */
+  onOpenChangeComplete?: (open: boolean) => void;
+  children: React.ReactNode;
+}) {
+  const [openState, setOpenState] = useState(defaultOpen);
+  const open = openProp ?? openState;
+  const setOpen = (next: boolean) => {
+    setOpenState(next);
+    onOpenChange?.(next);
+  };
+
+  // The kind is fixed while the panel is open, so turning a phone, resizing a split screen or a keyboard taking height doesn't swap it under the person
+  const wanted: Kind = useMedia("handheld") ? "drawer" : "modal";
+  const [kind, setKind] = useState(wanted);
+  if (!open && kind !== wanted) setKind(wanted);
+
+  const root =
+    kind === "drawer" ? (
+      <DrawerRoot open={open} onOpenChange={setOpen} onOpenChangeComplete={onOpenChangeComplete} showSwipeHandle>
+        {children}
+      </DrawerRoot>
+    ) : (
+      <Dialog.Root open={open} onOpenChange={setOpen} onOpenChangeComplete={onOpenChangeComplete}>
+        {children}
+      </Dialog.Root>
+    );
+
+  return <PanelKind.Provider value={kind}>{root}</PanelKind.Provider>;
+}
+
+/** The button that opens the panel. */
+export function PanelTrigger(props: Dialog.Trigger.Props) {
+  return usePanelKind() === "drawer" ? <Drawer.Trigger {...(props as Drawer.Trigger.Props)} /> : <Dialog.Trigger {...props} />;
+}
+
+/** The panel itself, with the page dimmed behind it. Scrolls inside when its content is long. */
+export function PanelContent({ className, children }: { className?: string; children: React.ReactNode }) {
+  if (usePanelKind() === "drawer") {
+    return (
+      <DrawerContent>
+        <div className={cn(styles.drawer, className)}>{children}</div>
+      </DrawerContent>
+    );
+  }
+  return (
+    <Dialog.Portal>
+      <Dialog.Backdrop className={styles.backdrop} />
+      <Dialog.Popup className={cn(styles.modal, className)}>{children}</Dialog.Popup>
+    </Dialog.Portal>
+  );
+}
+
+export function PanelTitle(props: Dialog.Title.Props) {
+  return usePanelKind() === "drawer" ? <Drawer.Title {...(props as Drawer.Title.Props)} /> : <Dialog.Title {...props} />;
+}
+
+export function PanelDescription(props: Dialog.Description.Props) {
+  return usePanelKind() === "drawer" ? (
+    <Drawer.Description {...(props as Drawer.Description.Props)} />
+  ) : (
+    <Dialog.Description {...props} />
+  );
+}
+
+export function PanelClose(props: Dialog.Close.Props) {
+  return usePanelKind() === "drawer" ? <Drawer.Close {...(props as Drawer.Close.Props)} /> : <Dialog.Close {...props} />;
+}
