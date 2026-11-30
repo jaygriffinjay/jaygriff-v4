@@ -21,11 +21,16 @@
   @apply flex items-center justify-between gap-4;
 }
 
-/* site name in Sekuya, white at rest; links home with the same blue hover block as other links. In the phone header 24px on a 28px line, so the hover block fits inside the 44px bar: it wraps the line box, with the fill and ring reaching 0.15em + 4px past it top and bottom (28 + 2 × 7.6 = 43.2px). 30px in the desktop intro, where there's room */
+/* site name in Sekuya, white at rest; links home with the same blue hover block as other links. The size for a 44px bar, at every width: 24px on a 28px line, so the hover block fits inside it, since it wraps the line box with the fill and ring reaching 0.15em + 4px past it top and bottom (28 + 2 × 7.6 = 43.2px). The phone header and the full-screen pages' bar use this */
 .title {
-  @apply link text-2xl/7 font-normal wide:text-3xl;
+  @apply link text-2xl/7 font-normal;
   font-family: var(--font-sekuya), var(--font-geist-sans), sans-serif;
   color: #fff;
+}
+
+/* the site header's name from the wide breakpoint up, where it's the intro block above the nav, not a bar: 30px. After .title in this file, so it wins at that width */
+.titleWide {
+  @apply wide:text-3xl;
 }
 
 /* on touch screens the name sits under the thumb while scrolling, so it gets no hover block or tap flash; it still links home */

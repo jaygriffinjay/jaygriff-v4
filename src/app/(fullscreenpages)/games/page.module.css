@@ -1,0 +1,126 @@
+@reference "../../globals.css";
+
+/* the whole page, edge to edge with a little room at the sides */
+.page {
+  @apply w-full px-4 pt-6 pb-24 wide:px-6;
+}
+
+/* a faint wash of the cards' colours from the very top of the window: on <body> while this page is showing, so it runs behind the full-screen pages' bar too, which has no background of its own. The page colour stays on <html> beneath it. Placed at set distances from the top, not percentages, so it stays at the top of a page of any length */
+:global(body):has(.page) {
+  background-image:
+    radial-gradient(60rem 30rem at 15% -6rem, oklch(0.42 0.17 295 / 0.24), transparent 70%),
+    radial-gradient(50rem 26rem at 90% -4rem, oklch(0.45 0.1 195 / 0.2), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+/* no site footer under the wall: the full-screen pages' layout puts one on every page in the group, as a direct child of <body>, so this hides just that one while this page is showing. The copy inside the open menu sits deeper (in the menu's own layer), so the menu keeps its footer */
+:global(body):has(.page) > :global(footer) {
+  display: none;
+}
+
+/* the name of the page and a line under it, in a bar of liquid glass centred above the wall, the cards' recipe: a faint translucent surface over a light blur of the page's wash, a sheen of light from the top left, a bevel of light along the edges (brightest at the top), a hairline border and a soft shadow */
+.intro {
+  @apply mx-auto mb-10 flex w-fit max-w-full flex-col items-center gap-2 rounded-3xl px-8 py-6 text-center wide:px-12;
+  background:
+    radial-gradient(120% 90% at 12% 0%, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.03) 45%, transparent 70%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(0 0 0 / 0.18));
+  border: 1px solid rgb(255 255 255 / 0.12);
+  backdrop-filter: blur(16px) saturate(1.6);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    inset 0 -14px 28px -12px rgb(255 255 255 / 0.1),
+    inset 1px 0 0 rgb(255 255 255 / 0.08),
+    inset -1px 0 0 rgb(255 255 255 / 0.06),
+    0 24px 60px -24px rgb(0 0 0 / 0.7);
+}
+
+/* "Games", fading from white to a soft lavender; as wide as the word, so the whole fade runs across it rather than across the page */
+.title {
+  @apply m-0 w-fit text-5xl font-extrabold tracking-tight wide:text-6xl;
+  background: linear-gradient(90deg, oklch(0.98 0 0), oklch(0.84 0.07 295));
+  background-clip: text;
+  color: transparent;
+}
+
+/* the line under it */
+.lead {
+  @apply text-muted-foreground m-0 text-lg;
+}
+
+/* the wall: masonry columns, as many as fit at 20rem or more each, up to three (one on a phone, two on a tablet), filled top to bottom, so cards of different heights pack without gaps */
+.wall {
+  @apply m-0 list-none p-0;
+  columns: 3 20rem;
+  column-gap: 1.25rem;
+}
+
+/* one game: a pane of liquid glass over a blur of its own screenshot, tinted with its palette (--card-top, --card-bottom and --card-accent, set per game). isolate keeps the glow behind it inside the card. Never split between two columns. With a mouse it lifts a little on hover, to say it's there to be clicked; but not while its game is open, since a moved (transformed) card would trap the game's fixed, full-screen layer inside the card */
+.card {
+  @apply relative isolate mb-5 flex flex-col gap-3 overflow-hidden rounded-2xl p-2.5 transition-[translate,box-shadow] duration-200 ease-out motion-reduce:transition-none;
+  break-inside: avoid;
+  /* what shows before the glow's picture loads, and round its blurred edges */
+  background: var(--card-bottom);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.75);
+
+  /* the glass itself, in front of the glow and behind the screenshot and text (both positioned after it): the game's palette as a thin tint, a sheen of light from the top left, and a bevel of light along the edges, brightest at the top, like the liquid dock */
+  &::before {
+    content: "";
+    @apply pointer-events-none absolute inset-0 rounded-[inherit];
+    background:
+      radial-gradient(120% 70% at 12% 0%, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.04) 45%, transparent 70%),
+      linear-gradient(170deg, color-mix(in oklab, var(--card-top) 55%, transparent), color-mix(in oklab, var(--card-bottom) 70%, transparent));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      inset 0 -18px 32px -14px rgb(255 255 255 / 0.12),
+      inset 1px 0 0 rgb(255 255 255 / 0.1),
+      inset -1px 0 0 rgb(255 255 255 / 0.08);
+  }
+
+  /* the moment its game opens, the card drops the lift at once, with no easing back: while it's still moving it's still transformed. And it rises above everything: its game's full-screen layer is inside it, and isolate makes the card a layer of its own, which the cards after it would otherwise paint over */
+  &:has([data-expanded]) {
+    @apply z-50;
+    transition: none;
+  }
+
+  /* hover only applies where hovering is possible, so it never sticks after a tap */
+  &:not(:has([data-expanded])) {
+    @variant hover {
+      translate: 0 -3px;
+      box-shadow: 0 30px 70px -22px rgb(0 0 0 / 0.85);
+    }
+  }
+}
+
+/* behind the glass: the game's own screenshot, small, blown up past the card's edges, blurred and saturated, and darkened enough that white text reads on it, so each card glows in its game's colours */
+.glow {
+  @apply pointer-events-none -z-10 object-cover;
+  transform: scale(1.35);
+  filter: blur(28px) saturate(1.7) brightness(0.62);
+}
+
+/* the screenshot, whole at its own 16:9, inset in the glass with a hairline of light round it and a soft shadow under it */
+.shot {
+  @apply block h-auto w-full rounded-lg;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.12),
+    0 8px 20px -8px rgb(0 0 0 / 0.6);
+}
+
+/* the name and description under the screenshot; positioned, so it sits in front of the glass's sheen */
+.text {
+  @apply relative flex flex-col gap-1 px-1.5 pb-1.5;
+}
+
+/* the game's name in its accent; links to the game's page, its hover block in the accent too */
+.name {
+  @apply link self-start text-xl leading-tight font-bold wide:text-2xl;
+  --link-color: var(--card-accent);
+}
+
+/* the start of what the game is, up to three lines: descriptions of different lengths are what make the cards uneven */
+.description {
+  @apply m-0 line-clamp-3 text-sm leading-relaxed;
+  color: rgb(255 255 255 / 0.72);
+}

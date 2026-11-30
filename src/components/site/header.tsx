@@ -12,7 +12,7 @@ export function SiteHeader({ className }: SiteHeaderProps) {
   return (
     <header className={cn(styles.header, className)}>
       <div className={styles.titleRow}>
-        <NextLink href="/" className={styles.title}>
+        <NextLink href="/" className={cn(styles.title, styles.titleWide)}>
           Jay Griffin
         </NextLink>
         <MobileMenu footer={<SiteFooter />} />
