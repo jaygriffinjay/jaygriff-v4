@@ -1,0 +1,106 @@
+@reference "../../app/globals.css";
+
+/* the dock: centred under the artifact, as wide as the name and buttons on it and never wider than the artifact, on the site's panel surface (the same as its drawers and menus). Sticky to the bottom of the window, so while any of the artifact is on screen the dock rides along over its lower edge; a sticky box stays inside its parent, so it leaves once the artifact has scrolled off the top. Its corners are the artifact's (--radius-artifact), and a button's highlight is that less the 4px inset, so the corners run parallel */
+.dock {
+  --dock-inset: 4px;
+  @apply bg-popover border-border text-foreground rounded-artifact sticky z-10 flex max-w-full min-w-0 items-center gap-1 self-center border;
+  /* how far above the window's bottom it rides; whoever holds the dock can set --dock-sticky-offset (fullscreen sets 0, where nothing scrolls) */
+  bottom: var(--dock-sticky-offset, 0.75rem);
+  padding: var(--dock-inset);
+  box-shadow: 0 10px 28px -12px rgb(0 0 0 / 0.6);
+}
+
+/* the artifact's name, at the dock's left */
+.name {
+  @apply min-w-0 truncate pr-1 pl-2 text-sm font-semibold;
+}
+
+/* the name and its hairline: on a phone the dock has room only for the buttons, and the ellipsis's drawer shows the name */
+.handheldHidden {
+  @variant handheld {
+    display: none;
+  }
+}
+
+/* a hairline between the name, the controls and the ellipsis */
+.divider {
+  @apply bg-border mx-1 h-5 w-px shrink-0;
+}
+
+/* one control: an icon in a 36px box, grey until hovered, then a shade lighter behind it */
+.button {
+  @apply text-muted-foreground focus-visible:focus-ring inline-flex size-9 shrink-0 cursor-pointer items-center justify-center no-underline [&>svg]:size-5;
+  border-radius: calc(var(--radius-artifact) - var(--dock-inset));
+
+  &:hover {
+    @apply text-foreground;
+    background: color-mix(in oklab, var(--popover), white 7%);
+  }
+}
+
+/* ─── With a mouse: the ellipsis's card, opening above the dock on hover, keyboard focus or a click ─── */
+
+/* the ellipsis and its card */
+.info {
+  @apply relative inline-flex items-center;
+}
+
+/* the card's holder: its bottom padding bridges the gap to the ellipsis, so moving the mouse onto the card doesn't close it */
+.flyout {
+  @apply invisible absolute right-0 bottom-full z-20 w-72 max-w-[80vw] pb-1.5 opacity-0;
+  transition:
+    opacity 120ms ease,
+    visibility 120ms;
+}
+
+.info:hover .flyout,
+.info:has(:focus-visible) .flyout,
+.info[data-open] .flyout {
+  @apply visible opacity-100;
+}
+
+/* the card: the artifact's name and description, then the ways to go from it */
+.flyoutCard {
+  @apply bg-popover border-border text-foreground flex flex-col gap-1 rounded-xl border p-3 text-left text-sm shadow-lg;
+
+  & p {
+    @apply text-muted-foreground mt-0 mb-1;
+  }
+}
+
+/* one row on the card: an icon, and where it goes */
+.flyoutItem {
+  @apply text-foreground hover:bg-muted focus-visible:focus-ring -mx-1.5 flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1.5 text-left no-underline [&>svg]:size-4;
+}
+
+/* ─── On a touch screen: the same, in a Panel ─── */
+
+/* the name, with the close button on its right */
+.panelHeader {
+  @apply flex items-start gap-4;
+}
+
+/* the artifact's name */
+.panelTitle {
+  @apply m-0 text-lg font-semibold;
+}
+
+/* closes the panel, the size of the site's other close buttons, pulled toward the corner */
+.panelClose {
+  @apply text-primary hover:bg-muted focus-visible:focus-ring -mt-3 -mr-3 ml-auto inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md [&>svg]:size-5;
+}
+
+/* what the artifact is */
+.panelText {
+  @apply text-muted-foreground m-0 -mt-4 text-sm;
+}
+
+/* the links, one per row */
+.panelItems {
+  @apply -mx-2 flex flex-col;
+}
+
+/* one row: an icon and where it goes, with a tap target of a comfortable height */
+.panelItem {
+  @apply text-foreground hover:bg-muted focus-visible:focus-ring flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 text-left no-underline [&>svg]:size-5;
+}

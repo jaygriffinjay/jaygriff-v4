@@ -81,8 +81,8 @@ function ArtifactCard({ item, src }: { item: FeedItem; src: string | null }) {
 
   return (
     <li className={styles.card}>
-      {/* An artifact with an html file gets the expand button on its picture; it loads that file right here. No page link is given, so expanded it's just a Minimize button: this list is already the way to more artifacts */}
-      {src ? <Artifact src={src} title={item.title} poster={cover} /> : cover}
+      {/* An artifact with an html file gets the expand button on its picture; it loads that file right here, with its dock */}
+      {src ? <Artifact src={src} title={item.title} description={item.description} poster={cover} href={item.path} /> : cover}
       <NextLink href={item.path} className={styles.cardLink}>
         <H3 className={styles.cardTitle}>{item.title}</H3>
         {item.description && <Paragraph className={styles.cardDescription}>{item.description}</Paragraph>}

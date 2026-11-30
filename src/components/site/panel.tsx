@@ -89,7 +89,7 @@ export function PanelContent({
   children,
 }: {
   bare?: boolean;
-  /** The drawer's own colour, for bare content with its own background: the strip with the swipe handle, above the content, is the drawer's, and this makes it match */
+  /** The drawer's own colour (the page's by default), for bare content with its own background: the strip with the swipe handle, above the content, is the drawer's, and this makes it match. iOS Safari tints its toolbar from it while the drawer is open */
   surface?: string;
   className?: string;
   children: React.ReactNode;

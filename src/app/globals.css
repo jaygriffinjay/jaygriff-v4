@@ -75,6 +75,8 @@
 /* The project notes column left of the article, on full desktop. `static` so the variable is always output: no utility class uses it, only the CSS modules' var() */
 @theme static {
   --container-notes: 14rem;
+  /* An artifact's frame and its dock share this corner radius (rounded-artifact); the dock's buttons work theirs out from it, with var() */
+  --radius-artifact: 14px;
 }
 
 /* The one width where the site switches between its narrow and wide layouts: the sticky header and menu, the contents above or beside the article. Use the `wide:` variant, and keep this in step with the matching width in mobile-menu.tsx. This is about room on the screen, not the device: a narrow desktop window is still a desktop (see below) */
@@ -96,11 +98,12 @@
   }
 }
 
-/* matches any overscroll area to the page, turns off the rubber-band bounce, and makes the page's own scrollbar the slim blue one */
+/* matches any overscroll area to the page, turns off the rubber-band bounce, and makes the page's own scrollbar the slim blue one. touch-action: manipulation turns off double-tap to zoom everywhere (pinch zoom still works), so tapping a button or an artifact twice quickly doesn't zoom the page on iOS */
 html {
   @apply scrollbar-blue;
   background: var(--background);
   overscroll-behavior: none;
+  touch-action: manipulation;
 }
 
 /* an artifact expanding to the screen and back: its frame and controls glide together, slower at the end, and the old and new pictures of the frame both fill its box instead of keeping their own shapes */

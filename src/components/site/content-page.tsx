@@ -36,7 +36,7 @@ export async function ContentPage({ path }: { path: string }) {
       )}
       <Title id={slugifyHeading(item.title)}>{item.title}</Title>
       {item.description && <Lead>{item.description}</Lead>}
-      {file && <Artifact src={file.url} title={item.title} size="lg" />}
+      {file && <Artifact src={file.url} title={item.title} description={item.description} size="lg" />}
       {item.body && <MarkdownRenderer source={withoutLeadingTitle(item.body)} />}
       <ChildPages />
     </PageLayout>

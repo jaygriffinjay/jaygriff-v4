@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import NextLink from "next/link";
+import { useScrollLock } from "@base-ui/utils/useScrollLock";
 import {
   CircleHelp,
   Ellipsis,
@@ -18,6 +19,8 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { Panel, PanelClose, PanelContent, PanelDescription, PanelTitle, PanelTrigger } from "@/components/site/panel";
+import { useMedia } from "@/lib/device";
 import styles from "./frames-demo.module.css";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +35,7 @@ export type Design =
   | "sea"
   | "mat"
   | "liquid"
+  | "darkDock"
   | "smoked";
 type Mode = "card" | "page" | "fullscreen";
 
@@ -40,9 +44,11 @@ const GLASS: Design[] = ["sea", "mat", "liquid", "smoked"];
 
 const HINT = "Click the game to add a ball";
 
-// A stand-in artifact: balls bouncing in a canvas. It draws a score in the top-right and a hint in the bottom-left, the corners a bar is most likely to cover, and obeys the host's pause and mute commands
-const GAME = `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#0b1020}canvas{display:block;width:100%;height:100%}</style><canvas id="c"></canvas><script>
+// A stand-in artifact: balls bouncing in a canvas. It draws a score in the top-right and a hint in the bottom-left, the corners a bar is most likely to cover, and obeys the host's pause and mute commands.
+// It owns every touch on its canvas, the way a touch game should: touch-action: none, and each touchend cancelled, which is what stops iOS zooming on a double tap (the page's own touch-action doesn't reach into a sandboxed frame). Taps still add balls, on pointerdown
+const GAME = `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#0b1020}canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style><canvas id="c"></canvas><script>
 var c=document.getElementById("c"),x=c.getContext("2d"),w,h,paused=false,muted=false,score=0;
+c.addEventListener("touchend",function(e){e.preventDefault()},{passive:false});
 function size(){w=c.width=innerWidth;h=c.height=innerHeight}size();addEventListener("resize",size);
 function ball(px,py,v){return{x:px,y:py,vx:(Math.random()-.5)*v,vy:(Math.random()-.5)*v,r:8+Math.random()*14,hue:Math.random()*360}}
 var balls=[];for(var i=0;i<24;i++)balls.push(ball(Math.random()*w,Math.random()*h,4));
@@ -153,6 +159,61 @@ function InfoFlyout({
   );
 }
 
+/**
+ * The same information as InfoFlyout, chosen by device: with a mouse, the card that opens on hover; on a touch screen,
+ * which can't hover, the ellipsis opens a Panel instead (a drawer on a phone, a modal on a tablet).
+ */
+function DeviceInfo({
+  title,
+  description,
+  links,
+  onHelp,
+}: {
+  title: string;
+  description: string;
+  links: LinkAction[];
+  onHelp: () => void;
+}) {
+  const touch = useMedia("touch");
+  const [open, setOpen] = useState(false);
+  if (!touch) return <InfoFlyout title={title} description={description} links={links} onHelp={onHelp} direction="up" />;
+  return (
+    <Panel open={open} onOpenChange={setOpen}>
+      <PanelTrigger className={styles.button} aria-label="About this artifact">
+        <Ellipsis aria-hidden="true" />
+      </PanelTrigger>
+      <PanelContent>
+        <div className={styles.panelHeader}>
+          <PanelTitle className={styles.panelTitle}>{title}</PanelTitle>
+          <PanelClose className={styles.panelClose} aria-label="Close">
+            <X aria-hidden="true" />
+          </PanelClose>
+        </div>
+        <PanelDescription className={styles.panelText}>{description}</PanelDescription>
+        <div className={styles.panelItems}>
+          <button
+            type="button"
+            className={styles.panelItem}
+            onClick={() => {
+              setOpen(false);
+              onHelp();
+            }}
+          >
+            <CircleHelp aria-hidden="true" />
+            How to play
+          </button>
+          {links.map((link) => (
+            <NextLink key={link.key} href={link.href} className={styles.panelItem}>
+              <link.icon aria-hidden="true" />
+              {link.label}
+            </NextLink>
+          ))}
+        </div>
+      </PanelContent>
+    </Panel>
+  );
+}
+
 /** Drifting colour behind a glass frame: glass only reads against something busy. */
 function Blobs() {
   return (
@@ -184,14 +245,14 @@ function Presentation({
   onFullscreen?: () => void;
   onMinimize?: () => void;
 }) {
-  const frame = useRef<HTMLIFrameElement>(null);
+  // The game's iframe, kept in state rather than a ref: the buttons that message it are built during render, and a ref read there is flagged even though only their clicks use it
+  const [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [run, setRun] = useState(0);
 
-  const send = (action: string) =>
-    frame.current?.contentWindow?.postMessage({ type: "jaygriff:artifact-command", action }, "*");
+  const send = (action: string) => frame?.contentWindow?.postMessage({ type: "jaygriff:artifact-command", action }, "*");
 
   const pauseMute: Action[] = plain
     ? []
@@ -264,7 +325,7 @@ function Presentation({
 
   const screen = (
     <div className={styles.screen}>
-      <iframe key={run} ref={frame} srcDoc={GAME} title={title} sandbox="allow-scripts" className={styles.frame} />
+      <iframe key={run} ref={setFrame} srcDoc={GAME} title={title} sandbox="allow-scripts" className={styles.frame} />
       {helpOpen && (
         <div className={styles.help}>
           <strong>How to play</strong>
@@ -442,6 +503,20 @@ function Presentation({
           </>
         )}
 
+        {design === "darkDock" && (
+          <>
+            {screen}
+            {/* the one bar: a dock centred under the game, as wide as what's on it. On a phone the name is left to the ellipsis's drawer */}
+            <div className={styles.darkDock}>
+              <span className={cn(styles.title, styles.dockName)}>{title}</span>
+              <span className={cn(styles.divider, styles.dockName)} aria-hidden="true" />
+              {controlButtons()}
+              <span className={styles.divider} aria-hidden="true" />
+              <DeviceInfo title={title} description={description} links={infoLinks} onHelp={() => setHelpOpen(!helpOpen)} />
+            </div>
+          </>
+        )}
+
         {design === "smoked" && (
           <>
             <span className={styles.ember} aria-hidden="true" />
@@ -541,21 +616,18 @@ export function FramesDemo({
   const layer = useRef<HTMLDivElement>(null);
   const isFrame = FRAMES.includes(design);
 
-  // The page behind a fullscreen demo doesn't scroll, and Escape minimizes it (unless it's closing the info card)
+  // The page behind a fullscreen demo doesn't scroll: Base UI's lock, as the real artifact uses, since overflow on <html> alone doesn't stop a touch scroll on iOS
+  useScrollLock(expanded);
+
+  // Escape minimizes it, unless it's closing the info card
   useEffect(() => {
     if (!expanded) return;
-    const html = document.documentElement;
-    const before = html.style.overflow;
-    html.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || layer.current?.querySelector('[aria-expanded="true"]')) return;
       setExpanded(false);
     };
     document.addEventListener("keydown", onKey);
-    return () => {
-      html.style.overflow = before;
-      document.removeEventListener("keydown", onKey);
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [expanded]);
 
   const shared = { design, title, description, plain };

@@ -1,3 +1,4 @@
+import type { Viewport } from "next";
 import "./globals.css";
 import { fontVariables } from "./fonts";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -8,6 +9,11 @@ import { Analytics } from "@vercel/analytics/next";
 
 // Every page's <head> comes from its goatboat row, found by the current path
 export const generateMetadata = currentPageMetadata;
+
+// The browser's own bars (Safari's toolbar on iOS) take the page's colour from this, instead of guessing it from what's on screen; otherwise a drawer at the bottom can leave its lighter colour behind after it closes. Keep in step with --background in globals.css
+export const viewport: Viewport = {
+  themeColor: "#1a1a24",
+};
 
 export default function RootLayout({
   children,

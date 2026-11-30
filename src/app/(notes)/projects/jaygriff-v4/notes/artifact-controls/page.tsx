@@ -105,6 +105,15 @@ export default function ArtifactControlsPage() {
       </Muted>
       <FramesDemo design="liquid" />
 
+      <H2>Dark dock</H2>
+      <Muted>
+        The liquid dock's layout with the site's own look: a dark bar centred under the game, as wide as what's on it,
+        with the name, the controls and the ellipsis. The dock, the game's box and the buttons' highlights share one
+        rounding. With a mouse the ellipsis opens its card on hover; on a touch screen, which can't hover, it opens a
+        drawer on a phone and a panel on a tablet.
+      </Muted>
+      <FramesDemo design="darkDock" />
+
       <H2>Smoked pane</H2>
       <Muted>
         The Smoked preset over the Charcoal ground, with an ember glowing low on the left. Bands of smoked glass on all

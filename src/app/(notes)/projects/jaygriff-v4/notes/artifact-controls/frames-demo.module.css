@@ -20,9 +20,10 @@
   @apply border-border text-muted-foreground aria-pressed:bg-muted aria-pressed:text-foreground focus-visible:focus-ring cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium;
 }
 
-/* fullscreen: the whole screen, above the site's header */
+/* fullscreen: the whole screen, above the site's header. A scroll boundary, like a real artifact's stage: a scroll that runs off the end of the game stops here instead of reaching the locked page behind, whose scrollbar would show */
 .layer {
-  @apply fixed inset-0 z-50;
+  @apply fixed inset-0 z-50 overflow-auto overscroll-contain;
+  scrollbar-width: none;
 }
 
 /* a feed's card: just the picture and a fullscreen button */
@@ -838,6 +839,92 @@
 .divider {
   @apply mx-1 h-5 w-px;
   background: rgb(255 255 255 / 0.2);
+}
+
+/* dark dock: the liquid dock's layout in the site's own look, on the site's background. One radius for the dock and the game's box (--dock-radius); a button's hover highlight is that radius less the dock's inset, so its corners run parallel to the dock's */
+.design[data-design="darkDock"] {
+  --dock-radius: 14px;
+  --dock-inset: 4px;
+  /* the site's panel surface and border, the same as its drawers and menus, so the dock reads as one of them on the page; the buttons' hover a shade lighter */
+  --bar-bg: var(--popover);
+  --bar-hover: color-mix(in oklab, var(--popover), white 7%);
+  --bar-line: var(--border);
+  --bar-fg: var(--foreground);
+  --bar-muted: var(--muted-foreground);
+  @apply gap-2 p-2;
+  background: var(--background);
+}
+
+/* the game's box takes the dock's radius */
+.design[data-design="darkDock"] .screen {
+  @apply overflow-hidden;
+  border-radius: var(--dock-radius);
+  box-shadow: 0 0 0 1px var(--bar-line);
+}
+
+/* the dock: centred under the game, as wide as the name and buttons on it and never wider than the game, the buttons inset 4px from its edges. Sticky to the bottom of the window, so while any of the artifact is on screen the dock rides along with it, over the artifact's lower edge; a sticky box stays inside its parent, so it leaves once the artifact has scrolled off the top */
+.darkDock {
+  @apply sticky bottom-3 z-10 flex max-w-full min-w-0 items-center gap-1 self-center;
+  padding: var(--dock-inset);
+  border-radius: var(--dock-radius);
+  background: var(--bar-bg);
+  border: 1px solid var(--bar-line);
+  color: var(--bar-fg);
+  box-shadow: 0 10px 28px -12px rgb(0 0 0 / 0.6);
+
+  /* the name, with a little more room on its left than the buttons have */
+  & .title {
+    @apply min-w-0 pr-1;
+  }
+}
+
+/* the name and its hairline: on a phone the dock has room only for the buttons, and the ellipsis's drawer shows the name */
+.dockName {
+  @variant handheld {
+    display: none;
+  }
+}
+
+/* the buttons' highlight, concentric with the dock */
+.darkDock .button {
+  border-radius: calc(var(--dock-radius) - var(--dock-inset));
+}
+
+/* the hairlines between the name, the controls and the ellipsis, in the dock's line colour */
+.darkDock .divider {
+  background: var(--bar-line);
+}
+
+/* ─── The ellipsis's Panel, on touch screens: the artifact's name, what it is, and where to go from it ─── */
+
+/* the name, with the close button on its right */
+.panelHeader {
+  @apply flex items-start gap-4;
+}
+
+/* the artifact's name */
+.panelTitle {
+  @apply m-0 text-lg font-semibold;
+}
+
+/* closes the panel, the size of the site's other close buttons, pulled toward the corner */
+.panelClose {
+  @apply text-primary hover:bg-muted focus-visible:focus-ring -mt-3 -mr-3 ml-auto inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md [&>svg]:size-5;
+}
+
+/* what the artifact is */
+.panelText {
+  @apply text-muted-foreground m-0 -mt-4 text-sm;
+}
+
+/* how to play and the links, one per row */
+.panelItems {
+  @apply -mx-2 flex flex-col;
+}
+
+/* one row: an icon and what it does, with a tap target of a comfortable height */
+.panelItem {
+  @apply text-foreground hover:bg-muted focus-visible:focus-ring flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 text-left no-underline [&>svg]:size-5;
 }
 
 /* smoked pane: the Smoked preset over a Charcoal ground with an ember glowing low on the left. Bands of smoked glass on all four sides of the game, like the frame of a picture */

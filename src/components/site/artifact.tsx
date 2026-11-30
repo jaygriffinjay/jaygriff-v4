@@ -1,18 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import NextLink from "next/link";
-import { EllipsisIcon, ExternalLinkIcon, LayoutGridIcon, Maximize2Icon, Minimize2Icon } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { useScrollLock } from "@base-ui/utils/useScrollLock";
+import { Maximize2Icon } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { ArtifactDock } from "./artifact-dock";
 import styles from "./artifact.module.css";
 
 const sizes = { sm: styles.sm, md: styles.md, lg: styles.lg };
@@ -22,10 +16,15 @@ const MAX_HEIGHT = 10000;
 // The frame's border takes this much from the height set on it, so the page inside would otherwise be this short
 const BORDER = 2;
 
-/** An HTML artifact shown in a frame inside a page. The frame is sized once, to the height the artifact reports after it loads, and can expand over the whole page. */
+/**
+ * An HTML artifact shown in a frame inside a page, with its dock: a bar under it with its name, restart, fullscreen
+ * and an ellipsis for what tells about it, sticky to the bottom of the window while the artifact is on screen. The frame
+ * is sized once, to the height the artifact reports after it loads, and can expand over the whole page.
+ */
 export function Artifact({
   src,
   title,
+  description,
   size = "md",
   poster,
   href,
@@ -33,13 +32,15 @@ export function Artifact({
 }: {
   /** The full URL of the artifact's HTML file, where it's hosted. */
   src: string;
-  /** What the frame is, for screen readers. */
+  /** The artifact's name: for screen readers, and on its dock. */
   title: string;
+  /** What it is, in the dock's ellipsis. */
+  description?: string | null;
   /** The frame's minimum height, and its height until the artifact reports its own. */
   size?: keyof typeof sizes;
-  /** A picture standing in for the artifact, as in a feed. With one, no frame is loaded until Fullscreen is chosen, and minimizing removes it again. */
+  /** A picture standing in for the artifact, as in a card. With one, the card is the picture and a fullscreen button: no frame or dock is loaded until Fullscreen is chosen, and minimizing removes them again. */
   poster?: React.ReactNode;
-  /** The path of the artifact's own page. A card that gives one gets the menu once expanded, with About pointing here; without one (a list that is already all artifacts), expanded is just a Minimize button. */
+  /** The path of the artifact's own page, for the dock's About; left out on that page itself. */
   href?: string;
   className?: string;
 }) {
@@ -50,6 +51,8 @@ export function Artifact({
   const [expanded, setExpanded] = useState(false);
   // A poster's frame loads on demand; this is whether it has yet, so a spinner can cover the wait
   const [loaded, setLoaded] = useState(false);
+  // Restart mounts a new frame, which loads the artifact afresh
+  const [run, setRun] = useState(0);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -71,7 +74,7 @@ export function Artifact({
     const el = root.current;
     if (!el) return;
     const apply = () => {
-      // The expanded frame leaves the page's flow, so its box keeps the height meanwhile
+      // The expanded stage leaves the page's flow, so the box keeps its height meanwhile
       if (next) el.style.height = `${el.offsetHeight}px`;
       if (next) setLoaded(false);
       if (animate) flushSync(() => setExpanded(next));
@@ -98,18 +101,10 @@ export function Artifact({
     if (!hasPoster && new URLSearchParams(location.search).has("fullscreen")) toggle(true, false);
   }, [toggle, hasPoster]);
 
-  // The page behind an expanded artifact doesn't scroll
-  useLayoutEffect(() => {
-    if (!expanded) return;
-    const html = document.documentElement;
-    const before = html.style.overflow;
-    html.style.overflow = "hidden";
-    return () => {
-      html.style.overflow = before;
-    };
-  }, [expanded]);
+  // The page behind an expanded artifact doesn't scroll. Base UI's lock, the one its dialogs and drawers use: overflow on <html> alone doesn't stop a touch scroll on iOS
+  useScrollLock(expanded);
 
-  // Escape minimizes, except when it's closing the menu. Not heard while the artifact itself has focus, so the menu matters
+  // Escape minimizes, except when it's closing the ellipsis's card. Not heard while the artifact itself has focus
   useEffect(() => {
     if (!expanded) return;
     const onKey = (event: KeyboardEvent) => {
@@ -121,70 +116,52 @@ export function Artifact({
   }, [expanded, toggle]);
 
   const sized = height !== null;
+  // With a poster, the frame and dock exist only while expanded, so nothing loads until Fullscreen is chosen
+  const live = !hasPoster || expanded;
 
   return (
     <div ref={root} className={styles.root} data-expanded={expanded ? "" : undefined} data-poster={hasPoster ? "" : undefined}>
       {poster}
-      {/* With a poster, the frame exists only while expanded, so nothing loads until Fullscreen is chosen */}
-      {(!hasPoster || expanded) && (
-        <iframe
-          ref={frame}
-          src={src}
-          title={title}
-          // Scripts run, but with no origin: no cookies or storage, no top-level navigation, no popups or forms
-          sandbox="allow-scripts allow-downloads allow-pointer-lock"
-          allowFullScreen
-          referrerPolicy="no-referrer"
-          loading={hasPoster ? "eager" : "lazy"}
-          height={sized ? height : undefined}
-          onLoad={() => setLoaded(true)}
-          className={cn(styles.frame, sizes[size], !sized && styles.pending, className)}
-        />
+      {live && (
+        // The frame and its dock together: a column on the page, so the dock can stick while the frame scrolls past; the whole screen when expanded
+        <div className={styles.stage}>
+          <iframe
+            key={run}
+            ref={frame}
+            src={src}
+            title={title}
+            // Scripts run, but with no origin: no cookies or storage, no top-level navigation, no popups or forms
+            sandbox="allow-scripts allow-downloads allow-pointer-lock"
+            allowFullScreen
+            referrerPolicy="no-referrer"
+            loading={hasPoster ? "eager" : "lazy"}
+            height={sized ? height : undefined}
+            onLoad={() => setLoaded(true)}
+            className={cn(styles.frame, sizes[size], !sized && styles.pending, className)}
+          />
+          <ArtifactDock
+            className={styles.dock}
+            title={title}
+            description={description}
+            aboutHref={href}
+            expanded={expanded}
+            onToggle={() => toggle(!expanded)}
+            onRestart={() => {
+              setLoaded(false);
+              setRun(run + 1);
+            }}
+          />
+        </div>
       )}
       {hasPoster && expanded && !loaded && <Spinner className={styles.spinner} />}
-      <div className={styles.controls}>
-        {!(hasPoster && expanded && href) ? (
-          // One plain button, with no menu to wonder about: it goes fullscreen, or on the artifact's own page, back. A card shows it all the time; the page shows it on hover
-          <button
-            type="button"
-            className={styles.control}
-            aria-label={expanded ? "Minimize" : hasPoster ? `Open ${title} fullscreen` : "Fullscreen"}
-            onClick={() => toggle(!expanded)}
-          >
-            {expanded ? <Minimize2Icon /> : <Maximize2Icon />}
+      {hasPoster && !expanded && (
+        // A card is the picture and this one button: it opens the artifact fullscreen, where its dock is
+        <div className={styles.controls}>
+          <button type="button" className={styles.control} aria-label={`Open ${title} fullscreen`} onClick={() => toggle(true)}>
+            <Maximize2Icon />
           </button>
-        ) : (
-          // Inside a card's artifact there's more to say, since the page behind it is the feed: opens on hover, with no wait
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              openOnHover
-              delay={0}
-              closeDelay={200}
-              render={<button type="button" className={styles.control} aria-label="Artifact options" />}
-            >
-              <EllipsisIcon />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className={styles.menu}>
-              <DropdownMenuItem className={styles.menuItem} onClick={() => toggle(false)}>
-                <Minimize2Icon />
-                Minimize
-              </DropdownMenuItem>
-              {href && (
-                <DropdownMenuItem className={styles.menuItem} render={<NextLink href={href} />}>
-                  <ExternalLinkIcon />
-                  About
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem className={styles.menuItem} render={<NextLink href="/artifacts" />}>
-                <LayoutGridIcon />
-                More
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem className={styles.menuItem} render={<NextLink href="/about" />}>Made by Jay</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
