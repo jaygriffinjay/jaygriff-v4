@@ -1,0 +1,35 @@
+@reference "../../app/globals.css";
+
+/* the text and its invisible copies, stacked in one cell; relative for the copies that only measure */
+.label {
+  @apply relative grid;
+}
+
+/* every copy shares the cell, so they wrap at the same width */
+.cell {
+  grid-area: 1 / 1;
+}
+
+/* lines after the first hang indented: only when bold would add a line, so the title is laid out as in bold */
+.hung {
+  @apply pl-3 -indent-3;
+}
+
+/* the copies: take up room, never seen, selected or read out */
+.copy {
+  @apply invisible select-none;
+}
+
+.bold {
+  @apply font-bold;
+}
+
+/* the copy measuring regular weight: always normal, even inside the current, bold link, or it would wrap like bold and the label would decide bolding adds no line, dropping the indent on the very item it's for */
+.regular {
+  @apply font-normal;
+}
+
+/* copies that only measure (regular to compare against, and bold with the indent for the breaks): out of the flow, so they add no height */
+.measure {
+  @apply absolute inset-x-0 top-0;
+}

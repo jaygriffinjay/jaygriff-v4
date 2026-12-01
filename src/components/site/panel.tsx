@@ -103,7 +103,8 @@ export function PanelContent({
   }
   return (
     <Dialog.Portal>
-      <Dialog.Backdrop className={styles.backdrop} />
+      {/* forceRender: Base UI leaves out a nested dialog's backdrop, so a panel opened from the phone menu wouldn't dim it */}
+      <Dialog.Backdrop forceRender className={styles.backdrop} />
       <Dialog.Popup className={cn(bare ? styles.modalBare : styles.modal, className)}>{children}</Dialog.Popup>
     </Dialog.Portal>
   );

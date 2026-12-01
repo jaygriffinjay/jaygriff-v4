@@ -1,21 +1,42 @@
 @reference "../../app/globals.css";
 
-/* nested headings sit beneath their parent section */
+/* a subsection, indented under its parent section with a line of its own, the way the list hangs off "On this page". The list is flat, so each subsection draws a piece of the line down its left; a run of them joins into one line, trimmed at its ends like the outer one */
 .nested {
-  @apply pl-3;
+  @apply relative pl-4;
+
+  &::before {
+    content: "";
+    @apply border-border absolute top-0 bottom-0 border-l;
+    left: 0.25rem;
+  }
+
+  /* the first subsection after a section, and the last before the next section (or the end) */
+  &:not(.nested + .nested)::before {
+    @apply top-1;
+  }
+
+  &:not(:has(+ .nested))::before {
+    @apply bottom-1;
+  }
 }
 
 /* TOC link, muted until hovered or active */
 .link {
-  @apply text-muted-foreground block border-l border-transparent py-1 pl-2 text-sm hover:text-primary;
+  @apply text-muted-foreground block py-1 text-sm hover:text-primary;
 }
 
-/* section currently crossing the reading position */
+/* section currently crossing the reading position: blue and bold, no bar */
 .active {
-  @apply text-primary border-primary font-medium;
+  @apply text-primary font-bold;
 }
 
-/* compact vertical list of document sections */
+/* compact vertical list of document sections, indented off the heading above it with a thin line down its left, like the homepage's days (home-feed.module.css .stream) */
 .list {
-  @apply flex flex-col;
+  @apply font-structural relative flex flex-col pl-4;
+
+  &::before {
+    content: "";
+    @apply border-border absolute top-1 bottom-1 border-l;
+    left: 0.25rem;
+  }
 }

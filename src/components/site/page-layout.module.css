@@ -53,7 +53,7 @@
 
   /* scrolls when long, and scrolling clips; the padding leaves room for a link's hover block, and the negative margin, wider box and 8px smaller offsets keep the content exactly where it was */
   .aside {
-    @apply sticky top-4 -m-2 max-h-[calc(100dvh-2rem)] w-[calc(100%+1rem)] max-w-[calc(var(--container-aside)+1rem)] overflow-y-auto p-2;
+    @apply scrollbar-blue sticky top-4 -m-2 max-h-[calc(100dvh-2rem)] w-[calc(100%+1rem)] max-w-[calc(var(--container-aside)+1rem)] overflow-y-auto p-2;
     grid-area: aside;
   }
 

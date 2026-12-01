@@ -4,37 +4,74 @@ import { createContext, useContext, useEffect, useRef, useState, type MouseEvent
 import { usePathname } from "next/navigation";
 import NextLink from "next/link";
 import { Dialog } from "@base-ui/react/dialog";
-import { MenuIcon, XIcon } from "lucide-react";
+import { ListIcon, MenuIcon, XIcon } from "lucide-react";
 import { useActiveHeading } from "@/hooks/use-active-heading";
 import { useResetFeedCounts } from "@/hooks/use-reset-feed-counts";
 import { CapsLabel } from "@/components/typography";
-import type { TocEntry } from "@/lib/goatboat";
+import type { NotesNav, TocEntry } from "@/lib/goatboat";
 import { cn } from "@/lib/utils";
 import { BreadcrumbTrail, type Crumb } from "./breadcrumb-trail";
+import { NavPanel } from "./nav-panel";
 import { SiteNav } from "./nav";
+import { NotesBar } from "./notes-bar";
 import { TocList } from "./table-of-contents";
 import styles from "./mobile-menu.module.css";
+import tocStyles from "./toc-disclosure.module.css";
 
 type PageToc = { title: string; titleId: string; entries: TocEntry[] };
 
-// The menu lives in the header (root layout), but the headings and breadcrumbs belong to each page, so pages report them here
+// The menu lives in the header (root layout), but the headings, breadcrumbs, header and notes belong to each page, so pages report them here
 const MenuContext = createContext<{
   toc: PageToc | null;
   setToc: (toc: PageToc | null) => void;
   crumbs: Crumb[] | null;
   setCrumbs: (crumbs: Crumb[] | null) => void;
+  header: React.ReactNode;
+  setHeader: (header: React.ReactNode) => void;
+  notes: NotesNav | null;
+  setNotes: (notes: NotesNav | null) => void;
 }>({
   toc: null,
   setToc: () => {},
   crumbs: null,
   setCrumbs: () => {},
+  header: null,
+  setHeader: () => {},
+  notes: null,
+  setNotes: () => {},
 });
 
 export function MobileMenuProvider({ children }: { children: React.ReactNode }) {
   useResetFeedCounts();
   const [toc, setToc] = useState<PageToc | null>(null);
   const [crumbs, setCrumbs] = useState<Crumb[] | null>(null);
-  return <MenuContext.Provider value={{ toc, setToc, crumbs, setCrumbs }}>{children}</MenuContext.Provider>;
+  const [header, setHeader] = useState<React.ReactNode>(null);
+  const [notes, setNotes] = useState<NotesNav | null>(null);
+  return (
+    <MenuContext.Provider value={{ toc, setToc, crumbs, setCrumbs, header, setHeader, notes, setNotes }}>
+      {children}
+    </MenuContext.Provider>
+  );
+}
+
+/** Rendered by an article's header (ArticleHeader) with a copy of itself, so the menu shows the very same header, reachable however far down the page you are. */
+export function ReportHeader({ header }: { header: React.ReactNode }) {
+  const { setHeader } = useContext(MenuContext);
+  useEffect(() => {
+    setHeader(header);
+    return () => setHeader(null);
+  }, [header, setHeader]);
+  return null;
+}
+
+/** Rendered by the notes layout so the menu has the project's notes button. */
+export function ReportNotes({ nav }: { nav: NotesNav }) {
+  const { setNotes } = useContext(MenuContext);
+  useEffect(() => {
+    setNotes(nav);
+    return () => setNotes(null);
+  }, [nav, setNotes]);
+  return null;
 }
 
 /** Rendered with a page's breadcrumbs so the header's menu shows the same trail. */
@@ -80,7 +117,8 @@ function MobileMenuContent({
   className?: string;
   always?: boolean;
 }) {
-  const { toc, crumbs } = useContext(MenuContext);
+  const { toc, crumbs, header, notes } = useContext(MenuContext);
+  const [tocOpen, setTocOpen] = useState(false);
   // Tracked here, where it keeps running while the menu is closed, so the list is already right when it opens
   const [activeId] = useActiveHeading(
     toc?.titleId ?? "",
@@ -106,7 +144,14 @@ function MobileMenuContent({
     event.preventDefault();
     pendingId.current = id;
     pendingTop.current = id === toc?.titleId;
+    setTocOpen(false);
     setOpen(false);
+  };
+
+  // Closing the menu closes the contents panel inside it too, so the next open starts at the menu
+  const menuOpenChange = (next: boolean) => {
+    if (!next) setTocOpen(false);
+    setOpen(next);
   };
 
   // Past the wide breakpoint (56rem, set in globals.css) the hamburger is hidden, so the overlay can't stay open
@@ -119,7 +164,7 @@ function MobileMenuContent({
   }, [always]);
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen} onOpenChangeComplete={scrollToPending}>
+    <Dialog.Root open={open} onOpenChange={menuOpenChange} onOpenChangeComplete={scrollToPending}>
       <Dialog.Trigger className={cn(styles.trigger, !always && styles.phoneOnly, className)} aria-label="Open menu">
         <MenuIcon aria-hidden="true" />
       </Dialog.Trigger>
@@ -141,7 +186,39 @@ function MobileMenuContent({
             {crumbs && <BreadcrumbTrail crumbs={crumbs} />}
           </div>
 
-          {toc && (
+          {/* a note's notes and contents buttons, then its own header (the very component on the page), in the page's order under the bar on a phone: all there however far down you are */}
+          {(notes || (header && toc)) && (
+            <div className={styles.buttons}>
+              {notes && <NotesBar nav={notes} />}
+              {toc && header && (
+                // The page's own contents button and panel; only the jump is the menu's, so picking a heading closes the menu, then scrolls once it's gone
+                <NavPanel
+                  open={tocOpen}
+                  onOpenChange={setTocOpen}
+                  triggerClassName={tocStyles.toggleAlways}
+                  trigger={
+                    <>
+                      <ListIcon aria-hidden="true" className={tocStyles.toggleIcon} />
+                      On this page
+                    </>
+                  }
+                  eyebrow="On this page"
+                  title={toc.title}
+                  subtitle={`${toc.entries.length} ${toc.entries.length === 1 ? "section" : "sections"}`}
+                  closeLabel="Close contents"
+                >
+                  <TocList title={toc.title} titleId={toc.titleId} entries={toc.entries} activeId={activeId} goTo={goTo} />
+                </NavPanel>
+              )}
+            </div>
+          )}
+          {header && (
+            <section className={styles.page} aria-label="This page">
+              {header}
+            </section>
+          )}
+
+          {toc && !header && (
             <section className={styles.toc}>
               <h2 className={styles.tocHeading}>
                 <CapsLabel>On this page</CapsLabel>

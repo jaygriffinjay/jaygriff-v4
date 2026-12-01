@@ -41,6 +41,8 @@
   --radius-4xl: calc(var(--radius) + 16px);
   --font-heading: var(--font-geist-sans);
   --font-sans: var(--font-geist-sans);
+  /* the site's structural text, as opposed to what you read: nav, footer, labels, the notes sidebar and contents. `font-structural` */
+  --font-structural: var(--font-inter), var(--font-geist-sans), sans-serif;
   /* preflight uses this for every <code>/<pre>/<kbd>, so all code renders in JetBrains Mono */
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 

@@ -1,0 +1,38 @@
+@reference "../../app/globals.css";
+
+/* fills the sidebar's header strip: the name on the left, the chevrons at the right edge; a quiet fill on hover and while open, like a sidebar row */
+.trigger {
+  @apply font-structural text-heading hover:bg-muted data-popup-open:bg-muted focus-visible:focus-ring -mx-2 flex w-[calc(100%+1rem)] min-w-0 cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left font-semibold;
+}
+
+/* a long project name stops short of the chevrons */
+.label {
+  @apply truncate;
+}
+
+/* the up-and-down chevrons that say "switch" */
+.chevrons {
+  @apply text-muted-foreground size-4 shrink-0;
+}
+
+/* at least as wide as the button, and capped so a long list scrolls */
+.menu {
+  @apply font-structural max-h-[min(24rem,var(--available-height))];
+}
+
+/* one collection: its name, and a check on the one you're in */
+.item {
+  @apply justify-between gap-4;
+}
+
+.itemLabel {
+  @apply truncate;
+}
+
+.selected {
+  @apply text-primary font-medium;
+}
+
+.check {
+  @apply text-primary;
+}

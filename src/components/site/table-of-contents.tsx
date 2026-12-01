@@ -1,11 +1,13 @@
 "use client";
 
 import NextLink from "next/link";
-import { useEffect, type MouseEvent } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { useActiveHeading } from "@/hooks/use-active-heading";
 import type { TocEntry } from "@/lib/goatboat";
+import { revealIn, scrollBox } from "@/lib/scroll-box";
 import { cn } from "@/lib/utils";
+import { SteadyLabel } from "./steady-label";
 import styles from "./table-of-contents.module.css";
 
 export function TableOfContents({
@@ -79,8 +81,22 @@ export function TocList({
   /** Click handler for the link to a heading id. */
   goTo: (id: string) => (event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
+  // When the list is taller than its box, the box follows along as you read: the current section is kept in view, with
+  // a couple of lines' warning before it reaches an edge, so the headings coming up are never hidden below the fold.
+  // Only the list's own box scrolls, never the page; instantly the first time, smoothly after
+  const list = useRef<HTMLElement>(null);
+  const followed = useRef(false);
+  useEffect(() => {
+    const el = list.current;
+    const box = el && scrollBox(el);
+    const current = el?.querySelector('[aria-current="location"]');
+    if (!box || !current) return;
+    revealIn(box, current, { margin: 48, smooth: followed.current });
+    followed.current = true;
+  }, [activeId]);
+
   return (
-    <nav aria-label="On this page">
+    <nav ref={list} aria-label="On this page">
       <ol className={styles.list}>
         <li>
           <NextLink
@@ -89,7 +105,7 @@ export function TocList({
             className={cn(styles.link, activeId === titleId && styles.active)}
             aria-current={activeId === titleId ? "location" : undefined}
           >
-            {title}
+            <SteadyLabel text={title} />
           </NextLink>
         </li>
         {entries.map((entry) => (
@@ -106,7 +122,7 @@ export function TocList({
               )}
               aria-current={activeId === entry.id ? "location" : undefined}
             >
-              {entry.text}
+              <SteadyLabel text={entry.text} />
             </NextLink>
           </li>
         ))}

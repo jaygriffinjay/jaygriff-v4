@@ -40,7 +40,7 @@
   color: inherit;
 }
 
-/* the destination's title, wrapping rather than cut short; takes the link's color */
+/* the destination's title, wrapping rather than cut short; takes the link's color. Structural text like the label above it */
 .title {
-  @apply text-sm font-medium text-balance;
+  @apply font-structural text-sm font-medium text-balance;
 }

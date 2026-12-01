@@ -10,18 +10,25 @@ import { NavPanel } from "./nav-panel";
 import { TableOfContents, TocList } from "./table-of-contents";
 import styles from "./toc-disclosure.module.css";
 
-/** The contents list. Always open beside the article; below the wide breakpoint a one-line bar opens it in a panel. With `buttonOnly`, just the bar, at every width. */
+/**
+ * The contents list. Always open beside the article; below the wide breakpoint a one-line bar opens it in a panel.
+ * With `collapseBelow="rail"`, the bar stands in until the width where the notes layout fits the list beside the article.
+ * With `buttonOnly`, just the bar, at every width.
+ */
 export function TocDisclosure({
   title,
   titleId,
   entries,
   buttonOnly,
+  collapseBelow = "wide",
 }: {
   title: string;
   titleId: string;
   entries: TocEntry[];
   buttonOnly?: boolean;
+  collapseBelow?: "wide" | "rail";
 }) {
+  const rail = collapseBelow === "rail";
   const [open, setOpen] = useState(false);
   const [activeId] = useActiveHeading(
     titleId,
@@ -35,7 +42,7 @@ export function TocDisclosure({
       open={open}
       onOpenChange={setOpen}
       onOpenChangeComplete={onClosed}
-      triggerClassName={buttonOnly ? styles.toggleAlways : styles.toggle}
+      triggerClassName={buttonOnly ? styles.toggleAlways : rail ? styles.toggleRail : styles.toggle}
       trigger={
         <>
           <ListIcon aria-hidden="true" className={styles.toggleIcon} />
@@ -55,7 +62,7 @@ export function TocDisclosure({
 
   return (
     <section className={styles.section}>
-      <div className={styles.beside}>
+      <div className={rail ? styles.besideRail : styles.beside}>
         <h2 className={styles.heading}>
           <CapsLabel>On this page</CapsLabel>
         </h2>

@@ -1,0 +1,128 @@
+import NextLink from "next/link";
+import { cn } from "@/lib/utils";
+import { PageBody } from "@/components/layout/PageBody";
+import type { NotesNav } from "@/lib/goatboat";
+import { SiteFooter } from "./footer";
+import { MobileMenu, ReportNotes } from "./mobile-menu";
+import { NotesBar } from "./notes-bar";
+import { NotesList } from "./notes-list";
+import { SiteNav } from "./nav";
+import { PageTocButton } from "./page-toc";
+import { PrevNext } from "./prev-next";
+import { ProjectSwitcher, type SwitcherOption } from "./project-switcher";
+import { RelatedPages } from "./related-pages";
+import type { TocEntry } from "@/lib/goatboat";
+import styles from "./docs-layout.module.css";
+
+interface DocsLayoutProps {
+  children: React.ReactNode;
+  /** The sidebar's list: the note's project notes, the index's projects, or null (the 404). */
+  nav: NotesNav | null;
+  /** What the sidebar's switcher says you're reading. */
+  home: { label: string; href: string };
+  /** The switcher's projects: every one with notes. */
+  projects: SwitcherOption[];
+  /** The switcher option you're in, or null when it's none of them (an unfiled note, the 404). */
+  current: string | null;
+  /** A note's project notes, behind a button on a phone; the index lists every note itself, so it has none. */
+  notesButton: NotesNav | null;
+  /** The right rail: the page's contents, or a page's own aside. */
+  aside?: React.ReactNode;
+  /** Where the aside goes below the width that fits it beside the article. */
+  asideOnMobile: "top" | "bottom";
+  /** Keep the aside in the flow instead of pinned while scrolling. */
+  stickyAside: boolean;
+  /** Just the "On this page" button, at every width, in place of the right rail. */
+  tocButton?: { title: string; entries: TocEntry[] };
+  background?: React.ReactNode;
+  outsideTree?: boolean;
+  hideRelated?: boolean;
+  className?: string;
+}
+
+/**
+ * The notes' documentation layout: a navigation sidebar down the left edge, and beside it a bar with the
+ * site name and nav over the article and its contents rail. On a phone the sidebar and the contents open
+ * from buttons under the bar instead. PageLayout hands every page under /notes/ to this.
+ */
+export function DocsLayout({
+  children,
+  nav,
+  home,
+  projects,
+  current,
+  notesButton,
+  aside,
+  asideOnMobile,
+  stickyAside,
+  tocButton,
+  background,
+  outsideTree,
+  hideRelated,
+  className,
+}: DocsLayoutProps) {
+  const asideBlock = aside && (
+    <div className={styles.rail} data-sticky={stickyAside ? undefined : "false"}>
+      {aside}
+    </div>
+  );
+
+  return (
+    <div className={cn(styles.docs, className)}>
+      {/* the phone menu gets the project's notes button too */}
+      {notesButton && <ReportNotes nav={notesButton} />}
+      <aside className={styles.sidebar} aria-label="Notes navigation">
+        {/* the same height as the bar beside it, so their bottom lines run on as one */}
+        <div className={styles.sidebarHead}>
+          <ProjectSwitcher label={home.label} current={current} projects={projects} />
+        </div>
+        {nav && (
+          <div className={styles.sidebarList}>
+            <NotesList nav={nav} />
+          </div>
+        )}
+      </aside>
+
+      <div className={styles.body}>
+        <header className={styles.topbar}>
+          <div className={styles.topbarInner}>
+            <NextLink href="/" className={styles.name}>
+              Jay Griffin
+            </NextLink>
+            <SiteNav className={styles.nav} />
+            <MobileMenu footer={<SiteFooter />} className={styles.menu} />
+          </div>
+        </header>
+
+        <div
+          className={cn(
+            styles.content,
+            aside && styles.contentWithRail,
+            aside && asideOnMobile === "top" && styles.railTop,
+          )}
+        >
+          {(notesButton || tocButton) && (
+            <div className={cn(styles.buttons, !tocButton && styles.buttonsOnlyNotes)}>
+              {notesButton && (
+                <div className={styles.notesButton}>
+                  <NotesBar nav={notesButton} />
+                </div>
+              )}
+              {tocButton && <PageTocButton title={tocButton.title} entries={tocButton.entries} />}
+            </div>
+          )}
+          {asideOnMobile === "top" && asideBlock}
+          <main className={styles.main}>
+            <PageBody>{children}</PageBody>
+            {!outsideTree && !hideRelated && <RelatedPages />}
+            {!outsideTree && <PrevNext />}
+          </main>
+          {asideOnMobile === "bottom" && asideBlock}
+          {background && <div className={styles.background}>{background}</div>}
+        </div>
+
+        <SiteFooter />
+      </div>
+    </div>
+  );
+}

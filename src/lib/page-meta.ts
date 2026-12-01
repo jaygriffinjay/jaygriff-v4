@@ -22,6 +22,13 @@ export async function currentPath() {
   return (await headers()).get("x-pathname") ?? "/";
 }
 
+/** The project whose notes home /projects/<slug>/notes is, or undefined for any other path. */
+export const projectNotesSlug = (path: string) => path.match(/^\/projects\/([^/]+)\/notes$/)?.[1];
+
+/** The /notes index, every note under it, and each project's notes home get the documentation layout. */
+export const isDocsPath = (path: string) =>
+  path === "/notes" || path.startsWith("/notes/") || projectNotesSlug(path) !== undefined;
+
 /**
  * The goatboat row for the current path, in any status, or null.
  * If goatboat fails, returns null so code pages still render with fallbacks. Cached so one render logs once.

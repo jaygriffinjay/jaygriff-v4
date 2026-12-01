@@ -10,25 +10,43 @@
   @apply hidden wide:block;
 }
 
-/* "On this page" heading with a rule under it */
+/* the notes layout's version: the list only once it fits beside the article (75rem, .contentWithRail in docs-layout.module.css; keep the two in step), the bar below that */
+.besideRail {
+  @apply hidden;
+
+  @media (width >= 75rem) {
+    @apply block;
+  }
+}
+
+.toggleRail {
+  @apply link font-structural inline-flex cursor-pointer items-center gap-1.5 text-sm;
+  color: var(--muted-foreground);
+
+  @media (width >= 75rem) {
+    @apply hidden;
+  }
+}
+
+/* "On this page", flush left over its indented list; the list's line sets it apart, not a rule */
 .heading {
-  @apply border-separator border-b pb-2;
+  @apply pb-2;
 }
 
 /* the list under the heading */
 .list {
-  @apply pt-3 text-sm;
+  @apply text-sm;
 }
 
 /* below the wide breakpoint, opens the list in a panel: muted text and an icon at rest, the standard link's blue block on hover */
 .toggle {
-  @apply link inline-flex cursor-pointer items-center gap-1.5 text-sm wide:hidden;
+  @apply link font-structural inline-flex cursor-pointer items-center gap-1.5 text-sm wide:hidden;
   color: var(--muted-foreground);
 }
 
 /* the same opener shown at every width, for pages that use it instead of the side column */
 .toggleAlways {
-  @apply link inline-flex cursor-pointer items-center gap-1.5 text-sm;
+  @apply link font-structural inline-flex cursor-pointer items-center gap-1.5 text-sm;
   color: var(--muted-foreground);
 }
 

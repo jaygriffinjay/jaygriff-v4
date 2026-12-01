@@ -21,9 +21,9 @@
   @apply flex items-center justify-between gap-4;
 }
 
-/* site name in Sekuya, white at rest; links home with the same blue hover block as other links. The size for a 44px bar, at every width: 24px on a 28px line, so the hover block fits inside it, since it wraps the line box with the fill and ring reaching 0.15em + 4px past it top and bottom (28 + 2 × 7.6 = 43.2px). The phone header and the full-screen pages' bar use this */
+/* site name in Sekuya, white at rest; links home with the same blue hover block as other links. The size wherever the name sits in a bar (this header on a phone, the full-screen pages' bar, the phone menu, the notes layout's bar): 20px on a 28px line, so in a 44px bar the hover block fits inside it, since it wraps the line box with the fill and ring reaching 0.15em + 4px past it top and bottom (28 + 2 × 7 = 42px) */
 .title {
-  @apply link text-2xl/7 font-normal;
+  @apply link text-xl/7 font-normal;
   font-family: var(--font-sekuya), var(--font-geist-sans), sans-serif;
   color: #fff;
 }

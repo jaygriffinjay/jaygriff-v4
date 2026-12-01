@@ -1,13 +1,13 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
-import { Lead, Title } from "@/components/typography";
+import { ArticleHeader } from "@/components/site/page-header";
 import { MarkdownRenderer } from "@/components/markdown/MarkdownRenderer";
 import { Artifact } from "@/components/site/artifact";
 import { ChildPages } from "@/components/site/child-pages";
 import { PageLayout } from "@/components/site/page-layout";
 import { PageToc } from "@/components/site/page-toc";
 import { getContentByPath } from "@/lib/goatboat";
-import { isVisible } from "@/lib/page-meta";
+import { isDocsPath, isVisible } from "@/lib/page-meta";
 import { slugifyHeading } from "@/lib/slugify-heading";
 import styles from "./content-page.module.css";
 
@@ -26,7 +26,12 @@ export async function ContentPage({ path }: { path: string }) {
 
   return (
     <PageLayout
-      aside={item.toc?.length ? <PageToc title={item.title} entries={item.toc} /> : undefined}
+      aside={
+        item.toc?.length ? (
+          // In the notes layout the contents only fit beside the article on a wider screen; below that, the button
+          <PageToc title={item.title} entries={item.toc} collapseBelow={isDocsPath(path) ? "rail" : "wide"} />
+        ) : undefined
+      }
       asideOnMobile="top"
     >
       {item.status !== "published" && (
@@ -34,8 +39,8 @@ export async function ContentPage({ path }: { path: string }) {
           {item.status} · only visible in local dev
         </Badge>
       )}
-      <Title id={slugifyHeading(item.title)}>{item.title}</Title>
-      {item.description && <Lead>{item.description}</Lead>}
+      {/* a markdown page is an article: the same header as code pages, byline included */}
+      <ArticleHeader title={item.title} titleId={slugifyHeading(item.title)} intro={item.description} byline={item} />
       {file && <Artifact src={file.url} title={item.title} description={item.description} size="lg" />}
       {item.body && <MarkdownRenderer source={withoutLeadingTitle(item.body)} />}
       <ChildPages />

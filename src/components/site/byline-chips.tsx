@@ -1,0 +1,276 @@
+"use client";
+
+import NextLink from "next/link";
+import { useLayoutEffect, useRef, useState } from "react";
+import { CalendarDaysIcon, TagsIcon, UserRoundIcon } from "lucide-react";
+import { CapsLabel } from "@/components/typography";
+import { Badge } from "@/components/ui/badge";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { formatDate, sameDay } from "@/lib/dates";
+import type { ContentItem } from "@/lib/goatboat";
+import type { RelatedNote } from "@/lib/related";
+import { scrollBox } from "@/lib/scroll-box";
+import { cn } from "@/lib/utils";
+import { NavPanel } from "./nav-panel";
+import styles from "./byline-chips.module.css";
+
+export type BylineItem = Pick<
+  ContentItem,
+  "path" | "title" | "type" | "authors" | "authorship" | "authorshipNote" | "publishedAt" | "revisedAt" | "updatedAt" | "tags" | "source" | "file"
+>;
+
+// Pages with no authors listed are mine
+const DEFAULT_AUTHOR = "Jay Griffin";
+
+const authorshipLabel: Record<ContentItem["authorship"], string> = {
+  human: "Human-written",
+  "ai-assisted": "AI-assisted",
+  "ai-generated": "AI-generated",
+};
+
+// DRAFT COPY, to rewrite in Jay's own words: what every note or post says about how it was written
+const kindCopy: Record<"note" | "post", { text: string; link: { label: string; href: string } }> = {
+  note: {
+    text: "Notes are my working notes from building software, and a lot of AI goes into them: I direct it, check it and edit it, but much of the wording is the model's. If you want to read my own writing, that's what the posts are for.",
+    link: { label: "Read the posts", href: "/posts" },
+  },
+  post: {
+    text: "Posts are written by hand, by me. No AI drafts them. For the AI-heavy working notes behind my projects, see the notes.",
+    link: { label: "Browse the notes", href: "/notes" },
+  },
+};
+
+const authorsOf = (item: BylineItem) => (item.authors?.length ? item.authors : [DEFAULT_AUTHOR]).join(", ");
+// A real revision: goatboat's revisedAt, set by hand, and only when it's a different day from publishing
+const updatedOf = (item: BylineItem) =>
+  item.revisedAt && !(item.publishedAt && sameDay(item.revisedAt, item.publishedAt)) ? item.revisedAt : null;
+const feedHref = (tag: string) => `/notes/feed?tag=${encodeURIComponent(tag)}`;
+
+/** A chip that opens a popover: on hover after a short rest, or on click or tap. */
+function ChipPopover({ trigger, label, children }: { trigger: React.ReactNode; label: string; children: React.ReactNode }) {
+  return (
+    <Popover>
+      <PopoverTrigger openOnHover delay={150} className={styles.chip}>
+        {trigger}
+      </PopoverTrigger>
+      <PopoverContent align="start" className={styles.popover}>
+        <CapsLabel>{label}</CapsLabel>
+        {children}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** Who wrote it, how much AI was involved, and what that means for this kind of page. */
+function AuthorDetails({ item }: { item: BylineItem }) {
+  const copy = kindCopy[item.type === "post" ? "post" : "note"];
+  return (
+    <div className={styles.section}>
+      <div className={styles.head}>
+        <span className={styles.name}>{authorsOf(item)}</span>
+        <Badge variant="outline">{authorshipLabel[item.authorship]}</Badge>
+      </div>
+      <p className={styles.text}>{copy.text}</p>
+      {item.authorshipNote && (
+        <p className={styles.note}>
+          <span className={styles.noteLabel}>On this page: </span>
+          {item.authorshipNote}
+        </p>
+      )}
+      <NextLink href={copy.link.href} className={styles.more}>
+        {copy.link.label} →
+      </NextLink>
+    </div>
+  );
+}
+
+/** When it was published, really updated and last changed, and where it lives. */
+function DateDetails({ item }: { item: BylineItem }) {
+  const updated = updatedOf(item);
+  const rows = [
+    item.publishedAt && { label: "Published", value: formatDate(item.publishedAt) },
+    updated && { label: "Updated", value: formatDate(updated) },
+    { label: "Last changed", value: formatDate(item.updatedAt) },
+  ].filter((row) => !!row);
+  return (
+    <div className={styles.section}>
+      <dl className={styles.rows}>
+        {rows.map((row) => (
+          <div key={row.label} className={styles.row}>
+            <dt>{row.label}</dt>
+            <dd>{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className={styles.text}>
+        {item.source === "approute" && item.file ? (
+          <>
+            This page is code: <code className={styles.code}>{item.file.replace(/^src\//, "")}</code>. Updated marks a
+            real revision, not every small fix.
+          </>
+        ) : (
+          "Written in goatboat. Updated marks a real revision; Last changed counts any edit, however small."
+        )}
+      </p>
+    </div>
+  );
+}
+
+// How far `el` sits below the top of `box`'s padding edge, from layout offsets, so transforms (an opening animation) don't skew it
+function offsetWithin(el: HTMLElement, box: HTMLElement) {
+  const pageTop = (node: HTMLElement) => {
+    let top = 0;
+    for (let n: HTMLElement | null = node; n; n = n.offsetParent as HTMLElement | null) top += n.offsetTop;
+    return top;
+  };
+  // A positioned box is its children's offsetParent, so offsets are already measured from its padding edge
+  let top = 0;
+  for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) {
+    if (n === box) return top;
+    top += n.offsetTop;
+  }
+  return pageTop(el) - pageTop(box) - box.clientTop;
+}
+
+/**
+ * "I want to see more": a full panel, not a popover, since a tag can have a dozen notes. The page's tags filter a feed of
+ * every other note that shares one, most shared tags first. A drawer on a phone, a modal elsewhere (the site's NavPanel).
+ */
+function RelatedPanel({ item, related }: { item: BylineItem; related: RelatedNote[] }) {
+  const [open, setOpen] = useState(false);
+  const [tag, setTag] = useState<string | null>(null);
+  const shown = tag ? related.filter((r) => r.shared.includes(tag)) : related;
+
+  // The modal sizes to its contents, so each filter would give it a new height. The feed and its link keep the tallest
+  // height they've shown instead: they open on All, the longest, so the panel settles there and switching filters never
+  // moves it. But never taller than the panel can show, or a short list would scroll through empty space
+  const area = useRef<HTMLDivElement>(null);
+  const tallest = useRef(0);
+  const [held, setHeld] = useState(0);
+  useLayoutEffect(() => {
+    const el = area.current;
+    if (!el) return;
+    tallest.current = Math.max(tallest.current, el.offsetHeight);
+    const box = scrollBox(el);
+    let room = Infinity;
+    if (box) {
+      // Layout offsets, not getBoundingClientRect: the panel zooms in as it opens, and a scaled rect would overstate the
+      // room and push the feed past the panel's bottom padding
+      const top = offsetWithin(el, box);
+      room = Math.floor(box.clientHeight - top - (parseFloat(getComputedStyle(box).paddingBottom) || 0));
+    }
+    const next = Math.min(tallest.current, room);
+    setHeld((prev) => (prev === next ? prev : next));
+  }, [open, tag]);
+  // Each open starts fresh from All; on open, not close, so the list doesn't change under the closing animation
+  const openChange = (next: boolean) => {
+    if (next) {
+      setTag(null);
+      setHeld(0);
+      tallest.current = 0;
+    }
+    setOpen(next);
+  };
+  const filters = [
+    { tag: null, label: "All", count: related.length },
+    ...(item.tags ?? []).map((t) => ({ tag: t, label: `#${t}`, count: related.filter((r) => r.shared.includes(t)).length })),
+  ].filter((f) => f.count > 0);
+
+  return (
+    <NavPanel
+      open={open}
+      onOpenChange={openChange}
+      triggerClassName={styles.chip}
+      trigger={
+        <>
+          <TagsIcon aria-hidden="true" className={styles.icon} />
+          Related · {related.length}
+        </>
+      }
+      eyebrow="Related"
+      title={item.title}
+      subtitle={`${related.length} ${related.length === 1 ? "note shares" : "notes share"} a tag with this page`}
+      closeLabel="Close related notes"
+    >
+      <div role="group" aria-label="Filter by tag" className={styles.filters}>
+        {filters.map((f) => (
+          <button
+            key={f.label}
+            type="button"
+            aria-pressed={tag === f.tag}
+            onClick={() => setTag(f.tag)}
+            className={cn(styles.filter, tag === f.tag && styles.filterOn)}
+          >
+            {f.label}
+            <span className={styles.filterCount}>{f.count}</span>
+          </button>
+        ))}
+      </div>
+      {/* the feed and its link share the held height, so the link sits right under the last note */}
+      <div
+        ref={area}
+        className={cn(styles.feedArea, held > 0 && styles.feedHeld)}
+        style={held > 0 ? ({ "--feed-height": `${held}px` } as React.CSSProperties) : undefined}
+      >
+        <ul className={styles.feed}>
+          {shown.map((r) => (
+            <li key={r.path} className={styles.entry}>
+              <NextLink href={r.path} className={styles.entryTitle} onClick={() => setOpen(false)}>
+                {r.title}
+              </NextLink>
+              {r.description && <p className={styles.text}>{r.description}</p>}
+              <p className={styles.entryMeta}>
+                {r.publishedAt && <span>{formatDate(r.publishedAt)}</span>}
+                {r.shared.map((t) => (
+                  <span key={t}>#{t}</span>
+                ))}
+              </p>
+            </li>
+          ))}
+        </ul>
+        {tag && (
+          <NextLink href={feedHref(tag)} className={styles.more} onClick={() => setOpen(false)}>
+            Every note tagged #{tag} →
+          </NextLink>
+        )}
+      </div>
+    </NavPanel>
+  );
+}
+
+/**
+ * An article's byline, as chips under its title: the author and the date open quick popovers with the details
+ * (AI authorship, what it means here, revisions), and Related opens a full panel with every note sharing a tag.
+ * Each chip is left out when the page has nothing for it.
+ */
+export function BylineChips({ item, related }: { item: BylineItem; related: RelatedNote[] }) {
+  return (
+    <div className={styles.chips}>
+      <ChipPopover
+        label="Who wrote this"
+        trigger={
+          <>
+            <UserRoundIcon aria-hidden="true" className={styles.icon} />
+            {authorsOf(item)}
+          </>
+        }
+      >
+        <AuthorDetails item={item} />
+      </ChipPopover>
+      {item.publishedAt && (
+        <ChipPopover
+          label="Dates"
+          trigger={
+            <>
+              <CalendarDaysIcon aria-hidden="true" className={styles.icon} />
+              {formatDate(item.publishedAt)}
+            </>
+          }
+        >
+          <DateDetails item={item} />
+        </ChipPopover>
+      )}
+      {related.length > 0 && <RelatedPanel item={item} related={related} />}
+    </div>
+  );
+}

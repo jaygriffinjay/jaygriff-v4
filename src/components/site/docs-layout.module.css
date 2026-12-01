@@ -1,0 +1,193 @@
+@reference "../../app/globals.css";
+
+/*
+ * The notes' documentation layout (docs-layout.tsx). Below the wide breakpoint: one column, a slim sticky bar
+ * on top and the notes and contents behind buttons. From wide up: the sidebar down the left edge and the body
+ * beside it. From --docs-rail-at up, the contents rail sits at the article's right edge.
+ *
+ * --docs-topbar: the bar's height, which the pinned rail sits below
+ * --docs-content: the article and its rail with the gap between them; the bar's contents line up with it
+ */
+.docs {
+  --docs-sidebar: 17rem;
+  --docs-topbar: 2.75rem;
+  --docs-content: calc(var(--container-content) + 4rem + var(--container-aside));
+  @apply relative w-full flex-1;
+}
+
+@media (width >= 56rem) {
+  .docs {
+    --docs-topbar: 3.5rem;
+    display: grid;
+    grid-template-columns: var(--docs-sidebar) minmax(0, 1fr);
+  }
+}
+
+/* ─── sidebar ─────────────────────────────────────────────────── */
+
+/* a phone opens the notes from the button under the bar instead */
+.sidebar {
+  @apply hidden;
+}
+
+/* the full height of the screen, pinned while the page scrolls; a hairline separates it from the body. It doesn't scroll itself, only the list in it does, so the head and the line down its edge are one box and can't drift apart by a pixel */
+@media (width >= 56rem) {
+  .sidebar {
+    @apply border-separator sticky top-0 flex h-dvh flex-col self-start border-r;
+  }
+}
+
+/* the project's name in a strip the bar's height, its bottom line continuing the bar's. Same box as .topbar: the height counts the border, so the two lines sit at the same y */
+.sidebarHead {
+  @apply border-separator flex flex-none items-center border-b px-6;
+  height: var(--docs-topbar);
+}
+
+/* the notes list fills the rest of the height and scrolls on its own when long; the padding leaves room for a link's hover block, which clips against the scroll box */
+.sidebarList {
+  @apply scrollbar-blue min-h-0 flex-1 overflow-y-auto px-6 pt-6 pb-12;
+}
+
+/* ─── body ────────────────────────────────────────────────────── */
+
+/* the bar, the article and the footer, in a column; min-w-0 lets wide code blocks scroll instead of stretching the grid */
+.body {
+  @apply flex min-w-0 flex-col;
+}
+
+/* the bar over the article: stuck to the top, opaque so the page slides under it. Its height counts its border, like .sidebarHead, so their bottom lines meet */
+.topbar {
+  @apply bg-background border-separator sticky top-0 z-40 border-b;
+  height: var(--docs-topbar);
+}
+
+/* name, then nav (or the menu button on a phone), in a column the article's width */
+.topbarInner {
+  @apply mx-auto flex h-full items-center justify-between gap-8 px-4 wide:justify-start wide:px-8;
+  max-width: calc(var(--docs-content) + 4rem);
+}
+
+/* site name in Sekuya, white at rest, linking home with the standard link's hover block; the same size as the site header's (header.module.css .title) */
+.name {
+  @apply link shrink-0 text-xl/7 font-normal;
+  font-family: var(--font-sekuya), var(--font-geist-sans), sans-serif;
+  color: #fff;
+}
+
+/* the site nav sits in the bar from wide up; a phone has it in the menu */
+.nav {
+  @apply hidden wide:block;
+}
+
+/* the nav's own padding is for a row above an article; in the bar it centres on the bar's line instead */
+.nav li {
+  @apply py-0;
+}
+
+/* on touch screens the name sits under the thumb while scrolling, so it gets no hover block or tap flash */
+@variant touch {
+  .name {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .name:hover {
+    @apply bg-transparent shadow-none outline-transparent;
+    color: #fff;
+  }
+}
+
+/* the menu button keeps to the bar's right edge */
+.menu {
+  @apply ml-auto;
+}
+
+/* ─── article and contents ────────────────────────────────────── */
+
+/* the article column, centred in the body; relative for a page's background */
+.content {
+  @apply relative mx-auto w-full min-w-0 px-4 pt-5 pb-16 wide:px-8 wide:pt-10;
+  max-width: calc(var(--docs-content) + 4rem);
+}
+
+/* the article, capped at the site's reading width */
+.main {
+  @apply max-w-content min-w-0;
+}
+
+/* the notes and contents buttons, on a phone */
+.buttons {
+  @apply flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 pb-6;
+}
+
+/* the sidebar stands in for the notes button from wide up */
+.notesButton {
+  @apply contents wide:hidden;
+}
+
+/* with only the notes button, the row goes with it */
+.buttonsOnlyNotes {
+  @apply wide:hidden;
+}
+
+/* the contents rail in the flow, above or below the article, until there's room beside it */
+.rail {
+  @apply w-full min-w-0 pb-8;
+}
+
+/* a phone with the contents above the article: the notes button and the contents bar share one row */
+@media (width < 56rem) {
+  .railTop {
+    @apply grid grid-cols-[auto_1fr] items-center gap-x-5;
+    grid-template-areas: "buttons rail" "main main";
+  }
+
+  .railTop .buttons {
+    @apply pb-0;
+    grid-area: buttons;
+  }
+
+  .railTop .rail {
+    @apply pb-0;
+    grid-area: rail;
+  }
+
+  .railTop .main {
+    @apply pt-6;
+    grid-area: main;
+  }
+}
+
+/* room for the rail at the article's right edge: article and rail side by side, the rail pinned under the bar */
+@media (width >= 75rem) {
+  .contentWithRail {
+    @apply grid items-start gap-x-16;
+    grid-template-columns: minmax(0, var(--container-content)) var(--container-aside);
+    grid-template-areas: "buttons rail" "main rail";
+  }
+
+  .contentWithRail .buttons {
+    grid-area: buttons;
+  }
+
+  .contentWithRail .main {
+    grid-area: main;
+  }
+
+  /* scrolls on its own when long; the padding leaves room for a link's hover block, and the negative margin and wider box keep the contents where they were */
+  .contentWithRail .rail {
+    @apply scrollbar-blue sticky -m-2 w-[calc(100%+1rem)] overflow-y-auto p-2;
+    grid-area: rail;
+    top: calc(var(--docs-topbar) + 2rem);
+    max-height: calc(100dvh - var(--docs-topbar) - 4rem);
+  }
+
+  /* a page's own aside can stay in the flow instead */
+  .contentWithRail .rail[data-sticky="false"] {
+    @apply static max-h-none overflow-visible;
+  }
+}
+
+/* a page's full-bleed background, behind the article */
+.background {
+  @apply pointer-events-none absolute inset-0 z-0;
+}

@@ -2,7 +2,7 @@
 
 /* opens the project's notes: muted text and an icon at rest, the standard link's blue block on hover */
 .bar {
-  @apply link inline-flex cursor-pointer items-center gap-1.5 text-sm;
+  @apply link font-structural inline-flex cursor-pointer items-center gap-1.5 text-sm;
   color: var(--muted-foreground);
 }
 

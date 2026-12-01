@@ -1,0 +1,213 @@
+@reference "../../../globals.css";
+
+/* ─── page ────────────────────────────────────────────────────── */
+
+/* one design: its name and note, then a frame per sample page */
+.design {
+  @apply mt-12 flex flex-col gap-4;
+}
+
+/* the top of a page, as a real header would sit, with a rule under it */
+.frame {
+  @apply border-separator flex flex-col gap-2 border-b pb-6;
+}
+
+.frameTitle {
+  @apply text-heading text-h2 font-semibold;
+}
+
+.frameLead {
+  @apply text-muted-foreground text-lg;
+}
+
+/* a sample that isn't a real page */
+.madeUp {
+  @apply text-muted-foreground border-border ml-3 rounded-md border px-1.5 py-0.5 align-middle text-xs font-normal;
+}
+
+/* the current design, for comparison */
+.current {
+  @apply mt-16 flex flex-col gap-4;
+}
+
+/* ─── bylines ─────────────────────────────────────────────────── */
+
+/* a byline: muted structural text, the parts separated by dots */
+.byline {
+  @apply font-structural text-muted-foreground mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm;
+}
+
+/* a part of the byline that opens a panel: a dotted underline says there's more; the standard link block on hover */
+.part {
+  @apply link cursor-pointer underline decoration-dotted underline-offset-4;
+  --link-color: var(--muted-foreground);
+}
+
+.withIcon {
+  @apply inline-flex items-center gap-1.5 no-underline;
+}
+
+.icon {
+  @apply size-4 shrink-0;
+}
+
+/* C: quiet chips */
+.chips {
+  @apply font-structural mt-2 flex flex-wrap gap-2;
+}
+
+.chip {
+  @apply text-muted-foreground border-border hover:text-primary hover:border-primary data-popup-open:text-primary data-popup-open:border-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-sm;
+}
+
+/* E: the same chips, squared off */
+.squareChip {
+  @apply rounded-md;
+}
+
+/* D: one bar holding the parts, a hairline between each; it hugs its contents rather than spanning the column */
+.bar {
+  @apply border-border w-fit gap-0 overflow-hidden rounded-md border;
+}
+
+/* a part of the bar: no border of its own, a divider on its left after the first, a fill on hover and while open */
+.barPart {
+  @apply hover:bg-muted data-popup-open:bg-muted rounded-none border-0 px-3 py-1.5;
+
+  & + & {
+    @apply border-border border-l;
+  }
+}
+
+/* ─── panels ──────────────────────────────────────────────────── */
+
+/* the panel: wider than the default popover, in the structural font */
+.panel {
+  @apply font-structural w-80 gap-3;
+}
+
+/* B: every section in one panel */
+.panelStack {
+  @apply flex flex-col gap-3;
+}
+
+.panelSection {
+  @apply flex flex-col gap-3;
+}
+
+.panelHead {
+  @apply flex items-center justify-between gap-3;
+}
+
+.panelTitle {
+  @apply text-heading font-semibold;
+}
+
+.panelText {
+  @apply text-muted-foreground text-sm leading-6;
+}
+
+/* the page's own authorship note, set apart from the standard copy */
+.panelNote {
+  @apply border-border text-foreground border-l pl-3 text-sm leading-6;
+}
+
+.panelNoteLabel {
+  @apply text-muted-foreground;
+}
+
+.panelLink {
+  @apply link self-start text-sm font-medium;
+}
+
+.panelCode {
+  @apply font-mono text-xs;
+}
+
+/* the dates as label and value rows */
+.panelRows {
+  @apply flex flex-col gap-1.5 text-sm;
+}
+
+.panelRow {
+  @apply flex justify-between gap-4;
+
+  & dt {
+    @apply text-muted-foreground;
+  }
+
+  & dd {
+    @apply text-heading;
+  }
+}
+
+/* the tags, each with its count and a few other notes under it. Scrolls when long, and a scroll box clips, so the padding leaves room for a link's hover block and the negative margin keeps the contents where they were */
+.panelTags {
+  @apply -m-2 flex max-h-80 flex-col gap-4 overflow-y-auto p-2;
+}
+
+.panelTag {
+  @apply flex flex-col gap-1.5;
+}
+
+.panelCount {
+  @apply text-muted-foreground text-xs;
+}
+
+/* the other notes under a tag, hung off it with a line like the sidebar */
+.panelOthers {
+  @apply relative flex flex-col pl-4;
+
+  &::before {
+    content: "";
+    @apply border-border absolute top-1 bottom-1 border-l;
+    left: 0.25rem;
+  }
+}
+
+.panelOther {
+  @apply text-muted-foreground hover:text-primary block py-0.5 text-sm;
+}
+
+/* ─── F: the Related panel ────────────────────────────────────── */
+
+/* the page's tags as filters over the feed */
+.filters {
+  @apply font-structural flex flex-wrap gap-2;
+}
+
+.filter {
+  @apply text-muted-foreground border-border hover:text-primary hover:border-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-sm;
+}
+
+/* the filter showing: filled, so it reads as chosen */
+.filterOn {
+  @apply bg-primary/15 border-primary text-primary;
+}
+
+.filterCount {
+  @apply text-xs opacity-70;
+}
+
+/* the feed: one entry per related note, a rule between them */
+.relatedList {
+  @apply divide-separator flex flex-col divide-y;
+}
+
+.related {
+  @apply flex flex-col gap-1 py-4;
+}
+
+.relatedTitle {
+  @apply link text-heading self-start font-semibold;
+  --link-color: var(--heading);
+}
+
+.relatedDescription {
+  @apply text-muted-foreground text-sm leading-6;
+}
+
+/* when it was published and which of the page's tags it shares */
+.relatedMeta {
+  @apply font-structural text-muted-foreground flex flex-wrap gap-x-3 text-xs;
+}

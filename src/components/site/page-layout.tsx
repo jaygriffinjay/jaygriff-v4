@@ -1,10 +1,11 @@
 import { cn } from "@/lib/utils";
-import { getCurrentNotes } from "@/lib/notes";
-import { getCurrentPage, requireVisible } from "@/lib/page-meta";
+import { getCurrentNotes, getNotesIndexNav, getProjectNotesNav } from "@/lib/notes";
+import { currentPath, getCurrentPage, isDocsPath, projectNotesSlug, requireVisible } from "@/lib/page-meta";
 import { PageBody } from "@/components/layout/PageBody";
 import { Breadcrumbs } from "./breadcrumbs";
+import { DocsLayout } from "./docs-layout";
 import { NotesBar } from "./notes-bar";
-import { NotesAside } from "./notes-aside";
+import { NotesAside, notesHome } from "./notes-aside";
 import { SiteNav } from "./nav";
 import { PageToc, PageTocButton } from "./page-toc";
 import { PrevNext } from "./prev-next";
@@ -55,10 +56,47 @@ export async function PageLayout({
   if (!outsideTree) await requireVisible();
   const item = outsideTree || ownAside || hideToc || tocButton ? null : (await getCurrentPage())?.item;
   const autoToc = item?.toc && item.toc.length >= MIN_AUTO_TOC ? item : null;
-  const aside = ownAside ?? (autoToc && <PageToc title={autoToc.title} entries={autoToc.toc!} />);
+  // Notes have a documentation layout of their own, where the contents fit beside the article only on a wider screen
+  const path = await currentPath();
+  const docs = isDocsPath(path);
+  const aside =
+    ownAside ??
+    (autoToc && <PageToc title={autoToc.title} entries={autoToc.toc!} collapseBelow={docs ? "rail" : "wide"} />);
   const asideOnMobile = ownAside ? ownAsideOnMobile : "top";
-  const asideBlock = aside && <div className={styles.aside} data-sticky={stickyAside ? undefined : "false"}>{aside}</div>;
   const notes = outsideTree ? null : await getCurrentNotes();
+
+  if (docs) {
+    // The index lists the projects; a note, or a project's notes home, that project's notes; anything else (the 404) leads back to every note
+    const index = path === "/notes";
+    const slug = projectNotesSlug(path);
+    const projectNav = notes?.nav ?? (slug ? await getProjectNotesNav(slug) : null);
+    const indexNav = await getNotesIndexNav();
+    const nav = index ? indexNav : projectNav;
+    const home = projectNav ? notesHome(projectNav) : { label: index ? "All notes" : "Notes", href: "/notes" };
+    // The switcher checks the collection you're in: every note on the index, else your project, unless it's the unfiled catch-all
+    const current = index ? "/notes" : projectNav && !projectNav.project.unfiled ? home.href : null;
+    return (
+      <DocsLayout
+        nav={nav}
+        home={home}
+        projects={indexNav?.sections[0]?.pages ?? []}
+        current={current}
+        notesButton={projectNav}
+        aside={aside}
+        asideOnMobile={asideOnMobile}
+        stickyAside={stickyAside}
+        tocButton={tocButton}
+        background={background}
+        outsideTree={outsideTree}
+        hideRelated={hideRelated}
+        className={className}
+      >
+        {children}
+      </DocsLayout>
+    );
+  }
+
+  const asideBlock = aside && <div className={styles.aside} data-sticky={stickyAside ? undefined : "false"}>{aside}</div>;
 
   return (
     <div

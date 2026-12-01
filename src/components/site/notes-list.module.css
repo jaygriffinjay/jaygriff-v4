@@ -2,26 +2,31 @@
 
 /* the sections, one after another */
 .sections {
-  @apply flex flex-col gap-5;
-  font-family: var(--font-inter), sans-serif;
+  @apply font-structural flex flex-col gap-6;
 }
 
-/* section heading with a rule under it, like the contents' "On this page" */
+/* section heading, flush left over its indented pages; the line down the pages sets it apart, not a rule */
 .groupHeading {
-  @apply border-border border-b pb-2;
+  @apply pb-2;
 }
 
-/* the section's pages, a compact list under the heading */
+/* the section's pages, indented off the heading with a thin line down their left, like the homepage's days (home-feed.module.css .stream) */
 .pages {
-  @apply flex flex-col pt-3;
+  @apply relative flex flex-col pl-4;
+
+  &::before {
+    content: "";
+    @apply border-border absolute top-1 bottom-1 border-l;
+    left: 0.25rem;
+  }
 }
 
 /* one page, muted until hovered or current, like a contents link */
 .page {
-  @apply text-muted-foreground hover:text-primary block border-l border-transparent py-1 pl-2 text-sm;
+  @apply text-muted-foreground hover:text-primary block py-1 text-sm;
 }
 
-/* the page being read: blue, with the rule down its left */
+/* the page being read: blue and bold */
 .pageCurrent {
   @apply text-primary font-bold;
 }

@@ -1,0 +1,128 @@
+@reference "../../app/globals.css";
+
+/* ─── the chips ───────────────────────────────────────────────── */
+
+/* the byline under the title and description */
+.chips {
+  @apply font-structural mt-5 flex flex-wrap gap-2;
+}
+
+/* a quiet square-cornered bar: muted with a hairline at rest; on hover and while its popover or panel is open, a blue outline and text, no fill */
+.chip {
+  @apply text-muted-foreground border-border hover:text-primary hover:border-primary data-popup-open:text-primary data-popup-open:border-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1 text-sm transition-colors;
+}
+
+.icon {
+  @apply size-4 shrink-0;
+}
+
+/* ─── popovers ────────────────────────────────────────────────── */
+
+/* wider than the default popover, in the structural font */
+.popover {
+  @apply font-structural w-80 gap-3;
+}
+
+.section {
+  @apply flex flex-col gap-3;
+}
+
+.head {
+  @apply flex items-center justify-between gap-3;
+}
+
+.name {
+  @apply text-heading font-semibold;
+}
+
+.text {
+  @apply text-muted-foreground text-sm leading-6;
+}
+
+/* the page's own authorship note, set apart from the standard copy */
+.note {
+  @apply border-border text-foreground border-l pl-3 text-sm leading-6;
+}
+
+.noteLabel {
+  @apply text-muted-foreground;
+}
+
+.more {
+  @apply link self-start text-sm font-medium;
+}
+
+.code {
+  @apply font-mono text-xs;
+}
+
+/* the dates as label and value rows */
+.rows {
+  @apply flex flex-col gap-1.5 text-sm;
+}
+
+.row {
+  @apply flex justify-between gap-4;
+
+  & dt {
+    @apply text-muted-foreground;
+  }
+
+  & dd {
+    @apply text-heading;
+  }
+}
+
+/* ─── the Related panel ───────────────────────────────────────── */
+
+/* the page's tags as filters over the feed */
+.filters {
+  @apply font-structural flex flex-wrap gap-2;
+}
+
+/* a filter: the same bar as the byline's chips, a blue outline and text on hover */
+.filter {
+  @apply text-muted-foreground border-border hover:text-primary hover:border-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1 text-sm transition-colors;
+}
+
+/* the filter showing: the chips' open look, a blue outline and text, no fill */
+.filterOn {
+  @apply text-primary border-primary;
+}
+
+/* the feed, then its "every note tagged" link right under the last entry. The bottom padding is room for the link's hover block (0.15em plus its ring). shrink-0 matters: the panel is a height-capped flex column, and an explicit min-height replaces a flex item's usual refusal to shrink below its content, so without it a long list squashes the area and spills out past the panel's bottom padding */
+.feedArea {
+  @apply flex shrink-0 flex-col items-start gap-2 pb-2;
+}
+
+.feedArea > .feed {
+  @apply self-stretch;
+}
+
+/* holds the tallest height shown (All, which it opens on), capped at what the panel can show, so picking a filter never resizes the panel */
+.feedHeld {
+  min-height: var(--feed-height);
+}
+
+.filterCount {
+  @apply text-xs opacity-70;
+}
+
+/* the feed: one entry per related note, a rule between them */
+.feed {
+  @apply divide-separator flex flex-col divide-y;
+}
+
+.entry {
+  @apply flex flex-col gap-1 py-4;
+}
+
+.entryTitle {
+  @apply link text-heading self-start font-semibold;
+  --link-color: var(--heading);
+}
+
+/* when it was published and which of the page's tags it shares */
+.entryMeta {
+  @apply font-structural text-muted-foreground flex flex-wrap gap-x-3 text-xs;
+}

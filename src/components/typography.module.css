@@ -60,8 +60,7 @@
 
   /* small, bold, all-caps label (CapsLabel) */
   .capsLabel {
-    @apply text-heading block text-xs font-semibold tracking-widest uppercase;
-    font-family: var(--font-inter), var(--font-geist-sans), sans-serif;
+    @apply font-structural text-heading block text-xs font-semibold tracking-widest uppercase;
   }
 
   /* fine print / secondary text */
