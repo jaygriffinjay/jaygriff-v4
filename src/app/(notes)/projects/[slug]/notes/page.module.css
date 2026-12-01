@@ -14,7 +14,17 @@
   @apply pt-4;
 }
 
-/* the section's pages */
+/* how many notes the section holds, quiet beside its title */
+.count {
+  @apply text-muted-foreground font-normal;
+}
+
+/* the section's cards, spaced from its heading like the list */
+.cards {
+  @apply mt-3;
+}
+
+/* the unfiled section's pages, a plain list */
 .pages {
   @apply mt-3 flex flex-col gap-3;
 }

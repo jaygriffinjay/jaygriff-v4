@@ -1,0 +1,31 @@
+@reference "../../app/globals.css";
+
+/* two columns on phones, three from sm up; cards in a row share its height */
+.grid {
+  @apply grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3;
+}
+
+/* the li only holds the card, stretching it to the row */
+.item {
+  @apply flex;
+}
+
+/* one note: an outlined tile, the whole of it the link; the outline turns blue on hover. Like the byline chips, the outline is a 1.25px inset ring, not a border: it anti-aliases more smoothly round the corners and takes no room (/notes/outline-smoothing). Keyboard focus swaps it for the site's focus ring */
+.card {
+  @apply ring-border bg-card hover:ring-primary focus-visible:focus-ring flex w-full flex-col gap-1.5 rounded-lg p-3 no-underline ring-[1.25px] transition-[box-shadow] ring-inset sm:p-4;
+}
+
+/* the note's title, in the accent like any link; wraps, never clipped */
+.title {
+  @apply text-primary leading-snug font-medium break-words;
+}
+
+/* its summary, cut to two lines on phones and three from sm up */
+.description {
+  @apply text-muted-foreground line-clamp-2 text-sm sm:line-clamp-3;
+}
+
+/* the date, pushed to the bottom so dates line up along a row */
+.date {
+  @apply text-muted-foreground/80 mt-auto pt-1 text-xs;
+}

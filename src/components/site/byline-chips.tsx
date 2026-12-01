@@ -121,7 +121,7 @@ function DateDetails({ item }: { item: BylineItem }) {
         {item.source === "approute" && item.file ? (
           <>
             This page is code: <code className={styles.code}>{item.file.replace(/^src\//, "")}</code>. Updated marks a
-            real revision, not every small fix.
+            real revision; Last changed counts any edit, however small.
           </>
         ) : (
           "Updated marks a real revision; Last changed counts any edit, however small."
