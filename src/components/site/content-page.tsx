@@ -39,8 +39,14 @@ export async function ContentPage({ path }: { path: string }) {
           {item.status} · only visible in local dev
         </Badge>
       )}
-      {/* a markdown page is an article: the same header as code pages, byline included */}
-      <ArticleHeader title={item.title} titleId={slugifyHeading(item.title)} intro={item.description} byline={item} />
+      {/* the same header as code pages. Only an article gets the byline: a page with a body, or a post or link. An
+          index like /posts, which only lists its children, isn't one */}
+      <ArticleHeader
+        title={item.title}
+        titleId={slugifyHeading(item.title)}
+        intro={item.description}
+        byline={item.body || item.type !== "page" ? item : null}
+      />
       {file && <Artifact src={file.url} title={item.title} description={item.description} size="lg" />}
       {item.body && <MarkdownRenderer source={withoutLeadingTitle(item.body)} />}
       <ChildPages />
