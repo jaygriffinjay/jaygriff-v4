@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { getContentByPath, type ContentItem, type Status } from "@/lib/goatboat";
+import { getContentByPath, listProjects, type ContentItem, type Status } from "@/lib/goatboat";
 
 type Visibility = {
   status: Status;
@@ -84,8 +84,15 @@ export async function currentPageMetadata(): Promise<Metadata> {
   }
 
   const { item } = page;
-  const title = `${item.title} · ${SITE_NAME}`;
-  const description = item.description ?? undefined;
+  // A project's home and notes home are structural rows with no metadata of their own: they take the project's, so
+  // they share well and a new project needs nothing filled in. Every notes home is titled "Notes" otherwise
+  const projectPage = path.match(/^\/projects\/([^/]+)(\/notes)?$/);
+  const project =
+    projectPage && !item.description
+      ? (await listProjects().catch(() => [])).find((p) => p.slug === projectPage[1])
+      : undefined;
+  const title = `${project && projectPage?.[2] ? `${project.title} notes` : item.title} · ${SITE_NAME}`;
+  const description = item.description ?? project?.tagline ?? project?.description ?? undefined;
   // An artifact's hero is its html file, so its sharing image is the thumbnail
   const image =
     item.type === "artifact"

@@ -32,9 +32,9 @@
   @apply flex w-full max-w-lg items-center gap-3;
 }
 
-/* one destination: icon, label, arrow; the whole row is the link, as tall as the QR button beside it, and takes the width the button leaves */
+/* one destination: icon, label, arrow; the whole row is the link, as tall as the QR button beside it, and takes the width the button leaves. The outline is a 1.25px inset ring, not a border, like the byline chips: it anti-aliases more smoothly round the pill's curves, and takes no room (/notes/outline-smoothing) */
 .row {
-  @apply border-border bg-card hover:border-hover focus-visible:focus-ring grid h-14 min-w-0 flex-1 grid-cols-[2.5rem_1fr_2.5rem] items-center rounded-full border px-2 transition-colors;
+  @apply ring-border bg-card hover:ring-hover focus-visible:focus-ring grid h-14 min-w-0 flex-1 grid-cols-[2.5rem_1fr_2.5rem] items-center rounded-full px-2 ring-[1.25px] transition-[color,background-color,box-shadow] ring-inset;
 }
 
 /* round icon at the start of the row */

@@ -18,7 +18,8 @@ const TOC = SECTIONS.map((section) => ({ depth: 2, text: section.label, id: slug
 export default function MyStackPage() {
   return (
     <PageLayout hideRelated tocButton={{ title: "My stack", entries: TOC }}>
-      <PageHeader separator={false} />
+      {/* The intro sits with the status legend below, so the header leaves its own out */}
+      <PageHeader separator={false} showIntro={false} />
       <div className={styles.intro}>
         <StatusLegend />
         <Lead>The tools and software I use</Lead>
