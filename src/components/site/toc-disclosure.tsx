@@ -35,7 +35,6 @@ export function TocDisclosure({
     entries.map((entry) => entry.id),
   );
   const { goTo, onClosed } = useJumpAfterClose(titleId, () => setOpen(false));
-  const count = `${entries.length} ${entries.length === 1 ? "section" : "sections"}`;
 
   const panel = (
     <NavPanel
@@ -51,7 +50,6 @@ export function TocDisclosure({
       }
       eyebrow="On this page"
       title={title}
-      subtitle={count}
       closeLabel="Close contents"
     >
       <TocList title={title} titleId={titleId} entries={entries} activeId={activeId} goTo={goTo} />

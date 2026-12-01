@@ -3,7 +3,7 @@
 import NextLink from "next/link";
 import { useEffect, useRef, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
-import { useActiveHeading } from "@/hooks/use-active-heading";
+import { pinHeading, useActiveHeading } from "@/hooks/use-active-heading";
 import type { TocEntry } from "@/lib/goatboat";
 import { revealIn, scrollBox } from "@/lib/scroll-box";
 import { cn } from "@/lib/utils";
@@ -22,7 +22,7 @@ export function TableOfContents({
   /** Called when a link is followed, before the page scrolls; a container that collapses can do so first. */
   onNavigate?: () => void;
 }) {
-  const [activeId, setActiveId] = useActiveHeading(
+  const [activeId] = useActiveHeading(
     titleId,
     entries.map((entry) => entry.id),
   );
@@ -55,7 +55,8 @@ export function TableOfContents({
       : "smooth";
     if (id === titleId) window.scrollTo({ top: 0, behavior });
     else heading?.scrollIntoView({ behavior });
-    setActiveId(id);
+    // Every contents list marks the picked section, even if the page can't scroll it up to the reading line
+    pinHeading(id);
   };
 
   useEffect(() => {

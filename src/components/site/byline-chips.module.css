@@ -7,9 +7,9 @@
   @apply font-structural mt-5 flex flex-wrap gap-2;
 }
 
-/* a quiet square-cornered bar: muted with a hairline at rest; on hover and while its popover or panel is open, a blue outline and text, no fill */
+/* a quiet square-cornered bar: muted with a hairline at rest; on hover and while its popover or panel is open, a blue outline and text, no fill. The outline is a 1.25px inset ring (a box-shadow), not a border: it anti-aliases more smoothly round the corners, and like a border takes no room (/notes/outline-smoothing compares the options). Keyboard focus swaps it for the site's focus ring */
 .chip {
-  @apply text-muted-foreground border-border hover:text-primary hover:border-primary data-popup-open:text-primary data-popup-open:border-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1 text-sm transition-colors;
+  @apply text-muted-foreground ring-border hover:text-primary hover:ring-primary data-popup-open:text-primary data-popup-open:ring-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm ring-[1.25px] transition-[color,box-shadow] ring-inset;
 }
 
 .icon {
@@ -80,14 +80,14 @@
   @apply font-structural flex flex-wrap gap-2;
 }
 
-/* a filter: the same bar as the byline's chips, a blue outline and text on hover */
+/* a filter: the same bar as the byline's chips, its 1.25px inset ring blue on hover */
 .filter {
-  @apply text-muted-foreground border-border hover:text-primary hover:border-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1 text-sm transition-colors;
+  @apply text-muted-foreground ring-border hover:text-primary hover:ring-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm ring-[1.25px] transition-[color,box-shadow] ring-inset;
 }
 
-/* the filter showing: the chips' open look, a blue outline and text, no fill */
+/* the filter showing: the chips' open look, a blue ring and text, no fill */
 .filterOn {
-  @apply text-primary border-primary;
+  @apply text-primary ring-primary;
 }
 
 /* the feed, then its "every note tagged" link right under the last entry. The bottom padding is room for the link's hover block (0.15em plus its ring). shrink-0 matters: the panel is a height-capped flex column, and an explicit min-height replaces a flex item's usual refusal to shrink below its content, so without it a long list squashes the area and spills out past the panel's bottom padding */

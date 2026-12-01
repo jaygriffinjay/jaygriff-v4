@@ -1,0 +1,69 @@
+@reference "../../../globals.css";
+
+/* one way of drawing the outline: its name and note, then the chips */
+.option {
+  @apply mt-10 flex flex-col gap-3;
+}
+
+.chips {
+  @apply font-structural flex flex-wrap items-center gap-3;
+}
+
+/* the byline chip (byline-chips.module.css .chip) without its border, which each option draws its own way. --line is the outline's colour: the hairline at rest, blue when active */
+.chip {
+  --line: var(--border);
+  @apply text-muted-foreground inline-flex cursor-default items-center gap-1.5 rounded-md px-3 py-1 text-sm transition-colors;
+}
+
+.icon {
+  @apply size-4 shrink-0;
+}
+
+/* held in the hover and open look, to study it still */
+.active {
+  --line: var(--primary);
+  @apply text-primary;
+}
+
+/* the real hover, to see it change */
+.live {
+  @apply focus-visible:focus-ring cursor-pointer;
+
+  &:hover {
+    --line: var(--primary);
+    @apply text-primary;
+  }
+}
+
+/* ─── the options ─────────────────────────────────────────────── */
+
+.border {
+  border: 1px solid var(--line);
+}
+
+.insetRing {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.outerRing {
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.insetRingWide {
+  box-shadow: inset 0 0 0 1.25px var(--line);
+}
+
+.borderRound {
+  border: 1px solid var(--line);
+  @apply rounded-lg;
+}
+
+.softRing {
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 0 0.5px var(--line);
+}
+
+.borderHalf {
+  border: 0.5px solid var(--line);
+}

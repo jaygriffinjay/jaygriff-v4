@@ -10,7 +10,7 @@
   @apply mt-heading-below;
 }
 
-/* rule closing off the header from the page body */
+/* rule closing off the header from the page body: the neutral border color, not the kit Separator's blue */
 .separator {
-  @apply mt-6;
+  @apply bg-border mt-6;
 }

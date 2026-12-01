@@ -31,11 +31,11 @@ const authorshipLabel: Record<ContentItem["authorship"], string> = {
 // DRAFT COPY, to rewrite in Jay's own words: what every note or post says about how it was written
 const kindCopy: Record<"note" | "post", { text: string; link: { label: string; href: string } }> = {
   note: {
-    text: "Notes are my working notes from building software, and a lot of AI goes into them: I direct it, check it and edit it, but much of the wording is the model's. If you want to read my own writing, that's what the posts are for.",
-    link: { label: "Read the posts", href: "/posts" },
+    text: "These notes are internal notes that I maintain for building software. They can be anything that I find myself wanting to keep and organize, including completely AI-generated content. I try to mark what each thing is though. If you want to read my writing, that's what my posts are.",
+    link: { label: "Read my posts", href: "/posts" },
   },
   post: {
-    text: "Posts are written by hand, by me. No AI drafts them. For the AI-heavy working notes behind my projects, see the notes.",
+    text: "Posts are my hand-written articles.",
     link: { label: "Browse the notes", href: "/notes" },
   },
 };
@@ -46,11 +46,26 @@ const updatedOf = (item: BylineItem) =>
   item.revisedAt && !(item.publishedAt && sameDay(item.revisedAt, item.publishedAt)) ? item.revisedAt : null;
 const feedHref = (tag: string) => `/notes/feed?tag=${encodeURIComponent(tag)}`;
 
-/** A chip that opens a popover: on hover after a short rest, or on click or tap. */
-function ChipPopover({ trigger, label, children }: { trigger: React.ReactNode; label: string; children: React.ReactNode }) {
+/**
+ * A chip that opens its popover on click (or a tap, or Enter or Space), and closes it on another click, a click
+ * outside or Escape. No hover. The byline says which one is open, so clicking the other chip swaps them.
+ */
+function ChipPopover({
+  trigger,
+  label,
+  open,
+  onOpenChange,
+  children,
+}: {
+  trigger: React.ReactNode;
+  label: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  children: React.ReactNode;
+}) {
   return (
-    <Popover>
-      <PopoverTrigger openOnHover delay={150} className={styles.chip}>
+    <Popover open={open} onOpenChange={onOpenChange}>
+      <PopoverTrigger className={styles.chip}>
         {trigger}
       </PopoverTrigger>
       <PopoverContent align="start" className={styles.popover}>
@@ -109,7 +124,7 @@ function DateDetails({ item }: { item: BylineItem }) {
             real revision, not every small fix.
           </>
         ) : (
-          "Written in goatboat. Updated marks a real revision; Last changed counts any edit, however small."
+          "Updated marks a real revision; Last changed counts any edit, however small."
         )}
       </p>
     </div>
@@ -143,25 +158,32 @@ function RelatedPanel({ item, related }: { item: BylineItem; related: RelatedNot
 
   // The modal sizes to its contents, so each filter would give it a new height. The feed and its link keep the tallest
   // height they've shown instead: they open on All, the longest, so the panel settles there and switching filters never
-  // moves it. But never taller than the panel can show, or a short list would scroll through empty space
-  const area = useRef<HTMLDivElement>(null);
+  // moves it. But never taller than the panel can show, or a short list would scroll through empty space.
+  // Measured whenever the area appears or changes size, not on open: the panel's contents mount a moment after it opens,
+  // so measuring then found nothing, missed All, and let the first small filter shrink the panel
+  const [area, setArea] = useState<HTMLDivElement | null>(null);
   const tallest = useRef(0);
   const [held, setHeld] = useState(0);
   useLayoutEffect(() => {
-    const el = area.current;
-    if (!el) return;
-    tallest.current = Math.max(tallest.current, el.offsetHeight);
-    const box = scrollBox(el);
-    let room = Infinity;
-    if (box) {
-      // Layout offsets, not getBoundingClientRect: the panel zooms in as it opens, and a scaled rect would overstate the
-      // room and push the feed past the panel's bottom padding
-      const top = offsetWithin(el, box);
-      room = Math.floor(box.clientHeight - top - (parseFloat(getComputedStyle(box).paddingBottom) || 0));
-    }
-    const next = Math.min(tallest.current, room);
-    setHeld((prev) => (prev === next ? prev : next));
-  }, [open, tag]);
+    if (!area) return;
+    const measure = () => {
+      tallest.current = Math.max(tallest.current, area.offsetHeight);
+      const box = scrollBox(area);
+      let room = Infinity;
+      if (box) {
+        // Layout offsets, not getBoundingClientRect: the panel zooms in as it opens, and a scaled rect would overstate the
+        // room and push the feed past the panel's bottom padding
+        const top = offsetWithin(area, box);
+        room = Math.floor(box.clientHeight - top - (parseFloat(getComputedStyle(box).paddingBottom) || 0));
+      }
+      const next = Math.min(tallest.current, room);
+      setHeld((prev) => (prev === next ? prev : next));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(area);
+    return () => observer.disconnect();
+  }, [area, tag]);
   // Each open starts fresh from All; on open, not close, so the list doesn't change under the closing animation
   const openChange = (next: boolean) => {
     if (next) {
@@ -208,7 +230,7 @@ function RelatedPanel({ item, related }: { item: BylineItem; related: RelatedNot
       </div>
       {/* the feed and its link share the held height, so the link sits right under the last note */}
       <div
-        ref={area}
+        ref={setArea}
         className={cn(styles.feedArea, held > 0 && styles.feedHeld)}
         style={held > 0 ? ({ "--feed-height": `${held}px` } as React.CSSProperties) : undefined}
       >
@@ -244,9 +266,17 @@ function RelatedPanel({ item, related }: { item: BylineItem; related: RelatedNot
  * Each chip is left out when the page has nothing for it.
  */
 export function BylineChips({ item, related }: { item: BylineItem; related: RelatedNote[] }) {
+  // One popover at a time: opening a chip's takes over, and a chip closing only clears it if it's still the open one
+  const [openChip, setOpenChip] = useState<"author" | "date" | null>(null);
+  const chip = (name: "author" | "date") => ({
+    open: openChip === name,
+    onOpenChange: (next: boolean) => setOpenChip((current) => (next ? name : current === name ? null : current)),
+  });
+
   return (
     <div className={styles.chips}>
       <ChipPopover
+        {...chip("author")}
         label="Who wrote this"
         trigger={
           <>
@@ -259,6 +289,7 @@ export function BylineChips({ item, related }: { item: BylineItem; related: Rela
       </ChipPopover>
       {item.publishedAt && (
         <ChipPopover
+          {...chip("date")}
           label="Dates"
           trigger={
             <>

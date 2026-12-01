@@ -33,13 +33,13 @@
 /* the full height of the screen, pinned while the page scrolls; a hairline separates it from the body. It doesn't scroll itself, only the list in it does, so the head and the line down its edge are one box and can't drift apart by a pixel */
 @media (width >= 56rem) {
   .sidebar {
-    @apply border-separator sticky top-0 flex h-dvh flex-col self-start border-r;
+    @apply border-border sticky top-0 flex h-dvh flex-col self-start border-r;
   }
 }
 
 /* the project's name in a strip the bar's height, its bottom line continuing the bar's. Same box as .topbar: the height counts the border, so the two lines sit at the same y */
 .sidebarHead {
-  @apply border-separator flex flex-none items-center border-b px-6;
+  @apply border-border flex flex-none items-center border-b px-6;
   height: var(--docs-topbar);
 }
 
@@ -57,7 +57,7 @@
 
 /* the bar over the article: stuck to the top, opaque so the page slides under it. Its height counts its border, like .sidebarHead, so their bottom lines meet */
 .topbar {
-  @apply bg-background border-separator sticky top-0 z-40 border-b;
+  @apply bg-background border-border sticky top-0 z-40 border-b;
   height: var(--docs-topbar);
 }
 
@@ -154,6 +154,17 @@
   .railTop .main {
     @apply pt-6;
     grid-area: main;
+  }
+}
+
+/* between the sidebar and the rail fitting (56-75rem), the contents above the article are just the "On this page" button: it gets the phone's spacing (20px under the bar, 24px before the title), not the desktop article top padding and the room a full list would need */
+@media (width >= 56rem) and (width < 75rem) {
+  .railTop {
+    @apply pt-5;
+  }
+
+  .railTop .rail {
+    @apply pb-6;
   }
 }
 

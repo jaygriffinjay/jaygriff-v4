@@ -29,26 +29,31 @@ function lineStarts(copy: HTMLElement) {
  * A nav link's text that doesn't jump when it becomes the current, bold one. Bold is wider, so a title that just fits
  * would wrap the moment it became current and unwrap when it stopped, jolting everything under it.
  *
- * Invisible copies measure it. When bold takes more lines than regular, the title is always laid out as it would be in
- * bold: broken where the bold copy breaks (each line fits, since regular is narrower), with lines after the first hung
- * indented to show it's one item. Otherwise it wraps as usual with no indent, and the bold copy only holds its height.
- * Used by the contents list and the notes sidebar.
+ * Invisible copies measure it. Whenever the title wraps, it's broken where the bold copy breaks, current or not (each
+ * line fits, since regular is narrower), so no word moves between lines when it turns bold; on its own, regular would
+ * often fit a word more on the first line. When bold takes more lines than regular, the lines after the first also
+ * hang indented, to show it's one item. A title that fits on one line in bold is left alone. Used by the contents list
+ * and the notes sidebar.
  */
 export function SteadyLabel({ text }: { text: string }) {
   const regular = useRef<HTMLSpanElement>(null);
   const bold = useRef<HTMLSpanElement>(null);
   const boldHung = useRef<HTMLSpanElement>(null);
-  // null: bold wraps no more than regular, so the text wraps as usual
-  const [starts, setStarts] = useState<number[] | null>(null);
+  // null: the title fits on one line in bold, so it's left as it is
+  const [layout, setLayout] = useState<{ starts: number[]; hung: boolean } | null>(null);
 
   useLayoutEffect(() => {
     const copies = [regular.current, bold.current, boldHung.current];
     if (copies.some((el) => !el)) return;
     const [regularEl, boldEl, boldHungEl] = copies as HTMLSpanElement[];
     const measure = () => {
-      const extraLine = lineStarts(boldEl).length > lineStarts(regularEl).length;
-      const next = extraLine ? lineStarts(boldHungEl) : null;
-      setStarts((prev) => (prev?.join() === next?.join() ? prev : next));
+      const boldStarts = lineStarts(boldEl);
+      const hung = boldStarts.length > lineStarts(regularEl).length;
+      const starts = hung ? lineStarts(boldHungEl) : boldStarts;
+      const next = starts.length ? { starts, hung } : null;
+      setLayout((prev) =>
+        prev?.hung === next?.hung && prev?.starts.join() === next?.starts.join() ? prev : next,
+      );
     };
     measure();
     // The column's width changes the breaks, and so does the web font arriving
@@ -59,11 +64,11 @@ export function SteadyLabel({ text }: { text: string }) {
   }, [text]);
 
   const words = text.split(" ");
-  const lines = starts && [0, ...starts].map((start, i, all) => words.slice(start, all[i + 1]).join(" "));
+  const lines = layout && [0, ...layout.starts].map((start, i, all) => words.slice(start, all[i + 1]).join(" "));
 
   return (
     <span className={styles.label}>
-      <span className={cn(styles.cell, lines && styles.hung)}>
+      <span className={cn(styles.cell, layout?.hung && styles.hung)}>
         {lines
           ? lines.map((line, i) => (
               <Fragment key={i}>

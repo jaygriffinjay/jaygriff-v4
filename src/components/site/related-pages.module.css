@@ -7,7 +7,7 @@
 
 /* rule under the "Related" caps label */
 .heading {
-  @apply border-separator border-b pb-2;
+  @apply border-border border-b pb-2;
 }
 
 /* stack of related pages */

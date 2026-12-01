@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import NextLink from "next/link";
 import { Dialog } from "@base-ui/react/dialog";
 import { ListIcon, MenuIcon, XIcon } from "lucide-react";
-import { useActiveHeading } from "@/hooks/use-active-heading";
+import { pinHeading, useActiveHeading } from "@/hooks/use-active-heading";
 import { useResetFeedCounts } from "@/hooks/use-reset-feed-counts";
 import { CapsLabel } from "@/components/typography";
 import type { NotesNav, TocEntry } from "@/lib/goatboat";
@@ -137,6 +137,8 @@ function MobileMenuContent({
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
     if (pendingTop.current) window.scrollTo({ top: 0, behavior });
     else document.getElementById(id)?.scrollIntoView({ behavior });
+    // Every contents list marks the picked section, even if the page can't scroll it up to the reading line
+    pinHeading(id);
   };
 
   // Picking a heading closes the menu first; the page scrolls once it has closed
@@ -204,7 +206,6 @@ function MobileMenuContent({
                   }
                   eyebrow="On this page"
                   title={toc.title}
-                  subtitle={`${toc.entries.length} ${toc.entries.length === 1 ? "section" : "sections"}`}
                   closeLabel="Close contents"
                 >
                   <TocList title={toc.title} titleId={toc.titleId} entries={toc.entries} activeId={activeId} goTo={goTo} />
