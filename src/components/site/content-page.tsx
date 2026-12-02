@@ -23,13 +23,16 @@ export async function ContentPage({ path }: { path: string }) {
   const { item } = result;
   if (!isVisible(item)) notFound();
   const file = item.type === "artifact" ? item.assets.find((a) => a.kind === "html" && a.role === "hero") : undefined;
+  // An artifact's page is its description and the artifact itself; its body only said the description again, so it isn't shown
+  const body = item.type === "artifact" ? null : item.body;
+  const toc = body ? item.toc : null;
 
   return (
     <PageLayout
       aside={
-        item.toc?.length ? (
+        toc?.length ? (
           // In the notes layout the contents only fit beside the article on a wider screen; below that, the button
-          <PageToc title={item.title} entries={item.toc} collapseBelow={isDocsPath(path) ? "rail" : "wide"} />
+          <PageToc title={item.title} entries={toc} collapseBelow={isDocsPath(path) ? "rail" : "wide"} />
         ) : undefined
       }
       asideOnMobile="top"
@@ -48,7 +51,7 @@ export async function ContentPage({ path }: { path: string }) {
         byline={item.body || item.type !== "page" ? item : null}
       />
       {file && <Artifact src={file.url} title={item.title} description={item.description} size="lg" />}
-      {item.body && <MarkdownRenderer source={withoutLeadingTitle(item.body)} />}
+      {body && <MarkdownRenderer source={withoutLeadingTitle(body)} />}
       <ChildPages />
     </PageLayout>
   );

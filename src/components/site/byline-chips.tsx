@@ -28,8 +28,9 @@ const authorshipLabel: Record<ContentItem["authorship"], string> = {
   "ai-generated": "AI-generated",
 };
 
-// DRAFT COPY, to rewrite in Jay's own words: what every note or post says about how it was written
-const kindCopy: Record<"note" | "post", { text: string; link: { label: string; href: string } }> = {
+// DRAFT COPY, to rewrite in Jay's own words: what every note, post or artifact says about how it was made
+type Kind = "note" | "post" | "artifact";
+const kindCopy: Record<Kind, { text: string; link: { label: string; href: string } }> = {
   note: {
     text: "These notes are internal notes that I maintain for building software. They can be anything that I find myself wanting to keep and organize, including completely AI-generated content. I try to mark what each thing is though. If you want to read my writing, that's what my posts are.",
     link: { label: "Read my posts", href: "/posts" },
@@ -38,7 +39,14 @@ const kindCopy: Record<"note" | "post", { text: string; link: { label: string; h
     text: "Posts are my hand-written articles.",
     link: { label: "Browse the notes", href: "/notes" },
   },
+  artifact: {
+    text: "Artifacts are small interactive things, each one a single page of its own. Like my notes, they can be made with a lot of help from AI. I try to mark what each thing is though.",
+    link: { label: "More artifacts", href: "/artifacts" },
+  },
 };
+
+// Which copy a page gets: its own kind's where it has one, a note's otherwise
+const kindOf = (item: BylineItem): Kind => (item.type === "post" || item.type === "artifact" ? item.type : "note");
 
 const authorsOf = (item: BylineItem) => (item.authors?.length ? item.authors : [DEFAULT_AUTHOR]).join(", ");
 // A real revision: goatboat's revisedAt, set by hand, and only when it's a different day from publishing
@@ -78,7 +86,7 @@ function ChipPopover({
 
 /** Who wrote it, how much AI was involved, and what that means for this kind of page. */
 function AuthorDetails({ item }: { item: BylineItem }) {
-  const copy = kindCopy[item.type === "post" ? "post" : "note"];
+  const copy = kindCopy[kindOf(item)];
   return (
     <div className={styles.section}>
       <div className={styles.head}>
