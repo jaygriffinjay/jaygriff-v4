@@ -112,7 +112,7 @@ export type ContentPage = {
   // Optional until every goatboat deploy sends them
   prev?: PageLink | null;
   next?: PageLink | null;
-  related?: PageLink[];
+  related?: (PageLink & { cover?: FeedItem["cover"] })[];
 };
 
 /** goatboat's `npm run dev` port. Override with GOATBOAT_URL (e.g. in .env.local). */

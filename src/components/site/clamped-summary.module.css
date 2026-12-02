@@ -1,0 +1,59 @@
+@reference "../../app/globals.css";
+
+/* the summary's box, which the ellipsis is placed against. --lines is how many lines show (two on phones, three from sm up) and --line is the height of one */
+.box {
+  @apply relative;
+  --lines: 2;
+  --line: 1.25rem;
+
+  @media (width >= 40rem) {
+    --lines: 3;
+  }
+}
+
+/* the summary: cut to whole lines by its height, with no ellipsis of its own */
+.summary {
+  @apply text-muted-foreground block overflow-hidden text-sm;
+  line-height: var(--line);
+  max-height: calc(var(--lines) * var(--line));
+}
+
+/* the ellipsis, on the last line straight after its last letter: --end is where that line's text ends, measured in the browser, so it follows the text however it wraps. On a line that runs the full width it's held in from the right edge by its own width, over the last letters. From there to the right edge it's the card's colour (so it's for cards on bg-card), hiding anything under it.
+   Its look comes from variables anything above it can set (/notes/truncation-cues tries them): --ellipsis-dot (a dot's size), --ellipsis-radius (a dot's corners, out of a dot 7 wide: 0 square, 3.5px round), --ellipsis-color, --ellipsis-fade (how far the shadow reaches back over the text), --ellipsis-fade-strength (how much of the last letters it hides) and --ellipsis-fade-full (how far along the shadow it reaches that strength). As chosen there: round 3.5px dots in the link blue */
+.ellipsis {
+  --dot: var(--ellipsis-dot, 3.5px);
+  /* a sliver of room between the last letter and the first dot */
+  --lead: 1.5px;
+  @apply pointer-events-none absolute right-0 bottom-0 text-sm;
+  left: min(var(--end), calc(100% - (var(--dot) * 31 / 7 + var(--lead))));
+  height: var(--line);
+  line-height: var(--line);
+  padding-left: var(--lead);
+  color: var(--ellipsis-color, var(--primary));
+  background: var(--card);
+
+  /* the shadow over the letters just before it: clear at its left and the card's colour by 80% of the way across, so the last word dims out and its final letter is all but gone before the dots */
+  &::before {
+    content: "";
+    @apply absolute inset-y-0 right-full;
+    width: var(--ellipsis-fade, 2.25rem);
+    background: linear-gradient(
+      to right,
+      transparent,
+      color-mix(in srgb, var(--card) var(--ellipsis-fade-strength, 100%), transparent) var(--ellipsis-fade-full, 80%)
+    );
+  }
+}
+
+/* the three dots, one drawing sitting on the text's baseline like a typed ellipsis: as tall as a dot, and wide enough for three with gaps of five sevenths of a dot. At 3.5px that puts the dots exactly 6px apart, so each lands on the screen's pixels the same way and all three are smoothed alike */
+.dots {
+  /* align-baseline: the site's reset centres drawings on the line, which would float the dots above the baseline. overflow-visible: a drawing is clipped to its own box, and the dots fill it edge to edge, so on a box that falls between screen pixels their undersides were shaved off */
+  @apply inline-block overflow-visible fill-current align-baseline;
+  width: calc(var(--dot) * 31 / 7);
+  height: var(--dot);
+
+  /* a dot's corners; where a browser can't set this from CSS, the drawing's own round corners stand */
+  & rect {
+    rx: var(--ellipsis-radius, 3.5px);
+  }
+}

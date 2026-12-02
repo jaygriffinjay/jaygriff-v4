@@ -1,0 +1,127 @@
+@reference "../../../globals.css";
+
+/* ─── The cards: a copy of the site's note cards (note-cards.module.css) ─── */
+
+/* the row's box: a size container, so the cards go four across where the column is wide enough, as in the Related section */
+.wrap {
+  @apply mt-4;
+  container-type: inline-size;
+}
+
+/* what the row is trying, in small caps above its cards */
+.label {
+  @apply mb-2;
+}
+
+/* the cards: two by two, or all four in a row where the column is 48rem or wider */
+.grid {
+  @apply grid grid-cols-2 gap-2 sm:gap-3;
+
+  @container (min-width: 48rem) {
+    @apply grid-cols-4;
+  }
+}
+
+/* the li only holds the card, stretching it to the row */
+.item {
+  @apply flex;
+}
+
+/* one card: an outlined tile, the whole of it the link; the outline turns blue on hover */
+.card {
+  @apply ring-border bg-card hover:ring-primary focus-visible:focus-ring flex w-full flex-col gap-1.5 rounded-lg p-3 no-underline ring-[1.25px] transition-[box-shadow] ring-inset sm:p-4;
+}
+
+/* the page's picture at the top of the card */
+.cover {
+  @apply bg-muted mb-1 aspect-video w-full rounded-md object-cover;
+}
+
+/* the page's title, in the link colour */
+.title {
+  @apply text-primary leading-snug font-medium break-words;
+}
+
+/* the date, pushed to the bottom so dates line up along a row; "Open →" sits at its right in the footer design */
+.foot {
+  @apply text-muted-foreground/80 mt-auto flex items-baseline justify-between gap-2 pt-1 text-xs;
+}
+
+/* ─── The summary and its ending ─── */
+
+/* the summary's box, which the cue is placed against. --lines is how many lines show (two on phones, three from sm up) and --line is the height of one */
+.box {
+  @apply relative;
+  --lines: 2;
+  --line: 1.25rem;
+
+  @media (width >= 40rem) {
+    --lines: 3;
+  }
+}
+
+/* the summary: cut to whole lines by its height, with no ellipsis of its own, so each design can draw its own ending */
+.summary {
+  @apply text-muted-foreground block overflow-hidden text-sm;
+  line-height: var(--line);
+  max-height: calc(var(--lines) * var(--line));
+}
+
+/* the designs that keep the browser's own grey ellipsis */
+.grid:is([data-cue="plain"], [data-cue="hover-more"], [data-cue="footer"]) .summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines);
+}
+
+/* the ending, drawn over the right end of the last line; only there when the summary is cut. Its background runs from clear to the card's colour, so the last word or two dim out under it and whatever it says stands on plain card */
+.cue {
+  @apply pointer-events-none absolute right-0 bottom-0 text-sm;
+  height: var(--line);
+  line-height: var(--line);
+  padding-left: 3rem;
+  background: linear-gradient(to right, transparent, var(--card) 2.25rem);
+}
+
+/* ─── The designs (bright ellipsis is the chosen one, drawn by the site's own ClampedSummary) ─── */
+
+/* "…more", in white: at rest in one design, only while the card is pointed at in the other */
+.grid:is([data-cue="more"], [data-cue="hover-more"]) .cue {
+  @apply font-medium text-white;
+}
+
+/* an arrow in the link colour */
+.grid[data-cue="arrow"] .cue {
+  @apply text-primary font-medium;
+}
+
+/* fade to the right: no words, just a longer, gentler fade over the end of the last line */
+.grid[data-cue="fade"] .cue {
+  padding-left: 7rem;
+  background: linear-gradient(to right, transparent, var(--card));
+}
+
+/* fade downward: the last line dims almost away, as if the text went on under the card's edge */
+.grid[data-cue="fade-down"] .box[data-cut] .summary {
+  mask-image: linear-gradient(to bottom, black calc(100% - 1.6 * var(--line)), rgb(0 0 0 / 0.1));
+}
+
+/* more on hover: unseen at rest, over the grey ellipsis */
+.grid[data-cue="hover-more"] .cue {
+  @apply opacity-0 transition-opacity duration-150 motion-reduce:transition-none;
+}
+
+/* and shown while the card is pointed at or focused */
+.grid[data-cue="hover-more"] .card:is(:hover, :focus-visible) .cue {
+  @apply opacity-100;
+}
+
+/* "Open →" in the footer: grey at rest */
+.open {
+  @apply text-muted-foreground font-medium transition-colors;
+}
+
+/* and white while the card is pointed at or focused */
+.card:is(:hover, :focus-visible) .open {
+  @apply text-white;
+}
