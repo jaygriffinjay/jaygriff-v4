@@ -10,9 +10,9 @@ import styles from "./artifact-dock.module.css";
 type InfoLink = { key: string; label: string; icon: LucideIcon; href: string };
 
 /**
- * The bar that goes everywhere with an artifact, on its page and fullscreen: centred under it, as wide as what's on it,
- * sticky to the bottom of the window while any of the artifact is on screen. The name (left to the ellipsis on a phone),
- * the controls that act on the artifact, and an ellipsis for what tells about it.
+ * The bar that goes everywhere with an artifact, on its page and fullscreen: centred under it, as wide as what's on it.
+ * The name (left to the ellipsis on a phone), the controls that act on the artifact, and an ellipsis for what tells
+ * about it.
  */
 export function ArtifactDock({
   title,

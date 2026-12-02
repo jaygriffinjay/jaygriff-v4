@@ -1,11 +1,9 @@
 @reference "../../app/globals.css";
 
-/* the dock: centred under the artifact, as wide as the name and buttons on it and never wider than the artifact, on the site's panel surface (the same as its drawers and menus). Sticky to the bottom of the window, so while any of the artifact is on screen the dock rides along over its lower edge; a sticky box stays inside its parent, so it leaves once the artifact has scrolled off the top. Its corners are the artifact's (--radius-artifact), and a button's highlight is that less the 4px inset, so the corners run parallel */
+/* the dock: centred under the artifact, as wide as the name and buttons on it and never wider than the artifact, on the site's panel surface (the same as its drawers and menus). It stays in its place under the artifact and scrolls with it, as one item. Its corners are the artifact's (--radius-artifact), and a button's highlight is that less the 4px inset, so the corners run parallel */
 .dock {
   --dock-inset: 4px;
-  @apply bg-popover border-border text-foreground rounded-artifact sticky z-10 flex max-w-full min-w-0 items-center gap-1 self-center border;
-  /* how far above the window's bottom it rides; whoever holds the dock can set --dock-sticky-offset (fullscreen sets 0, where nothing scrolls) */
-  bottom: var(--dock-sticky-offset, 0.75rem);
+  @apply bg-popover border-border text-foreground rounded-artifact z-10 flex max-w-full min-w-0 items-center gap-1 self-center border;
   padding: var(--dock-inset);
   box-shadow: 0 10px 28px -12px rgb(0 0 0 / 0.6);
 }

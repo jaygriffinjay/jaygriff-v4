@@ -17,8 +17,8 @@ const BORDER = 2;
 
 /**
  * An HTML artifact shown in a frame inside a page, with its dock: a bar under it with its name, restart, fullscreen
- * and an ellipsis for what tells about it, sticky to the bottom of the window while the artifact is on screen. The frame
- * is sized once, to the height the artifact reports after it loads, and can expand over the whole page.
+ * and an ellipsis for what tells about it. The frame is sized once, to the height the artifact reports after it loads,
+ * and can expand over the whole page.
  */
 export function Artifact({
   src,
@@ -122,7 +122,7 @@ export function Artifact({
     <div ref={root} className={styles.root} data-expanded={expanded ? "" : undefined} data-poster={hasPoster ? "" : undefined}>
       {poster}
       {live && (
-        // The frame and its dock together: a column on the page, so the dock can stick while the frame scrolls past; the whole screen when expanded
+        // The frame and its dock together: a column on the page; the whole screen when expanded
         <div className={styles.stage}>
           <iframe
             key={run}
