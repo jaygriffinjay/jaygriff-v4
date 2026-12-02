@@ -2,7 +2,7 @@
 
 import { XIcon } from "lucide-react";
 import { CapsLabel, H2, Muted } from "@/components/typography";
-import { Panel, PanelClose, PanelContent, PanelTitle, PanelTrigger } from "./panel";
+import { Panel, PanelClose, PanelContent, PanelTitle, PanelTrigger, usePanelKind } from "./panel";
 import styles from "./nav-panel.module.css";
 
 /** A bar that opens a panel for in-page navigation: the project's notes, the page's contents. A drawer on a phone, a modal elsewhere. */
@@ -36,18 +36,44 @@ export function NavPanel({
     <Panel open={open} onOpenChange={onOpenChange} onOpenChangeComplete={onOpenChangeComplete}>
       <PanelTrigger className={triggerClassName}>{trigger}</PanelTrigger>
       <PanelContent>
-        <div className={styles.header}>
-          <div className={styles.headerText}>
-            <CapsLabel>{eyebrow}</CapsLabel>
-            <PanelTitle render={<H2 className={styles.title} />}>{title}</PanelTitle>
-            {subtitle && <Muted>{subtitle}</Muted>}
-          </div>
+        <NavPanelBody eyebrow={eyebrow} title={title} subtitle={subtitle} closeLabel={closeLabel}>
+          {children}
+        </NavPanelBody>
+      </PanelContent>
+    </Panel>
+  );
+}
+
+function NavPanelBody({
+  eyebrow,
+  title,
+  subtitle,
+  closeLabel,
+  children,
+}: {
+  eyebrow: string;
+  title: string;
+  subtitle?: string | null;
+  closeLabel: string;
+  children: React.ReactNode;
+}) {
+  const drawer = usePanelKind() === "drawer";
+  return (
+    <>
+      <div className={styles.header} data-drawer={drawer || undefined}>
+        <div className={styles.headerText}>
+          <CapsLabel>{eyebrow}</CapsLabel>
+          <PanelTitle render={<H2 className={styles.title} />}>{title}</PanelTitle>
+          {subtitle && <Muted>{subtitle}</Muted>}
+        </div>
+        {/* the drawer's swipe handle closes it */}
+        {!drawer && (
           <PanelClose className={styles.close} aria-label={closeLabel}>
             <XIcon aria-hidden="true" />
           </PanelClose>
-        </div>
-        {children}
-      </PanelContent>
-    </Panel>
+        )}
+      </div>
+      {children}
+    </>
   );
 }

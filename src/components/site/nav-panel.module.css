@@ -3,6 +3,11 @@
 /* eyebrow, title and subtitle on the left, close on the right */
 .header {
   @apply flex items-start gap-4;
+
+  /* in the drawer it stays at the top while the list scrolls under it, so you always know which list you're in. The negative margins and matching padding stretch it over the body's 20px padding, so nothing shows around it; the body's gap keeps the list below it. Sticking is measured from inside that padding, so top is -5 to reach the drawer's edge */
+  &[data-drawer] {
+    @apply bg-background sticky -top-5 z-10 -mx-5 -mt-5 px-5 pt-5 pb-3;
+  }
 }
 
 /* eyebrow, title, subtitle stacked */

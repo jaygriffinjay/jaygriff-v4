@@ -136,6 +136,8 @@ body {
   overflow-wrap: break-word;
   /* Safari reads the bounce setting from body as well as html */
   overscroll-behavior: none;
+  /* on iOS a drawer's dim is positioned from here (drawer.tsx), so it's as tall as the page; without this it would only cover the first screen, and scroll away with it */
+  position: relative;
 }
 
 /* the theme: dark navy + electric blue (hsl(210 100% 60%)) carried over from jaygriff v2 */
