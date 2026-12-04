@@ -11,18 +11,21 @@ import { siteUrl } from "@/lib/page-meta";
 import styles from "./page.module.css";
 
 const PHOTO = "/images/me2.jpg";
+const TITLE = "Jay Griffin's Website";
 
-// The homepage has no goatboat row to take a description and picture from, so it sets its own
+// The homepage has no goatboat row to take a description and picture from, so it sets its own; the card is drawn by /og/home
 export const metadata: Metadata = {
+  title: TITLE,
   description: BIO,
   openGraph: {
-    title: "Jay Griffin",
+    title: TITLE,
     description: BIO,
     url: "/",
     siteName: "Jay Griffin",
     type: "website",
-    images: [{ url: PHOTO, width: 1254, height: 1254, alt: "Jay Griffin" }],
+    images: [{ url: "/og/home", width: 1200, height: 630, alt: TITLE }],
   },
+  twitter: { card: "summary_large_image", title: TITLE, description: BIO, images: ["/og/home"] },
 };
 
 // Tells search engines whose site this is and where else I am, so a search for my name finds it
