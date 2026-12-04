@@ -15,24 +15,31 @@
   @apply text-muted-foreground size-4 shrink-0;
 }
 
+/* as a panel's title: the size of the heading it replaces, only as wide as the name so the chevrons sit right after it */
+.heading {
+  @apply text-h2 w-fit max-w-[calc(100%+1rem)] justify-start py-0.5 font-bold tracking-tight;
+  font-family: var(--font-heading);
+
+  & .chevrons {
+    @apply size-5;
+  }
+}
+
 /* at least as wide as the button, and capped so a long list scrolls */
 .menu {
   @apply font-structural max-h-[min(24rem,var(--available-height))];
 }
 
-/* one collection: its name, and a check on the one you're in */
+/* one collection: its name */
 .item {
-  @apply justify-between gap-4;
+  @apply gap-2;
 }
 
 .itemLabel {
   @apply truncate;
 }
 
+/* the one you're in: bold and blue, like the current page in the notes list */
 .selected {
-  @apply text-primary font-medium;
-}
-
-.check {
-  @apply text-primary;
+  @apply text-primary font-bold;
 }

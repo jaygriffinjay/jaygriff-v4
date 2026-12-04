@@ -14,11 +14,13 @@ import { BreadcrumbTrail, type Crumb } from "./breadcrumb-trail";
 import { NavPanel } from "./nav-panel";
 import { SiteNav } from "./nav";
 import { NotesBar } from "./notes-bar";
+import type { SwitcherProps } from "./project-switcher";
 import { TocList } from "./table-of-contents";
 import styles from "./mobile-menu.module.css";
 import tocStyles from "./toc-disclosure.module.css";
 
 type PageToc = { title: string; titleId: string; entries: TocEntry[] };
+type PageNotes = { nav: NotesNav; switcher: SwitcherProps };
 
 // The menu lives in the header (root layout), but the headings, breadcrumbs, header and notes belong to each page, so pages report them here
 const MenuContext = createContext<{
@@ -28,8 +30,8 @@ const MenuContext = createContext<{
   setCrumbs: (crumbs: Crumb[] | null) => void;
   header: React.ReactNode;
   setHeader: (header: React.ReactNode) => void;
-  notes: NotesNav | null;
-  setNotes: (notes: NotesNav | null) => void;
+  notes: PageNotes | null;
+  setNotes: (notes: PageNotes | null) => void;
 }>({
   toc: null,
   setToc: () => {},
@@ -46,7 +48,7 @@ export function MobileMenuProvider({ children }: { children: React.ReactNode }) 
   const [toc, setToc] = useState<PageToc | null>(null);
   const [crumbs, setCrumbs] = useState<Crumb[] | null>(null);
   const [header, setHeader] = useState<React.ReactNode>(null);
-  const [notes, setNotes] = useState<NotesNav | null>(null);
+  const [notes, setNotes] = useState<PageNotes | null>(null);
   return (
     <MenuContext.Provider value={{ toc, setToc, crumbs, setCrumbs, header, setHeader, notes, setNotes }}>
       {children}
@@ -65,12 +67,12 @@ export function ReportHeader({ header }: { header: React.ReactNode }) {
 }
 
 /** Rendered by the notes layout so the menu has the project's notes button. */
-export function ReportNotes({ nav }: { nav: NotesNav }) {
+export function ReportNotes({ nav, switcher }: PageNotes) {
   const { setNotes } = useContext(MenuContext);
   useEffect(() => {
-    setNotes(nav);
+    setNotes({ nav, switcher });
     return () => setNotes(null);
-  }, [nav, setNotes]);
+  }, [nav, switcher, setNotes]);
   return null;
 }
 
@@ -191,7 +193,7 @@ function MobileMenuContent({
           {/* a note's notes and contents buttons, then its own header (the very component on the page), in the page's order under the bar on a phone: all there however far down you are */}
           {(notes || (header && toc)) && (
             <div className={styles.buttons}>
-              {notes && <NotesBar nav={notes} />}
+              {notes && <NotesBar nav={notes.nav} switcher={notes.switcher} />}
               {toc && header && (
                 // The page's own contents button and panel; only the jump is the menu's, so picking a heading closes the menu, then scrolls once it's gone
                 <NavPanel

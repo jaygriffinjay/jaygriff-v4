@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { getNotesNav, listNotes, listProjects, type NotesNav, type NotesPage, type Project } from "@/lib/goatboat";
 import { getCurrentPage, visibleProjects } from "@/lib/page-meta";
+import type { SwitcherOption } from "@/components/site/project-switcher";
 
 /** The current page's project notes, when the page sits in a notes section. Null if goatboat fails, so pages still render. */
 export const getCurrentNotes = cache(async () => {
@@ -25,21 +26,49 @@ export const getProjectNotesNav = cache(async (slug: string) => {
   }
 });
 
+const byTitle = (a: Project, b: Project) => a.title.localeCompare(b.title);
+
+/** Every top-level project with live notes, its own or its subprojects', by title, with the subprojects that have notes. */
+const notesProjects = cache(async () => {
+  const [notes, all] = await Promise.all([listNotes(), listProjects()]);
+  const withNotes = new Set(notes.flatMap((note) => (note.project ? [note.project.slug] : [])));
+  const projects = visibleProjects(all);
+  return projects
+    .filter((p) => !p.parentId)
+    .map((project) => ({
+      project,
+      parts: projects.filter((c) => c.parentId === project.id && withNotes.has(c.slug)).sort(byTitle),
+    }))
+    .filter(({ project, parts }) => withNotes.has(project.slug) || parts.length > 0)
+    .sort((a, b) => byTitle(a.project, b.project));
+});
+
+/** The project switcher's choices: each project's notes, and under it each subproject's filtered view. Empty if goatboat fails. */
+export const getNotesSwitcher = cache(async (): Promise<SwitcherOption[]> => {
+  try {
+    return (await notesProjects()).map(({ project, parts }) => ({
+      title: project.title,
+      path: `/notes/${project.slug}`,
+      parts: parts.map((c) => ({ title: c.title, path: `/notes/${project.slug}?part=${c.slug}` })),
+    }));
+  } catch (err) {
+    console.error(err);
+    return [];
+  }
+});
+
 /**
- * The /notes index's sidebar and the project switcher: every top-level project with live notes, its own or its
+ * The /notes index's sidebar: every top-level project with live notes, its own or its
  * subprojects', by title, each leading to its notes front page (which holds its subprojects' notes too). Shaped like a
  * project's notes nav so the same list draws it. Unfiled notes have no project to list; the index table shows them.
  */
 export const getNotesIndexNav = cache(async (): Promise<NotesNav | null> => {
   try {
-    const [notes, all] = await Promise.all([listNotes(), listProjects()]);
-    const withNotes = new Set(notes.flatMap((note) => (note.project ? [note.project.slug] : [])));
-    const projects = visibleProjects(all);
-    const listed = (p: Project) => withNotes.has(p.slug) || projects.some((c) => c.parentId === p.id && withNotes.has(c.slug));
-    const pages = projects
-      .filter((p) => !p.parentId && listed(p))
-      .sort((a, b) => a.title.localeCompare(b.title))
-      .map((p) => ({ path: `/notes/${p.slug}`, title: p.title, description: null }));
+    const pages = (await notesProjects()).map(({ project: p }) => ({
+      path: `/notes/${p.slug}`,
+      title: p.title,
+      description: null,
+    }));
     return {
       project: { slug: "notes", title: "Notes", tagline: null },
       sections: pages.length ? [{ slug: "projects", title: "Projects", pages }] : [],

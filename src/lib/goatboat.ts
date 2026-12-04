@@ -203,7 +203,7 @@ export type NotesPage = {
   publishedAt?: string | null;
   updatedAt?: string;
   source?: "db" | "approute";
-  /** Which project of the family the note is filed in: the top project's slug for a shared note */
+  /** Which project of the family the note is filed in: the top project's own slug for one of its own notes */
   part?: string;
 };
 export type NotesSection = { slug: string; title: string; pages: NotesPage[] };

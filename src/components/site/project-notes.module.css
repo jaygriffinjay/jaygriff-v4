@@ -14,6 +14,11 @@
   @apply pt-4;
 }
 
+/* the part being shown, after the title, in the accent */
+.titlePart {
+  @apply text-primary;
+}
+
 /* how many notes the section holds, quiet beside its title */
 .count {
   @apply text-muted-foreground font-normal;
@@ -27,6 +32,31 @@
 /* the unfiled section's pages, a plain list */
 .pages {
   @apply mt-3 flex flex-col gap-3;
+}
+
+/* the newest notes as rows: date, title, subproject. A shared grid (subgrid) keeps every date and title in one column */
+.recent {
+  @apply font-structural mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-4 text-sm;
+}
+
+/* one note's row, a thin rule between rows */
+.recentRow {
+  @apply border-border col-span-3 grid grid-cols-subgrid items-baseline border-b py-2 last:border-b-0;
+}
+
+/* its date, in even-width figures so the column lines up */
+.recentDate {
+  @apply text-muted-foreground tabular-nums;
+}
+
+/* its title, the link */
+.recentTitle {
+  @apply link truncate font-medium;
+}
+
+/* the subproject it's in, quiet at the row's end */
+.recentPart {
+  @apply text-muted-foreground text-xs;
 }
 
 /* a page's title */

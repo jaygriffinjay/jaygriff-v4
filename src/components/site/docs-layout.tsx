@@ -61,6 +61,7 @@ export function DocsLayout({
   hideRelated,
   className,
 }: DocsLayoutProps) {
+  const switcher = { label: home.label, current, projects, nav: notesButton };
   const asideBlock = aside && (
     <div className={styles.rail} data-sticky={stickyAside ? undefined : "false"}>
       {aside}
@@ -70,11 +71,11 @@ export function DocsLayout({
   return (
     <div className={cn(styles.docs, className)}>
       {/* the phone menu gets the project's notes button too */}
-      {notesButton && <ReportNotes nav={notesButton} />}
+      {notesButton && <ReportNotes nav={notesButton} switcher={switcher} />}
       <aside className={styles.sidebar} aria-label="Notes navigation">
         {/* the same height as the bar beside it, so their bottom lines run on as one */}
         <div className={styles.sidebarHead}>
-          <ProjectSwitcher label={home.label} current={current} projects={projects} />
+          <ProjectSwitcher {...switcher} />
         </div>
         {nav && (
           <div className={styles.sidebarList}>
@@ -105,7 +106,7 @@ export function DocsLayout({
             <div className={cn(styles.buttons, !tocButton && styles.buttonsOnlyNotes)}>
               {notesButton && (
                 <div className={styles.notesButton}>
-                  <NotesBar nav={notesButton} />
+                  <NotesBar nav={notesButton} switcher={switcher} />
                 </div>
               )}
               {tocButton && <PageTocButton title={tocButton.title} entries={tocButton.entries} />}

@@ -1,35 +1,35 @@
 @reference "../../app/globals.css";
 
-/* the project's card, then its subprojects' in a row under it, joined by lines like a family tree */
+/* the project's card, its subprojects' in a row under it joined by lines like a family tree, then what's showing */
 .tree {
   @apply font-structural flex flex-col items-center;
 }
 
-/* the subprojects, side by side, each taking an equal share; the gap above holds the joining lines */
+/* the subprojects, side by side and only as wide as they need; the gap above holds the joining lines */
 .parts {
-  @apply relative flex w-full gap-4 pt-8;
+  @apply relative flex justify-center gap-3 pt-6;
 
   /* the stem from the project's card down to the crossbar */
   &::before {
     content: "";
-    @apply bg-border absolute top-0 left-1/2 h-4 w-px;
+    @apply bg-border absolute top-0 left-1/2 h-3 w-px;
   }
 }
 
 /* one subproject: a branch off the crossbar into its card */
 .branch {
-  @apply relative flex min-w-0 flex-1 justify-center;
+  @apply relative flex justify-center;
 
   /* the short drop from the crossbar into the card */
   &::before {
     content: "";
-    @apply bg-border absolute -top-4 left-1/2 h-4 w-px;
+    @apply bg-border absolute -top-3 left-1/2 h-3 w-px;
   }
 
   /* its stretch of the crossbar, from the middle of the first branch to the middle of the last */
   &::after {
     content: "";
-    @apply bg-border absolute -top-4 -right-2 -left-2 h-px;
+    @apply bg-border absolute -top-3 -right-1.5 -left-1.5 h-px;
   }
 
   &:first-child::after {
@@ -40,68 +40,37 @@
     @apply right-1/2;
   }
 
-  /* an only child needs no crossbar */
   &:only-child::after {
     @apply hidden;
   }
 }
 
-/* one project: an outlined tile, its 1.25px inset ring blue on hover, like the note cards */
+/* one card: a small outlined tile that is a filter; its 1.25px inset ring blue on hover */
 .card {
-  @apply ring-border bg-card hover:ring-primary relative flex w-full max-w-xs min-w-0 flex-col gap-1.5 rounded-lg p-3 ring-[1.25px] transition-[box-shadow] ring-inset;
+  @apply ring-border text-muted-foreground hover:ring-primary hover:text-foreground focus-visible:focus-ring flex min-w-28 flex-col gap-0.5 rounded-md px-3 py-1.5 text-sm no-underline ring-[1.25px] transition-[color,box-shadow] ring-inset;
 }
 
-/* the one whose notes are showing */
+/* the card showing: outlined in blue, so it reads as the one selected */
 .on {
-  @apply ring-primary ring-2;
+  @apply ring-primary text-foreground;
 }
 
-/* its picture, cropped to a short strip around its middle so the tree stays compact */
-.thumb {
-  @apply bg-muted aspect-[16/7] w-full rounded-md object-cover object-center;
+/* name and count on one line */
+.top {
+  @apply flex items-center gap-1.5;
 }
 
-/* name and stage on one line */
-.head {
-  @apply flex items-baseline justify-between gap-2;
-}
-
-/* the name, linking to its notes; its link covers the whole card */
+/* the name */
 .name {
-  @apply text-primary focus-visible:focus-ring truncate rounded-sm font-medium no-underline;
-
-  &::after {
-    content: "";
-    @apply absolute inset-0;
-  }
+  @apply truncate font-medium;
 }
 
-/* where the work is, small and quiet */
+/* how many notes it holds, after the name */
+.count {
+  @apply text-muted-foreground ml-auto pl-2 text-xs tabular-nums;
+}
+
+/* the stage, or the project's name under "All", small under the name */
 .stage {
-  @apply text-muted-foreground shrink-0 text-xs tracking-wide uppercase;
-}
-
-/* the one-line tagline */
-.tagline {
-  @apply text-muted-foreground line-clamp-2 text-sm;
-}
-
-/* note count and links, on one wrapping line at the bottom */
-.meta {
-  @apply text-muted-foreground mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs;
-}
-
-/* a link inside the card, lifted above the name's cover so it can be clicked on its own */
-.link {
-  @apply link relative z-10;
-}
-
-/* the project's own notes, as a filter of their own */
-.shared {
-  @apply link relative z-10;
-}
-
-/* the shared notes showing */
-.sharedOn {
-  @apply font-semibold;
+  @apply text-muted-foreground text-xs;
 }

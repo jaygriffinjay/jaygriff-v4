@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { getCurrentNotes, getNotesIndexNav, getProjectNotesNav } from "@/lib/notes";
+import { getCurrentNotes, getNotesIndexNav, getNotesSwitcher, getProjectNotesNav } from "@/lib/notes";
 import { currentPath, getCurrentPage, isDocsPath, projectNotesSlug, requireVisible } from "@/lib/page-meta";
 import { PageBody } from "@/components/layout/PageBody";
 import { DocsLayout } from "./docs-layout";
@@ -78,7 +78,7 @@ export async function PageLayout({
       <DocsLayout
         nav={nav}
         home={home}
-        projects={indexNav?.sections[0]?.pages ?? []}
+        projects={await getNotesSwitcher()}
         current={current}
         notesButton={projectNav}
         aside={aside}

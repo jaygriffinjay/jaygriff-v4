@@ -10,6 +10,16 @@
   @apply pb-2;
 }
 
+/* which part's notes the list shows, large and in the accent so it reads as the current filter */
+.showing {
+  @apply text-primary flex items-baseline gap-2 text-lg leading-tight font-semibold;
+}
+
+/* how many notes it holds, quiet after the name */
+.showingCount {
+  @apply text-muted-foreground text-xs font-normal tabular-nums;
+}
+
 /* the section's pages, indented off the heading with a thin line down their left, like the homepage's days (home-feed.module.css .stream) */
 .pages {
   @apply relative flex flex-col pl-4;

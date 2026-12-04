@@ -1,4 +1,5 @@
 import { notesSequence, getCurrentNotes } from "@/lib/notes";
+import { subprojectOf } from "@/lib/parts";
 import { getCurrentPage } from "@/lib/page-meta";
 import { cn } from "@/lib/utils";
 import { StepLink, StepLinks } from "./step-links";
@@ -8,7 +9,7 @@ import styles from "./prev-next.module.css";
 async function neighbours() {
   const notes = await getCurrentNotes();
   if (notes) {
-    const part = notes.nav.parts?.length ? notes.item.project?.slug : undefined;
+    const part = subprojectOf(notes.nav, notes.item.project?.slug) ?? undefined;
     const pages = notesSequence(notes.nav, part);
     const i = pages.findIndex((p) => p.path === notes.item.path);
     if (i >= 0) return { prev: pages[i - 1], next: pages[i + 1] };

@@ -6,15 +6,16 @@ import { LayersIcon } from "lucide-react";
 import type { NotesNav } from "@/lib/goatboat";
 import { NavPanel } from "./nav-panel";
 import { NotesList } from "./notes-list";
+import { ProjectSwitcher, type SwitcherProps } from "./project-switcher";
 import styles from "./notes-bar.module.css";
 
-/** Opens a panel with every section and page of the project whose notes you're reading. */
-export function NotesBar({ nav }: { nav: NotesNav }) {
+/** Opens a panel with every section and page of the project whose notes you're reading, and the sidebar's switcher. */
+export function NotesBar({ nav, switcher }: { nav: NotesNav; switcher?: SwitcherProps }) {
   const pathname = usePathname();
-  return <NotesBarPanel key={pathname} nav={nav} />;
+  return <NotesBarPanel key={pathname} nav={nav} switcher={switcher} />;
 }
 
-function NotesBarPanel({ nav }: { nav: NotesNav }) {
+function NotesBarPanel({ nav, switcher }: { nav: NotesNav; switcher?: SwitcherProps }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -31,6 +32,7 @@ function NotesBarPanel({ nav }: { nav: NotesNav }) {
       eyebrow="Notes"
       title={nav.project.title}
       subtitle={nav.project.tagline}
+      heading={switcher && <ProjectSwitcher {...switcher} size="heading" />}
       closeLabel="Close notes"
     >
       <NotesList nav={nav} />

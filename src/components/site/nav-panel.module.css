@@ -10,9 +10,14 @@
   }
 }
 
-/* eyebrow, title, subtitle stacked */
+/* eyebrow, title, subtitle stacked; filling the row so a heading like the project switcher can stretch to the close button */
 .headerText {
-  @apply flex min-w-0 flex-col gap-1;
+  @apply flex min-w-0 flex-1 flex-col gap-1;
+}
+
+/* the panel's name, kept for screen readers when a heading is shown instead */
+.srOnly {
+  @apply sr-only;
 }
 
 /* the title; no extra space around it */

@@ -15,6 +15,7 @@ export function NavPanel({
   eyebrow,
   title,
   subtitle,
+  heading,
   closeLabel,
   children,
 }: {
@@ -29,6 +30,8 @@ export function NavPanel({
   eyebrow: string;
   title: string;
   subtitle?: string | null;
+  /** Shown in place of the title and subtitle; the title is still read out as the panel's name. */
+  heading?: React.ReactNode;
   closeLabel: string;
   children: React.ReactNode;
 }) {
@@ -36,7 +39,7 @@ export function NavPanel({
     <Panel open={open} onOpenChange={onOpenChange} onOpenChangeComplete={onOpenChangeComplete}>
       <PanelTrigger className={triggerClassName}>{trigger}</PanelTrigger>
       <PanelContent>
-        <NavPanelBody eyebrow={eyebrow} title={title} subtitle={subtitle} closeLabel={closeLabel}>
+        <NavPanelBody eyebrow={eyebrow} title={title} subtitle={subtitle} heading={heading} closeLabel={closeLabel}>
           {children}
         </NavPanelBody>
       </PanelContent>
@@ -48,12 +51,14 @@ function NavPanelBody({
   eyebrow,
   title,
   subtitle,
+  heading,
   closeLabel,
   children,
 }: {
   eyebrow: string;
   title: string;
   subtitle?: string | null;
+  heading?: React.ReactNode;
   closeLabel: string;
   children: React.ReactNode;
 }) {
@@ -63,8 +68,17 @@ function NavPanelBody({
       <div className={styles.header} data-drawer={drawer || undefined}>
         <div className={styles.headerText}>
           <CapsLabel>{eyebrow}</CapsLabel>
-          <PanelTitle render={<H2 className={styles.title} />}>{title}</PanelTitle>
-          {subtitle && <Muted>{subtitle}</Muted>}
+          {heading ? (
+            <>
+              <PanelTitle className={styles.srOnly}>{title}</PanelTitle>
+              {heading}
+            </>
+          ) : (
+            <>
+              <PanelTitle render={<H2 className={styles.title} />}>{title}</PanelTitle>
+              {subtitle && <Muted>{subtitle}</Muted>}
+            </>
+          )}
         </div>
         {/* the drawer's swipe handle closes it */}
         {!drawer && (

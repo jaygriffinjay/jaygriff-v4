@@ -15,7 +15,7 @@ const RECENT = 10;
 
 /**
  * A project's notes home, at /notes/<slug>: its README, then every section and its pages. A project with subprojects
- * shows theirs here too, merged into the same sections, with a filter (All, Shared, each subproject) kept in the URL.
+ * shows theirs here too, merged into the same sections, with a filter (All, each subproject) kept in the URL.
  * A subproject's own address leads here, filtered to it. `all` is every project, for the subprojects' cards.
  */
 export async function ProjectNotes({ project, all, asked }: { project: Project; all: Project[]; asked?: string }) {
@@ -43,7 +43,10 @@ export async function ProjectNotes({ project, all, asked }: { project: Project; 
 
   return (
     <PageLayout hideRelated hideToc>
-      <Title>{project.title} notes</Title>
+      <Title>
+        {project.title} notes
+        {filters.length > 0 && nav && <span className={styles.titlePart}> · {part ? partLabel(nav, part) : "All"}</span>}
+      </Title>
       {project.tagline && <Lead>{project.tagline}</Lead>}
       {filters.length > 0 && (
         <ProjectTree
@@ -62,19 +65,19 @@ export async function ProjectNotes({ project, all, asked }: { project: Project; 
       {recent.length > 0 && (
         <section className={styles.section}>
           <H2 id="recent">Recently added</H2>
-          <ul className={styles.pages}>
+          <ol className={styles.recent}>
             {recent.map((page) => (
-              <li key={page.path}>
-                <NextLink href={page.path} className={styles.link}>
+              <li key={page.path} className={styles.recentRow}>
+                <time dateTime={page.publishedAt!} className={styles.recentDate}>
+                  {formatDate(page.publishedAt!)}
+                </time>
+                <NextLink href={page.path} className={styles.recentTitle}>
                   {page.title}
                 </NextLink>
-                <span className={styles.count}>
-                  {` · ${formatDate(page.publishedAt!)}`}
-                  {tagOf(page.part) && ` · ${tagOf(page.part)}`}
-                </span>
+                {tagOf(page.part) && <span className={styles.recentPart}>{tagOf(page.part)}</span>}
               </li>
             ))}
-          </ul>
+          </ol>
         </section>
       )}
       {sections.length ? (
