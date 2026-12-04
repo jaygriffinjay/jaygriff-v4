@@ -87,7 +87,7 @@ export const SECTIONS: Section[] = [
     tools: [
       { logo: "/tool-logos/tailwind.svg", title: "Tailwind", description: "UTILITY FIRST!", note: "My styling foundation, paired with CSS Modules for component-scoped styles." },
       { logo: "/tool-logos/baseui.svg", title: "Base UI", description: "Accessible primitives" },
-      { logo: "/tool-logos/radix.svg", title: "Radix UI", description: "Accessible primitives", invert: true, status: "shelved" },
+      { logo: "/tool-logos/radix.svg", title: "Radix UI", description: "Accessible primitives", invert: true, status: "occasional" },
       { logo: "/tool-logos/shadcn.svg", title: "shadcn/ui", description: "Composable components", invert: true, note: "Accessible, composable UI out of the box. Tailwind + Radix + shadcn is exactly the clean setup I was looking for." },
       { logo: "/tool-logos/emotion.png", title: "Emotion", description: "Previous site", status: "shelved", note: "CSS-in-JS on the previous version of this site." },
       { logo: "/tool-logos/mui.svg", title: "Material UI", description: "Solid components and docs", status: "shelved" },
@@ -147,7 +147,7 @@ export const SECTIONS: Section[] = [
     id: "os-automation",
     label: "OS Automation",
     tools: [
-      { logo: "/tool-logos/hammerspoon.svg", title: "Hammerspoon", description: "MacOS automation", note: "Automates macOS with Lua scripts — custom keyboard shortcuts and window management." },
+      { logo: "/tool-logos/hammerspoon.svg", title: "Hammerspoon", description: "MacOS automation", status: "occasional", note: "Automates macOS with Lua scripts — custom keyboard shortcuts and window management." },
       { logo: "/tool-logos/autohotkey.svg", title: "AutoHotKey", description: "Windows automation", status: "occasional", note: "Text expansion, window control, tool launching. AI now does most of the text work I used it for." },
     ],
   },
@@ -155,13 +155,13 @@ export const SECTIONS: Section[] = [
     id: "following",
     label: "Following",
     tools: [
-      { logo: "/tool-logos/cursor.svg", title: "Cursor", description: "Very cool", invert: true, status: "benched" },
-      { logo: "/tool-logos/claudecode.svg", title: "Claude Code", description: "Absolutely epic", status: "benched" },
+      { logo: "/tool-logos/cursor.svg", title: "Cursor", description: "Very cool", invert: true, status: "shelved" },
+      { logo: "/tool-logos/claudecode.svg", title: "Claude Code", description: "Absolutely epic" },
       { logo: "/tool-logos/codex.svg", title: "Codex", description: "OpenAI scrambling", status: "wishlist" },
       { logo: "/tool-logos/exo.svg", title: "Exo", description: "Cluster devices for distributed AI", status: "wishlist" },
       { logo: "/tool-logos/langchain.svg", title: "LangChain", description: "AI chains", invert: true, status: "wishlist", note: "Looks powerful for building AI applications and agent workflows. Haven't carved out the time." },
       { logo: "/tool-logos/langsmith.svg", title: "LangSmith", description: "Monitoring and debugging chains", invert: true, status: "wishlist" },
-      { logo: "/tool-logos/terraform.svg", title: "Terraform", description: "Infrastructure as code", status: "wishlist" },
+      { logo: "/tool-logos/terraform.svg", title: "Terraform", description: "Infrastructure as code" },
     ],
   },
   {

@@ -3,7 +3,7 @@ import { Lead } from "@/components/typography";
 import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { slugifyHeading } from "@/lib/slugify-heading";
-import { StatusKey, StatusLegend } from "./StatusKey";
+import { StatusKey } from "./StatusKey";
 import { ToolSections } from "./ToolSections";
 import { STATUS_ORDER } from "./tool-status";
 import { SECTIONS, type Tool } from "./tools";
@@ -21,7 +21,6 @@ export default function MyStackPage() {
       {/* The intro sits with the status legend below, so the header leaves its own out */}
       <PageHeader separator={false} showIntro={false} />
       <div className={styles.intro}>
-        <StatusLegend />
         <Lead>The tools and software I use</Lead>
       </div>
 

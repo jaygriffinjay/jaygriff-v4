@@ -8,7 +8,7 @@ import { TOOL_STATUS_META, type ToolStatus } from "./tool-status";
 import styles from "./page.module.css";
 
 /** The info button that opens the full legend of usage statuses. */
-export function StatusLegend() {
+function StatusLegend() {
   const statuses = Object.keys(TOOL_STATUS_META) as ToolStatus[];
   return (
     <Popover>
@@ -41,20 +41,23 @@ export function StatusLegend() {
   );
 }
 
-/** The usage statuses as a centred row of dotted labels; the legend button explains them. */
+/** The info button that opens the full legend, then the usage statuses as a centred row of dotted labels. */
 export function StatusKey() {
   const statuses = Object.keys(TOOL_STATUS_META) as ToolStatus[];
   return (
-    <ul className={styles.keyList} aria-hidden="true">
-      {statuses.map((status) => {
-        const { label, markClass } = TOOL_STATUS_META[status];
-        return (
-          <li key={status} className={styles.dotLabel}>
-            <span className={cn(styles.statusMark, markClass || styles.noDot)} />
-            <span className={styles.statusLabel}>{label}</span>
-          </li>
-        );
-      })}
-    </ul>
+    <div className={styles.key}>
+      <StatusLegend />
+      <ul className={styles.keyList} aria-hidden="true">
+        {statuses.map((status) => {
+          const { label, markClass } = TOOL_STATUS_META[status];
+          return (
+            <li key={status} className={styles.dotLabel}>
+              <span className={cn(styles.statusMark, markClass || styles.noDot)} />
+              <span className={styles.statusLabel}>{label}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

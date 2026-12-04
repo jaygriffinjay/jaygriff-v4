@@ -5,18 +5,23 @@
   @apply mx-auto flex w-full max-w-2xl flex-col gap-8;
 }
 
-/* the legend's info button, then the intro line */
+/* the intro line */
 .intro {
   @apply flex items-center gap-2;
 }
 
-/* the statuses, centred: a tidy 3×2 grid on a phone, so no lone label wraps onto its own line; one row from sm up. On a phone it sticks just under the 44px header (header.module.css) */
+/* the info button and the statuses, centred, in a row that sticks just under the 44px phone header (header.module.css), and at the top on wider screens */
+.key {
+  @apply bg-background sticky top-[2.75rem] z-30 flex w-full items-center justify-center gap-3 py-2 wide:top-0;
+}
+
+/* the statuses: a tidy 3×2 grid on a phone, so no lone label wraps onto its own line; one row from sm up */
 .keyList {
-  @apply bg-background text-muted-foreground sticky top-[2.75rem] z-30 mx-auto grid w-full grid-cols-[repeat(3,auto)] gap-x-4 gap-y-1.5 py-2 text-xs sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-y-1 wide:top-0;
+  @apply text-muted-foreground grid grid-cols-[repeat(3,auto)] gap-x-4 gap-y-1.5 text-xs sm:flex sm:flex-wrap sm:items-center sm:gap-y-1;
 }
 
 /* the soft fade under the sticky key, matching the mobile header */
-.keyList::after {
+.key::after {
   content: "";
   background: linear-gradient(to bottom, var(--background), transparent);
   @apply pointer-events-none absolute inset-x-0 top-full h-2;
@@ -32,9 +37,9 @@
   @apply text-heading text-sm font-medium;
 }
 
-/* the one info button that opens the legend; nudged up to sit level with the intro text */
+/* the info button that opens the legend */
 .keyButton {
-  @apply text-foreground hover:text-primary focus-visible:focus-ring relative -top-0.5 inline-flex shrink-0 cursor-pointer items-center rounded-full bg-transparent transition-colors [&>svg]:size-5;
+  @apply text-foreground hover:text-primary focus-visible:focus-ring inline-flex shrink-0 cursor-pointer items-center rounded-full bg-transparent transition-colors [&>svg]:size-5;
 }
 
 /* the legend: wide enough for each status and its meaning on a line or two */
@@ -57,7 +62,7 @@
   @apply align-top whitespace-normal;
 }
 
-/* status dot; its colour is the status (bg-current takes the mark class's text colour). Hues are spread around the wheel and avoid the red/green/amber trio, which colour-blind readers can't tell apart */
+/* status dot; its colour is the status (bg-current takes the mark class's text colour), on the same scale as the projects page's stages */
 .statusMark {
   @apply block size-2.5 shrink-0 cursor-default rounded-full bg-current;
 }
@@ -77,14 +82,14 @@
   @apply size-4 shrink-0;
 }
 
-/* occasional: emerald */
+/* occasional: light green, a shade lighter than the projects page's Active */
 .markOccasional {
-  @apply text-emerald-400;
+  color: oklch(0.765 0.177 163.223);
 }
 
-/* benched: amber */
+/* benched: orange, the projects page's Benched */
 .markBenched {
-  @apply text-amber-400;
+  color: oklch(0.704 0.191 22.216);
 }
 
 /* dabbled: pink */
@@ -92,14 +97,14 @@
   @apply text-pink-400;
 }
 
-/* shelved: slate, faded because it's put away; red would read as an error */
+/* shelved: red, the projects page's Shelved */
 .markShelved {
-  @apply text-slate-400;
+  color: oklch(0.577 0.245 27.325);
 }
 
-/* wishlist: sky */
+/* wishlist: the site's blue, the projects page's Complete */
 .markWishlist {
-  @apply text-sky-400;
+  @apply text-primary;
 }
 
 /* one category: heading, then its tools */
