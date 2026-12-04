@@ -48,6 +48,20 @@
   @apply text-heading text-sm font-medium;
 }
 
+/* a stage spelled out on a project's page: dot, name, then what it means */
+.tag {
+  @apply font-structural inline-flex flex-wrap items-center gap-x-1.5;
+}
+
+/* what the stage means, quiet after its name */
+.hint {
+  @apply text-muted-foreground text-sm;
+
+  &::before {
+    content: "· ";
+  }
+}
+
 /* the info button that opens the legend, as on my-stack */
 .keyButton {
   @apply text-foreground hover:text-primary focus-visible:focus-ring inline-flex shrink-0 cursor-pointer items-center rounded-full bg-transparent transition-colors [&>svg]:size-5;

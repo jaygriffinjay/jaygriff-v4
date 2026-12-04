@@ -40,40 +40,9 @@
   @apply link;
 }
 
-/* links and tags on one wrapping row */
+/* the links row, a little apart from the summary */
 .meta {
-  @apply mt-1 flex flex-wrap items-center gap-x-4 gap-y-2;
-}
-
-/* repo, demo or video link */
-.link {
-  @apply link inline-flex items-center gap-1 text-sm;
-}
-
-/* external-link mark after the link label */
-.linkIcon {
-  @apply size-3.5;
-}
-
-/* Visit, Source and Notes: a quiet bar with an icon and the word */
-.badge {
-  @apply font-structural text-muted-foreground hover:text-primary hover:ring-primary focus-visible:focus-ring ring-border inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-sm ring-[1.25px] transition-colors ring-inset;
-}
-
-/* the badge's icon before the word */
-.badgeIcon {
-  @apply size-3.5;
-}
-
-/* the GitHub logo from my-stack, white on the dark */
-.githubLogo {
-  @apply size-3.5;
-  filter: brightness(0) invert(1);
-}
-
-/* how many notes, in white */
-.notesCount {
-  @apply text-heading font-semibold tabular-nums;
+  @apply mt-1;
 }
 
 /* the stage dot after the project's name, level with its text */

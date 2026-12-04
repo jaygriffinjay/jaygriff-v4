@@ -21,6 +21,18 @@ export function StageDot({ stage, className }: { stage: ProjectStage; className?
   return <span role="img" aria-label={labelOf(stage)} title={labelOf(stage)} data-stage={stage} className={cn(styles.dot, className)} />;
 }
 
+/** A project's stage spelled out: its dot, its name and what it means. */
+export function StageTag({ stage, className }: { stage: ProjectStage; className?: string }) {
+  const s = stages.find((x) => x.stage === stage);
+  return (
+    <span className={cn(styles.tag, className)}>
+      <span aria-hidden="true" data-stage={stage} className={styles.dot} />
+      <span className={styles.label}>{s?.label}</span>
+      <span className={styles.hint}>{s?.hint}</span>
+    </span>
+  );
+}
+
 /** The stages as a sticky row of dotted labels, after the info button that opens what each one means. */
 export function StageKey() {
   return (
