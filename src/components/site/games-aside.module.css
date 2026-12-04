@@ -1,0 +1,49 @@
+@reference "../../app/globals.css";
+
+/* a box tinted with the site's blue, like every aside on the homepage */
+.box {
+  @apply font-structural flex flex-col gap-3 rounded-lg p-4 ring-[1.25px] ring-inset;
+  background: color-mix(in oklch, var(--primary) 8%, transparent);
+  --tw-ring-color: color-mix(in oklch, var(--primary) 30%, transparent);
+}
+
+/* the box's heading */
+.heading {
+  @apply m-0 text-base font-semibold;
+}
+
+/* the heading goes to every game */
+.headingLink {
+  @apply link;
+  --link-color: var(--heading);
+}
+
+/* the games, one under another */
+.grid {
+  @apply flex flex-col gap-2.5;
+}
+
+/* one game: its screenshot beside its name */
+.game {
+  @apply flex min-w-0 items-center gap-3;
+}
+
+/* the screenshot's slot: it plays the game fullscreen */
+.shotBox {
+  @apply w-28 shrink-0;
+}
+
+/* the screenshot, in the projects page's 16:10 shape */
+.shot {
+  @apply ring-border bg-muted block aspect-[16/10] w-full rounded-md object-cover object-top ring-[1.25px];
+}
+
+/* the game's whole name, wrapping if it's long, linking to its page */
+.title {
+  @apply link text-heading text-sm leading-snug font-medium;
+}
+
+/* the way to every game */
+.all {
+  @apply link self-start text-sm;
+}

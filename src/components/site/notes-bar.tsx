@@ -9,25 +9,35 @@ import { NotesList } from "./notes-list";
 import { ProjectSwitcher, type SwitcherProps } from "./project-switcher";
 import styles from "./notes-bar.module.css";
 
+type Props = {
+  nav: NotesNav;
+  switcher?: SwitcherProps;
+  /** What the button shows and its class, in place of the standard bar. */
+  trigger?: React.ReactNode;
+  triggerClassName?: string;
+};
+
 /** Opens a panel with every section and page of the project whose notes you're reading, and the sidebar's switcher. */
-export function NotesBar({ nav, switcher }: { nav: NotesNav; switcher?: SwitcherProps }) {
+export function NotesBar(props: Props) {
   const pathname = usePathname();
-  return <NotesBarPanel key={pathname} nav={nav} switcher={switcher} />;
+  return <NotesBarPanel key={pathname} {...props} />;
 }
 
-function NotesBarPanel({ nav, switcher }: { nav: NotesNav; switcher?: SwitcherProps }) {
+function NotesBarPanel({ nav, switcher, trigger, triggerClassName }: Props) {
   const [open, setOpen] = useState(false);
 
   return (
     <NavPanel
       open={open}
       onOpenChange={setOpen}
-      triggerClassName={styles.bar}
+      triggerClassName={triggerClassName ?? styles.bar}
       trigger={
-        <>
-          <LayersIcon aria-hidden="true" className={styles.barIcon} />
-          {nav.project.unfiled ? `More in ${nav.project.title}` : "Also in this project"}
-        </>
+        trigger ?? (
+          <>
+            <LayersIcon aria-hidden="true" className={styles.barIcon} />
+            {nav.project.unfiled ? `More in ${nav.project.title}` : "Also in this project"}
+          </>
+        )
       }
       eyebrow="Notes"
       title={nav.project.title}

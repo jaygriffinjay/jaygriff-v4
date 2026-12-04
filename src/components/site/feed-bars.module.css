@@ -1,0 +1,16 @@
+@reference "../../app/globals.css";
+
+/* the entry's bars, wrapping */
+.bars {
+  @apply font-structural flex flex-wrap items-center gap-2;
+}
+
+/* a bar: muted with a 1.25px inset ring at rest; blue outline and text on hover and while its panel is open, as in an article's byline */
+.bar {
+  @apply text-muted-foreground ring-border hover:text-primary hover:ring-primary data-popup-open:text-primary data-popup-open:ring-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-0.5 text-sm no-underline ring-[1.25px] transition-[color,box-shadow] ring-inset;
+}
+
+/* the box before the project's name */
+.icon {
+  @apply size-3.5 shrink-0;
+}

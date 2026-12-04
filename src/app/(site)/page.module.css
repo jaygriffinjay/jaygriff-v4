@@ -15,14 +15,14 @@
   }
 }
 
+/* the profile and Working on now, stacked in the aside */
+.asides {
+  @apply flex flex-col gap-6;
+}
+
 /* room between the heading's rule and the first day */
 .feed {
   @apply mt-4;
-}
-
-/* project records in the homepage feed */
-.projects {
-  @apply mt-4 flex flex-col divide-y divide-separator;
 }
 
 /* quiet sign-off at the end of the homepage feed */

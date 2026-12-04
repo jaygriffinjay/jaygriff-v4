@@ -1,0 +1,53 @@
+@reference "../../app/globals.css";
+
+/* a box tinted with the site's blue, like every aside on the homepage */
+.box {
+  @apply font-structural flex flex-col gap-3 rounded-lg p-4 ring-[1.25px] ring-inset;
+  background: color-mix(in oklch, var(--primary) 8%, transparent);
+  --tw-ring-color: color-mix(in oklch, var(--primary) 30%, transparent);
+}
+
+/* the box's heading */
+.heading {
+  @apply text-heading m-0 text-base font-semibold;
+}
+
+/* the projects, one under another, like the games below */
+.list {
+  @apply flex flex-col gap-2.5;
+}
+
+/* one project: its thumbnail beside its name */
+.project {
+  @apply flex min-w-0 items-center gap-3;
+}
+
+/* the project's picture, in the projects page's 16:10 shape; a muted tile when it has none */
+.thumb {
+  @apply bg-muted border-border block aspect-[16/10] w-28 shrink-0 rounded-md border object-cover object-top;
+
+  /* a logo stays centred, as on the projects page */
+  &[data-centered="true"] {
+    @apply object-center;
+  }
+}
+
+/* the dot, then the name; a wrapped name hangs past the dot, lined up with its first word */
+.nameRow {
+  @apply flex min-w-0 items-start gap-1.5 text-sm leading-snug;
+
+  /* centred on the first line: half of (the line's height less the dot's) */
+  & > [data-stage] {
+    @apply mt-[calc((1.375em-0.625rem)/2)];
+  }
+}
+
+/* the project's name, linking to its page */
+.name {
+  @apply link text-heading font-medium;
+}
+
+/* the way to every project, as under the games */
+.all {
+  @apply link self-start text-sm;
+}

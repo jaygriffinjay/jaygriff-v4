@@ -6,7 +6,8 @@ import type { Project } from "@/lib/goatboat";
 import { StageDot } from "./project-stage";
 import styles from "./project-entry.module.css";
 
-const CENTERED = new Set(["jaygriff-v2", "jaygriff-v3", "goatboat"]);
+/** Projects whose thumbnail is a logo, kept centred rather than cropped from the top. */
+export const CENTERED = new Set(["jaygriff-v2", "jaygriff-v3", "goatboat"]);
 
 // "Source" when there's one repository; with several, each by its name
 const repoLabel = (href: string, count: number) =>

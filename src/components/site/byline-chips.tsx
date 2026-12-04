@@ -160,7 +160,16 @@ function offsetWithin(el: HTMLElement, box: HTMLElement) {
  * "I want to see more": a full panel, not a popover, since a tag can have a dozen notes. The page's tags filter a feed of
  * every other note that shares one, most shared tags first. A drawer on a phone, a modal elsewhere (the site's NavPanel).
  */
-function RelatedPanel({ item, related }: { item: BylineItem; related: RelatedNote[] }) {
+export function RelatedPanel({
+  item,
+  related,
+  triggerClassName,
+}: {
+  item: BylineItem;
+  related: RelatedNote[];
+  /** The button's class, in place of the byline's chip. */
+  triggerClassName?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [tag, setTag] = useState<string | null>(null);
   const shown = tag ? related.filter((r) => r.shared.includes(tag)) : related;
@@ -211,7 +220,7 @@ function RelatedPanel({ item, related }: { item: BylineItem; related: RelatedNot
     <NavPanel
       open={open}
       onOpenChange={openChange}
-      triggerClassName={styles.chip}
+      triggerClassName={triggerClassName ?? styles.chip}
       trigger={
         <>
           <TagsIcon aria-hidden="true" className={styles.icon} />

@@ -1,33 +1,32 @@
+import Image from "next/image";
 import NextLink from "next/link";
-import { X } from "lucide-react";
 import { Paragraph, Title } from "@/components/typography";
-import { dismissHomeTagline } from "./infinite-feed-actions";
 import styles from "./home-profile.module.css";
 
-export function HomeProfile({ showTagline }: { showTagline: boolean }) {
+/** Who I am, beside the feed: my picture and name, then a line about the site. Above the feed on a narrow screen. */
+export function HomeProfile() {
   return (
-    <section className={styles.profile} aria-label="Jay Griffin profile">
-      {/* The wordmark in the banner is the visible name; this keeps the page's h1 */}
-      <Title className={styles.srOnly}>Jay Griffin</Title>
-      {showTagline && (
-        <form action={dismissHomeTagline} className={styles.taglineMessage}>
-          <Paragraph className={styles.tagline}>
-            Welcome to my website where I do my work and publish it too! On here I document my
-            development work, share my thoughts, and maybe even post some personal stuff.{" "}
-            <NextLink href="/about" className={styles.learnMore}>
-              More
-            </NextLink>
-          </Paragraph>
-          <button
-            type="submit"
-            className={styles.dismissTagline}
-            aria-label="Dismiss introduction"
-            title="Dismiss introduction"
-          >
-            <X aria-hidden="true" />
-          </button>
-        </form>
-      )}
+    <section className={styles.profile} aria-label="About Jay Griffin">
+      <div className={styles.head}>
+        <Image
+          src="/images/me2.jpg"
+          alt="Jay Griffin"
+          width={160}
+          height={160}
+          quality={100}
+          priority
+          sizes="4rem"
+          className={styles.photo}
+        />
+        <Title className={styles.name}>Jay Griffin</Title>
+      </div>
+      <Paragraph className={styles.tagline}>
+        Welcome to my website where I do my work and publish it too! On here I document my development work, share my
+        thoughts, and maybe even post some personal stuff.{" "}
+        <NextLink href="/about" className={styles.link}>
+          More
+        </NextLink>
+      </Paragraph>
     </section>
   );
 }

@@ -183,9 +183,13 @@ export async function listFeed(query: FeedQuery = {}) {
   return { items: res?.data ?? [], total: res?.total ?? 0 };
 }
 
-/** One homepage batch with full item data and a lookahead flag. */
-export async function getHomeFeed(limit: number, sort: "latest" | "oldest" = "latest") {
-  const res = await get<{ data: ContentItem[]; hasMore: boolean }>("/content/home-feed", { limit, sort });
+/** One homepage batch with full item data and a lookahead flag: the cool set, or everything. */
+export async function getHomeFeed(
+  limit: number,
+  sort: "latest" | "oldest" = "latest",
+  scope: "cool" | "all" = "cool",
+) {
+  const res = await get<{ data: ContentItem[]; hasMore: boolean }>("/content/home-feed", { limit, sort, scope });
   return { items: res?.data ?? [], hasMore: res?.hasMore ?? false };
 }
 

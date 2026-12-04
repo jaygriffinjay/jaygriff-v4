@@ -95,6 +95,15 @@
   @apply flex flex-wrap items-center gap-x-3 gap-y-1;
 }
 
+/* how many entries a group holds, as a bar like the entries' own: a 1.25px inset ring; blue on hover when it's a link */
+.groupBar {
+  @apply font-structural text-muted-foreground ring-border inline-flex items-center rounded-md px-2 py-0.5 text-sm no-underline ring-[1.25px] ring-inset;
+
+  &:is(a) {
+    @apply hover:text-primary hover:ring-primary focus-visible:focus-ring transition-[color,box-shadow];
+  }
+}
+
 /* entry title; its spacing comes from the entry's gap */
 .title {
   @apply m-0 text-h3;

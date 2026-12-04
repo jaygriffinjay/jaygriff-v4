@@ -1,189 +1,77 @@
 import { Suspense } from "react";
 import { Muted } from "@/components/typography";
-import { Feed } from "@/components/site/feed";
 import { HomeProfile } from "@/components/site/home-profile";
 import { HomeFeed } from "@/components/site/home-feed";
-import { HomeFeedControls } from "@/components/site/home-feed-controls";
 import { InfiniteFeed } from "@/components/site/infinite-feed";
+import { GamesAside } from "@/components/site/games-aside";
+import { NowAside } from "@/components/site/now-aside";
 import { PageLayout } from "@/components/site/page-layout";
-import { ProjectEntry } from "@/components/site/project-entry";
-import { listFeed, listNotes, listProjects, getHomeFeed } from "@/lib/goatboat";
-import type { FeedItem, NoteListItem } from "@/lib/goatboat";
-import type { FeedKey, HomeFeedFilter, HomeFeedSort } from "@/components/site/infinite-feed-actions";
-import { visibleProjects as showable } from "@/lib/page-meta";
+import { getHomeFeed, listNotes } from "@/lib/goatboat";
+import { getProjectNotesNav } from "@/lib/notes";
+import { relatedNotes } from "@/lib/related";
 import { cookies } from "next/headers";
 import styles from "./page.module.css";
 
-const COOL_BATCH_SIZE = 10;
-const FEED_BATCH_SIZE = 20;
+const BATCH_SIZE = 25;
 const MAX_FEED_COUNT = 500;
-const filters: HomeFeedFilter[] = ["cool", "all", "projects", "posts", "notes"];
 
-function parseFilter(value?: string): HomeFeedFilter {
-  return filters.includes(value as HomeFeedFilter) ? (value as HomeFeedFilter) : "cool";
-}
-
-function parseSort(value?: string): HomeFeedSort {
-  return value === "oldest" ? "oldest" : "latest";
-}
-
-function noteAsFeedItem(note: NoteListItem): FeedItem {
-  return {
-    id: note.path,
-    slug: note.path.split("/").filter(Boolean).at(-1) ?? note.path,
-    path: note.path,
-    type: "page",
-    title: note.title,
-    description: note.description,
-    publishedAt: note.publishedAt,
-    tags: note.tags,
-    targetUrl: null,
-    viaName: null,
-    cover: null,
-  };
-}
-
-async function LatestFeed({ filter, sort }: { filter: HomeFeedFilter; sort: HomeFeedSort }) {
+/** Everything published, newest first, loading more as you scroll. */
+async function LatestFeed() {
   const cookieStore = await cookies();
-  const feedKey: FeedKey = filter === "cool" ? "home" : filter === "all" ? "new" : filter;
-  const batchSize = filter === "cool" ? COOL_BATCH_SIZE : FEED_BATCH_SIZE;
-  const savedCount = Number(cookieStore.get(`load-more-feed-${feedKey}`)?.value);
+  const savedCount = Number(cookieStore.get("load-more-feed-new")?.value);
   const loadedCount =
-    Number.isInteger(savedCount) && savedCount >= batchSize
+    Number.isInteger(savedCount) && savedCount >= BATCH_SIZE
       ? Math.min(savedCount, MAX_FEED_COUNT)
-      : batchSize;
+      : BATCH_SIZE;
 
-  if (filter === "cool") {
-    const coolFeed = await getHomeFeed(loadedCount, sort).catch((error) => {
-      console.error(error);
-      return { items: [], hasMore: false };
-    });
-    if (!coolFeed.items.length) return null;
-
-    return (
-      <InfiniteFeed
-        feedKey={feedKey}
-        loadedCount={loadedCount}
-        maxCount={coolFeed.hasMore ? Math.min(loadedCount + batchSize, MAX_FEED_COUNT) : loadedCount}
-        batchSize={batchSize}
-        autoLoad
-      >
-        <HomeFeed items={coolFeed.items} sort={sort} className={styles.feed} />
-        {!coolFeed.hasMore && (
-          <Muted className={styles.feedEnd}>
-            You've reached the end! That's all the cool stuff I have.
-          </Muted>
-        )}
-      </InfiniteFeed>
-    );
-  }
-
-  if (filter === "projects") {
-    const shown = showable(await listProjects());
-    const projects = shown
-      .filter((project) => !project.parentId)
-      .sort((a, b) =>
-        sort === "oldest"
-          ? a.createdAt.localeCompare(b.createdAt)
-          : b.createdAt.localeCompare(a.createdAt),
-      );
-    const maxCount = Math.min(projects.length, MAX_FEED_COUNT);
-    const visibleProjects = projects.slice(0, Math.min(loadedCount, maxCount));
-
-    return (
-      <InfiniteFeed
-        feedKey={feedKey}
-        loadedCount={Math.min(loadedCount, maxCount)}
-        maxCount={maxCount}
-        batchSize={batchSize}
-        autoLoad
-      >
-        {visibleProjects.length ? (
-          <ul className={styles.projects}>
-            {visibleProjects.map((project) => (
-              <ProjectEntry
-                key={project.id}
-                project={project}
-                subprojects={shown.filter((p) => p.parentId === project.id)}
-              />
-            ))}
-          </ul>
-        ) : (
-          <Muted className={styles.feedEnd}>Nothing here yet.</Muted>
-        )}
-      </InfiniteFeed>
-    );
-  }
-
-  if (filter === "notes") {
-    const notes = (await listNotes()).sort((left, right) =>
-      sort === "oldest"
-        ? (left.publishedAt ?? "").localeCompare(right.publishedAt ?? "")
-        : (right.publishedAt ?? "").localeCompare(left.publishedAt ?? ""),
-    );
-    const maxCount = Math.min(notes.length, MAX_FEED_COUNT);
-    const visibleCount = Math.min(loadedCount, maxCount);
-    const feedItems = notes.slice(0, visibleCount).map(noteAsFeedItem);
-
-    return (
-      <InfiniteFeed
-        feedKey={feedKey}
-        loadedCount={visibleCount}
-        maxCount={maxCount}
-        batchSize={batchSize}
-        autoLoad
-      >
-        <Feed items={feedItems} className={styles.feed} />
-        {notes.length > 0 && notes.length <= MAX_FEED_COUNT && feedItems.length >= notes.length && (
-          <Muted className={styles.feedEnd}>You've reached the end of your notes.</Muted>
-        )}
-      </InfiniteFeed>
-    );
-  }
-
-  const type = filter === "posts" ? "post" : "all";
-  const feed = await listFeed({
-    type,
-    hideStructure: true,
-    sort,
-    limit: loadedCount,
+  const feed = await getHomeFeed(loadedCount, "latest", "all").catch((error) => {
+    console.error(error);
+    return { items: [], hasMore: false };
   });
-  const maxCount = Math.min(feed.total, MAX_FEED_COUNT);
+  if (!feed.items.length) return null;
+
+  // For the bars' panels: each project's notes, and the notes sharing a tag with each entry
+  const notes = await listNotes().catch(() => []);
+  const slugs = [...new Set(feed.items.flatMap((item) => (item.project ? [item.project.slug] : [])))];
+  const bars = {
+    navs: Object.fromEntries(await Promise.all(slugs.map(async (slug) => [slug, await getProjectNotesNav(slug)]))),
+    related: Object.fromEntries(feed.items.map((item) => [item.path, relatedNotes(item, notes)])),
+  };
+
   return (
     <InfiniteFeed
-      feedKey={feedKey}
-      loadedCount={Math.min(loadedCount, maxCount)}
-      maxCount={maxCount}
-      batchSize={batchSize}
+      feedKey="new"
+      loadedCount={loadedCount}
+      maxCount={feed.hasMore ? Math.min(loadedCount + BATCH_SIZE, MAX_FEED_COUNT) : loadedCount}
+      batchSize={BATCH_SIZE}
       autoLoad
     >
-      <Feed items={feed.items} className={styles.feed} />
-      {feed.total > 0 && feed.total <= MAX_FEED_COUNT && feed.items.length >= feed.total && (
-        <Muted className={styles.feedEnd}>You've reached the end of everything.</Muted>
-      )}
+      <HomeFeed items={feed.items} bars={bars} className={styles.feed} />
+      {!feed.hasMore && <Muted className={styles.feedEnd}>You've reached the end of everything.</Muted>}
     </InfiniteFeed>
   );
 }
 
-export default async function Home() {
-  const cookieStore = await cookies();
-  const activeFilter = parseFilter(cookieStore.get("home-feed-filter")?.value);
-  const activeSort = parseSort(cookieStore.get("home-feed-sort")?.value);
-  const taglineDismissed = cookieStore.has("home-tagline-dismissed");
-
+export default function Home() {
   return (
     <PageLayout
       hideRelated
       hideToc
+      aside={
+        <div className={styles.asides}>
+          <HomeProfile />
+          <NowAside />
+          <GamesAside />
+        </div>
+      }
+      asideOnMobile="top"
+      stickyAside={false}
       className={styles.pageLayout}
     >
-      <HomeProfile showTagline={!taglineDismissed} />
       <section aria-label="Home feed">
-        <HomeFeedControls activeFilter={activeFilter} activeSort={activeSort}>
-          <Suspense fallback={null}>
-            <LatestFeed filter={activeFilter} sort={activeSort} />
-          </Suspense>
-        </HomeFeedControls>
+        <Suspense fallback={null}>
+          <LatestFeed />
+        </Suspense>
       </section>
     </PageLayout>
   );

@@ -1,0 +1,19 @@
+@reference "../../app/globals.css";
+
+/* the marker, in the text straight after the last word, a touch smaller than it. It stays on one line, moving to the next with its last word when it doesn't fit */
+.ellipsis {
+  @apply text-primary hover:text-hover focus-visible:focus-ring relative ml-1 rounded-sm text-sm whitespace-nowrap no-underline;
+
+  /* the shadow over the letters just before it: clear at its left, the page's colour by 80% of the way across, so the last word dims out */
+  &::before {
+    content: "";
+    @apply pointer-events-none absolute inset-y-0 right-full;
+    width: 2.5rem;
+    background: linear-gradient(to right, transparent, var(--background) 80%);
+  }
+}
+
+/* after an excerpt that ends in code: the marker on a line of its own */
+.below {
+  @apply text-primary hover:text-hover focus-visible:focus-ring mt-2 inline-block rounded-sm text-sm no-underline;
+}

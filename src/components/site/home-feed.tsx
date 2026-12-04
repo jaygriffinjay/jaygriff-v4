@@ -7,7 +7,11 @@ import { H3, H4, Muted, Paragraph } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { excerpt } from "@/lib/excerpt";
 import { Artifact } from "./artifact";
-import type { ContentItem } from "@/lib/goatboat";
+import { FeedBars } from "./feed-bars";
+import { NoteCards } from "./note-cards";
+import { TrailingEllipsis } from "./trailing-ellipsis";
+import type { ContentItem, NotesNav } from "@/lib/goatboat";
+import type { RelatedNote } from "@/lib/related";
 import { cn } from "@/lib/utils";
 import styles from "./home-feed.module.css";
 
@@ -16,6 +20,8 @@ export type HeroStyle = "above" | "wide" | "between" | "none";
 export type MetadataField = "time" | "project" | "tags" | "authors";
 export type MetadataOrder = readonly MetadataField[];
 export type MetadataLayout = "inline" | "project-tags";
+/** Each project's notes by slug, and each entry's related notes by path. */
+export type Bars = { navs: Record<string, NotesNav | null>; related: Record<string, RelatedNote[]> };
 
 const DEFAULT_METADATA_ORDER: MetadataOrder = ["time", "authors", "project", "tags"];
 const DEFAULT_METADATA_LAYOUT: MetadataLayout = "project-tags";
@@ -206,12 +212,14 @@ function Entry({
   metadataOrder,
   metadataLayout,
   metadataSeparators,
+  bars,
 }: {
   item: ContentItem;
   hero: HeroStyle;
   metadataOrder: MetadataOrder;
   metadataLayout: MetadataLayout;
   metadataSeparators: boolean;
+  bars?: Bars;
 }) {
   const cut = item.body ? excerpt(item.body) : null;
   const isCode = item.source === "approute";
@@ -228,25 +236,51 @@ function Entry({
                 {item.title}
               </NextLink>
             </H4>
-            <Badge variant="outline" render={item.type === "artifact" ? <NextLink href="/artifacts" /> : undefined}>
-              {item.type}
-            </Badge>
+            {!bars && (
+              <Badge variant="outline" render={item.type === "artifact" ? <NextLink href="/artifacts" /> : undefined}>
+                {item.type}
+              </Badge>
+            )}
           </div>
           {hero === "between" && <Hero item={item} shape={hero} />}
           {cut ? (
-            <div className={styles.rendered}>
-              <MarkdownRenderer source={cut.markdown} />
-            </div>
+            cut.moreWords > 0 ? (
+              <TrailingEllipsis href={item.path} more={cut.moreWords}>
+                <div className={styles.rendered}>
+                  <MarkdownRenderer source={cut.markdown} />
+                </div>
+              </TrailingEllipsis>
+            ) : (
+              <div className={styles.rendered}>
+                <MarkdownRenderer source={cut.markdown} />
+              </div>
+            )
           ) : (
-            opening && <Paragraph>{opening}</Paragraph>
+            opening &&
+            (sectionsIn(item) > 0 ? (
+              <TrailingEllipsis href={item.path} more={sectionsIn(item)} unit="sections">
+                <Paragraph>{opening}</Paragraph>
+              </TrailingEllipsis>
+            ) : (
+              <Paragraph>{opening}</Paragraph>
+            ))
           )}
-          <Count item={item} moreWords={cut?.moreWords} />
-          <TagLine
-            item={item}
-            order={metadataOrder}
-            layout={metadataLayout}
-            separators={metadataSeparators}
-          />
+          {!cut && !opening && <Count item={item} />}
+          {bars ? (
+            <FeedBars
+              item={item}
+              time={timeOf(item)}
+              nav={item.project ? (bars.navs[item.project.slug] ?? null) : null}
+              related={bars.related[item.path] ?? []}
+            />
+          ) : (
+            <TagLine
+              item={item}
+              order={metadataOrder}
+              layout={metadataLayout}
+              separators={metadataSeparators}
+            />
+          )}
         </div>
       </div>
     </article>
@@ -263,9 +297,15 @@ function Gallery({ items }: { items: ContentItem[] }) {
     <article className={styles.entry}>
       <div className={styles.entryFrame}>
         <div className={styles.titleRow}>
-          <Badge variant="outline" render={type === "artifact" ? <NextLink href="/artifacts" /> : undefined}>
-            {items.length} {type}s
-          </Badge>
+          {type === "artifact" ? (
+            <NextLink href="/artifacts" className={styles.groupBar}>
+              {items.length} {type}s
+            </NextLink>
+          ) : (
+            <span className={styles.groupBar}>
+              {items.length} {type}s
+            </span>
+          )}
         </div>
         <div className={styles.gallery}>
           {items.map((item) => (
@@ -285,6 +325,30 @@ function Gallery({ items }: { items: ContentItem[] }) {
   );
 }
 
+/** Several notes from the same day, as the cards Related uses at the end of an article. */
+function Cards({ items }: { items: ContentItem[] }) {
+  const cards = items.map((item) => {
+    const image = heroOf(item);
+    return {
+      path: item.path,
+      title: item.title,
+      description: item.description,
+      publishedAt: item.publishedAt,
+      cover: image ? { contentId: item.id, url: image.url, alt: image.alt, width: image.width, height: image.height } : null,
+    };
+  });
+  return (
+    <article className={styles.entry}>
+      <div className={styles.entryFrame}>
+        <div className={styles.titleRow}>
+          <span className={styles.groupBar}>{items.length} notes</span>
+        </div>
+        <NoteCards pages={cards} columns={items.length <= 4 ? 4 : 3} ellipsis="bright" />
+      </div>
+    </article>
+  );
+}
+
 export function HomeFeed({
   items,
   sort = "latest",
@@ -292,6 +356,7 @@ export function HomeFeed({
   metadataOrder = DEFAULT_METADATA_ORDER,
   metadataLayout = DEFAULT_METADATA_LAYOUT,
   metadataSeparators = false,
+  bars,
   className,
 }: {
   items: ContentItem[];
@@ -300,6 +365,8 @@ export function HomeFeed({
   metadataOrder?: MetadataOrder;
   metadataLayout?: MetadataLayout;
   metadataSeparators?: boolean;
+  /** Show each entry's details as bars, with each project's notes and each entry's related notes for their panels. */
+  bars?: Bars;
   className?: string;
 }) {
   return (
@@ -309,7 +376,9 @@ export function HomeFeed({
           <H3 className={styles.dayHeading}>{day}</H3>
           <div className={styles.stream}>
             {groupByType(dayItems).map((block) =>
-              block.length > 1 ? (
+              block.length > 1 && block[0].type === "page" ? (
+                <Cards key={block[0].id} items={block} />
+              ) : block.length > 1 ? (
                 <Gallery key={block[0].id} items={block} />
               ) : (
                 <Entry
@@ -319,6 +388,7 @@ export function HomeFeed({
                   metadataOrder={metadataOrder}
                   metadataLayout={metadataLayout}
                   metadataSeparators={metadataSeparators}
+                  bars={bars}
                 />
               ),
             )}

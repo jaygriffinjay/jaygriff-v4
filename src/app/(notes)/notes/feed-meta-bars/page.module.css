@@ -1,0 +1,86 @@
+@reference "../../../globals.css";
+
+/* ─── page ────────────────────────────────────────────────────── */
+
+/* one design: its name and note, then its samples */
+.design {
+  @apply mt-12 flex flex-col gap-4;
+}
+
+/* one entry: its title, then the design's metadata, ruled off from the next */
+.sample {
+  @apply border-separator flex flex-col gap-2 border-b pb-4;
+}
+
+/* the entry's title, at the feed's size */
+.sampleTitle {
+  @apply text-h3 m-0;
+}
+
+/* the title link: heading colour, the usual block on hover */
+.titleLink {
+  @apply link;
+  --link-color: var(--heading);
+}
+
+/* ─── bars ────────────────────────────────────────────────────── */
+
+/* a row of metadata, wrapping */
+.row {
+  @apply font-structural flex flex-wrap items-center gap-2;
+}
+
+/* B's two rows, stacked */
+.rows {
+  @apply flex flex-col gap-2;
+}
+
+/* a bar badge, as on the projects page: a 1.25px inset ring, blue on hover */
+.bar {
+  @apply text-muted-foreground hover:text-primary hover:ring-primary focus-visible:focus-ring ring-border inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-sm no-underline ring-[1.25px] transition-colors ring-inset;
+}
+
+/* B's tag bars: smaller and tighter */
+.smallBar {
+  @apply text-muted-foreground hover:text-primary hover:ring-primary focus-visible:focus-ring ring-border inline-flex items-center rounded-md px-1.5 py-px text-xs no-underline ring-[1.25px] transition-colors ring-inset;
+}
+
+/* an icon in a bar */
+.icon {
+  @apply size-3.5 shrink-0;
+}
+
+/* C: one bar split into parts */
+.segments {
+  @apply ring-border inline-flex items-stretch overflow-hidden rounded-md ring-[1.25px] ring-inset;
+}
+
+/* C: a part of the bar, ruled off from the one before */
+.segment {
+  @apply text-muted-foreground hover:text-primary hover:bg-muted focus-visible:focus-ring inline-flex items-center gap-1.5 px-2 py-0.5 text-sm no-underline transition-colors;
+
+  & + & {
+    @apply border-border border-l;
+  }
+}
+
+/* a #tag as a plain link */
+.tagLink {
+  @apply link text-sm;
+}
+
+/* D: the time as quiet text */
+.quiet {
+  @apply link text-sm;
+  --link-color: var(--muted-foreground);
+}
+
+/* E: one bar holding every tag */
+.tagBar {
+  @apply text-muted-foreground ring-border inline-flex flex-wrap items-center gap-x-2 rounded-md px-2 py-0.5 text-sm ring-[1.25px] ring-inset;
+}
+
+/* E: a tag inside it */
+.tagInBar {
+  @apply hover:text-primary no-underline transition-colors;
+}

@@ -1,42 +1,33 @@
 @reference "../../app/globals.css";
 
-/* the tagline, above the feed controls */
+/* a box tinted with the site's blue, like every aside on the homepage */
 .profile {
-  @apply -mb-1 block;
+  @apply font-structural flex flex-col gap-3 rounded-lg p-4 ring-[1.25px] ring-inset;
+  background: color-mix(in oklch, var(--primary) 8%, transparent);
+  --tw-ring-color: color-mix(in oklch, var(--primary) 30%, transparent);
 }
 
-/* the h1 stays for screen readers and search; the header already shows the name */
-.srOnly {
-  @apply sr-only;
+/* the photo and the name, side by side */
+.head {
+  @apply flex items-center gap-3;
 }
 
-/* the closing link on the tagline */
-.learnMore {
-  @apply link;
+/* the round portrait, as on the About page but small */
+.photo {
+  @apply border-border size-16 shrink-0 rounded-full border-2 object-cover;
 }
 
-/* Inter dresses the homepage tagline while keeping its body-text size and colors */
+/* the page's h1, at a card's heading size */
+.name {
+  @apply text-h3 m-0;
+}
+
+/* the line about the site */
 .tagline {
-  font-family: var(--font-inter), var(--font-geist-sans), sans-serif;
+  @apply text-muted-foreground m-0 text-sm;
 }
 
-/* tagline copy and its dismiss control */
-.taglineMessage {
-  @apply flex items-start gap-2;
-}
-
-/* icon-only control for dismissing the one-time introduction */
-.dismissTagline {
-  @apply text-muted-foreground focus-visible:focus-ring inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md;
-}
-
-/* dismissal icon */
-.dismissTagline svg {
-  @apply size-4;
-  transition: transform 100ms ease-out;
-}
-
-/* slight shrink while the dismiss button is pressed */
-.dismissTagline:active svg {
-  transform: scale(0.9);
+/* "More", to the About page */
+.link {
+  @apply link;
 }
