@@ -1,30 +1,30 @@
 @reference "../../app/globals.css";
 
-/* a box tinted with the site's blue, like every aside on the homepage */
+/* a box tinted with the site's blue, like every aside on the homepage; roomier above the feed on a narrow screen */
 .box {
-  @apply font-structural flex flex-col gap-3 rounded-lg p-4 ring-[1.25px] ring-inset;
+  @apply font-structural flex flex-col gap-4 rounded-lg p-5 ring-[1.25px] ring-inset wide:gap-3 wide:p-4;
   background: color-mix(in oklch, var(--primary) 8%, transparent);
   --tw-ring-color: color-mix(in oklch, var(--primary) 30%, transparent);
 }
 
-/* the box's heading */
+/* the box's heading: a section heading above the feed, small beside it */
 .heading {
-  @apply text-heading m-0 text-base font-semibold;
+  @apply text-heading text-h3 m-0 font-semibold wide:text-base;
 }
 
-/* the projects, one under another, like the games below */
+/* above the feed, cards filling the width; beside it, one under another like the games below */
 .list {
-  @apply flex flex-col gap-2.5;
+  @apply grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-4 wide:flex wide:flex-col wide:gap-2.5;
 }
 
-/* one project: its thumbnail beside its name */
+/* one project: its thumbnail over its name above the feed, beside it beside the feed */
 .project {
-  @apply flex min-w-0 items-center gap-3;
+  @apply flex min-w-0 flex-col gap-2 wide:flex-row wide:items-center wide:gap-3;
 }
 
 /* the project's picture, in the projects page's 16:10 shape; a muted tile when it has none */
 .thumb {
-  @apply bg-muted border-border block aspect-[16/10] w-28 shrink-0 rounded-md border object-cover object-top;
+  @apply bg-muted border-border block aspect-[16/10] w-full shrink-0 rounded-md border object-cover object-top wide:w-28;
 
   /* a logo stays centred, as on the projects page */
   &[data-centered="true"] {
@@ -34,7 +34,7 @@
 
 /* the dot, then the name; a wrapped name hangs past the dot, lined up with its first word */
 .nameRow {
-  @apply flex min-w-0 items-start gap-1.5 text-sm leading-snug;
+  @apply flex min-w-0 items-start gap-1.5 text-base leading-snug wide:text-sm;
 
   /* centred on the first line: half of (the line's height less the dot's) */
   & > [data-stage] {

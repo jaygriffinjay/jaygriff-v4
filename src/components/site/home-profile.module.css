@@ -1,30 +1,30 @@
 @reference "../../app/globals.css";
 
-/* a box tinted with the site's blue, like every aside on the homepage */
+/* a box tinted with the site's blue, like every aside on the homepage; roomier above the feed on a narrow screen */
 .profile {
-  @apply font-structural flex flex-col gap-3 rounded-lg p-4 ring-[1.25px] ring-inset;
+  @apply font-structural flex flex-col gap-4 rounded-lg p-5 ring-[1.25px] ring-inset wide:gap-3 wide:p-4;
   background: color-mix(in oklch, var(--primary) 8%, transparent);
   --tw-ring-color: color-mix(in oklch, var(--primary) 30%, transparent);
 }
 
 /* the photo and the name, side by side */
 .head {
-  @apply flex items-center gap-3;
+  @apply flex items-center gap-4 wide:gap-3;
 }
 
-/* the round portrait, as on the About page but small */
+/* the round portrait, as on the About page; smaller beside the feed */
 .photo {
-  @apply border-border size-16 shrink-0 rounded-full border-2 object-cover;
+  @apply border-border size-20 shrink-0 rounded-full border-2 object-cover wide:size-16;
 }
 
-/* the page's h1, at a card's heading size */
+/* the page's h1: a page title above the feed, a card's heading beside it */
 .name {
-  @apply text-h3 m-0;
+  @apply text-h2 m-0 wide:text-h3;
 }
 
 /* the line about the site */
 .tagline {
-  @apply text-muted-foreground m-0 text-sm;
+  @apply text-muted-foreground m-0 text-base wide:text-sm;
 }
 
 /* "More", to the About page */

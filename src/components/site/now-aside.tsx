@@ -26,7 +26,7 @@ export async function NowAside() {
                   alt=""
                   width={320}
                   height={200}
-                  sizes="7rem"
+                  sizes="(min-width: 56rem) 7rem, 12rem"
                   unoptimized={project.thumbnail.url.endsWith(".svg")}
                   data-centered={CENTERED.has(project.slug)}
                   className={styles.thumb}

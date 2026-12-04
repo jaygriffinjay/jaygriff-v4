@@ -10,7 +10,9 @@ const nextConfig: NextConfig = {
     loader: "custom",
     loaderFile: "./src/lib/cloudflare-image-loader.ts",
     deviceSizes: [640, 800, 1080, 1920],
-    imageSizes: [32, 48, 64, 96, 128, 200, 320, 400, 480],
+    // Small steps under 320 so a small thumbnail is fetched close to the size it shows: shrunk much in the browser, fine
+    // lines (ASCII art, logos) alias
+    imageSizes: [32, 48, 64, 96, 112, 128, 160, 200, 224, 256, 320, 400, 480],
     qualities: [75, 100],
     // Project and page images live in the assets bucket
     remotePatterns: [{ protocol: "https", hostname: "assets.jaygriff.com" }],

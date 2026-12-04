@@ -19,7 +19,7 @@ export function HomeProfile() {
           height={160}
           quality={100}
           priority
-          sizes="4rem"
+          sizes="5rem"
           className={styles.photo}
         />
         <Title className={styles.name}>Jay Griffin</Title>

@@ -37,7 +37,7 @@ export async function GamesAside() {
               alt=""
               width={320}
               height={200}
-              sizes="7rem"
+              sizes="(min-width: 56rem) 7rem, 12rem"
               unoptimized={game.cover!.url.endsWith(".svg")}
               className={styles.shot}
             />

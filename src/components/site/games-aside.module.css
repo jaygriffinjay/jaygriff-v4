@@ -1,15 +1,15 @@
 @reference "../../app/globals.css";
 
-/* a box tinted with the site's blue, like every aside on the homepage */
+/* a box tinted with the site's blue, like every aside on the homepage; roomier above the feed on a narrow screen */
 .box {
-  @apply font-structural flex flex-col gap-3 rounded-lg p-4 ring-[1.25px] ring-inset;
+  @apply font-structural flex flex-col gap-4 rounded-lg p-5 ring-[1.25px] ring-inset wide:gap-3 wide:p-4;
   background: color-mix(in oklch, var(--primary) 8%, transparent);
   --tw-ring-color: color-mix(in oklch, var(--primary) 30%, transparent);
 }
 
-/* the box's heading */
+/* the box's heading: a section heading above the feed, small beside it */
 .heading {
-  @apply m-0 text-base font-semibold;
+  @apply text-h3 m-0 font-semibold wide:text-base;
 }
 
 /* the heading goes to every game */
@@ -18,19 +18,19 @@
   --link-color: var(--heading);
 }
 
-/* the games, one under another */
+/* above the feed, cards filling the width; beside it, one under another */
 .grid {
-  @apply flex flex-col gap-2.5;
+  @apply grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-4 wide:flex wide:flex-col wide:gap-2.5;
 }
 
-/* one game: its screenshot beside its name */
+/* one game: its screenshot over its name above the feed, beside it beside the feed */
 .game {
-  @apply flex min-w-0 items-center gap-3;
+  @apply flex min-w-0 flex-col gap-2 wide:flex-row wide:items-center wide:gap-3;
 }
 
 /* the screenshot's slot: it plays the game fullscreen */
 .shotBox {
-  @apply w-28 shrink-0;
+  @apply w-full shrink-0 wide:w-28;
 }
 
 /* the screenshot, in the projects page's 16:10 shape */
@@ -40,7 +40,7 @@
 
 /* the game's whole name, wrapping if it's long, linking to its page */
 .title {
-  @apply link text-heading text-sm leading-snug font-medium;
+  @apply link text-heading text-base leading-snug font-medium wide:text-sm;
 }
 
 /* the way to every game */
