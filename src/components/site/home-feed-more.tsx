@@ -27,8 +27,11 @@ export function HomeFeedMore({ start }: { start: number | null }) {
         startTransition(async () => {
           const batch = await moreHomeFeed(next).catch(() => null);
           if (!batch) return;
-          if (batch.node) setBatches((shown) => [...shown, batch.node]);
-          setNext(batch.next);
+          // Updates after an await leave the transition; outside one, a suspending batch blanks the feed and the page jumps
+          startTransition(() => {
+            if (batch.node) setBatches((shown) => [...shown, batch.node]);
+            setNext(batch.next);
+          });
         });
       },
       { rootMargin: "0px 0px 200% 0px" },
