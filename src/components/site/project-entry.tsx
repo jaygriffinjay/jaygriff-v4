@@ -4,11 +4,10 @@ import NextLink from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { H2, Lead, Paragraph } from "@/components/typography";
 import type { Project } from "@/lib/goatboat";
+import { StageDot } from "./project-stage";
 import styles from "./project-entry.module.css";
 
 const CENTERED = new Set(["jaygriff-v2", "jaygriff-v3", "goatboat"]);
-
-const stageLabel = { active: "Active", complete: "Complete", benched: "Benched", shelved: "Shelved" };
 
 // "Repo" when there's one; with several, each by its repository's name
 const repoLinks = (repos: string[]) =>
@@ -58,7 +57,7 @@ export function ProjectEntry({
           <NextLink href={`/projects/${project.slug}`} className={styles.nameLink}>
             {project.title}
           </NextLink>
-          {project.stage && <span className={styles.stage}>{stageLabel[project.stage]}</span>}
+          {project.stage && <StageDot stage={project.stage} className={styles.stage} />}
         </H2>
         {project.tagline && <Lead>{project.tagline}</Lead>}
         {project.description && <Paragraph>{project.description}</Paragraph>}
@@ -97,7 +96,6 @@ export function ProjectEntry({
                 <NextLink href={`/projects/${sub.slug}`} className={styles.subprojectLink}>
                   {sub.title}
                 </NextLink>
-                {sub.stage && <span className={styles.stage}>{stageLabel[sub.stage]}</span>}
                 {sub.tagline && <span className={styles.subprojectTagline}>{sub.tagline}</span>}
               </li>
             ))}

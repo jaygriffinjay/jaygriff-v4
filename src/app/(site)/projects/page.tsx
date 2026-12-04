@@ -3,15 +3,20 @@ import { Lead } from "@/components/typography";
 import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { ProjectEntry } from "@/components/site/project-entry";
-import { listNotes, listProjects } from "@/lib/goatboat";
+import { StageKey } from "@/components/site/project-stage";
+import { listNotes, listProjects, type Project } from "@/lib/goatboat";
 import { visibleProjects } from "@/lib/page-meta";
 import styles from "./page.module.css";
 
-/** My projects, in the order set in goatboat, each with its subprojects. Drafts show only in local dev. */
+// A project with no stage set goes last
+const STAGE_ORDER = ["active", "complete", "benched", "shelved", "none"];
+
+/** My projects by stage, active first, in the order set in goatboat within each, with their subprojects. Drafts show only in local dev. */
 export default async function ProjectsPage() {
   const [all, notes] = await Promise.all([listProjects(), listNotes()]);
   const shown = visibleProjects(all);
-  const projects = shown.filter((p) => !p.parentId);
+  const rank = (p: Project) => STAGE_ORDER.indexOf(p.stage ?? "none");
+  const projects = shown.filter((p) => !p.parentId).sort((a, b) => rank(a) - rank(b));
   const subprojectsOf = (id: string) => shown.filter((p) => p.parentId === id);
   // Counted from the notes themselves, so a note counts whether or not it sits in a section
   const noteCounts = new Map<string, number>();
@@ -25,6 +30,7 @@ export default async function ProjectsPage() {
   return (
     <PageLayout hideRelated>
       <PageHeader />
+      <StageKey />
       {projects.length ? (
         <ul className={styles.list}>
           {projects.map((project) => (

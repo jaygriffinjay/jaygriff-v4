@@ -1,0 +1,69 @@
+@reference "../../app/globals.css";
+
+/* a stage's dot; active, benched and shelved take my-stack's status ramp (ideal, high, very high), complete the site's blue */
+.dot {
+  @apply inline-block size-2.5 shrink-0 rounded-full;
+
+  &[data-stage="active"] {
+    background: oklch(0.596 0.145 163.225);
+  }
+
+  &[data-stage="complete"] {
+    @apply bg-primary;
+  }
+
+  &[data-stage="benched"] {
+    background: oklch(0.704 0.191 22.216);
+  }
+
+  &[data-stage="shelved"] {
+    background: oklch(0.577 0.245 27.325);
+  }
+}
+
+/* the info button and the stages, in a row that sticks just under the phone's 44px header (header.module.css), and at the top on wider screens */
+.key {
+  @apply bg-background sticky top-[2.75rem] z-30 flex items-center justify-center gap-3 py-2 wide:top-0;
+}
+
+/* the soft fade under the sticky key, matching the mobile header */
+.key::after {
+  content: "";
+  background: linear-gradient(to bottom, var(--background), transparent);
+  @apply pointer-events-none absolute inset-x-0 top-full h-2;
+}
+
+/* the stages, each a dot and its name */
+.keyList {
+  @apply flex flex-wrap items-center gap-x-4 gap-y-1;
+}
+
+/* a stage name with its dot in front */
+.dotLabel {
+  @apply inline-flex items-center gap-1.5;
+}
+
+/* a stage name: small heading-white text, in the row and the legend alike */
+.label {
+  @apply text-heading text-sm font-medium;
+}
+
+/* the info button that opens the legend, as on my-stack */
+.keyButton {
+  @apply text-foreground hover:text-primary focus-visible:focus-ring inline-flex shrink-0 cursor-pointer items-center rounded-full bg-transparent transition-colors [&>svg]:size-5;
+}
+
+/* the legend: wide enough for each stage and its meaning on a line or two */
+.keyPopover {
+  @apply w-80 gap-3 rounded-lg p-4 text-sm sm:w-96;
+}
+
+/* the stage name with its dot, kept on one line */
+.legendLabel {
+  @apply text-heading align-top font-medium;
+}
+
+/* what the stage means, wrapping within the popover */
+.legendMeaning {
+  @apply align-top whitespace-normal;
+}

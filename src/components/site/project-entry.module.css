@@ -55,9 +55,9 @@
   @apply size-3.5;
 }
 
-/* where the work is (Active, Complete…), small and quiet after a name */
+/* the stage dot after the project's name, level with its text */
 .stage {
-  @apply text-muted-foreground ml-2 align-middle text-xs font-normal tracking-wide uppercase;
+  @apply ml-2.5 align-middle;
 }
 
 /* the project's subprojects, a short list under its links, indented with a line down the left */
