@@ -1,12 +1,44 @@
 import { Suspense } from "react";
-import { HomeProfile } from "@/components/site/home-profile";
+import type { Metadata } from "next";
+import { BIO, HomeProfile } from "@/components/site/home-profile";
 import { HomeFeed } from "@/components/site/home-feed";
 import { loadFeedBatch } from "@/components/site/home-feed-batch";
 import { HomeFeedMore } from "@/components/site/home-feed-more";
 import { GamesAside } from "@/components/site/games-aside";
 import { NowAside } from "@/components/site/now-aside";
 import { PageLayout } from "@/components/site/page-layout";
+import { siteUrl } from "@/lib/page-meta";
 import styles from "./page.module.css";
+
+const PHOTO = "/images/me2.jpg";
+
+// The homepage has no goatboat row to take a description and picture from, so it sets its own
+export const metadata: Metadata = {
+  description: BIO,
+  openGraph: {
+    title: "Jay Griffin",
+    description: BIO,
+    url: "/",
+    siteName: "Jay Griffin",
+    type: "website",
+    images: [{ url: PHOTO, width: 1254, height: 1254, alt: "Jay Griffin" }],
+  },
+};
+
+// Tells search engines whose site this is and where else I am, so a search for my name finds it
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", name: "Jay Griffin", url: siteUrl },
+    {
+      "@type": "Person",
+      name: "Jay Griffin",
+      url: siteUrl,
+      image: `${siteUrl}${PHOTO}`,
+      sameAs: ["https://github.com/jaygriffinjay", "https://linkedin.com/in/jaygriffinjay"],
+    },
+  ],
+};
 
 /** Everything published, newest first: the first batch here, the rest added as you scroll. */
 async function LatestFeed() {
@@ -38,6 +70,7 @@ export default function Home() {
       className={styles.pageLayout}
     >
       <section aria-label="Home feed">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
         <Suspense fallback={null}>
           <LatestFeed />
         </Suspense>

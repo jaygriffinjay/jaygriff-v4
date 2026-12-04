@@ -3,6 +3,10 @@ import NextLink from "next/link";
 import { Paragraph, Title } from "@/components/typography";
 import styles from "./home-profile.module.css";
 
+/** My bio, word for word; the homepage's meta description too. */
+export const BIO =
+  "Welcome to my website where I do my work and publish it too! On here I document my development work, share my thoughts, and maybe even post some personal stuff.";
+
 /** Who I am, beside the feed: my picture and name, then a line about the site. Above the feed on a narrow screen. */
 export function HomeProfile() {
   return (
@@ -21,8 +25,7 @@ export function HomeProfile() {
         <Title className={styles.name}>Jay Griffin</Title>
       </div>
       <Paragraph className={styles.tagline}>
-        Welcome to my website where I do my work and publish it too! On here I document my development work, share my
-        thoughts, and maybe even post some personal stuff.{" "}
+        {BIO}{" "}
         <NextLink href="/about" className={styles.link}>
           More
         </NextLink>
