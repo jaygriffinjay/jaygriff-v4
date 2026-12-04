@@ -112,7 +112,8 @@ export type ContentPage = {
   // Optional until every goatboat deploy sends them
   prev?: PageLink | null;
   next?: PageLink | null;
-  related?: (PageLink & { cover?: FeedItem["cover"] })[];
+  /** `html` is where a related artifact's file is hosted. Both optional until every goatboat deploy sends them. */
+  related?: (PageLink & { cover?: FeedItem["cover"]; html?: string | null })[];
 };
 
 /** goatboat's `npm run dev` port. Override with GOATBOAT_URL (e.g. in .env.local). */

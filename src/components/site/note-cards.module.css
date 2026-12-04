@@ -1,8 +1,14 @@
 @reference "../../app/globals.css";
 
-/* the cards; those in a row share its height */
+/* the cards; those in a row share its height. --gap is the room between them */
 .grid {
-  @apply grid gap-2 sm:gap-3;
+  --gap: 0.5rem;
+  @apply grid;
+  gap: var(--gap);
+
+  @media (width >= 40rem) {
+    --gap: 0.75rem;
+  }
 }
 
 /* three columns, for a long list: two on phones, three from sm up */
@@ -10,13 +16,21 @@
   @apply grid-cols-2 sm:grid-cols-3;
 }
 
-/* four columns, for a short list of up to four: two by two, or all four in a row where the size container around the grid (set by whoever uses it) is 48rem or wider. With no container it stays two by two */
+/* four columns, for a short list of up to four: a wrapping row, whose cards (below) pick their own width */
 .grid[data-columns="4"] {
-  @apply grid-cols-2;
+  @apply flex flex-wrap;
+}
 
-  @container (min-width: 48rem) {
-    @apply grid-cols-4;
-  }
+/* a card in it is a quarter of the row where the row is 48rem or wider, and half of it otherwise, so four cards sit in one row or two by two, never three and one. It goes by the row's own width, not the window's (an article beside its contents rail is much narrower than the window), and without a container query: a size container can trap an artifact card's fullscreen layer inside it. (48rem - 100%) * 999 is hugely negative on a wide row and hugely positive on a narrow one, so the clamp lands on the quarter or the half. The 0.1px keeps four rounded-up quarters from spilling onto a second row */
+.grid[data-columns="4"] > .item {
+  flex: 0 0
+    clamp(
+      calc((100% - 3 * var(--gap)) / 4 - 0.1px),
+      calc((48rem - 100%) * 999),
+      calc((100% - var(--gap)) / 2 - 0.1px)
+    );
+  /* a long word wraps instead of widening the card past its share */
+  @apply min-w-0;
 }
 
 /* the li only holds the card, stretching it to the row */
@@ -24,14 +38,24 @@
   @apply flex;
 }
 
-/* one note: an outlined tile, the whole of it the link; the outline turns blue on hover. Like the byline chips, the outline is a 1.25px inset ring, not a border: it anti-aliases more smoothly round the corners and takes no room (/notes/outline-smoothing). Keyboard focus swaps it for the site's focus ring */
+/* one card: an outlined tile whose outline turns blue on hover. A page's is the link itself; an artifact's is a box holding its picture and the link under it. Like the byline chips, the outline is a 1.25px inset ring, not a border: it anti-aliases more smoothly round the corners and takes no room (/notes/outline-smoothing). Keyboard focus swaps it for the site's focus ring. Never transformed or made a layer of its own: an artifact card's fullscreen layer is inside it */
 .card {
-  @apply ring-border bg-card hover:ring-primary focus-visible:focus-ring flex w-full flex-col gap-1.5 rounded-lg p-3 no-underline ring-[1.25px] transition-[box-shadow] ring-inset sm:p-4;
+  @apply ring-border bg-card hover:ring-primary focus-visible:focus-ring flex w-full min-w-0 flex-col gap-1.5 rounded-lg p-3 no-underline ring-[1.25px] transition-[box-shadow] ring-inset sm:p-4;
 }
 
-/* the page's picture, at the top of the card inside its padding: 16:9, cropped to fit, with a little more room under it than between the lines of text */
+/* the page's picture, at the top of the card inside its padding: 16:9, cropped to fit */
 .cover {
-  @apply bg-muted mb-1 aspect-video w-full rounded-md object-cover;
+  @apply bg-muted aspect-video w-full rounded-md object-cover;
+}
+
+/* a little more room under the picture than between the lines of text: on the picture itself, or on the box round an artifact's, so the button over that picture doesn't cover the gap */
+.coverGap {
+  @apply mb-1;
+}
+
+/* an artifact card's link, around its title, summary and date: laid out like the card, and filling what the picture leaves so the date still sits at the bottom */
+.text {
+  @apply focus-visible:focus-ring flex min-w-0 flex-1 flex-col gap-1.5 rounded-sm no-underline;
 }
 
 /* the note's title, in the accent like any link; wraps, never clipped */

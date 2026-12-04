@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { NoteCards } from "./note-cards";
 import styles from "./related-pages.module.css";
 
-/** Pages that share tags, a project or a parent with the current page, from goatboat, as the same cards a project's notes home uses. */
+/** Pages that share tags, a project or a parent with the current page, from goatboat, as the same cards a project's notes home uses; a related artifact's picture opens it right there. */
 export async function RelatedPages({ className }: { className?: string }) {
   const page = await getCurrentPage();
   const related = page?.related ?? [];

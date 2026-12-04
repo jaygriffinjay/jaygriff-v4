@@ -59,6 +59,11 @@
   view-transition-name: artifact-frame;
 }
 
+/* an artifact shown in its page gives up both names while a card on the same page (a related artifact) is opening, open or closing: two holders of one name would cancel the card's morph */
+:global(body):has(.root[data-poster]:is([data-expanded], [data-morphing])) .root:not([data-poster]) :is(.frame, .dock) {
+  view-transition-name: none;
+}
+
 /* the spinner over a poster's frame while the artifact loads: centred on the screen, above the frame */
 .spinner {
   @apply text-muted-foreground pointer-events-none fixed top-1/2 left-1/2 z-50 size-6 -translate-x-1/2 -translate-y-1/2;

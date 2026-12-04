@@ -1,9 +1,8 @@
 @reference "../../app/globals.css";
 
-/* block under the page content. A size container, so the cards can go four across where this is wide enough, whatever the window's width (an article beside its contents rail is much narrower than the window) */
+/* block under the page content */
 .section {
   @apply mt-16;
-  container-type: inline-size;
 }
 
 /* rule under the "Related" caps label */
