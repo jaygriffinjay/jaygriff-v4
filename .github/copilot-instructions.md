@@ -60,7 +60,8 @@ src/
 
 ## Scratch
 
-- `scratch/` (gitignored) is a shared scratchpad: plans we're discussing, one markdown file per topic, plus any temp files or scripts. Use it instead of `/tmp`. Plans that touch both repos live in `../goatboat/scratch/`.
+- **Anything for Jay to read (plans, reports, write-ups) goes into goatboat as a page**, proposed through the MCP, complete and published, so he reads it on his site. Not as markdown in `scratch/`.
+- `scratch/` (gitignored) is for working files: temp files, scripts, and copies of things to read. Use it instead of `/tmp`.
 - Jay edits plans directly; Before implementing a plan, read the file again: his edits are the final say.
 - Text search skips gitignored files, so search `scratch/` with ignored files included, or read the file directly.
 
