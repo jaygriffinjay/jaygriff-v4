@@ -22,7 +22,8 @@ export type BylineItem = Pick<
 // Pages with no authors listed are mine
 const DEFAULT_AUTHOR = "Jay Griffin";
 
-const authorshipLabel: Record<ContentItem["authorship"], string> = {
+// Empty authorship means not stated, and shows no label
+const authorshipLabel: Record<NonNullable<ContentItem["authorship"]>, string> = {
   human: "Human-written",
   "ai-assisted": "AI-assisted",
   "ai-generated": "AI-generated",
@@ -91,7 +92,7 @@ function AuthorDetails({ item }: { item: BylineItem }) {
     <div className={styles.section}>
       <div className={styles.head}>
         <span className={styles.name}>{authorsOf(item)}</span>
-        <Badge variant="outline">{authorshipLabel[item.authorship]}</Badge>
+        {item.authorship && <Badge variant="outline">{authorshipLabel[item.authorship]}</Badge>}
       </div>
       <p className={styles.text}>{copy.text}</p>
       {item.authorshipNote && (

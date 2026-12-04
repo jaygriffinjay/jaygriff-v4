@@ -14,6 +14,11 @@
   @apply pt-4;
 }
 
+/* a subproject: its name and tagline, then its own sections, set off by a rule above */
+.subproject {
+  @apply border-border border-t pt-6;
+}
+
 /* how many notes the section holds, quiet beside its title */
 .count {
   @apply text-muted-foreground font-normal;

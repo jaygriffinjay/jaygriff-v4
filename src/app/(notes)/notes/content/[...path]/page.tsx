@@ -62,8 +62,7 @@ export default async function ContentPage({ params }: { params: Promise<{ path: 
       <div className={styles.badges}>
         <Badge>{item.type}</Badge>
         <Badge variant="outline">{item.status}</Badge>
-        <Badge variant="outline">{item.format}</Badge>
-        <Badge variant="outline">{item.authorship}</Badge>
+        {item.authorship && <Badge variant="outline">{item.authorship}</Badge>}
       </div>
 
       <H1 className={styles.title}>{item.title}</H1>
@@ -168,13 +167,8 @@ export default async function ContentPage({ params }: { params: Promise<{ path: 
       )}
 
       <H2 className={styles.section}>Body</H2>
-      {item.format === "component" ? (
-        <Paragraph className={styles.note}>
-          Rendered by the component registered as <InlineCode>{item.componentKey}</InlineCode>. The registry
-          isn&apos;t built yet.
-        </Paragraph>
-      ) : item.body ? (
-        <CodeBlock code={item.body} language={item.format === "mdx" ? "mdx" : "markdown"} filename={`body.${item.format}`} />
+      {item.body ? (
+        <CodeBlock code={item.body} language="markdown" filename="body.md" />
       ) : (
         <Paragraph className={styles.note}>No body.</Paragraph>
       )}

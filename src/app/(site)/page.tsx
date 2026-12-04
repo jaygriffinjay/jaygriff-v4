@@ -10,7 +10,7 @@ import { ProjectEntry } from "@/components/site/project-entry";
 import { listFeed, listNotes, listProjects, getHomeFeed } from "@/lib/goatboat";
 import type { FeedItem, NoteListItem } from "@/lib/goatboat";
 import type { FeedKey, HomeFeedFilter, HomeFeedSort } from "@/components/site/infinite-feed-actions";
-import { isVisible } from "@/lib/page-meta";
+import { visibleProjects as showable } from "@/lib/page-meta";
 import { cookies } from "next/headers";
 import styles from "./page.module.css";
 
@@ -79,8 +79,9 @@ async function LatestFeed({ filter, sort }: { filter: HomeFeedFilter; sort: Home
   }
 
   if (filter === "projects") {
-    const projects = (await listProjects())
-      .filter(isVisible)
+    const shown = showable(await listProjects());
+    const projects = shown
+      .filter((project) => !project.parentId)
       .sort((a, b) =>
         sort === "oldest"
           ? a.createdAt.localeCompare(b.createdAt)
@@ -100,7 +101,11 @@ async function LatestFeed({ filter, sort }: { filter: HomeFeedFilter; sort: Home
         {visibleProjects.length ? (
           <ul className={styles.projects}>
             {visibleProjects.map((project) => (
-              <ProjectEntry key={project.id} project={project} />
+              <ProjectEntry
+                key={project.id}
+                project={project}
+                subprojects={shown.filter((p) => p.parentId === project.id)}
+              />
             ))}
           </ul>
         ) : (

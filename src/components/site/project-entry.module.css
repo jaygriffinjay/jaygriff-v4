@@ -54,3 +54,28 @@
 .linkIcon {
   @apply size-3.5;
 }
+
+/* where the work is (Active, Complete…), small and quiet after a name */
+.stage {
+  @apply text-muted-foreground ml-2 align-middle text-xs font-normal tracking-wide uppercase;
+}
+
+/* the project's subprojects, a short list under its links, indented with a line down the left */
+.subprojects {
+  @apply border-border mt-2 flex flex-col gap-2 border-l pl-4;
+}
+
+/* one subproject: its name, stage and tagline on a wrapping line */
+.subproject {
+  @apply flex flex-wrap items-baseline gap-x-2 text-sm;
+}
+
+/* a subproject's name, linking to its page */
+.subprojectLink {
+  @apply link font-medium;
+}
+
+/* a subproject's one-line tagline */
+.subprojectTagline {
+  @apply text-muted-foreground;
+}

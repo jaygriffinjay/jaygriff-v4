@@ -33,7 +33,7 @@ export type Sample = {
 // Pages with no authors listed are mine
 const DEFAULT_AUTHOR = "Jay Griffin";
 
-const authorshipLabel: Record<ContentItem["authorship"], string> = {
+const authorshipLabel: Record<NonNullable<ContentItem["authorship"]>, string> = {
   human: "Human-written",
   "ai-assisted": "AI-assisted",
   "ai-generated": "AI-generated",
@@ -66,7 +66,7 @@ function AuthorPanel({ sample }: { sample: Sample }) {
     <div className={styles.panelSection}>
       <div className={styles.panelHead}>
         <span className={styles.panelTitle}>{authorsOf(item)}</span>
-        <Badge variant="outline">{authorshipLabel[item.authorship]}</Badge>
+        {item.authorship && <Badge variant="outline">{authorshipLabel[item.authorship]}</Badge>}
       </div>
       <p className={styles.panelText}>{copy.text}</p>
       {item.authorshipNote && (

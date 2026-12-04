@@ -32,18 +32,19 @@ export default async function ProjectsTestPage() {
             )}
             <div className={styles.cardBody}>
               <div className={styles.badges}>
-                <Badge>{project.kind}</Badge>
+                {project.stage && <Badge>{project.stage}</Badge>}
                 <Badge variant="outline">{project.status}</Badge>
+                {project.parent && <Badge variant="outline">in {project.parent}</Badge>}
               </div>
               <H2 className={styles.cardTitle}>{project.title}</H2>
               {project.tagline && <Paragraph className={styles.tagline}>{project.tagline}</Paragraph>}
               <div className={styles.links}>
                 {project.appHref && <span className={styles.linkLabel}>{project.appHref}</span>}
-                {project.repoUrl && (
-                  <a href={project.repoUrl} className={styles.link}>
+                {project.repos?.map((repo) => (
+                  <a key={repo} href={repo} className={styles.link}>
                     Repo
                   </a>
-                )}
+                ))}
                 {project.demoUrl && (
                   <a href={project.demoUrl} className={styles.link}>
                     Demo

@@ -48,17 +48,23 @@ export type TreeNode = {
   title: string;
 };
 
+export type ProjectStage = "active" | "complete" | "benched" | "shelved";
+
 export type Project = {
   id: string;
+  /** A subproject's parent, by id and slug. Optional until every goatboat deploy sends them. */
+  parentId?: string | null;
+  parent?: string | null;
   slug: string;
   title: string;
   tagline: string | null;
   description: string | null;
-  kind: "experiment" | "project";
   status: Status;
+  /** Empty when not stated yet */
+  stage?: ProjectStage | null;
   icon: string | null;
   appHref: string | null;
-  repoUrl: string | null;
+  repos?: string[] | null;
   demoUrl: string | null;
   videoUrl: string | null;
   tags: string[] | null;
@@ -80,11 +86,9 @@ export type ContentItem = {
   intro: string | null;
   body: string | null;
   toc: TocEntry[] | null;
-  format: "md" | "mdx" | "component";
-  componentKey: string | null;
-  contentHash: string | null;
   authors: string[] | null;
-  authorship: "human" | "ai-assisted" | "ai-generated";
+  /** Empty when not stated */
+  authorship: "human" | "ai-assisted" | "ai-generated" | null;
   authorshipNote: string | null;
   tags: string[] | null;
   projectId: string | null;
@@ -201,13 +205,16 @@ export type NotesPage = {
   source?: "db" | "approute";
 };
 export type NotesSection = { slug: string; title: string; pages: NotesPage[] };
+export type NotesSubproject = { slug: string; title: string; tagline: string | null; sections: NotesSection[] };
 export type NotesNav = {
   /** `unfiled` marks the catch-all project, whose notes have no real project. */
   project: { slug: string; title: string; tagline: string | null; unfiled?: true };
   sections: NotesSection[];
+  /** Each published subproject with its own sections. Optional until every goatboat deploy sends it. */
+  subprojects?: NotesSubproject[];
 };
 
-/** A project's notes: its sections in order, each with its published pages in order. */
+/** A project's notes: its sections in order, each with its published pages in order, then its subprojects'. A subproject gives its parent's. */
 export async function getNotesNav(project: string) {
   return (await get<{ data: NotesNav }>(`/notes/${encodeURIComponent(project)}`))?.data ?? null;
 }

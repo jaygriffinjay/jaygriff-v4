@@ -2,7 +2,6 @@ import { cn } from "@/lib/utils";
 import { getCurrentNotes, getNotesIndexNav, getProjectNotesNav } from "@/lib/notes";
 import { currentPath, getCurrentPage, isDocsPath, projectNotesSlug, requireVisible } from "@/lib/page-meta";
 import { PageBody } from "@/components/layout/PageBody";
-import { Breadcrumbs } from "./breadcrumbs";
 import { DocsLayout } from "./docs-layout";
 import { NotesBar } from "./notes-bar";
 import { NotesAside, notesHome } from "./notes-aside";
@@ -25,7 +24,7 @@ interface PageLayoutProps {
   hideNav?: boolean;
   /** Where the aside goes when the page is one column: above the article (a table of contents) or below it. */
   asideOnMobile?: "top" | "bottom";
-  /** For pages with no place in the tree (the 404): no breadcrumbs, related pages or prev/next. */
+  /** For pages with no place in the tree (the 404): no related pages or prev/next. */
   outsideTree?: boolean;
   /** Section index pages list their children instead, so they turn related pages off. */
   hideRelated?: boolean;
@@ -118,7 +117,6 @@ export async function PageLayout({
         {!hideNav && (
           <div className={styles.navRow}>
             <SiteNav />
-            {!outsideTree && <Breadcrumbs />}
           </div>
         )}
         {(notes || tocButton) && (

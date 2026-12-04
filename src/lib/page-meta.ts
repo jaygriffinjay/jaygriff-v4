@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { getContentByPath, listProjects, type ContentItem, type Status } from "@/lib/goatboat";
+import { getContentByPath, listProjects, type ContentItem, type Project, type Status } from "@/lib/goatboat";
 
 type Visibility = {
   status: Status;
@@ -16,6 +16,13 @@ type Visibility = {
 export const isVisible = (item: Visibility) =>
   process.env.NODE_ENV === "development" ||
   (item.status === "published" && (item.project?.status ?? item.projectStatus ?? "published") === "published");
+
+/** The projects that can be shown: visible themselves, and a subproject only while its parent is. */
+export const visibleProjects = (all: Project[]) => {
+  const shown = all.filter(isVisible);
+  const ids = new Set(shown.map((p) => p.id));
+  return shown.filter((p) => !p.parentId || ids.has(p.parentId));
+};
 
 /** The URL path being rendered, set by src/proxy.ts. */
 export async function currentPath() {

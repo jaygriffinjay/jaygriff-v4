@@ -1,6 +1,16 @@
 @reference "../../../globals.css";
 
-/* the way into the project's notes */
+/* the way into the project's notes, its parent, and each subproject */
 .link {
   @apply link;
+}
+
+/* the project's subprojects, one per line */
+.subprojects {
+  @apply flex flex-col gap-2;
+}
+
+/* a subproject's tagline after its name */
+.tagline {
+  @apply text-muted-foreground;
 }

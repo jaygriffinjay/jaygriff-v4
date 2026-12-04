@@ -8,10 +8,28 @@ import styles from "./project-entry.module.css";
 
 const CENTERED = new Set(["jaygriff-v2", "jaygriff-v3", "goatboat"]);
 
-export function ProjectEntry({ project, notes = 0 }: { project: Project; notes?: number }) {
+const stageLabel = { active: "Active", complete: "Complete", benched: "Benched", shelved: "Shelved" };
+
+// "Repo" when there's one; with several, each by its repository's name
+const repoLinks = (repos: string[]) =>
+  repos.map((href) => ({
+    label: repos.length === 1 ? "Repo" : (new URL(href).pathname.split("/")[2] ?? href),
+    href,
+  }));
+
+export function ProjectEntry({
+  project,
+  notes = 0,
+  subprojects = [],
+}: {
+  project: Project;
+  notes?: number;
+  /** Shown under the project, each a line with its stage */
+  subprojects?: Project[];
+}) {
   const links = [
     { label: "Visit", href: project.appHref },
-    { label: "Repo", href: project.repoUrl },
+    ...repoLinks(project.repos ?? []),
     { label: "Demo", href: project.demoUrl !== project.appHref ? project.demoUrl : null },
     { label: "Video", href: project.videoUrl },
   ].filter((link): link is { label: string; href: string } => !!link.href);
@@ -40,6 +58,7 @@ export function ProjectEntry({ project, notes = 0 }: { project: Project; notes?:
           <NextLink href={`/projects/${project.slug}`} className={styles.nameLink}>
             {project.title}
           </NextLink>
+          {project.stage && <span className={styles.stage}>{stageLabel[project.stage]}</span>}
         </H2>
         {project.tagline && <Lead>{project.tagline}</Lead>}
         {project.description && <Paragraph>{project.description}</Paragraph>}
@@ -69,6 +88,20 @@ export function ProjectEntry({ project, notes = 0 }: { project: Project; notes?:
               </Badge>
             ))}
           </div>
+        )}
+
+        {subprojects.length > 0 && (
+          <ul className={styles.subprojects}>
+            {subprojects.map((sub) => (
+              <li key={sub.id} className={styles.subproject}>
+                <NextLink href={`/projects/${sub.slug}`} className={styles.subprojectLink}>
+                  {sub.title}
+                </NextLink>
+                {sub.stage && <span className={styles.stage}>{stageLabel[sub.stage]}</span>}
+                {sub.tagline && <span className={styles.subprojectTagline}>{sub.tagline}</span>}
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </li>

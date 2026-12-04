@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import NextLink from "next/link";
 import { CapsLabel } from "@/components/typography";
-import type { NotesNav } from "@/lib/goatboat";
+import type { NotesNav, NotesSection } from "@/lib/goatboat";
 import { revealIn, scrollBox } from "@/lib/scroll-box";
 import { cn } from "@/lib/utils";
 import { SteadyLabel } from "./steady-label";
@@ -38,29 +38,47 @@ export function NotesList({ nav }: { nav: NotesNav }) {
 
   return (
     <nav ref={list} aria-label={`${nav.project.title} notes`} className={styles.sections}>
-      {nav.sections.map((s) => (
-        <section key={s.slug}>
-          <h3 className={styles.groupHeading}>
-            <CapsLabel>{s.title}</CapsLabel>
-          </h3>
-          <ul className={styles.pages}>
-            {s.pages.map((page) => {
-              const current = page.path === pathname;
-              return (
-                <li key={page.path}>
-                  <NextLink
-                    href={page.path}
-                    className={cn(styles.page, current && styles.pageCurrent)}
-                    aria-current={current ? "page" : undefined}
-                  >
-                    <SteadyLabel text={page.title} />
-                  </NextLink>
-                </li>
-              );
-            })}
-          </ul>
+      <Sections sections={nav.sections} pathname={pathname} Heading="h3" />
+      {nav.subprojects?.map((sub) => (
+        <section key={sub.slug} className={styles.subproject}>
+          <h3 className={styles.subprojectHeading}>{sub.title}</h3>
+          <Sections sections={sub.sections} pathname={pathname} Heading="h4" />
         </section>
       ))}
     </nav>
   );
+}
+
+function Sections({
+  sections,
+  pathname,
+  Heading,
+}: {
+  sections: NotesSection[];
+  pathname: string;
+  Heading: "h3" | "h4";
+}) {
+  return sections.map((s) => (
+    <section key={s.slug}>
+      <Heading className={styles.groupHeading}>
+        <CapsLabel>{s.title}</CapsLabel>
+      </Heading>
+      <ul className={styles.pages}>
+        {s.pages.map((page) => {
+          const current = page.path === pathname;
+          return (
+            <li key={page.path}>
+              <NextLink
+                href={page.path}
+                className={cn(styles.page, current && styles.pageCurrent)}
+                aria-current={current ? "page" : undefined}
+              >
+                <SteadyLabel text={page.title} />
+              </NextLink>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ));
 }
