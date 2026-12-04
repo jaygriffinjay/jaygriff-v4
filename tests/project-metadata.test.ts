@@ -2,14 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const project = { slug: "goatboat", title: "goatboat", tagline: "The content database behind my site", description: null };
 
-// The metadata for `path`, whose goatboat row has `description`
-async function metadataFor(path: string, row: { title: string; description: string | null }) {
+// The metadata for `path`, whose goatboat row has `description`; with no row, a path with no page of its own
+async function metadataFor(path: string, row: { title: string; description: string | null } | null) {
   vi.resetModules();
   vi.doMock("next/headers", () => ({ headers: async () => new Map([["x-pathname", path]]) }));
   vi.doMock("@/lib/goatboat", () => ({
-    getContentByPath: vi.fn(async () => ({
-      item: { ...row, path, type: "page", status: "published", assets: [], project: null },
-    })),
+    getContentByPath: vi.fn(async () =>
+      row ? { item: { ...row, path, type: "page", status: "published", assets: [], project: null } } : null,
+    ),
     listProjects: vi.fn(async () => [project]),
   }));
   return (await import("@/lib/page-meta")).currentPageMetadata();
@@ -28,18 +28,18 @@ describe("project page metadata", () => {
     expect([meta.title, meta.description]).toEqual(["goatboat · Jay Griffin", project.tagline]);
   });
 
-  // Checks: a project's notes home, whose row is titled just "Notes" with no description.
+  // Checks: a project's notes home, /notes/<slug>, which has no row of its own.
   // Expected: titled after the project, with its tagline.
   it("names the notes home after its project", async () => {
-    const meta = await metadataFor("/projects/goatboat/notes", { title: "Notes", description: null });
+    const meta = await metadataFor("/notes/goatboat", null);
     expect([meta.title, meta.description]).toEqual(["goatboat notes · Jay Griffin", project.tagline]);
   });
 
   // Checks: a project page whose row has a description of its own.
   // Expected: the row's description and title win.
   it("keeps a row's own description", async () => {
-    const meta = await metadataFor("/projects/goatboat/notes", { title: "Notes", description: "My own words" });
-    expect([meta.title, meta.description]).toEqual(["Notes · Jay Griffin", "My own words"]);
+    const meta = await metadataFor("/projects/goatboat", { title: "Home", description: "My own words" });
+    expect([meta.title, meta.description]).toEqual(["Home · Jay Griffin", "My own words"]);
   });
 
   // Checks: a page outside /projects with no description.

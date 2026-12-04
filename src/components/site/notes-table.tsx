@@ -234,7 +234,7 @@ export function NotesTable({ rows }: { rows: NotesRow[] }) {
                 </TableCell>
                 <TableCell className={styles.whereCell}>
                   {note.project && (
-                    <NextLink href={`/projects/${note.projectSlug}/notes`} className={styles.project}>
+                    <NextLink href={`/notes/${note.projectSlug}`} className={styles.project}>
                       {note.project}
                     </NextLink>
                   )}

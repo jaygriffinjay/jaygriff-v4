@@ -1,6 +1,6 @@
 import { cache } from "react";
-import { getNotesNav, listNotes, type NotesNav, type NotesPage } from "@/lib/goatboat";
-import { getCurrentPage } from "@/lib/page-meta";
+import { getNotesNav, listNotes, listProjects, type NotesNav, type NotesPage, type Project } from "@/lib/goatboat";
+import { getCurrentPage, visibleProjects } from "@/lib/page-meta";
 
 /** The current page's project notes, when the page sits in a notes section. Null if goatboat fails, so pages still render. */
 export const getCurrentNotes = cache(async () => {
@@ -26,16 +26,20 @@ export const getProjectNotesNav = cache(async (slug: string) => {
 });
 
 /**
- * The /notes index's sidebar: every project with live notes, by title, each leading to its notes front page.
- * Shaped like a project's notes nav so the same list draws it. Unfiled notes have no project to list; the index table shows them.
+ * The /notes index's sidebar and the project switcher: every top-level project with live notes, its own or its
+ * subprojects', by title, each leading to its notes front page (which holds its subprojects' notes too). Shaped like a
+ * project's notes nav so the same list draws it. Unfiled notes have no project to list; the index table shows them.
  */
 export const getNotesIndexNav = cache(async (): Promise<NotesNav | null> => {
   try {
-    const projects = new Map<string, string>();
-    for (const note of await listNotes()) if (note.project) projects.set(note.project.slug, note.project.title);
-    const pages = [...projects]
-      .sort(([, a], [, b]) => a.localeCompare(b))
-      .map(([slug, title]) => ({ path: `/projects/${slug}/notes`, title, description: null }));
+    const [notes, all] = await Promise.all([listNotes(), listProjects()]);
+    const withNotes = new Set(notes.flatMap((note) => (note.project ? [note.project.slug] : [])));
+    const projects = visibleProjects(all);
+    const listed = (p: Project) => withNotes.has(p.slug) || projects.some((c) => c.parentId === p.id && withNotes.has(c.slug));
+    const pages = projects
+      .filter((p) => !p.parentId && listed(p))
+      .sort((a, b) => a.title.localeCompare(b.title))
+      .map((p) => ({ path: `/notes/${p.slug}`, title: p.title, description: null }));
     return {
       project: { slug: "notes", title: "Notes", tagline: null },
       sections: pages.length ? [{ slug: "projects", title: "Projects", pages }] : [],
@@ -46,9 +50,11 @@ export const getNotesIndexNav = cache(async (): Promise<NotesNav | null> => {
   }
 });
 
-/** Every page in nav order, each with its section, so prev/next can run across sections. */
-export const notesSequence = (nav: NotesNav) =>
-  nav.sections.flatMap((section) => section.pages.map((page) => ({ ...page, section })));
+/** Every page in nav order, each with its section, so prev/next can run across sections. Given a part, only its pages. */
+export const notesSequence = (nav: NotesNav, part?: string) =>
+  nav.sections.flatMap((section) =>
+    section.pages.filter((page) => !part || page.part === part).map((page) => ({ ...page, section })),
+  );
 
 /** Where a project's notes start: its first page. */
 export const notesStart = (nav: NotesNav): NotesPage | undefined => nav.sections[0]?.pages[0];

@@ -29,12 +29,11 @@ export async function currentPath() {
   return (await headers()).get("x-pathname") ?? "/";
 }
 
-/** The project whose notes home /projects/<slug>/notes is, or undefined for any other path. */
-export const projectNotesSlug = (path: string) => path.match(/^\/projects\/([^/]+)\/notes$/)?.[1];
+/** The slug a /notes/<one segment> path would be a project's notes home for, or undefined for any other path. Whether it is one, goatboat says. */
+export const projectNotesSlug = (path: string) => path.match(/^\/notes\/([^/]+)$/)?.[1];
 
 /** The /notes index, every note under it, and each project's notes home get the documentation layout. */
-export const isDocsPath = (path: string) =>
-  path === "/notes" || path.startsWith("/notes/") || projectNotesSlug(path) !== undefined;
+export const isDocsPath = (path: string) => path === "/notes" || path.startsWith("/notes/");
 
 /**
  * The goatboat row for the current path, in any status, or null.
@@ -86,19 +85,23 @@ export async function currentPageMetadata(): Promise<Metadata> {
   const base = { metadataBase: new URL(siteUrl), alternates: { canonical: path } };
 
   if (!page) {
-    const title = path === "/" ? SITE_NAME : `${titleFromPath(path)} · ${SITE_NAME}`;
-    return { ...base, title, openGraph: { title, url: path, siteName: SITE_NAME, type: "website" } };
+    // A project's notes home has no row: it takes the project's name and tagline
+    const slug = projectNotesSlug(path);
+    const project = slug ? (await listProjects().catch(() => [])).find((p) => p.slug === slug) : undefined;
+    const title = path === "/" ? SITE_NAME : `${project ? `${project.title} notes` : titleFromPath(path)} · ${SITE_NAME}`;
+    const description = project?.tagline ?? project?.description ?? undefined;
+    return { ...base, title, description, openGraph: { title, description, url: path, siteName: SITE_NAME, type: "website" } };
   }
 
   const { item } = page;
-  // A project's home and notes home are structural rows with no metadata of their own: they take the project's, so
-  // they share well and a new project needs nothing filled in. Every notes home is titled "Notes" otherwise
-  const projectPage = path.match(/^\/projects\/([^/]+)(\/notes)?$/);
+  // A project's home is a structural row with no metadata of its own: it takes the project's, so it shares well and a
+  // new project needs nothing filled in
+  const projectPage = path.match(/^\/projects\/([^/]+)$/);
   const project =
     projectPage && !item.description
       ? (await listProjects().catch(() => [])).find((p) => p.slug === projectPage[1])
       : undefined;
-  const title = `${project && projectPage?.[2] ? `${project.title} notes` : item.title} · ${SITE_NAME}`;
+  const title = `${item.title} · ${SITE_NAME}`;
   const description = item.description ?? project?.tagline ?? project?.description ?? undefined;
   // An artifact's hero is its html file, so its sharing image is the thumbnail
   const image =

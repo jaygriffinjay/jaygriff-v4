@@ -10,7 +10,7 @@ import styles from "./notes-aside.module.css";
 export const notesHome = ({ project }: NotesNav) =>
   project.unfiled
     ? { label: project.title, href: "/notes" }
-    : { label: project.title, href: `/projects/${project.slug}/notes` };
+    : { label: project.title, href: `/notes/${project.slug}` };
 
 /** The project's notes as a left column beside the article, on full desktop. PageLayout places it; narrower screens use the notes button instead. */
 export function NotesAside({ nav }: { nav: NotesNav }) {

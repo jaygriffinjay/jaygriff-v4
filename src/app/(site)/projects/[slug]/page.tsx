@@ -24,11 +24,9 @@ export default async function ProjectPage({ params }: Props) {
   const parent = shown.find((p) => p.id === project.parentId);
   const subprojects = shown.filter((p) => p.parentId === project.id);
   const nav = await getNotesNav(slug);
-  // A subproject's notes sit on its parent's notes home, under its own heading
-  const notesHref = parent ? `/projects/${parent.slug}/notes#${slug}` : `/projects/${slug}/notes`;
-  const hasNotes = parent
-    ? !!nav?.subprojects?.some((s) => s.slug === slug)
-    : !!(nav?.sections.length || nav?.subprojects?.length);
+  // A subproject's notes are on its parent's notes home, filtered to it
+  const hasNotes = !!nav?.sections.some((s) => s.pages.some((p) => !parent || p.part === slug));
+  const notesHref = parent ? `/notes/${parent.slug}?part=${slug}` : `/notes/${slug}`;
 
   return (
     <PageLayout hideRelated hideToc>
@@ -46,7 +44,7 @@ export default async function ProjectPage({ params }: Props) {
       {project.description && <Paragraph>{project.description}</Paragraph>}
       {subprojects.length > 0 && (
         <>
-          <H2>Parts</H2>
+          <H2>Subprojects</H2>
           <ul className={styles.subprojects}>
             {subprojects.map((sub) => (
               <li key={sub.id}>

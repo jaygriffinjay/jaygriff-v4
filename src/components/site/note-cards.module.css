@@ -68,7 +68,7 @@
   @apply text-muted-foreground line-clamp-2 text-sm sm:line-clamp-3;
 }
 
-/* the date, pushed to the bottom so dates line up along a row */
+/* the date, and any label after it, pushed to the bottom so dates line up along a row */
 .date {
   @apply text-muted-foreground/80 mt-auto pt-1 text-xs;
 }

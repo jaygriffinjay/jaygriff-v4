@@ -4,11 +4,12 @@ import { cn } from "@/lib/utils";
 import { StepLink, StepLinks } from "./step-links";
 import styles from "./prev-next.module.css";
 
-/** Notes pages step through their project's notes in nav order; other pages through their goatboat siblings. */
+/** Notes pages step through their project's notes in nav order, within their own subproject if the project has any; other pages through their goatboat siblings. */
 async function neighbours() {
   const notes = await getCurrentNotes();
   if (notes) {
-    const pages = notesSequence(notes.nav);
+    const part = notes.nav.parts?.length ? notes.item.project?.slug : undefined;
+    const pages = notesSequence(notes.nav, part);
     const i = pages.findIndex((p) => p.path === notes.item.path);
     if (i >= 0) return { prev: pages[i - 1], next: pages[i + 1] };
   }

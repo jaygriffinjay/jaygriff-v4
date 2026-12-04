@@ -78,7 +78,7 @@ export function ProjectEntry({
               ),
             )}
             {notes > 0 && (
-              <NextLink href={`/projects/${project.slug}/notes`} className={styles.link}>
+              <NextLink href={`/notes/${project.slug}`} className={styles.link}>
                 Notes ({notes})
               </NextLink>
             )}

@@ -10,16 +10,6 @@
   @apply pb-2;
 }
 
-/* a subproject: its name, then its own sections, set off from the project's by a rule above */
-.subproject {
-  @apply border-border flex flex-col gap-6 border-t pt-4;
-}
-
-/* a subproject's name, above its sections, in the foreground so it reads as the level above them */
-.subprojectHeading {
-  @apply text-foreground -mb-2 text-sm font-semibold;
-}
-
 /* the section's pages, indented off the heading with a thin line down their left, like the homepage's days (home-feed.module.css .stream) */
 .pages {
   @apply relative flex flex-col pl-4;

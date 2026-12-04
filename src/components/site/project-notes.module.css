@@ -1,4 +1,4 @@
-@reference "../../../../globals.css";
+@reference "../../app/globals.css";
 
 /* the README, rendered; padded rather than margined since PageBody owns the gap between blocks */
 .readme {
@@ -12,11 +12,6 @@
 /* one section: its heading, then its pages */
 .section {
   @apply pt-4;
-}
-
-/* a subproject: its name and tagline, then its own sections, set off by a rule above */
-.subproject {
-  @apply border-border border-t pt-6;
 }
 
 /* how many notes the section holds, quiet beside its title */

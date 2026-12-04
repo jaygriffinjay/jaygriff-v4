@@ -227,7 +227,7 @@ function NoteRow({ note, dateKey }: { note: Note; dateKey: "publishedAt" | "upda
       </span>
       <span className={styles.meta}>
         {note.project && (
-          <NextLink href={`/projects/${note.projectSlug}/notes`} className={styles.project}>
+          <NextLink href={`/notes/${note.projectSlug}`} className={styles.project}>
             {note.project}
           </NextLink>
         )}

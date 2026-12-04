@@ -11,6 +11,8 @@ type Card = Pick<NotesPage, "path" | "title" | "description" | "publishedAt"> & 
   cover?: FeedItem["cover"];
   /** Where an artifact's html file is hosted; with a picture too, the card is an artifact's. */
   html?: string | null;
+  /** A short label after the date, e.g. which subproject the note belongs to */
+  tag?: string;
 };
 type Ellipsis = "plain" | "bright";
 
@@ -89,10 +91,12 @@ function CardText({ page, ellipsis }: { page: Card; ellipsis: Ellipsis }) {
           <span className={styles.description}>{page.description}</span>
         ))}
       {/* publishedAt, not updatedAt: any edit (even re-filing) bumps updatedAt */}
-      {page.publishedAt && (
-        <time dateTime={page.publishedAt} className={styles.date}>
-          {formatDate(page.publishedAt)}
-        </time>
+      {(page.publishedAt || page.tag) && (
+        <span className={styles.date}>
+          {page.publishedAt && <time dateTime={page.publishedAt}>{formatDate(page.publishedAt)}</time>}
+          {page.publishedAt && page.tag && " · "}
+          {page.tag}
+        </span>
       )}
     </>
   );

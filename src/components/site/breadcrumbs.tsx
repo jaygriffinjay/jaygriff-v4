@@ -26,7 +26,7 @@ export async function getCrumbs(): Promise<Crumb[]> {
     const section = nav.sections.find((s) => s.slug === item.section?.slug);
     return [
       { title: "Notes", path: "/notes" },
-      ...(nav.project.unfiled ? [] : [{ title: nav.project.title, path: `/projects/${nav.project.slug}/notes` }]),
+      ...(nav.project.unfiled ? [] : [{ title: nav.project.title, path: `/notes/${nav.project.slug}` }]),
       ...(section ? [{ title: section.title, path: section.pages[0].path }] : []),
       { title: item.title, path: item.path },
     ];

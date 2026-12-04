@@ -203,18 +203,28 @@ export type NotesPage = {
   publishedAt?: string | null;
   updatedAt?: string;
   source?: "db" | "approute";
+  /** Which project of the family the note is filed in: the top project's slug for a shared note */
+  part?: string;
 };
 export type NotesSection = { slug: string; title: string; pages: NotesPage[] };
-export type NotesSubproject = { slug: string; title: string; tagline: string | null; sections: NotesSection[] };
+export type NotesPart = {
+  slug: string;
+  title: string;
+  tagline: string | null;
+  stage?: ProjectStage | null;
+  repos?: string[] | null;
+};
 export type NotesNav = {
   /** `unfiled` marks the catch-all project, whose notes have no real project. */
   project: { slug: string; title: string; tagline: string | null; unfiled?: true };
+  /** Its published subprojects, whose notes are merged into the sections. Optional until every goatboat deploy sends it. */
+  parts?: NotesPart[];
+  /** The subproject asked for, when the nav came from a subproject's slug */
+  focus?: string | null;
   sections: NotesSection[];
-  /** Each published subproject with its own sections. Optional until every goatboat deploy sends it. */
-  subprojects?: NotesSubproject[];
 };
 
-/** A project's notes: its sections in order, each with its published pages in order, then its subprojects'. A subproject gives its parent's. */
+/** A project's notes, with its subprojects' merged in: its sections in order, each with its published pages in order. */
 export async function getNotesNav(project: string) {
   return (await get<{ data: NotesNav }>(`/notes/${encodeURIComponent(project)}`))?.data ?? null;
 }
