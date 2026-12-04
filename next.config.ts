@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
   },
+  // The old everything feed; the homepage is that feed now
+  async redirects() {
+    return [{ source: "/new", destination: "/", permanent: true }];
+  },
 };
 
 export default nextConfig;

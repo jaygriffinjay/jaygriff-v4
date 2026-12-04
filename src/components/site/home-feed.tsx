@@ -29,7 +29,7 @@ const DEFAULT_METADATA_LAYOUT: MetadataLayout = "project-tags";
 // Jay is in Central time; the server's own zone (UTC on Vercel) would shift times and even days
 const TIME_ZONE = "America/Chicago";
 
-const dayOf = (item: ContentItem) =>
+export const dayOf = (item: ContentItem) =>
   item.publishedAt
     ? new Date(item.publishedAt).toLocaleDateString("en-US", {
         weekday: "long",

@@ -6,7 +6,6 @@ import NextLink from "next/link";
 import { Dialog } from "@base-ui/react/dialog";
 import { ListIcon, MenuIcon, XIcon } from "lucide-react";
 import { pinHeading, useActiveHeading } from "@/hooks/use-active-heading";
-import { useResetFeedCounts } from "@/hooks/use-reset-feed-counts";
 import { CapsLabel } from "@/components/typography";
 import type { NotesNav, TocEntry } from "@/lib/goatboat";
 import { cn } from "@/lib/utils";
@@ -44,7 +43,6 @@ const MenuContext = createContext<{
 });
 
 export function MobileMenuProvider({ children }: { children: React.ReactNode }) {
-  useResetFeedCounts();
   const [toc, setToc] = useState<PageToc | null>(null);
   const [crumbs, setCrumbs] = useState<Crumb[] | null>(null);
   const [header, setHeader] = useState<React.ReactNode>(null);

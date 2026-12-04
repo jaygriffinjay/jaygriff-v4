@@ -1,0 +1,27 @@
+@reference "../../app/globals.css";
+
+/* each added batch continues the feed, as far below the last as one day is from the next */
+.batch {
+  @apply mt-10;
+}
+
+/* one-pixel target at the end of the feed */
+.sentinel {
+  @apply h-px w-full;
+}
+
+/* the spinner's room while the next batch arrives */
+.loading {
+  @apply flex justify-center py-8;
+}
+
+/* rotating blue arc */
+.spinner {
+  @apply border-t-primary border-r-primary size-7 animate-spin rounded-full border-[3px] border-transparent;
+  animation-duration: 1.5s;
+}
+
+/* quiet sign-off at the end of the feed */
+.end {
+  @apply mx-auto pt-6 text-center;
+}

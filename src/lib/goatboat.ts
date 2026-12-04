@@ -188,8 +188,9 @@ export async function getHomeFeed(
   limit: number,
   sort: "latest" | "oldest" = "latest",
   scope: "cool" | "all" = "cool",
+  offset = 0,
 ) {
-  const res = await get<{ data: ContentItem[]; hasMore: boolean }>("/content/home-feed", { limit, sort, scope });
+  const res = await get<{ data: ContentItem[]; hasMore: boolean }>("/content/home-feed", { limit, sort, scope, offset });
   return { items: res?.data ?? [], hasMore: res?.hasMore ?? false };
 }
 

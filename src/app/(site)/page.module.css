@@ -24,8 +24,3 @@
 .feed {
   @apply mt-4;
 }
-
-/* quiet sign-off at the end of the homepage feed */
-.feedEnd {
-  @apply mx-auto pt-6 text-center;
-}
