@@ -55,19 +55,45 @@
   @apply size-3.5;
 }
 
+/* Visit, Source and Notes: a quiet bar with an icon and the word */
+.badge {
+  @apply font-structural text-muted-foreground hover:text-primary hover:ring-primary focus-visible:focus-ring ring-border inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-sm ring-[1.25px] transition-colors ring-inset;
+}
+
+/* the badge's icon before the word */
+.badgeIcon {
+  @apply size-3.5;
+}
+
+/* the GitHub logo from my-stack, white on the dark */
+.githubLogo {
+  @apply size-3.5;
+  filter: brightness(0) invert(1);
+}
+
+/* how many notes, in white */
+.notesCount {
+  @apply text-heading font-semibold tabular-nums;
+}
+
 /* the stage dot after the project's name, level with its text */
 .stage {
   @apply ml-2.5 align-middle;
 }
 
-/* the project's subprojects, a short list under its links, indented with a line down the left */
+/* the project's subprojects, each on a line under it */
 .subprojects {
-  @apply border-border mt-2 flex flex-col gap-2 border-l pl-4;
+  @apply mt-1 flex flex-col gap-1.5;
 }
 
-/* one subproject: its name, stage and tagline on a wrapping line */
+/* one subproject: an arrow branching off, its name and tagline */
 .subproject {
   @apply flex flex-wrap items-baseline gap-x-2 text-sm;
+}
+
+/* the arrow that branches the subproject off the project, nudged down to sit on the text */
+.branch {
+  @apply text-muted-foreground/60 relative top-0.5 size-4 shrink-0 self-start;
 }
 
 /* a subproject's name, linking to its page */

@@ -1,20 +1,16 @@
-import { ExternalLink } from "lucide-react";
+import { CornerDownRightIcon, ExternalLink, GlobeIcon, NotebookTextIcon } from "lucide-react";
 import Image from "next/image";
 import NextLink from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { H2, Lead, Paragraph } from "@/components/typography";
+import { H2, Paragraph } from "@/components/typography";
 import type { Project } from "@/lib/goatboat";
 import { StageDot } from "./project-stage";
 import styles from "./project-entry.module.css";
 
 const CENTERED = new Set(["jaygriff-v2", "jaygriff-v3", "goatboat"]);
 
-// "Repo" when there's one; with several, each by its repository's name
-const repoLinks = (repos: string[]) =>
-  repos.map((href) => ({
-    label: repos.length === 1 ? "Repo" : (new URL(href).pathname.split("/")[2] ?? href),
-    href,
-  }));
+// "Source" when there's one repository; with several, each by its name
+const repoLabel = (href: string, count: number) =>
+  count === 1 ? "Source" : (new URL(href).pathname.split("/")[2] ?? href);
 
 export function ProjectEntry({
   project,
@@ -23,15 +19,17 @@ export function ProjectEntry({
 }: {
   project: Project;
   notes?: number;
-  /** Shown under the project, each a line with its stage */
+  /** Shown under the project, each branching off it */
   subprojects?: Project[];
 }) {
   const links = [
-    { label: "Visit", href: project.appHref },
-    ...repoLinks(project.repos ?? []),
     { label: "Demo", href: project.demoUrl !== project.appHref ? project.demoUrl : null },
     { label: "Video", href: project.videoUrl },
   ].filter((link): link is { label: string; href: string } => !!link.href);
+  const visit = project.appHref;
+  const repos = project.repos ?? [];
+  // The fuller of the two: the description when there is one, else the tagline
+  const summary = project.description ?? project.tagline;
 
   return (
     <li className={styles.item}>
@@ -59,32 +57,41 @@ export function ProjectEntry({
           </NextLink>
           {project.stage && <StageDot stage={project.stage} className={styles.stage} />}
         </H2>
-        {project.tagline && <Lead>{project.tagline}</Lead>}
-        {project.description && <Paragraph>{project.description}</Paragraph>}
+        {summary && <Paragraph>{summary}</Paragraph>}
 
-        {(links.length > 0 || notes > 0 || project.tags?.length) && (
+        {(visit || links.length > 0 || repos.length > 0 || notes > 0) && (
           <div className={styles.meta}>
-            {links.map((link) =>
-              link.href.startsWith("/") ? (
-                <NextLink key={link.label} href={link.href} className={styles.link}>
-                  {link.label}
+            {visit &&
+              (visit.startsWith("/") ? (
+                <NextLink href={visit} className={styles.badge}>
+                  <GlobeIcon aria-hidden="true" className={styles.badgeIcon} />
+                  Visit
                 </NextLink>
               ) : (
-                <a key={link.label} href={link.href} className={styles.link}>
-                  {link.label}
-                  <ExternalLink aria-hidden="true" className={styles.linkIcon} />
+                <a href={visit} className={styles.badge}>
+                  <GlobeIcon aria-hidden="true" className={styles.badgeIcon} />
+                  Visit
                 </a>
-              ),
-            )}
+              ))}
+            {repos.map((href) => (
+              <a key={href} href={href} className={styles.badge}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- a tiny static logo, as on my-stack */}
+                <img src="/tool-logos/github.svg" alt="" className={styles.githubLogo} />
+                {repoLabel(href, repos.length)}
+              </a>
+            ))}
             {notes > 0 && (
-              <NextLink href={`/notes/${project.slug}`} className={styles.link}>
-                Notes ({notes})
+              <NextLink href={`/notes/${project.slug}`} className={styles.badge}>
+                <NotebookTextIcon aria-hidden="true" className={styles.badgeIcon} />
+                Notes
+                <span className={styles.notesCount}>{notes}</span>
               </NextLink>
             )}
-            {project.tags?.map((tag) => (
-              <Badge key={tag} variant="outline">
-                {tag}
-              </Badge>
+            {links.map((link) => (
+              <a key={link.label} href={link.href} className={styles.link}>
+                {link.label}
+                <ExternalLink aria-hidden="true" className={styles.linkIcon} />
+              </a>
             ))}
           </div>
         )}
@@ -93,6 +100,7 @@ export function ProjectEntry({
           <ul className={styles.subprojects}>
             {subprojects.map((sub) => (
               <li key={sub.id} className={styles.subproject}>
+                <CornerDownRightIcon aria-hidden="true" className={styles.branch} />
                 <NextLink href={`/projects/${sub.slug}`} className={styles.subprojectLink}>
                   {sub.title}
                 </NextLink>
