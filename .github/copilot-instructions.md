@@ -12,7 +12,7 @@ You are an AI assistant helping build a modern full-stack web application. Follo
 ## Golden Rules
 
 1. **Never invent — assemble.** Use existing components from `@/components/typography` and `@/components/ui/`. Inspect their exports and source files before creating anything new.
-2. **No inline styling in JSX.** No `style={{}}` and no Tailwind class strings in `className`; styles live in a co-located CSS module (see `.github/instructions/`). Exception: shadcn files in `src/components/ui/` keep their Tailwind classes inline.
+2. **No inline styling in JSX.** No `style={{}}` and no Tailwind class strings in `className`; styles live in a co-located CSS module (see `.github/instructions/`). Exceptions: shadcn files in `src/components/ui/` keep their Tailwind classes inline, and `style` may set CSS custom properties to pass a runtime value (from data or measurement) to the module, which does the styling with `var()`.
 3. **Use `cn()` for all dynamic class logic.** Never concatenate class strings manually.
 4. **All components accept `className`.** Callers override defaults by passing a class from their own CSS module.
 5. **Server Components by default.** Only add `"use client"` when the component needs browser APIs, state, or event handlers.

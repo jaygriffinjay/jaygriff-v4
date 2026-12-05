@@ -1,0 +1,134 @@
+---
+name: ui-reference
+description: Map of this site's UI building blocks — page shells, typography, site components by job, which shadcn components are in use, theme tokens, CSS variants and utilities, and UI helpers in lib/ and hooks/. Use before building or changing any page or component, to find what already exists instead of searching src/.
+---
+
+# UI reference
+
+What exists and where. The styling rules (CSS modules, `cn()`, responsive, code pages) load on their own from `.github/instructions/`; this is the inventory they assume you know. It's a map, not the source: read a component's file before using props not listed here.
+
+Working order: find the shell and components below → write the TSX and its co-located module → stop. Jay checks UI in his own dev server; don't start one or run builds.
+
+## Page shells
+
+Route groups pick the chrome. All four live in `src/app/`.
+
+| Group | Chrome | Use for |
+| --- | --- | --- |
+| `(site)` | `SiteChrome`: header, framed page, footer | Ordinary pages: about, projects, resume |
+| `(notes)` | none from the layout; `PageLayout` draws `DocsLayout` (sidebar, bar, contents rail) for every `/notes` path | Notes and lab pages |
+| `(fullscreenpages)` | `FullscreenPagesChrome`: slim bar, no frame, footer | Full-window pages: arcade, games, history |
+| `(bare)` | nothing; the page renders its own `<main>` and calls `requireVisible()` itself | Standalone pages: contact |
+
+A standard code page (`(site)` or `(notes)`):
+
+```tsx
+// goatboat: <stamped id>
+import { PageHeader } from "@/components/site/page-header";
+import { PageLayout } from "@/components/site/page-layout";
+import { Paragraph } from "@/components/typography";
+import styles from "./page.module.css";
+
+export default function ThingPage() {
+  return (
+    <PageLayout>
+      <PageHeader />  {/* title + intro (+ byline on notes) from the goatboat row */}
+      <Paragraph>…</Paragraph>
+    </PageLayout>
+  );
+}
+```
+
+Metadata comes from the row too: the root layout's `generateMetadata` handles it, so a page exports none unless it needs to override.
+
+**`PageLayout`** (`components/site/page-layout.tsx`) runs `requireVisible()`, wraps children in `PageBody`, adds related pages and prev/next, and an automatic "On this page" when the row has 2+ headings. Props: `aside` (right rail; wrap in `<Aside>` + `<AsideSection title>`), `asideOnMobile` (`"top"` | `"bottom"`), `stickyAside`, `hideNav`, `hideToc`, `hideRelated` (index pages that list their children), `outsideTree` (404s), `tocButton` (button instead of rail), `background` (full-bleed layer behind the panel).
+
+**`PageHeader`** (`components/site/page-header.tsx`): `intro` (fallback when the row has none), `showIntro`, `separator`, `meta` (force the byline on or off), `titleClassName`.
+
+**Layout primitives** (`components/layout/`): `PageBody` owns the vertical rhythm between direct children (`mt-flow`, more above headings), so blocks never set their own outer margins. `FullBleed` lets a block run the full window width out of the frame. `Container` is a centred 640px column for pages outside `PageLayout`.
+
+## Typography (`@/components/typography`)
+
+| Component | What it's for |
+| --- | --- |
+| `Title` | The page's own h1 (a step under `H1`). `PageHeader` already renders it |
+| `H1`–`H6` | Headings in content. `H1` is for markdown h1s; a code page's sections start at `H2` |
+| `Paragraph` | Body text |
+| `Lead` | Muted, body size: intro under a title, tagline, empty state |
+| `Muted` | Small muted paragraph: a one-line summary in a list, side-column copy |
+| `CapsLabel` | Small bold all-caps label: side-column headings, footer columns. Wrap in an `h2` when it heads a section |
+| `Small` | Fine print, captions |
+| `Text` | Plain span |
+| `Blockquote`, `List` (`ordered`), `ListItem` | Block elements |
+| `Bold`, `Italic`, `Underline`, `Strikethrough`, `Highlight`, `InlineCode` | Inline |
+
+The scale lives in `typography.module.css`, in `@layer components`, so a class you pass always wins. Code blocks: `CodeBlock` (`components/code-block/CodeBlock.tsx`, async server component), `code` string or `files: CodeFile[]` for a multi-file block. Markdown: `MarkdownRenderer` with `source`.
+
+## Site components by job (`@/components/site/…`)
+
+**Opening something over the page**
+- `Panel`, `PanelTrigger`, `PanelContent` (`bare` for a self-surfaced child), `PanelTitle`, `PanelDescription`, `PanelClose` (`panel.tsx`): drawer on a handheld, modal elsewhere. Always use this, not `Dialog`/`Drawer` directly.
+- `NavPanel` (`nav-panel.tsx`): a bar that opens a `Panel`, for in-page navigation.
+
+**Lists and cards of pages**
+- `NoteCards` (`note-cards.tsx`): grid of page cards. `columns` 3 or 4, `ellipsis="bright"` for a few cards.
+- `Feed` (`feed.tsx`): rows of `FeedItem`s with cover, type, date, title, summary.
+- `ChildPages`, `PageStream`, `RelatedPages`, `PrevNext`: the current page's children, children as a dated stream, related cards, previous/next. All async, read the current path themselves.
+- `NotesTable`, `NotesFinder`: every note as a sortable/searchable table or list.
+- `ProjectEntry`, `ProjectLinks`, `ProjectTree`, `StageDot` / `StageTag` / `StageKey`: project rows, their links, subproject cards, stage indicators.
+- `Pagination` + `PageJump` (`pageHref` from `@/lib/page-href`): numbered paging.
+
+**On-page structure**
+- `PageTabs` (`page-tabs.tsx`): tabs `{ id, label, children }[]`; all panels stay in the HTML, the chosen tab sits in the URL hash. `listClassName`, `tabClassName` for restyling.
+- `QuestionList` (`question-list.tsx`): Q&A, a question reveals its answer. `ExpandAllToggle` beside it.
+- `StepLinks` + `StepLink`: a previous/next pair with arrows, no box.
+- `Aside` + `AsideSection`: the right rail's wrapper and titled sections.
+- `ClampedSummary`, `TrailingEllipsis`: text cut to a few lines with the site's blue ellipsis.
+- `BackButton`: back, or home with no history.
+
+**Artifacts**: `Artifact` (`src`, `title`, `description`, `size`, `poster` for a picture that opens it fullscreen, `href`), `ArtifactDock`, `ArtifactArcade`.
+
+**Navigation and chrome**, mostly used only by the shells: `SiteHeader`, `SiteNav`, `SiteFooter`, `MobileMenu` (+ `Report*` to feed it), `Breadcrumbs` / `BreadcrumbTrail`, `PageToc` / `TocDisclosure` / `TocList`, `NotesAside` / `NotesBar` / `NotesList` / `ProjectSwitcher`, `SteadyLabel` (nav text that doesn't jump when bolded), `Logo`.
+
+**Homepage**: `HomeFeed`, `HomeFeedMore`, `HomeProfile`, `NowAside`, `GamesAside`, `FeedBars`, `BylineChips` / `PageByline`.
+
+## shadcn (`@/components/ui/<name>`)
+
+In use in the site (already restyled to match): `badge`, `table`, `popover`, `dropdown-menu`, `tooltip` (provider in the root layout), `button`, `tabs`, `separator`, `spinner`, `card`, `breadcrumb`. `dialog` and `drawer` are used inside `Panel`, don't reach for them directly.
+
+Everything else in `src/components/ui/` is installed but not used in the site yet (most appear only on the `/notes/components` demo pages), so it still has shadcn's default look and may need restyling in its own file the first time.
+
+Icons: `lucide-react`.
+
+## Theme (`src/app/globals.css`)
+
+**Colours** (as `text-*`, `bg-*`, `border-*`): `background`, `foreground` (body gray), `heading` (a step brighter; never blue), `primary` (link blue `#58a6ff`), `primary-foreground`, `violet` (second accent, for accent headings that mustn't read as links), `code`, `muted`, `muted-foreground`, `card`, `popover`, `secondary`, `accent` (hover surface for rows and menu items), `destructive`, `border`, `input`, `separator` (faded blue rule between regions), `hover` (border of a hovered card or pill), `ring`.
+
+**Type sizes** (fluid, 375→1024px): `text-title`, `text-h1`–`text-h4`, `text-base`, `text-codeblock`.
+
+**Spacing**: `flow` (between blocks: `gap-flow`, `mt-flow`), `heading-above`, `heading-below`.
+
+**Widths**: `max-w-content` / `page` (60rem), `aside` (16rem), `var(--container-notes)` (14rem, CSS only). **Radius**: `rounded-sm`…`rounded-4xl` from `--radius`, `var(--radius-artifact)`.
+
+**Fonts** (CSS only, `font-family: var(…)`): `--font-geist-sans` (body, headings), `--font-structural` (Inter: nav, footer, labels, sidebars, contents), `--font-mono` (JetBrains Mono; code already uses it), `--font-sekuya` (the site name only).
+
+**Variants**: `wide:` (56rem, the one layout breakpoint), `touch:`, `handheld:`. Rules for choosing them are in the responsive instructions.
+
+**Utilities** (`src/styles/`): `link` (standard text link; set `--link-color` to change its colour), `focus-ring` (as `focus-visible:focus-ring`), `scrollbar-blue`.
+
+## Helpers
+
+- `@/lib/page-meta`: `currentPath()`, `getCurrentPage()`, `requireVisible()`, `currentPageMetadata()`, `isVisible`, `siteUrl`.
+- `@/lib/goatboat`: the read API (`listContent`, `listFeed`, `getContentByPath`, `listNotes`, `listProjects`, `listTags`, `listTree`, `getNotesNav`) and its types (`ContentItem`, `FeedItem`, `Project`, `TocEntry`, …).
+- `@/lib/notes`: cached notes navs for the current page or a project.
+- `@/lib/dates`: `formatDate` ("Nov 4, 2026", Central), `sameDay`.
+- `@/lib/excerpt`: `excerpt` (opening markdown blocks), `plainExcerpt`.
+- `@/lib/device`: `matches(query)`, `useMedia(query)` for `touch` / `handheld`.
+- `@/lib/scroll-box`: `scrollBox`, `revealIn` (scroll a box, not the page).
+- `@/lib/slugify-heading`: heading ids matching goatboat's.
+- Hooks: `useActiveHeading` / `pinHeading`, `useJumpAfterClose` (jump to a heading after a modal closes), `useShownPart`.
+- Images: `next/image` with R2 URLs on `assets.jaygriff.com`; the loader is already configured.
+
+## Past design decisions
+
+Many looks were chosen on lab pages under `/notes/` that keep the alternatives and the reasoning. Read the page before redesigning the same thing: `truncation-cues` (ellipsis), `hover-highlights`, `hover-borders`, `hover-speed`, `link-hovers`, `text-colors`, `muted-text`, `blues`, `accent-colors`, `heading-fonts`, `body-text`, `spacing`, `feed-entry-styles`, `feed-meta-bars`, `byline-designs`, `page-tabs`, `breadcrumb-trail`, `code-blocks`, `components`.

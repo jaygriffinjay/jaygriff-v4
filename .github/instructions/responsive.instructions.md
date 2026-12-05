@@ -1,6 +1,7 @@
 ---
 description: "Use when anything should differ between mobile and desktop, or between narrow and wide windows. Covers the device check, the width breakpoint, and drawers vs modals."
 applyTo: "**/*.{tsx,ts,css}"
+paths: ["**/*.{tsx,ts,css}"]
 ---
 
 # Mobile, desktop and width

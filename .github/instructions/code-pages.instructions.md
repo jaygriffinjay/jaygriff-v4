@@ -1,6 +1,7 @@
 ---
 description: "Use when writing or editing code pages: the page.tsx files under src/app that goatboat tracks by an ID on their first line. Covers the ID line, stamping, headings in the contents list, and getting a new page into the notes."
 applyTo: "src/app/**/page.tsx"
+paths: ["src/app/**/page.tsx"]
 ---
 
 # Code Pages

@@ -1,6 +1,7 @@
 ---
 description: "Use when writing or editing tests. Covers the test setup and the conventions for how tests are written and commented."
 applyTo: "**/*.test.ts"
+paths: ["**/*.test.ts"]
 ---
 
 # Tests

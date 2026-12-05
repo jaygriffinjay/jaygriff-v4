@@ -1,6 +1,7 @@
 ---
 description: "Use when writing or editing CSS module files. Covers Tailwind @apply conventions, @reference setup, and commenting standards."
 applyTo: "**/*.module.css"
+paths: ["**/*.module.css"]
 ---
 
 # CSS Module Convention

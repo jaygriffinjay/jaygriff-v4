@@ -1,6 +1,7 @@
 ---
 description: "Use when writing or editing any CSS in the project. Covers conventions shared by all CSS (comments, reuse, how @apply and utilities behave) and the rules for the global files: globals.css (theme tokens, base styles) and src/styles/ (shared utilities)."
 applyTo: "**/*.css"
+paths: ["**/*.css"]
 ---
 
 # CSS Convention
