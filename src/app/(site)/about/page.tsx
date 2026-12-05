@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { PageTabs } from "@/components/site/page-tabs";
 import { type Question } from "@/components/site/question-list";
+import { PAINTING, PORTRAIT } from "@/lib/site-images";
 import { Faq } from "./faq";
 import styles from "./page.module.css";
 
@@ -230,7 +231,7 @@ function Story() {
         </Paragraph>
         <figure className={styles.painting}>
           <Image
-            src="/images/paint3.png"
+            src={PAINTING}
             alt="A Microsoft Paint drawing by Jay"
             width={538}
             height={372}
@@ -272,7 +273,7 @@ export default function AboutPage() {
     <PageLayout hideRelated hideToc>
       <div className={styles.top}>
         <Image
-          src="/images/me2.jpg"
+          src={PORTRAIT}
           alt="Jay Griffin"
           width={200}
           height={200}

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import NextLink from "next/link";
 import { Paragraph, Title } from "@/components/typography";
+import { PORTRAIT } from "@/lib/site-images";
 import styles from "./home-profile.module.css";
 
 /** My bio, word for word; the homepage's meta description too. */
@@ -13,7 +14,7 @@ export function HomeProfile() {
     <section className={styles.profile} aria-label="About Jay Griffin">
       <div className={styles.head}>
         <Image
-          src="/images/me2.jpg"
+          src={PORTRAIT}
           alt="Jay Griffin"
           width={160}
           height={160}

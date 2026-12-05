@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { H2, Muted } from "@/components/typography";
 import { getContentByPath, listFeed, type ContentItem } from "@/lib/goatboat";
+import { PAINTING } from "@/lib/site-images";
 
 const SAMPLE = 8;
 const PLAYGROUND_PATH = "/notes/home-feed";
@@ -12,7 +13,7 @@ const SAMPLE_IMAGE: ContentItem["assets"][number] = {
   id: 0,
   projectId: null,
   contentId: null,
-  url: "/images/paint3.png",
+  url: PAINTING,
   kind: "image",
   role: "hero",
   alt: "A colorful abstract drawing in a classic painting app",

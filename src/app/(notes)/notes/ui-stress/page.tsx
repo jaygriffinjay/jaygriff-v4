@@ -29,6 +29,7 @@ import { PageLayout } from "@/components/site/page-layout";
 import { PageTabs } from "@/components/site/page-tabs";
 import { QuestionList } from "@/components/site/question-list";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { PAINTING, PORTRAIT } from "@/lib/site-images";
 import { BeforeAfter } from "./before-after";
 import { HighlightDesigns } from "./highlight-designs";
 import { LinkCodeDesigns } from "./link-code-designs";
@@ -183,17 +184,17 @@ A paragraph whose link wraps across more than one line, which is where hover blo
   images: `
 A paragraph, then an image:
 
-![A Paint drawing](/images/paint3.png)
+![A Paint drawing](${PAINTING})
 
 > A quote with an image:
 >
-> ![A Paint drawing in a quote](/images/paint3.png)
+> ![A Paint drawing in a quote](${PAINTING})
 
 - A list item with an image:
 
-  ![A Paint drawing in a list](/images/paint3.png)
+  ![A Paint drawing in a list](${PAINTING})
 
-[![A linked portrait](/images/me2.jpg)](/about)
+[![A linked portrait](${PORTRAIT})](/about)
 `,
 
   rules: `

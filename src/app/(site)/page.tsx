@@ -8,9 +8,9 @@ import { GamesAside } from "@/components/site/games-aside";
 import { NowAside } from "@/components/site/now-aside";
 import { PageLayout } from "@/components/site/page-layout";
 import { siteUrl } from "@/lib/page-meta";
+import { PORTRAIT } from "@/lib/site-images";
 import styles from "./page.module.css";
 
-const PHOTO = "/images/me2.jpg";
 const TITLE = "Jay Griffin's Website";
 
 // The homepage has no goatboat row to take a description and picture from, so it sets its own; the card is drawn by /og/home
@@ -37,7 +37,7 @@ const JSON_LD = {
       "@type": "Person",
       name: "Jay Griffin",
       url: siteUrl,
-      image: `${siteUrl}${PHOTO}`,
+      image: PORTRAIT,
       sameAs: ["https://github.com/jaygriffinjay", "https://linkedin.com/in/jaygriffinjay"],
     },
   ],

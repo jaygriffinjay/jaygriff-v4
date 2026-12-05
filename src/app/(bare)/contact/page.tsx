@@ -7,6 +7,7 @@ import { Title } from "@/components/typography";
 import { Logo } from "@/components/site/logo";
 import { DialogTitle } from "@/components/ui/dialog";
 import { requireVisible } from "@/lib/page-meta";
+import { PORTRAIT } from "@/lib/site-images";
 import { QrButton } from "./qr-button";
 import styles from "./page.module.css";
 
@@ -31,7 +32,7 @@ export default async function ContactPage() {
   return (
     <main className={styles.page}>
       <div className={styles.top}>
-        <Image src="/images/me2.jpg" alt="Jay Griffin" width={200} height={200} quality={100} priority className={styles.portrait} />
+        <Image src={PORTRAIT} alt="Jay Griffin" width={200} height={200} quality={100} priority className={styles.portrait} />
         <Title>
           <span className={styles.name}>Jay Griffin</span>
         </Title>
@@ -63,7 +64,7 @@ export default async function ContactPage() {
                 </NextLink>
               )}
               <QrButton label={label}>
-                <Image src="/images/me2.jpg" alt="Jay Griffin" width={200} height={200} quality={100} className={styles.cardPortrait} />
+                <Image src={PORTRAIT} alt="Jay Griffin" width={200} height={200} quality={100} className={styles.cardPortrait} />
                 <p className={styles.cardName}>Jay Griffin</p>
                 <div className={styles.cardHeading}>
                   <span className={styles.cardIcon} aria-hidden="true">

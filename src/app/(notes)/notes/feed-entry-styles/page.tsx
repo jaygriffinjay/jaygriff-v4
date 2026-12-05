@@ -6,6 +6,7 @@ import { excerpt } from "@/lib/excerpt";
 import { PageLayout } from "@/components/site/page-layout";
 import { H2, H4, Muted, Paragraph, Title } from "@/components/typography";
 import type { ContentItem } from "@/lib/goatboat";
+import { PAINTING } from "@/lib/site-images";
 import styles from "./page.module.css";
 
 const PATH = "/notes/feed-entry-styles";
@@ -53,7 +54,7 @@ const sampleImage: ContentItem["assets"][number] = {
   id: 0,
   projectId: null,
   contentId: null,
-  url: "/images/paint3.png",
+  url: PAINTING,
   kind: "image",
   role: "hero",
   alt: "A colorful abstract drawing in a classic painting app",
