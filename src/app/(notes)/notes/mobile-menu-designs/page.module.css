@@ -1,0 +1,63 @@
+@reference "../../../globals.css";
+
+/* the options in two columns when the notes column has room */
+.grid {
+  @apply grid gap-x-8 gap-y-7;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+/* one trigger treatment and its comparison header */
+.option {
+  @apply flex flex-col gap-1;
+}
+
+/* the option name */
+.optionTitle {
+  @apply mb-0;
+}
+
+/* a compact preview of the sticky mobile header */
+.preview {
+  @apply bg-muted mt-2 rounded-md p-2;
+}
+
+/* the 44px header row with the site name at left */
+.header {
+  @apply flex h-11 items-center justify-between gap-4 px-2;
+}
+
+/* the site's small header wordmark */
+.siteName {
+  @apply text-foreground text-xl/7;
+  font-family: var(--font-sekuya), var(--font-geist-sans), sans-serif;
+}
+
+/* the existing 20px hamburger in a 36px transparent target */
+.hamburger {
+  @apply text-primary inline-flex size-9 shrink-0 items-center justify-center [&>svg]:size-5;
+}
+
+/* the transparent menu mark's 44px-wide touch target */
+.dots {
+  @apply inline-flex size-9 shrink-0 items-center justify-center gap-0.5;
+}
+
+/* each blue dot in the menu mark */
+.dot {
+  @apply bg-primary block shrink-0 rounded-full;
+}
+
+/* 8px dot option */
+.dotSmall {
+  @apply size-1;
+}
+
+/* 5px dot option */
+.dotMedium {
+  @apply size-[5px];
+}
+
+/* 6px dot option */
+.dotLarge {
+  @apply size-1.5;
+}

@@ -1,0 +1,390 @@
+@reference "../../../globals.css";
+
+/* ─── shared ──────────────────────────────────────────────────── */
+
+/* a lucide icon inside a line of text */
+.icon {
+  @apply size-4 shrink-0;
+}
+
+/* a link inside running text */
+.inlineLink {
+  @apply link;
+}
+
+/* ─── the page in miniature ───────────────────────────────────── */
+
+/* a page thumbnail: a lifted sheet the shape of a portrait page, with a title and grey lines for text */
+.sheet {
+  @apply bg-card border-border flex aspect-[4/5] w-full flex-col gap-1.5 overflow-hidden rounded-md border p-3 shadow-md;
+}
+
+/* the page's title on its sheet, two lines at most */
+.sheetTitle {
+  @apply font-structural text-heading line-clamp-2 pb-1 text-[0.6875rem] leading-tight font-semibold;
+}
+
+/* a line of text on the sheet */
+.sheetLine {
+  @apply bg-muted-foreground/20 block h-1 w-full rounded-full;
+}
+
+/* a line that ends a paragraph early */
+.sheetLineShort {
+  @apply w-2/3;
+}
+
+/* ─── a series in a list ──────────────────────────────────────── */
+
+/* the cards in a row, wrapping on a narrow screen */
+.cards {
+  @apply flex flex-wrap gap-8;
+}
+
+/* a series' card: its picture over its text, the whole card a link; the picture lifts a little on hover */
+.stackCard {
+  @apply font-structural flex w-48 flex-col gap-4;
+
+  &:hover .stackTop,
+  &:hover .fan {
+    @apply -translate-y-1;
+  }
+
+  &:hover .cardTitle {
+    @apply text-primary;
+  }
+}
+
+/* the stack: the top sheet, with two more peeking out behind it to the upper right, each a step dimmer */
+.stack {
+  @apply relative block pt-3 pr-3;
+
+  &::before,
+  &::after {
+    content: "";
+    @apply bg-card border-border absolute rounded-md border;
+  }
+
+  &::before {
+    @apply inset-0 top-0 left-3 bottom-3 opacity-40;
+  }
+
+  &::after {
+    @apply top-1.5 right-1.5 bottom-1.5 left-1.5 opacity-70;
+  }
+}
+
+/* the leading part's sheet, on top of the stack */
+.stackTop {
+  @apply relative z-10 transition-transform duration-150;
+}
+
+/* three sheets fanned out from the bottom centre */
+.fan {
+  @apply relative block h-56 transition-transform duration-150;
+}
+
+/* one sheet in the fan, turned by its place: left, middle (on top), right */
+.fanSheet {
+  @apply absolute top-4 left-1/2 w-36 -translate-x-1/2 origin-bottom;
+
+  &[data-i="0"] {
+    @apply -rotate-8 opacity-70;
+  }
+
+  &[data-i="1"] {
+    @apply z-10;
+  }
+
+  &[data-i="2"] {
+    @apply z-20 rotate-6;
+  }
+}
+
+/* the card's text under its picture */
+.cardText {
+  @apply flex flex-col gap-1;
+}
+
+/* "Series · 4 parts", small and muted, with the stack icon */
+.cardKicker {
+  @apply text-muted-foreground flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase;
+}
+
+/* the series' title */
+.cardTitle {
+  @apply text-heading text-base font-semibold transition-colors;
+}
+
+/* a line about the leading part */
+.cardMeta {
+  @apply text-muted-foreground text-sm;
+}
+
+/* text-only rows, one under the other */
+.rows {
+  @apply flex flex-col gap-3;
+}
+
+/* a series as a feed row: kicker, title, a segment per part, then a line about the leading part; the hover border of a card */
+.rowCard {
+  @apply font-structural border-border hover:border-hover flex flex-col gap-2 rounded-lg border p-4 transition-colors;
+}
+
+/* the parts as a row of small numbered boxes */
+.segments {
+  @apply flex gap-1;
+}
+
+/* one part's box; the leading part's is filled blue */
+.segment {
+  @apply border-border text-muted-foreground flex size-6 items-center justify-center rounded border text-xs;
+
+  &[data-on] {
+    @apply bg-primary text-primary-foreground border-primary font-semibold;
+  }
+}
+
+/* ─── the series home ─────────────────────────────────────────── */
+
+/* the parts as page thumbnails, as many across as fit */
+.grid {
+  @apply grid gap-6;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+}
+
+/* one part: its sheet, number, title, date and note; the whole thing a link */
+.gridItem {
+  @apply font-structural flex flex-col gap-1;
+
+  &:hover .gridSheet {
+    @apply border-hover;
+  }
+
+  &:hover .gridTitle {
+    @apply text-primary;
+  }
+
+  /* the current version is outlined in blue */
+  &[data-current] .gridSheet {
+    @apply border-primary border-2;
+  }
+
+  /* older versions are dimmed, back to full on hover */
+  &[data-superseded] {
+    @apply opacity-60 transition-opacity hover:opacity-100;
+  }
+}
+
+/* holds the sheet and its number badge */
+.gridSheetWrap {
+  @apply relative mb-2 block;
+}
+
+/* the part's sheet; a border that turns blue on hover */
+.gridSheet {
+  @apply transition-colors;
+}
+
+/* the part's number, a round badge over the sheet's bottom-left corner */
+.badge {
+  @apply bg-background border-border text-heading absolute -bottom-2 -left-2 flex size-7 items-center justify-center rounded-full border text-xs font-bold;
+}
+
+/* the part's title */
+.gridTitle {
+  @apply text-heading text-sm font-semibold transition-colors;
+}
+
+/* its date, and "current" on the latest version */
+.gridDate {
+  @apply text-muted-foreground text-xs;
+}
+
+/* what this part covers or changed */
+.gridNote {
+  @apply text-muted-foreground text-sm leading-snug;
+}
+
+/* the parts down a line, like the homepage's days */
+.timeline {
+  @apply font-structural relative flex flex-col gap-6 pl-6;
+
+  &::before {
+    content: "";
+    @apply border-border absolute top-2 bottom-2 left-1 border-l;
+  }
+}
+
+/* one part on the timeline */
+.timelineItem {
+  @apply relative flex flex-col gap-0.5;
+}
+
+/* the part's dot on the line */
+.timelineDot {
+  @apply bg-background border-primary absolute top-1.5 -left-6 size-2.5 rounded-full border-2;
+}
+
+/* "Part 2 · Dec 5" over the title */
+.timelineDate {
+  @apply text-muted-foreground text-xs font-semibold tracking-wide uppercase;
+}
+
+/* the part's title, linking to it */
+.timelineTitle {
+  @apply link text-heading w-fit font-semibold;
+}
+
+/* ─── inside a part ───────────────────────────────────────────── */
+
+/* one line under a byline: the series, which part, then the steps; wraps on a narrow screen */
+.navBar {
+  @apply font-structural border-separator flex flex-wrap items-center gap-x-4 gap-y-2 border-y py-3 text-sm;
+}
+
+/* the series' name, linking to its home */
+.navSeries {
+  @apply link text-heading flex w-fit items-center gap-1.5 font-semibold;
+}
+
+/* "Part 2 of 4" */
+.navCount {
+  @apply text-muted-foreground;
+}
+
+/* previous, next, all parts and compare, pushed to the right when there's room */
+.navSteps {
+  @apply flex flex-wrap items-center gap-x-4 gap-y-2 wide:ml-auto;
+}
+
+/* one step: muted text and an icon, the standard link block on hover */
+.navLink {
+  @apply link flex items-center gap-1;
+  --link-color: var(--muted-foreground);
+}
+
+/* the series' name, then a segment per part */
+.strip {
+  @apply font-structural flex flex-col gap-2 text-sm;
+}
+
+/* the segments, sharing the row equally */
+.stripParts {
+  @apply flex gap-1.5;
+}
+
+/* one part's place in the row */
+.stripPart {
+  @apply flex-1;
+}
+
+/* one part: a bar with its number under it; the bar turns blue on hover, and is filled for the part being read */
+.stripLink {
+  @apply flex flex-col gap-1;
+
+  &:hover .stripBar {
+    @apply bg-hover;
+  }
+
+  &[data-on] .stripBar {
+    @apply bg-primary;
+  }
+
+  &[data-on] .stripLabel {
+    @apply text-primary font-bold;
+  }
+}
+
+/* the bar, a faint line until it's hovered or current */
+.stripBar {
+  @apply bg-muted-foreground/25 block h-1.5 rounded-full transition-colors;
+}
+
+/* the part's number under its bar */
+.stripLabel {
+  @apply text-muted-foreground text-xs;
+}
+
+/* a notice on an older version: a tinted box in the violet accent, so it reads as a note, not a link */
+.notice {
+  @apply font-structural flex items-start gap-3 rounded-lg border p-4 text-sm;
+  border-color: color-mix(in oklch, var(--violet) 40%, transparent);
+  background: color-mix(in oklch, var(--violet) 8%, transparent);
+}
+
+/* its icon, in the accent */
+.noticeIcon {
+  @apply mt-0.5 size-4 shrink-0;
+  color: var(--violet);
+}
+
+/* ─── comparing parts ─────────────────────────────────────────── */
+
+/* a unified diff: a header over the lines, in a card */
+.diff {
+  @apply bg-card border-border overflow-hidden rounded-lg border;
+}
+
+/* which parts are compared, and how much changed */
+.diffHead {
+  @apply font-structural border-border text-heading border-b px-4 py-2 text-sm font-semibold;
+}
+
+/* the count next to the header */
+.diffMeta {
+  @apply text-muted-foreground ml-2 font-normal;
+}
+
+/* the lines, in code text, scrolling sideways rather than wrapping */
+.diffBody {
+  @apply scrollbar-blue overflow-x-auto py-2 text-codeblock;
+}
+
+/* one line; removed lines get the destructive tint, added ones the primary */
+.diffLine {
+  @apply block px-4 whitespace-pre;
+
+  &[data-kind="removed"] {
+    background: color-mix(in oklch, var(--destructive) 14%, transparent);
+  }
+
+  &[data-kind="added"] {
+    background: color-mix(in oklch, var(--primary) 14%, transparent);
+  }
+}
+
+/* the −, + or space before each line */
+.diffSign {
+  @apply text-muted-foreground mr-3 inline-block w-3 select-none;
+}
+
+/* two parts side by side, one above the other on a narrow screen */
+.sideBySide {
+  @apply grid gap-4 wide:grid-cols-2;
+}
+
+/* one part's side */
+.side {
+  @apply flex flex-col gap-2;
+}
+
+/* which part and its date */
+.sideLabel {
+  @apply font-structural text-muted-foreground text-xs font-semibold tracking-wide uppercase;
+}
+
+/* the changed paragraph, tinted like the diff, with a bar down its left */
+.sideBody {
+  @apply rounded-r-md border-l-2 p-3 leading-relaxed;
+
+  &[data-kind="removed"] {
+    border-color: var(--destructive);
+    background: color-mix(in oklch, var(--destructive) 10%, transparent);
+  }
+
+  &[data-kind="added"] {
+    border-color: var(--primary);
+    background: color-mix(in oklch, var(--primary) 10%, transparent);
+  }
+}
