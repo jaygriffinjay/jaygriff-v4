@@ -8,6 +8,7 @@ import { Bold, H2, H3, InlineCode, Muted, Paragraph } from "@/components/typogra
 import { Badge } from "@/components/ui/badge";
 import { getContentByPath, listNotes, listProjects, type ContentItem } from "@/lib/goatboat";
 import { excerpt, plainExcerpt, wordsIn } from "@/lib/excerpt";
+import { noteTagHref } from "@/lib/page-href";
 import styles from "./page.module.css";
 
 // Notes are flat under /notes now, so the sample is picked by project instead of by parent page
@@ -272,7 +273,7 @@ function TagList({ item, style }: { item: ContentItem; style: Delims["tags"] }) 
       {tags.map((tag, i) => (
         <span key={tag}>
           {style === "comma" && i > 0 && ", "}
-          <NextLink href={`/notes/feed?tag=${tag}`} className={styles.tagLink}>
+          <NextLink href={noteTagHref(tag)} className={styles.tagLink}>
             {style === "hash" ? `#${tag}` : tag}
           </NextLink>
         </span>

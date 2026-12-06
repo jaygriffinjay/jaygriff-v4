@@ -1,0 +1,49 @@
+@reference "../../app/globals.css";
+
+/* the box around it all: the positioning context for a poster's button, and what holds the content's place on the page while it's expanded */
+.root {
+  @apply relative;
+}
+
+/* the content and its dock, one above the other with the dock centred */
+.stage {
+  @apply flex flex-col gap-2;
+}
+
+/* expanded: the stage is the whole screen, above the site's header, on the page's background: the content fills what the dock leaves. It's also a scroll boundary: once an artifact is scrolled to its end, the browser hands the rest of a scroll to what's behind it, which shows the locked page's scrollbar even though the page can't move. A stage that can scroll (auto) but contains its scrolls catches that hand-off instead; it never has anything to scroll, since its contents fit it exactly, and its scrollbar is hidden in case a rounding pixel ever says otherwise. The dock has the same 12px above it (gap-3) as below (pb-3), so it's centred between the content and the screen's edge */
+.root[data-expanded] .stage {
+  @apply bg-background fixed inset-0 z-50 gap-3 overflow-auto overscroll-contain p-2 pb-3;
+  scrollbar-width: none;
+}
+
+/* the content's box, named so the browser can morph it between inline and expanded */
+.content {
+  view-transition-name: artifact-frame;
+}
+
+/* expanded: the content takes all the height the dock leaves */
+.root[data-expanded] .content {
+  @apply flex min-h-0 flex-1 flex-col;
+}
+
+/* the dock is named so the browser morphs it with the content; a transition name must be unique on the page, so a poster's (one per card) only while it's expanded or morphing */
+.root:not([data-poster]) .dock,
+.root[data-expanded] .dock,
+.root[data-morphing] .dock {
+  view-transition-name: artifact-controls;
+}
+
+/* a poster takes the content's name while it's morphing and not expanded, so the browser grows it into the content and shrinks the content back into it; never while expanded, when the content holds the name. A card's poster is its picture; any other poster is the first thing in the box */
+.root[data-poster][data-morphing]:not([data-expanded]) > :first-child {
+  view-transition-name: artifact-frame;
+}
+
+/* content shown in its page gives up both names while a poster on the same page (a related artifact) is opening, open or closing: two holders of one name would cancel the poster's morph */
+:global(body):has(.root[data-poster]:is([data-expanded], [data-morphing])) .root:not([data-poster]) :is(.content, .dock) {
+  view-transition-name: none;
+}
+
+/* a poster as a button that opens the content fullscreen: laid over the whole poster with its corners, invisible, with nothing drawn on it; with a mouse the pointer cursor is the only sign, and keyboard focus gets the site's ring */
+.open {
+  @apply focus-visible:focus-ring absolute inset-0 z-10 cursor-pointer rounded-lg bg-transparent;
+}

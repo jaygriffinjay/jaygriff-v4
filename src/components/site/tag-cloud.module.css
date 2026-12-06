@@ -1,0 +1,71 @@
+@reference "../../app/globals.css";
+
+/* holds the button, only as wide as it, since Fullscreen's invisible opener covers the whole box */
+.opener {
+  @apply w-fit;
+}
+
+/* the button that opens the cloud: the same pill as the tag filters it sits among, in the link blue; lit while hovered (the opener lies over it, so the hover is on the box) */
+.button {
+  @apply border-border text-primary inline-flex items-center gap-1.5 rounded-md border px-3 py-1 text-sm transition-colors;
+
+  .opener:hover & {
+    @apply bg-muted text-hover;
+  }
+}
+
+/* the cloud icon in the button */
+.buttonIcon {
+  @apply size-3.5;
+}
+
+/* the cloud's box: fills what it's given (Fullscreen's content area), with the tags placed inside it */
+.cloud {
+  @apply relative min-h-0 flex-1 overflow-hidden;
+}
+
+/* the tags, positioned one by one */
+.list {
+  @apply absolute inset-0 m-0 list-none p-0;
+}
+
+/* one tag: a box at --x, --y of --w by --h (its area matches its count), its name and count centred in it, lit more brightly the more things carry it (--strength, 0 to 1). It pops in after the bigger ones (--order) */
+.tag {
+  @apply focus-visible:focus-ring absolute flex items-center justify-center gap-[0.3em] leading-none font-semibold whitespace-nowrap no-underline;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  font-size: var(--font);
+  border-radius: 0.3em;
+  color: color-mix(in oklch, var(--primary) calc(45% + 40% * var(--strength)), var(--foreground));
+  background: color-mix(in oklch, var(--primary) calc(6% + 22% * var(--strength)), transparent);
+  border: 1px solid color-mix(in oklch, var(--primary) calc(18% + 40% * var(--strength)), transparent);
+  transition:
+    background 0.15s,
+    color 0.15s;
+  animation: appear 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation-delay: calc(40ms + var(--order) * 35ms);
+
+  &:hover {
+    @apply bg-primary text-primary-foreground border-primary;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* a tag growing into place */
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* how many carry it, smaller after the name */
+.count {
+  @apply font-medium opacity-70;
+  font-size: 0.55em;
+}

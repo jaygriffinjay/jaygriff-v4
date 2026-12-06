@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { getHomeFeed, listNotes, type ContentItem, type NotesNav } from "@/lib/goatboat";
 import { getProjectNotesNav } from "@/lib/notes";
+import { noteTagHref } from "@/lib/page-href";
 import { relatedNotes, type RelatedNote } from "@/lib/related";
 import styles from "./page.module.css";
 
@@ -22,9 +23,9 @@ const timeOf = (item: ContentItem) =>
         .toLowerCase()
     : null;
 
-// As in the feed: an artifact's tags lead to the artifacts page, the rest to the notes feed
+// As in the feed: an artifact's tags lead to the artifacts page, the rest to the notes tag page
 const tagHref = (item: ContentItem, tag: string) =>
-  item.type === "artifact" ? `/artifacts?tag=${encodeURIComponent(tag)}` : `/notes/feed?tag=${encodeURIComponent(tag)}`;
+  item.type === "artifact" ? `/artifacts?tag=${encodeURIComponent(tag)}` : noteTagHref(tag);
 
 const typeHref = (item: ContentItem) => (item.type === "artifact" ? "/artifacts" : item.type === "post" ? "/posts" : "/notes");
 

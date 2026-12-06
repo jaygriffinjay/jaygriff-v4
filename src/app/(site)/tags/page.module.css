@@ -1,0 +1,21 @@
+@reference "../../globals.css";
+
+/* row of tag filter links, as on /artifacts */
+.filters {
+  @apply flex flex-wrap gap-2;
+}
+
+/* one tag filter, with how many notes carry it */
+.filter {
+  @apply border-border text-muted-foreground hover:text-foreground focus-visible:focus-ring inline-flex items-center gap-2 rounded-md border px-3 py-1 text-sm;
+}
+
+/* the filter for the tag currently shown */
+.filterActive {
+  @apply bg-muted text-foreground;
+}
+
+/* number of notes with the tag */
+.count {
+  @apply text-muted-foreground text-xs tabular-nums;
+}

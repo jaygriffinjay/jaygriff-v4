@@ -5,6 +5,7 @@ import { Bold, H3, Muted, Paragraph } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { excerpt } from "@/lib/excerpt";
 import { getContentByPath, type ContentItem } from "@/lib/goatboat";
+import { noteTagHref } from "@/lib/page-href";
 import { getCurrentPage, isVisible } from "@/lib/page-meta";
 import { cn } from "@/lib/utils";
 import styles from "./page-stream.module.css";
@@ -74,7 +75,7 @@ function TagLine({ item }: { item: ContentItem }) {
     item.tags?.length && (
       <span className={styles.tags}>
         {item.tags.map((tag) => (
-          <NextLink key={tag} href={`/notes/feed?tag=${tag}`} className={styles.link}>
+          <NextLink key={tag} href={noteTagHref(tag)} className={styles.link}>
             #{tag}
           </NextLink>
         ))}

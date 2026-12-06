@@ -25,9 +25,16 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
   },
-  // The old everything feed; the homepage is that feed now
   async redirects() {
-    return [{ source: "/new", destination: "/", permanent: true }];
+    return [
+      // The old everything feed; the homepage is that feed now
+      { source: "/new", destination: "/", permanent: true },
+      // The notes feed, filtered by type and tag, made a URL per combination that crawlers fetched endlessly. Its tag
+      // links now go to /tags; the query string (?tag=…) carries over, and a leftover ?type= is ignored there
+      { source: "/notes/feed", destination: "/tags", permanent: true },
+      // The tags page lived under /notes until it became the site's tag filter
+      { source: "/notes/tags", destination: "/tags", permanent: true },
+    ];
   },
 };
 

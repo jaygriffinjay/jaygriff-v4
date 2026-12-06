@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatDate, sameDay } from "@/lib/dates";
 import type { ContentItem } from "@/lib/goatboat";
+import { noteTagHref } from "@/lib/page-href";
 import { cn } from "@/lib/utils";
 import styles from "./page.module.css";
 
@@ -55,7 +56,7 @@ const authorsOf = (item: ContentItem) => (item.authors?.length ? item.authors : 
 const updatedOf = (item: ContentItem) =>
   item.revisedAt && !(item.publishedAt && sameDay(item.revisedAt, item.publishedAt)) ? item.revisedAt : null;
 const tagCount = (n: number) => `${n} ${n === 1 ? "tag" : "tags"}`;
-const feedHref = (tag: string) => `/notes/feed?tag=${encodeURIComponent(tag)}`;
+const feedHref = noteTagHref;
 
 /* ─── panels ─────────────────────────────────────────────────── */
 

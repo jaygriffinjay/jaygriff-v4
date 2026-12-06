@@ -1,5 +1,14 @@
 import { cache } from "react";
-import { getNotesNav, listNotes, listProjects, type NotesNav, type NotesPage, type Project } from "@/lib/goatboat";
+import {
+  getNotesNav,
+  listContent,
+  listNotes,
+  listProjects,
+  type FeedItem,
+  type NotesNav,
+  type NotesPage,
+  type Project,
+} from "@/lib/goatboat";
 import { getCurrentPage, visibleProjects } from "@/lib/page-meta";
 import type { SwitcherOption } from "@/components/site/project-switcher";
 
@@ -87,3 +96,15 @@ export const notesSequence = (nav: NotesNav, part?: string) =>
 
 /** Where a project's notes start: its first page. */
 export const notesStart = (nav: NotesNav): NotesPage | undefined => nav.sections[0]?.pages[0];
+
+/** Every published note, for /tags and its tag counts: pages under /notes. */
+export const listTaggedNotes = cache(async () =>
+  (await listContent({ type: "page" })).filter((item) => item.path.startsWith("/notes/")),
+);
+
+/** How many of these notes carry each tag, alphabetically. */
+export const countTags = (notes: FeedItem[]) => {
+  const counts = new Map<string, number>();
+  for (const tag of notes.flatMap((item) => item.tags ?? [])) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  return [...counts].map(([tag, count]) => ({ tag, count })).sort((a, b) => a.tag.localeCompare(b.tag));
+};

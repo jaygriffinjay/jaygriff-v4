@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 import styles from "./artifact-dock.module.css";
 
 type InfoLink = { key: string; label: string; icon: LucideIcon; href: string };
+/** A link the ellipsis offers to more of the same, e.g. all artifacts. */
+export type DockLink = { label: string; href: string };
 
 /**
  * The bar that goes everywhere with an artifact, on its page and fullscreen: centred under it, as wide as what's on it.
@@ -18,6 +20,7 @@ export function ArtifactDock({
   title,
   description,
   aboutHref,
+  more = { label: "More artifacts", href: "/artifacts" },
   expanded,
   onToggle,
   onRestart,
@@ -27,6 +30,8 @@ export function ArtifactDock({
   description?: string | null;
   /** The artifact's own page, for About; left out when that's the page you're on */
   aboutHref?: string;
+  /** Where to find more of the same; all artifacts unless given */
+  more?: DockLink;
   expanded: boolean;
   onToggle: () => void;
   onRestart: () => void;
@@ -34,7 +39,7 @@ export function ArtifactDock({
 }) {
   const links: InfoLink[] = [
     ...(aboutHref ? [{ key: "about", label: "About", icon: ExternalLink, href: aboutHref }] : []),
-    { key: "more", label: "More artifacts", icon: LayoutGrid, href: "/artifacts" },
+    { key: "more", label: more.label, icon: LayoutGrid, href: more.href },
     { key: "home", label: "Homepage", icon: House, href: "/" },
   ];
 
@@ -69,7 +74,7 @@ function Info({ title, description, links }: { title: string; description?: stri
   const [open, setOpen] = useState(false);
   return (
     <Panel open={open} onOpenChange={setOpen}>
-      <PanelTrigger className={styles.button} aria-label="About this artifact">
+      <PanelTrigger className={styles.button} aria-label={`About ${title}`}>
         <Ellipsis aria-hidden="true" />
       </PanelTrigger>
       <PanelContent>

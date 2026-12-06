@@ -5,6 +5,7 @@ import { H3, Paragraph } from "@/components/typography";
 import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { Artifact } from "@/components/site/artifact";
+import { TagCloudButton } from "@/components/site/tag-cloud";
 import { Badge } from "@/components/ui/badge";
 import { getContentByPath, listContent, type FeedItem } from "@/lib/goatboat";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,7 @@ export default async function ArtifactsPage({ searchParams }: { searchParams: Pr
   const { tag } = await searchParams;
   const all = await listContent({ type: "artifact" });
   const tags = [...new Set(all.flatMap((item) => item.tags ?? []))].sort();
+  const tagCounts = tags.map((t) => ({ tag: t, count: all.filter((item) => item.tags?.includes(t)).length }));
   const items = tag ? all.filter((item) => item.tags?.includes(tag)) : all;
   const sources = await Promise.all(items.map((item) => htmlOf(item.path)));
 
@@ -33,6 +35,7 @@ export default async function ArtifactsPage({ searchParams }: { searchParams: Pr
 
       {tags.length > 0 && (
         <nav aria-label="Filter by tag" className={styles.filters}>
+          <TagCloudButton tags={tagCounts} kind="artifacts" />
           {[undefined, ...tags].map((filter) => (
             <NextLink
               key={filter ?? "all"}

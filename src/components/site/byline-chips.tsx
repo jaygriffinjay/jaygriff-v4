@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatDate, sameDay } from "@/lib/dates";
 import type { ContentItem } from "@/lib/goatboat";
+import { noteTagHref } from "@/lib/page-href";
 import type { RelatedNote } from "@/lib/related";
 import { scrollBox } from "@/lib/scroll-box";
 import { cn } from "@/lib/utils";
@@ -53,7 +54,6 @@ const authorsOf = (item: BylineItem) => (item.authors?.length ? item.authors : [
 // A real revision: goatboat's revisedAt, set by hand, and only when it's a different day from publishing
 const updatedOf = (item: BylineItem) =>
   item.revisedAt && !(item.publishedAt && sameDay(item.revisedAt, item.publishedAt)) ? item.revisedAt : null;
-const feedHref = (tag: string) => `/notes/feed?tag=${encodeURIComponent(tag)}`;
 
 /**
  * A chip that opens its popover on click (or a tap, or Enter or Space), and closes it on another click, a click
@@ -269,7 +269,7 @@ export function RelatedPanel({
           ))}
         </ul>
         {tag && (
-          <NextLink href={feedHref(tag)} className={styles.more} onClick={() => setOpen(false)}>
+          <NextLink href={noteTagHref(tag)} className={styles.more} onClick={() => setOpen(false)}>
             Every note tagged #{tag} →
           </NextLink>
         )}
