@@ -11,6 +11,7 @@ import { FeedBars } from "./feed-bars";
 import { NoteCards } from "./note-cards";
 import { TrailingEllipsis } from "./trailing-ellipsis";
 import type { ContentItem, NotesNav } from "@/lib/goatboat";
+import { noteTagHref } from "@/lib/page-href";
 import type { RelatedNote } from "@/lib/related";
 import { cn } from "@/lib/utils";
 import styles from "./home-feed.module.css";
@@ -59,11 +60,21 @@ function byDay(items: ContentItem[], sort: "latest" | "oldest") {
   return [...days];
 }
 
-/** A day's entries in order, with entries of one type collected into a single group at the first one's place. */
+/** Whether an entry shows its words: posts and anything Jay wrote himself. Other pages are cards, never read in the feed. */
+const showsWords = (item: ContentItem) => item.type === "post" || item.authorship === "human";
+
+/** Pages that show as cards, not as an entry with their words. */
+const isCard = (item: ContentItem) => item.type === "page" && !showsWords(item);
+
+/** A day's entries in order, with entries of one type collected into a single group at the first one's place. Entries that show their words each stand alone. */
 function groupByType(items: ContentItem[]) {
   const blocks: ContentItem[][] = [];
   const groups = new Map<string, ContentItem[]>();
   for (const item of items) {
+    if (showsWords(item)) {
+      blocks.push([item]);
+      continue;
+    }
     const group = groups.get(item.type);
     if (group) {
       group.push(item);
@@ -133,11 +144,9 @@ function Count({ item, moreWords }: { item: ContentItem; moreWords?: number }) {
     </Paragraph>
   );
 }
-/** Where a tag leads: artifacts to the artifacts page filtered by it, everything else to the notes feed. */
+/** Where a tag leads: artifacts to the artifacts page filtered by it, everything else to the notes tag page. */
 const tagHref = (item: ContentItem, tag: string) =>
-  item.type === "artifact"
-    ? `/artifacts?tag=${encodeURIComponent(tag)}`
-    : `/notes/feed?tag=${encodeURIComponent(tag)}`;
+  item.type === "artifact" ? `/artifacts?tag=${encodeURIComponent(tag)}` : noteTagHref(tag);
 
 /** Time, project, hashtags and authors in the selected order. */
 function TagLine({
@@ -221,7 +230,8 @@ function Entry({
   metadataSeparators: boolean;
   bars?: Bars;
 }) {
-  const cut = item.body ? excerpt(item.body) : null;
+  // Only handwritten entries are read in the feed; the rest show their description
+  const cut = item.body && showsWords(item) ? excerpt(item.body) : null;
   const isCode = item.source === "approute";
   const opening = item.intro ?? item.description;
   return (
@@ -325,7 +335,7 @@ function Gallery({ items }: { items: ContentItem[] }) {
   );
 }
 
-/** Several notes from the same day, as the cards Related uses at the end of an article. */
+/** A day's notes, one or several, as the cards Related uses at the end of an article. */
 function Cards({ items }: { items: ContentItem[] }) {
   const cards = items.map((item) => {
     const image = heroOf(item);
@@ -341,7 +351,9 @@ function Cards({ items }: { items: ContentItem[] }) {
     <article className={styles.entry}>
       <div className={styles.entryFrame}>
         <div className={styles.titleRow}>
-          <span className={styles.groupBar}>{items.length} notes</span>
+          <span className={styles.groupBar}>
+            {items.length} {items.length === 1 ? "note" : "notes"}
+          </span>
         </div>
         <NoteCards pages={cards} columns={items.length <= 4 ? 4 : 3} ellipsis="bright" />
       </div>
@@ -376,7 +388,7 @@ export function HomeFeed({
           <H3 className={styles.dayHeading}>{day}</H3>
           <div className={styles.stream}>
             {groupByType(dayItems).map((block) =>
-              block.length > 1 && block[0].type === "page" ? (
+              isCard(block[0]) ? (
                 <Cards key={block[0].id} items={block} />
               ) : block.length > 1 ? (
                 <Gallery key={block[0].id} items={block} />

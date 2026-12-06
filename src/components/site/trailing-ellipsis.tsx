@@ -56,7 +56,10 @@ export function TrailingEllipsis({
       title={`${count} more ${unit}`}
       className={inline ? styles.ellipsis : styles.below}
     >
-      [… {count} {unit}]
+      {/* a word joiner, so the marker can't wrap away from the last word: a line can break between "." and "[",
+          so a description (a whole sentence) left the marker alone on the next line, where a prose cut (ending in a
+          letter) never did */}
+      {inline && "⁠"}[… {count} {unit}]
     </NextLink>
   );
 
