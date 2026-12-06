@@ -6,10 +6,10 @@ import { StageDot } from "./project-stage";
 import { CENTERED } from "./project-entry";
 import styles from "./now-aside.module.css";
 
-/** What I'm working on now: every active top-level project, with its thumbnail. Nothing if goatboat fails. */
+/** What I'm working on now: the first three active top-level projects, with their thumbnails. Nothing if goatboat fails. */
 export async function NowAside() {
   const all = await listProjects().catch(() => []);
-  const active = visibleProjects(all).filter((p) => !p.parentId && p.stage === "active");
+  const active = visibleProjects(all).filter((p) => !p.parentId && p.stage === "active").slice(0, 3);
   if (!active.length) return null;
 
   return (
