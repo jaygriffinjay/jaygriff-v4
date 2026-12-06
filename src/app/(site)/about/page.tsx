@@ -257,12 +257,12 @@ function Story() {
         </Paragraph>
         <Paragraph>
           Fast forward to today. I am a software developer still driven by
-          the same core insight I felt as a child but didn't fully recognize: computers are incredibly powerful tools that are fun to
+          the same core insight I felt as a child but didn't fully recognize: computers are powerful tools that are fun to
           use. They can enable us to do incredible things perfectly, instantly,
           and at scale.
         </Paragraph>
         <Paragraph>
-          Despite the power and ease of using computers, it remains difficult to make something truly useful and impactful with them. I now work on software almost every single day trying to do that.
+          Even though computers are powerful and easy to use, it remains difficult to make something truly useful and impactful with them. I now work on software almost every single day trying to do that.
         </Paragraph>
       </div>
   );
