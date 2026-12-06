@@ -10,7 +10,7 @@ import styles from "./feed-bars.module.css";
 const typeLabel = (item: ContentItem) => (item.type === "page" && item.path.startsWith("/notes/") ? "note" : item.type);
 
 const typeHref = (item: ContentItem) =>
-  item.type === "artifact" ? "/artifacts" : item.type === "post" ? "/posts" : "/notes";
+  item.type === "artifact" ? "/gems" : item.type === "post" ? "/posts" : "/notes";
 
 /**
  * A feed entry's details as bars, like an article's byline: its type, its time, its project, which opens that

@@ -294,8 +294,8 @@ function Presentation({
   const controlActions = [...pauseMute, restartAction, fullscreenAction];
   const allActions = [...pauseMute, restartAction, helpAction, fullscreenAction];
   const links: LinkAction[] = [
-    { key: "about", label: "About", icon: ExternalLink, href: "/artifacts" },
-    { key: "more", label: "More artifacts", icon: LayoutGrid, href: "/artifacts" },
+    { key: "about", label: "About", icon: ExternalLink, href: "/gems" },
+    { key: "more", label: "More artifacts", icon: LayoutGrid, href: "/gems" },
   ];
   // What tells about the artifact, for the ellipsis card
   const infoLinks: LinkAction[] = [...links, { key: "home", label: "Homepage", icon: House, href: "/" }];

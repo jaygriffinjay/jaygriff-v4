@@ -20,7 +20,7 @@ export function ArtifactDock({
   title,
   description,
   aboutHref,
-  more = { label: "More artifacts", href: "/artifacts" },
+  more = { label: "More artifacts", href: "/gems" },
   expanded,
   onToggle,
   onRestart,

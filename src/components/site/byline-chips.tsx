@@ -43,7 +43,7 @@ const kindCopy: Record<Kind, { text: string; link: { label: string; href: string
   },
   artifact: {
     text: "Artifacts are small interactive things, each one a single page of its own. Like my notes, they can be made with a lot of help from AI. I try to mark what each thing is though.",
-    link: { label: "More artifacts", href: "/artifacts" },
+    link: { label: "More artifacts", href: "/gems" },
   },
 };
 

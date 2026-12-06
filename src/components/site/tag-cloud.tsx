@@ -16,7 +16,7 @@ const KINDS = {
   artifacts: {
     one: "artifact",
     many: "artifacts",
-    href: (tag?: string) => (tag ? `/artifacts?tag=${encodeURIComponent(tag)}` : "/artifacts"),
+    href: (tag?: string) => (tag ? `/gems?tag=${encodeURIComponent(tag)}` : "/gems"),
   },
 };
 export type TagKind = keyof typeof KINDS;

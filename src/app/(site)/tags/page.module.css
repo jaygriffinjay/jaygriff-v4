@@ -1,6 +1,6 @@
 @reference "../../globals.css";
 
-/* row of tag filter links, as on /artifacts */
+/* row of tag filter links, as on /gems */
 .filters {
   @apply flex flex-wrap gap-2;
 }

@@ -25,9 +25,9 @@ const timeOf = (item: ContentItem) =>
 
 // As in the feed: an artifact's tags lead to the artifacts page, the rest to the notes tag page
 const tagHref = (item: ContentItem, tag: string) =>
-  item.type === "artifact" ? `/artifacts?tag=${encodeURIComponent(tag)}` : noteTagHref(tag);
+  item.type === "artifact" ? `/gems?tag=${encodeURIComponent(tag)}` : noteTagHref(tag);
 
-const typeHref = (item: ContentItem) => (item.type === "artifact" ? "/artifacts" : item.type === "post" ? "/posts" : "/notes");
+const typeHref = (item: ContentItem) => (item.type === "artifact" ? "/gems" : item.type === "post" ? "/posts" : "/notes");
 
 /** An entry's title, as in the feed, with one design's metadata under it. */
 function Sample({ item, children }: { item: ContentItem; children: React.ReactNode }) {

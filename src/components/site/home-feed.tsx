@@ -146,7 +146,7 @@ function Count({ item, moreWords }: { item: ContentItem; moreWords?: number }) {
 }
 /** Where a tag leads: artifacts to the artifacts page filtered by it, everything else to the notes tag page. */
 const tagHref = (item: ContentItem, tag: string) =>
-  item.type === "artifact" ? `/artifacts?tag=${encodeURIComponent(tag)}` : noteTagHref(tag);
+  item.type === "artifact" ? `/gems?tag=${encodeURIComponent(tag)}` : noteTagHref(tag);
 
 /** Time, project, hashtags and authors in the selected order. */
 function TagLine({
@@ -247,7 +247,7 @@ function Entry({
               </NextLink>
             </H4>
             {!bars && (
-              <Badge variant="outline" render={item.type === "artifact" ? <NextLink href="/artifacts" /> : undefined}>
+              <Badge variant="outline" render={item.type === "artifact" ? <NextLink href="/gems" /> : undefined}>
                 {item.type}
               </Badge>
             )}
@@ -308,7 +308,7 @@ function Gallery({ items }: { items: ContentItem[] }) {
       <div className={styles.entryFrame}>
         <div className={styles.titleRow}>
           {type === "artifact" ? (
-            <NextLink href="/artifacts" className={styles.groupBar}>
+            <NextLink href="/gems" className={styles.groupBar}>
               {items.length} {type}s
             </NextLink>
           ) : (

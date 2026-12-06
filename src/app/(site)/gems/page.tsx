@@ -11,7 +11,7 @@ import { getContentByPath, listContent, type FeedItem } from "@/lib/goatboat";
 import { cn } from "@/lib/utils";
 import styles from "./page.module.css";
 
-const tagHref = (tag?: string) => (tag ? `/artifacts?tag=${encodeURIComponent(tag)}` : "/artifacts");
+const tagHref = (tag?: string) => (tag ? `/gems?tag=${encodeURIComponent(tag)}` : "/gems");
 
 /** Where an artifact's html file is hosted, for its card's expand button. Nothing when it has none. The list doesn't carry it, so each artifact's own page data is asked, as the arcade does. */
 async function htmlOf(path: string) {

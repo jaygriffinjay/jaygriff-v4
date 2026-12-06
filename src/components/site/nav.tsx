@@ -7,7 +7,7 @@ const navRoutes = [
   { label: "Projects", href: "/projects" },
   { label: "Posts", href: "/posts" },
   { label: "Notes", href: "/notes" },
-  { label: "Artifacts", href: "/artifacts" },
+  { label: "Gems", href: "/gems" },
   { label: "About", href: "/about" },
 
 ];

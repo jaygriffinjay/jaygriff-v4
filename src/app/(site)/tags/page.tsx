@@ -10,7 +10,7 @@ import { noteTagHref } from "@/lib/page-href";
 import { cn } from "@/lib/utils";
 import styles from "./page.module.css";
 
-/** Every published note as a card, filterable by tag, as /artifacts is for artifacts. One URL per tag, no combinations. */
+/** Every published note as a card, filterable by tag, as /gems is for artifacts. One URL per tag, no combinations. */
 export default async function TagsPage({ searchParams }: { searchParams: Promise<{ tag?: string }> }) {
   const { tag } = await searchParams;
   const notes = await listTaggedNotes();
