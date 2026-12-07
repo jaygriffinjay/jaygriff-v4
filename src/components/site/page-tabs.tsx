@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { PageBody } from "@/components/layout/PageBody";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import styles from "./page-tabs.module.css";
@@ -24,26 +24,33 @@ const serverHash = () => "";
 
 /**
  * Several views of one topic on a page. Every panel is in the HTML, so crawlers and find-in-page see them all, and
- * the chosen tab is kept in the URL hash, so a tab can be linked to.
+ * the chosen tab is kept in the URL hash, so a tab can be linked to. With `linkable={false}` the URL stays clean and
+ * the page always opens on the first tab.
  */
 export function PageTabs({
   tabs,
+  linkable = true,
   className,
   listClassName,
   tabClassName,
 }: {
   tabs: PageTab[];
+  /** Keep the chosen tab in the URL hash. */
+  linkable?: boolean;
   className?: string;
   listClassName?: string;
   tabClassName?: string;
 }) {
   const hash = useSyncExternalStore(subscribeToHash, readHash, serverHash);
+  const [picked, setPicked] = useState<string>();
 
   const ids = tabs.map((tab) => tab.id);
   // Unknown hashes (heading anchors) are ignored
-  const active = ids.includes(hash) ? hash : ids[0];
+  const chosen = linkable ? hash : picked;
+  const active = chosen && ids.includes(chosen) ? chosen : ids[0];
 
   const pick = (id: string) => {
+    if (!linkable) return setPicked(id);
     window.history.replaceState(null, "", `#${id}`);
     window.dispatchEvent(new Event(TAB_PICKED));
   };

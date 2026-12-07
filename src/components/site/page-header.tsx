@@ -47,12 +47,14 @@ export function ArticleHeader(props: ArticleHeaderProps) {
 }
 
 /**
- * The current page's header, from its goatboat row. A page can pass `intro` for when the row has none, turn the
+ * The current page's header, from its goatboat row. A page can pass `title` for a heading other than its name (the
+ * row's title stays the name in the tab, links and lists), `intro` for when the row has none, turn the
  * separator off, or style its title with `titleClassName`. A page with an intro of its own elsewhere turns this one's
  * off with `showIntro={false}`, so the row's description only feeds the page's metadata. The byline shows on notes,
  * which are articles, and not on site pages like /about; `meta` overrides that either way.
  */
 export async function PageHeader({
+  title,
   className,
   titleClassName,
   intro: fallbackIntro,
@@ -60,6 +62,8 @@ export async function PageHeader({
   separator = true,
   meta,
 }: {
+  /** The heading, when it isn't the page's name; the row's title still names the page everywhere else. */
+  title?: string;
   className?: string;
   titleClassName?: string;
   intro?: string;
@@ -73,7 +77,7 @@ export async function PageHeader({
 
   return (
     <ArticleHeader
-      title={page?.item.title ?? titleFromPath(path)}
+      title={title ?? page?.item.title ?? titleFromPath(path)}
       intro={showIntro ? (page?.item.intro ?? page?.item.description ?? fallbackIntro) : null}
       byline={showMeta ? page.item : null}
       separator={separator}

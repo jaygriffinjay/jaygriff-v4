@@ -35,7 +35,7 @@ export default async function ArtifactsPage({ searchParams }: { searchParams: Pr
 
   return (
     <PageLayout hideRelated hideToc>
-      <PageHeader intro="Small interactive things, each one a single page of its own, grouped by what I was testing." />
+      <PageHeader />
 
       {tags.length > 0 && (
         <nav aria-label="Filter by tag" className={styles.filters}>

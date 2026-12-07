@@ -281,10 +281,11 @@ export default function AboutPage() {
           priority
           className={styles.portrait}
         />
-        <PageHeader className={styles.header} titleClassName={styles.title} intro="A bit about how I got here, plus a Q&A for fun." separator={false} />
+        <PageHeader title="Hi, I'm Jay" className={styles.header} titleClassName={styles.title} intro="A bit about how I got here, plus a Q&A for fun." separator={false} />
       </div>
 
       <PageTabs
+        linkable={false}
         listClassName={styles.tabList}
         tabClassName={styles.tab}
         tabs={[
