@@ -1,8 +1,8 @@
 @reference "../../app/globals.css";
 
-/* a box tinted with the site's blue, like every aside on the homepage; roomier above the feed on a narrow screen */
+/* a box tinted with the site's blue, like every aside on the homepage */
 .box {
-  @apply font-structural flex flex-col gap-4 rounded-lg p-5 ring-[1.25px] ring-inset wide:gap-3 wide:p-4;
+  @apply font-structural flex flex-col gap-3 rounded-lg p-4 ring-[1.25px] ring-inset;
   background: color-mix(in oklch, var(--primary) 8%, transparent);
   --tw-ring-color: color-mix(in oklch, var(--primary) 30%, transparent);
 }
@@ -18,9 +18,9 @@
   --link-color: var(--heading);
 }
 
-/* above the feed, cards filling the width; beside it, one under another */
+/* above the feed, always three across, shrinking with the screen; beside it, one under another */
 .grid {
-  @apply grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-4 wide:flex wide:flex-col wide:gap-2.5;
+  @apply grid grid-cols-3 gap-3 wide:flex wide:flex-col wide:gap-2.5;
 }
 
 /* one game: its screenshot over its name above the feed, beside it beside the feed */
@@ -40,7 +40,7 @@
 
 /* the game's whole name, wrapping if it's long, linking to its page */
 .title {
-  @apply link text-heading text-base leading-snug font-medium wide:text-sm;
+  @apply link text-heading text-sm leading-snug font-medium;
 }
 
 /* the way to every game */

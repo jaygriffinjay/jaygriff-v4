@@ -130,7 +130,7 @@ export async function PageLayout({
           </div>
         )}
         {asideOnMobile === "top" && asideBlock}
-        <main className={styles.main}>
+        <main className={cn(styles.main, aside && asideOnMobile === "top" && styles.mainUnderAside)}>
           <PageBody>{children}</PageBody>
           {!outsideTree && !hideRelated && <RelatedPages />}
           {!outsideTree && <PrevNext />}

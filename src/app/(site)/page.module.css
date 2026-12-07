@@ -15,12 +15,12 @@
   }
 }
 
-/* the profile and Working on now, stacked in the aside */
+/* the profile, Working on now and the games, stacked in the aside; closer together above the feed, to keep them short */
 .asides {
-  @apply flex flex-col gap-6;
+  @apply flex flex-col gap-4 wide:gap-6;
 }
 
-/* room between the heading's rule and the first day */
+/* room above the first day beside the asides; under them, the layout's gap is enough */
 .feed {
-  @apply mt-4;
+  @apply wide:mt-4;
 }

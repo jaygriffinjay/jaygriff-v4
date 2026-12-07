@@ -1,8 +1,8 @@
 @reference "../../app/globals.css";
 
-/* a box tinted with the site's blue, like every aside on the homepage; roomier above the feed on a narrow screen */
+/* a box tinted with the site's blue, like every aside on the homepage */
 .box {
-  @apply font-structural flex flex-col gap-4 rounded-lg p-5 ring-[1.25px] ring-inset wide:gap-3 wide:p-4;
+  @apply font-structural flex flex-col gap-3 rounded-lg p-4 ring-[1.25px] ring-inset;
   background: color-mix(in oklch, var(--primary) 8%, transparent);
   --tw-ring-color: color-mix(in oklch, var(--primary) 30%, transparent);
 }
@@ -12,9 +12,9 @@
   @apply text-heading text-h3 m-0 font-semibold wide:text-base;
 }
 
-/* above the feed, cards filling the width; beside it, one under another like the games below */
+/* above the feed, always three across, shrinking with the screen; beside it, one under another like the games below */
 .list {
-  @apply grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-4 wide:flex wide:flex-col wide:gap-2.5;
+  @apply grid grid-cols-3 gap-3 wide:flex wide:flex-col wide:gap-2.5;
 }
 
 /* one project: its thumbnail over its name above the feed, beside it beside the feed */
@@ -39,7 +39,7 @@
 
 /* the dot, then the name; a wrapped name hangs past the dot, lined up with its first word */
 .nameRow {
-  @apply flex min-w-0 items-start gap-1.5 text-base leading-snug wide:text-sm;
+  @apply flex min-w-0 items-start gap-1.5 text-sm leading-snug;
 
   /* centred on the first line: half of (the line's height less the dot's) */
   & > [data-stage] {

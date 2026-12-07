@@ -120,6 +120,12 @@
   @apply pt-8;
 }
 
+/* under an aside that sits above it on a narrow screen: the grid's gap already parts them, so no room of its own
+   until the aside moves beside it */
+.mainUnderAside {
+  @apply pt-0 wide:pt-8;
+}
+
 /* the notes aside: hidden until full desktop, where it replaces the notes button */
 .notesAside {
   @apply hidden;

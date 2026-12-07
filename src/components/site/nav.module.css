@@ -5,9 +5,10 @@
   @apply block;
 }
 
-/* row of links; wraps on narrow screens */
+/* row of links at the left, wrapping on a narrow window. On a phone they spread across the row with a small least
+   gap instead, so all seven fit on one line from about 360px */
 .navList {
-  @apply flex flex-wrap gap-x-5;
+  @apply flex flex-wrap gap-x-5 handheld:justify-between handheld:gap-x-1;
 }
 
 /* one nav slot; the bottom padding keeps the height the old underline border had */
