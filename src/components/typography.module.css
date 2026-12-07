@@ -92,9 +92,9 @@
 
   /* ─── Inline ─── */
 
-  /* strong emphasis, a step brighter than body text (same as headings) */
+  /* strong emphasis, a step brighter than body text (same as headings); between medium and semibold, so it stands out without shouting */
   .bold {
-    @apply text-heading font-bold;
+    @apply text-heading font-[550];
   }
 
   /* light emphasis */
