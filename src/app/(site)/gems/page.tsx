@@ -83,14 +83,16 @@ function ArtifactCard({ item, src, preview }: { item: FeedItem; src: string | nu
   const cover = (
     // The title below links to the page too, so the picture's link stays out of the tab order
     <NextLink href={item.path} className={styles.coverLink} tabIndex={-1} aria-hidden="true">
-      {preview ? <HoverPreview src={preview}>{picture}</HoverPreview> : picture}
+      {picture}
     </NextLink>
   );
+  // An artifact with an html file: its picture opens it fullscreen, loading that file right here, with its dock
+  const shown = src ? <Artifact src={src} title={item.title} description={item.description} poster={cover} href={item.path} /> : cover;
 
   return (
     <li className={styles.card}>
-      {/* An artifact with an html file: its picture opens it fullscreen, loading that file right here, with its dock */}
-      {src ? <Artifact src={src} title={item.title} description={item.description} poster={cover} href={item.path} /> : cover}
+      {/* The preview wraps the artifact's open button as well, which lies over the picture and takes the hover */}
+      {preview ? <HoverPreview src={preview}>{shown}</HoverPreview> : shown}
       <NextLink href={item.path} className={styles.cardLink}>
         <H3 className={styles.cardTitle}>{item.title}</H3>
         {item.description && <Paragraph className={styles.cardDescription}>{item.description}</Paragraph>}

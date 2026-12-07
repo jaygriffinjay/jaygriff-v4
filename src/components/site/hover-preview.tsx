@@ -6,8 +6,10 @@ import styles from "./hover-preview.module.css";
 
 /**
  * A card's picture that plays a short video over itself while a mouse or pen hovers it. The video loads only on hover,
- * plays muted and looping, and fades in once it's playing. Touch screens, which have no hover, keep the picture, and so
- * does anyone who asks for less motion.
+ * plays muted and looping, and fades in once it's playing; a press stops it, since a press opens something. Touch
+ * screens, which have no hover, keep the picture. It plays under reduced motion too, since it plays only while pointed at.
+ *
+ * Wrap everything that lies over the picture too, such as an artifact's open button, so the hover reaches this.
  */
 export function HoverPreview({
   src,
@@ -22,15 +24,22 @@ export function HoverPreview({
 }) {
   const [hovered, setHovered] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const stop = () => {
+    setHovered(false);
+    setPlaying(false);
+  };
 
   return (
     <div
       className={cn(styles.preview, className)}
-      onPointerEnter={(e) => e.pointerType !== "touch" && setHovered(true)}
-      onPointerLeave={() => {
-        setHovered(false);
-        setPlaying(false);
+      onPointerEnter={(e) => {
+        // Opening an artifact fullscreen swaps what's under the pointer, which counts as a new hover; it doesn't start
+        // the video again behind it
+        if (e.pointerType === "touch" || e.currentTarget.querySelector("[data-expanded]")) return;
+        setHovered(true);
       }}
+      onPointerLeave={stop}
+      onPointerDown={stop}
     >
       {children}
       {hovered && (

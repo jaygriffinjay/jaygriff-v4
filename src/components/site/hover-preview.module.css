@@ -6,10 +6,9 @@
 }
 
 /* the video, covering the picture exactly; clear until it plays, so a slow load never shows a blank box. Clicks go
-   through it to the picture's link */
+   through it to the picture's link. It shows under reduced motion too: it plays only while the pointer is on the card */
 .video {
   @apply pointer-events-none absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-200;
-  @apply motion-reduce:hidden;
 }
 
 /* once it's playing */
