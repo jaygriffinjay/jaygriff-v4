@@ -132,7 +132,12 @@ export type ContentItem = {
   project: { slug: string; title: string; status?: Status; unfiled?: true } | null;
   section: { slug: string; title: string } | null;
   assets: Assets;
+  /** The body's images that are library files, by url. Optional until every goatboat deploy sends it. */
+  images?: BodyImages;
 };
+
+/** What the site needs to draw an image from a page's body: its size, and alt text for when the markdown has none. */
+export type BodyImages = Record<string, { width: number | null; height: number | null; alt: string | null }>;
 
 export type PageLink = Pick<ContentItem, "path" | "type" | "title" | "description" | "publishedAt">;
 

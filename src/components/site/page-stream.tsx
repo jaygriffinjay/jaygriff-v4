@@ -112,7 +112,7 @@ function Entry({ item }: { item: ContentItem }) {
       </H3>
       {cut ? (
         <div className={styles.opening}>
-          <MarkdownRenderer source={cut.markdown} />
+          <MarkdownRenderer source={cut.markdown} images={item.images} />
         </div>
       ) : (
         opening && <Paragraph>{opening}</Paragraph>

@@ -252,12 +252,12 @@ function Entry({
             cut.moreWords > 0 ? (
               <TrailingEllipsis href={item.path} more={cut.moreWords}>
                 <div className={styles.rendered}>
-                  <MarkdownRenderer source={cut.markdown} />
+                  <MarkdownRenderer source={cut.markdown} images={item.images} />
                 </div>
               </TrailingEllipsis>
             ) : (
               <div className={styles.rendered}>
-                <MarkdownRenderer source={cut.markdown} />
+                <MarkdownRenderer source={cut.markdown} images={item.images} />
               </div>
             )
           ) : (

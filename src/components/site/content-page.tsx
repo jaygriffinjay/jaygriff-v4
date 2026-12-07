@@ -51,7 +51,7 @@ export async function ContentPage({ path }: { path: string }) {
         byline={item.body || item.type !== "page" ? item : null}
       />
       {file && <Artifact src={file.url} title={item.title} description={item.description} size="lg" />}
-      {body && <MarkdownRenderer source={withoutLeadingTitle(body)} />}
+      {body && <MarkdownRenderer source={withoutLeadingTitle(body)} images={item.images} />}
       <ChildPages />
     </PageLayout>
   );

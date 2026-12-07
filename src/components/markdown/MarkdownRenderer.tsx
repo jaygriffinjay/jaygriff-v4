@@ -1,3 +1,4 @@
+import Image from "next/image";
 import NextLink from "next/link";
 import { Children, isValidElement } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
@@ -20,6 +21,7 @@ import {
   Strikethrough,
 } from "@/components/typography";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import type { BodyImages } from "@/lib/goatboat";
 import { slugifyHeading } from "@/lib/slugify-heading";
 import styles from "./MarkdownRenderer.module.css";
 
@@ -37,7 +39,10 @@ const isTaskItem = (className: string | undefined) => className?.includes("task-
 const isNestedList = (child: React.ReactNode) =>
   isValidElement<{ node?: Element }>(child) && ["ul", "ol"].includes(child.props.node?.tagName ?? "");
 
-function createComponents(): Components {
+// An article image is as wide as the column at most
+const IMAGE_SIZES = "(min-width: 56rem) 42rem, calc(100vw - 2rem)";
+
+function createComponents(images: BodyImages): Components {
   // Duplicate headings get -1, -2, … like goatboat's TOC
   const seen = new Map<string, number>();
   const headingId = (node: Element | undefined) => {
@@ -106,14 +111,33 @@ function createComponents(): Components {
     th: ({ children }) => <TableHead>{children}</TableHead>,
     td: ({ children }) => <TableCell className={styles.cell}>{children}</TableCell>,
     hr: () => <hr className={styles.rule} />,
-    img: ({ src, alt }) => (typeof src === "string" ? <img src={src} alt={alt ?? ""} className={styles.image} /> : null),
+    img: ({ src, alt }) => {
+      if (typeof src !== "string") return null;
+      // A library file is drawn at its real size, resized by Cloudflare, so the text doesn't jump when it loads
+      const file = images[src];
+      return file?.width && file.height ? (
+        <Image
+          src={src}
+          alt={alt || file.alt || ""}
+          width={file.width}
+          height={file.height}
+          sizes={IMAGE_SIZES}
+          className={styles.image}
+        />
+      ) : (
+        <img src={src} alt={alt ?? ""} className={styles.image} />
+      );
+    },
   };
 }
 
-/** Renders a markdown body with the site's own components, as direct children of the page's PageBody. Raw HTML in the source is dropped. */
-export function MarkdownRenderer({ source }: { source: string }) {
+/**
+ * Renders a markdown body with the site's own components, as direct children of the page's PageBody. Raw HTML in the
+ * source is dropped. `images` is the page's body images from goatboat, by url.
+ */
+export function MarkdownRenderer({ source, images = {} }: { source: string; images?: BodyImages }) {
   return (
-    <ReactMarkdown remarkPlugins={[remarkGfm]} components={createComponents()} skipHtml>
+    <ReactMarkdown remarkPlugins={[remarkGfm]} components={createComponents(images)} skipHtml>
       {source}
     </ReactMarkdown>
   );
