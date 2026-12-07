@@ -5,6 +5,7 @@ import { H3, Paragraph } from "@/components/typography";
 import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { Artifact } from "@/components/site/artifact";
+import { HoverPreview } from "@/components/site/hover-preview";
 import { TagCloudButton } from "@/components/site/tag-cloud";
 import { Badge } from "@/components/ui/badge";
 import { getContentByPath, htmlFile, listContent, type FeedItem } from "@/lib/goatboat";
@@ -13,11 +14,14 @@ import styles from "./page.module.css";
 
 const tagHref = (tag?: string) => (tag ? `/gems?tag=${encodeURIComponent(tag)}` : "/gems");
 
-/** Where an artifact's html file is hosted, for its card's expand button. Nothing when it has none. The list doesn't carry it, so each artifact's own page data is asked, as the arcade does. */
-async function htmlOf(path: string) {
+/**
+ * Where an artifact's html file is hosted, for its card's expand button, and its hover video. Each is null when it has
+ * none. The list doesn't carry them, so each artifact's own page data is asked, as the arcade does.
+ */
+async function filesOf(path: string) {
   const page = await getContentByPath(path);
-  if (!page || "redirectTo" in page) return null;
-  return htmlFile(page.item.assets)?.url ?? null;
+  if (!page || "redirectTo" in page) return { src: null, preview: null };
+  return { src: htmlFile(page.item.assets)?.url ?? null, preview: page.item.assets.preview?.url ?? null };
 }
 
 /** Every published artifact as a card, filterable by tag. */
@@ -27,7 +31,7 @@ export default async function ArtifactsPage({ searchParams }: { searchParams: Pr
   const tags = [...new Set(all.flatMap((item) => item.tags ?? []))].sort();
   const tagCounts = tags.map((t) => ({ tag: t, count: all.filter((item) => item.tags?.includes(t)).length }));
   const items = tag ? all.filter((item) => item.tags?.includes(tag)) : all;
-  const sources = await Promise.all(items.map((item) => htmlOf(item.path)));
+  const files = await Promise.all(items.map((item) => filesOf(item.path)));
 
   return (
     <PageLayout hideRelated hideToc>
@@ -54,7 +58,7 @@ export default async function ArtifactsPage({ searchParams }: { searchParams: Pr
       ) : (
         <ul className={styles.grid}>
           {items.map((item, i) => (
-            <ArtifactCard key={item.id} item={item} src={sources[i]} />
+            <ArtifactCard key={item.id} item={item} {...files[i]} />
           ))}
         </ul>
       )}
@@ -62,23 +66,24 @@ export default async function ArtifactsPage({ searchParams }: { searchParams: Pr
   );
 }
 
-function ArtifactCard({ item, src }: { item: FeedItem; src: string | null }) {
+function ArtifactCard({ item, src, preview }: { item: FeedItem; src: string | null; preview: string | null }) {
+  const picture = item.cover ? (
+    <Image
+      src={item.cover.url}
+      alt={item.cover.alt ?? ""}
+      width={item.cover.width ?? 640}
+      height={item.cover.height ?? 360}
+      sizes="(min-width: 56rem) 18rem, (min-width: 40rem) calc(50vw - 1.5rem), calc(100vw - 2rem)"
+      unoptimized={item.cover.url.endsWith(".svg")}
+      className={styles.cover}
+    />
+  ) : (
+    <div className={styles.noCover} />
+  );
   const cover = (
     // The title below links to the page too, so the picture's link stays out of the tab order
     <NextLink href={item.path} className={styles.coverLink} tabIndex={-1} aria-hidden="true">
-      {item.cover ? (
-        <Image
-          src={item.cover.url}
-          alt={item.cover.alt ?? ""}
-          width={item.cover.width ?? 640}
-          height={item.cover.height ?? 360}
-          sizes="(min-width: 56rem) 18rem, (min-width: 40rem) calc(50vw - 1.5rem), calc(100vw - 2rem)"
-          unoptimized={item.cover.url.endsWith(".svg")}
-          className={styles.cover}
-        />
-      ) : (
-        <div className={styles.noCover} />
-      )}
+      {preview ? <HoverPreview src={preview}>{picture}</HoverPreview> : picture}
     </NextLink>
   );
 

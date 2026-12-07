@@ -1,0 +1,18 @@
+@reference "../../app/globals.css";
+
+/* holds the picture, with the video laid over it */
+.preview {
+  @apply relative;
+}
+
+/* the video, covering the picture exactly; clear until it plays, so a slow load never shows a blank box. Clicks go
+   through it to the picture's link */
+.video {
+  @apply pointer-events-none absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-200;
+  @apply motion-reduce:hidden;
+}
+
+/* once it's playing */
+.video[data-playing] {
+  @apply opacity-100;
+}
