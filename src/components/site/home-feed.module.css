@@ -114,10 +114,16 @@
   @apply link;
 }
 
-/* an entry's or gallery tile's title link: the heading color, with the usual block on hover */
+/* an entry's or gallery tile's title link: the heading color, with the usual blue block on hover */
 .titleLink {
   @apply link;
   --link-color: var(--heading);
+
+  /* the heading's colour at rest, the standard blue highlight on hover and focus */
+  &:hover,
+  &:focus-visible {
+    --link-color: var(--primary);
+  }
 }
 
 /* </> before a code page's title */

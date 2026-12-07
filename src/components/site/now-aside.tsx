@@ -20,20 +20,23 @@ export async function NowAside() {
       <ul className={styles.list}>
         {active.map((project) => (
             <li key={project.id} className={styles.project}>
-              {project.thumbnail ? (
-                <Image
-                  src={project.thumbnail.url}
-                  alt=""
-                  width={320}
-                  height={200}
-                  sizes="(min-width: 56rem) 7rem, 12rem"
-                  unoptimized={project.thumbnail.url.endsWith(".svg")}
-                  data-centered={CENTERED.has(project.slug)}
-                  className={styles.thumb}
-                />
-              ) : (
-                <span className={styles.thumb} />
-              )}
+              {/* The name below links to the page too, so the picture's link stays out of the tab order */}
+              <NextLink href={`/projects/${project.slug}`} tabIndex={-1} aria-hidden="true" className={styles.thumbLink}>
+                {project.thumbnail ? (
+                  <Image
+                    src={project.thumbnail.url}
+                    alt=""
+                    width={320}
+                    height={200}
+                    sizes="(min-width: 56rem) 7rem, 12rem"
+                    unoptimized={project.thumbnail.url.endsWith(".svg")}
+                    data-centered={CENTERED.has(project.slug)}
+                    className={styles.thumb}
+                  />
+                ) : (
+                  <span className={styles.thumb} />
+                )}
+              </NextLink>
               <span className={styles.nameRow}>
                 <StageDot stage="active" />
                 <NextLink href={`/projects/${project.slug}`} className={styles.name}>

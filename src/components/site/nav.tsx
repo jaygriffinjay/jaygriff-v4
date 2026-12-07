@@ -8,8 +8,8 @@ const navRoutes = [
   { label: "Posts", href: "/posts" },
   { label: "Notes", href: "/notes" },
   { label: "Gems", href: "/gems" },
+  { label: "Games", href: "/games" },
   { label: "About", href: "/about" },
-
 ];
 
 // No current-page mark: the breadcrumbs say where you are

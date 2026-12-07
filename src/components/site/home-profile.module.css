@@ -7,19 +7,14 @@
   --tw-ring-color: color-mix(in oklch, var(--primary) 30%, transparent);
 }
 
-/* the photo and the name, side by side */
-.head {
-  @apply flex items-center gap-4 wide:gap-3;
-}
-
-/* the round portrait, as on the About page; smaller beside the feed */
+/* the round portrait, as on the About page, centred over the line below; smaller beside the feed */
 .photo {
-  @apply border-border size-20 shrink-0 rounded-full border-2 object-cover wide:size-16;
+  @apply border-border size-20 shrink-0 self-center rounded-full border-2 object-cover wide:size-16;
 }
 
-/* the page's h1: a page title above the feed, a card's heading beside it */
+/* the page's h1, for screen readers and search only: the site header already shows the name */
 .name {
-  @apply text-h2 m-0 wide:text-h3;
+  @apply sr-only;
 }
 
 /* the line about the site */
