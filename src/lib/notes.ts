@@ -79,7 +79,7 @@ export const getNotesIndexNav = cache(async (): Promise<NotesNav | null> => {
       description: null,
     }));
     return {
-      project: { slug: "notes", title: "Notes", tagline: null },
+      project: { slug: "notes", title: "Notes", tagline: null, index: true },
       sections: pages.length ? [{ slug: "projects", title: "Projects", pages }] : [],
     };
   } catch (err) {

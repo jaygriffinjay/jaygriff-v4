@@ -35,7 +35,11 @@ function NotesBarPanel({ nav, switcher, trigger, triggerClassName }: Props) {
         trigger ?? (
           <>
             <LayersIcon aria-hidden="true" className={styles.barIcon} />
-            {nav.project.unfiled ? `More in ${nav.project.title}` : "Also in this project"}
+            {nav.project.index
+              ? "Notes by project"
+              : nav.project.unfiled
+                ? `More in ${nav.project.title}`
+                : "Also in this project"}
           </>
         )
       }

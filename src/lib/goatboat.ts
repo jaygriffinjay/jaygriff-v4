@@ -252,8 +252,8 @@ export type NotesPart = {
   repos?: string[] | null;
 };
 export type NotesNav = {
-  /** `unfiled` marks the catch-all project, whose notes have no real project. */
-  project: { slug: string; title: string; tagline: string | null; unfiled?: true };
+  /** `unfiled` marks the catch-all project, whose notes have no real project; `index`, the /notes index's list of projects. */
+  project: { slug: string; title: string; tagline: string | null; unfiled?: true; index?: true };
   /** Its published subprojects, whose notes are merged into the sections. Optional until every goatboat deploy sends it. */
   parts?: NotesPart[];
   /** The subproject asked for, when the nav came from a subproject's slug */

@@ -24,7 +24,7 @@ interface DocsLayoutProps {
   projects: SwitcherOption[];
   /** The switcher option you're in, or null when it's none of them (an unfiled note, the 404). */
   current: string | null;
-  /** A note's project notes, behind a button on a phone; the index lists every note itself, so it has none. */
+  /** The sidebar's list behind a button below the wide breakpoint: a note's project notes, or the index's projects. */
   notesButton: NotesNav | null;
   /** The right rail: the page's contents, or a page's own aside. */
   aside?: React.ReactNode;

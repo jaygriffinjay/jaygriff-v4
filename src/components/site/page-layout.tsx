@@ -80,7 +80,7 @@ export async function PageLayout({
         home={home}
         projects={await getNotesSwitcher()}
         current={current}
-        notesButton={projectNav}
+        notesButton={index ? indexNav : projectNav}
         aside={aside}
         asideOnMobile={asideOnMobile}
         stickyAside={stickyAside}
