@@ -4,7 +4,11 @@ import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import styles from "./steady-label.module.css";
 
-// The word indexes where a copy's lines start, after the first: words whose box sits lower than the word before
+// The pieces a line can break between: after a space, and after a hyphen or dash, where browsers break too ("multi-" |
+// "file"). Each piece keeps what follows it, so joining them gives back the text
+const pieces = (text: string) => text.split(/(?<=[\s\-–—])/);
+
+// The piece indexes where a copy's lines start, after the first: pieces whose box sits lower than the piece before
 function lineStarts(copy: HTMLElement) {
   const node = copy.firstChild;
   if (!(node instanceof Text)) return [];
@@ -12,7 +16,8 @@ function lineStarts(copy: HTMLElement) {
   const starts: number[] = [];
   let top: number | null = null;
   let offset = 0;
-  node.data.split(" ").forEach((word, index) => {
+  pieces(node.data).forEach((piece, index) => {
+    const word = piece.trimEnd();
     if (word) {
       range.setStart(node, offset);
       range.setEnd(node, offset + word.length);
@@ -20,7 +25,7 @@ function lineStarts(copy: HTMLElement) {
       if (top !== null && wordTop > top + 1) starts.push(index);
       top = wordTop;
     }
-    offset += word.length + 1;
+    offset += piece.length;
   });
   return starts;
 }
@@ -63,8 +68,8 @@ export function SteadyLabel({ text }: { text: string }) {
     return () => observer.disconnect();
   }, [text]);
 
-  const words = text.split(" ");
-  const lines = layout && [0, ...layout.starts].map((start, i, all) => words.slice(start, all[i + 1]).join(" "));
+  const parts = pieces(text);
+  const lines = layout && [0, ...layout.starts].map((start, i, all) => parts.slice(start, all[i + 1]).join("").trimEnd());
 
   return (
     <span className={styles.label}>
