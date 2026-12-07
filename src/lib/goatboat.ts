@@ -49,37 +49,6 @@ export const htmlFile = (assets: Assets) => (assets.hero[0]?.kind === "html" ? a
 /** The picture a page leads with: a hero that's a picture, else its card picture. */
 export const leadPicture = (assets: Assets) =>
   assets.hero.find((a) => a.kind === "image" || a.kind === "svg") ?? assets.thumbnail;
-
-// Until goatboat sends files by role it sends a flat list; this sorts one the way goatboat will, so the site works
-// with either. Remove once goatboat's role-sorted shape is deployed.
-type Sent = Omit<Asset, "caption" | "duration" | "focusX" | "focusY" | "posterUrl"> & Partial<Asset>;
-function withRoles<T extends { assets: Assets }>(item: Omit<T, "assets"> & { assets: Assets | Sent[] }): T {
-  if (!Array.isArray(item.assets)) return item as T;
-  const files: Asset[] = [...item.assets]
-    .sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id)
-    .map((a) => ({
-      ...a,
-      kind: a.kind !== "html" && /\.svg$/i.test(new URL(a.url).pathname) ? "svg" : a.kind,
-      caption: a.caption ?? null,
-      duration: a.duration ?? null,
-      focusX: a.focusX ?? null,
-      focusY: a.focusY ?? null,
-      posterUrl: a.posterUrl ?? null,
-    }));
-  const of = (role: Asset["role"]) => files.filter((a) => a.role === role);
-  const isPicture = (a: Asset) => a.kind === "image" || a.kind === "svg";
-  const hero = [...of("hero").filter((a) => a.kind === "html"), ...of("hero").filter((a) => a.kind !== "html")];
-  const logos = of("logo");
-  const assets: Assets = {
-    thumbnail: of("thumbnail")[0] ?? hero.find(isPicture) ?? of("gallery").find(isPicture) ?? null,
-    preview: of("preview")[0] ?? null,
-    hero,
-    logo: { svg: logos.find((a) => a.kind === "svg") ?? null, png: logos.find((a) => a.kind !== "svg") ?? null },
-    gallery: of("gallery"),
-  };
-  return { ...item, assets } as T;
-}
-
 export type FeedItem = {
   id: string;
   slug: string;
@@ -249,14 +218,14 @@ export async function getHomeFeed(
   offset = 0,
 ) {
   const res = await get<{ data: ContentItem[]; hasMore: boolean }>("/content/home-feed", { limit, sort, scope, offset });
-  return { items: (res?.data ?? []).map((item) => withRoles<ContentItem>(item)), hasMore: res?.hasMore ?? false };
+  return { items: res?.data ?? [], hasMore: res?.hasMore ?? false };
 }
 
 /** The page at a path, `{ redirectTo }` if it moved, or null if nothing lives there. */
 export async function getContentByPath(path: string) {
   const res = await get<{ data: ContentPage } | { redirectTo: string }>("/content/by-path", { path });
   if (!res) return null;
-  return "redirectTo" in res ? res : { ...res.data, item: withRoles<ContentItem>(res.data.item) };
+  return "redirectTo" in res ? res : res.data;
 }
 
 export type NotesPage = {
