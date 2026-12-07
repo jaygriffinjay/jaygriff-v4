@@ -2,10 +2,14 @@
 
 /* the project's card, its subprojects' in a row under it joined by lines like a family tree, then what's showing */
 .tree {
-  @apply font-structural flex flex-col items-center;
+  @apply font-structural flex flex-col overflow-x-auto pb-1;
+  /* centred, until the subprojects are wider than the page: then it starts at the left edge and scrolls sideways,
+     where plain centring would cut off both ends */
+  align-items: safe center;
 }
 
-/* the subprojects, side by side and only as wide as they need; the gap above holds the joining lines */
+/* the subprojects, side by side and only as wide as they need; on a narrow screen the cards shrink to their names'
+   longest word, wrapping after hyphens. The gap above holds the joining lines */
 .parts {
   @apply relative flex justify-center gap-3 pt-6;
 
@@ -47,7 +51,7 @@
 
 /* one card: a small outlined tile that is a filter; its 1.25px inset ring blue on hover */
 .card {
-  @apply ring-border text-muted-foreground hover:ring-primary hover:text-foreground focus-visible:focus-ring flex min-w-28 flex-col gap-0.5 rounded-md px-3 py-1.5 text-sm no-underline ring-[1.25px] transition-[color,box-shadow] ring-inset;
+  @apply ring-border text-muted-foreground hover:ring-primary hover:text-foreground focus-visible:focus-ring flex min-w-0 flex-col sm:min-w-28 gap-0.5 rounded-md px-3 py-1.5 text-sm no-underline ring-[1.25px] transition-[color,box-shadow] ring-inset;
 }
 
 /* the card showing: outlined in blue, so it reads as the one selected */
@@ -60,9 +64,9 @@
   @apply flex items-center gap-1.5;
 }
 
-/* the name */
+/* the name, wrapping after a hyphen when the card is narrow, never inside a word */
 .name {
-  @apply truncate font-medium;
+  @apply font-medium;
 }
 
 /* how many notes it holds, after the name */
