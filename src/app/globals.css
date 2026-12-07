@@ -50,7 +50,11 @@
   --container-content: 60rem;
   --container-aside: 16rem;
   --container-page: 60rem;
+}
 
+/* The type scale. Not inline, unlike the block above: its utilities read these variables, so a phone can set them
+   smaller (see the handheld block below) */
+@theme {
   /* Fluid heading sizes: phone size at a 375px viewport, growing smoothly to the desktop size at 1024px */
   --text-title: clamp(1.375rem, 1.014rem + 1.541vw, 2rem); /* 22 → 32px, page titles */
   --text-title--line-height: 1.2;
@@ -97,6 +101,21 @@
   }
   @media (pointer: coarse) and (height < 600px) {
     @slot;
+  }
+}
+
+/* Smaller text on a phone in the hand. The sizes above shrink with the window's width only, so a phone sits at their
+   minimum, the same as a narrow desktop window; a phone held close reads well a step smaller. Desktops keep the scale
+   above, however narrow the window */
+:root {
+  @variant handheld {
+    --text-title: 1.125rem; /* 18px */
+    --text-h1: 1.25rem; /* 20px */
+    --text-h2: 1rem; /* 16px */
+    --text-h3: 0.9375rem; /* 15px */
+    --text-h4: 0.875rem; /* 14px */
+    --text-base: 0.875rem; /* 14px */
+    --text-codeblock: 0.6875rem; /* 11px */
   }
 }
 
@@ -187,8 +206,10 @@ body {
   * {
     @apply border-border outline-ring/50;
   }
+  /* the body text size is the default, so text that sets none (lists, card descriptions, prev/next) follows the scale
+     and the phone's smaller step, instead of staying at the browser's 16px */
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground text-base;
   }
   /* JetBrains Mono's ligatures turn == and => into single wide glyphs; code shows the characters as typed */
   code,
