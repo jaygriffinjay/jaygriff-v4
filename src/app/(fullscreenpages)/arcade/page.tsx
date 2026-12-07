@@ -1,6 +1,6 @@
 // goatboat: 261a3c4f-ae13-4880-8712-88f7b0971430
 import { ArtifactArcade, type ArcadeItem } from "@/components/site/artifact-arcade";
-import { getContentByPath, listContent } from "@/lib/goatboat";
+import { getContentByPath, htmlFile, listContent } from "@/lib/goatboat";
 
 /** Every published artifact with its html file and screenshot, newest first. */
 async function artifacts() {
@@ -9,7 +9,7 @@ async function artifacts() {
   return pages.flatMap((page): ArcadeItem[] => {
     if (!page || "redirectTo" in page) return [];
     const { item } = page;
-    const src = item.assets.find((a) => a.kind === "html" && a.role === "hero")?.url;
+    const src = htmlFile(item.assets)?.url;
     if (!src) return [];
     return [
       {
@@ -19,7 +19,7 @@ async function artifacts() {
         title: item.title,
         description: item.description,
         tags: item.tags ?? [],
-        thumbnail: item.assets.find((a) => a.kind === "image" && a.role === "thumbnail")?.url ?? null,
+        thumbnail: item.assets.thumbnail?.url ?? null,
         src,
       },
     ];

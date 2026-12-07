@@ -3,7 +3,7 @@ import Image from "next/image";
 import NextLink from "next/link";
 import { Artifact } from "@/components/site/artifact";
 import { Title } from "@/components/typography";
-import { getContentByPath, listContent } from "@/lib/goatboat";
+import { getContentByPath, htmlFile, listContent } from "@/lib/goatboat";
 import styles from "./page.module.css";
 
 // Which artifacts count as games
@@ -43,7 +43,7 @@ async function games(): Promise<Game[]> {
   return feed.flatMap((item, i): Game[] => {
     const page = pages[i];
     if (!page || "redirectTo" in page || !item.cover) return [];
-    const src = page.item.assets.find((a) => a.kind === "html" && a.role === "hero")?.url;
+    const src = htmlFile(page.item.assets)?.url;
     if (!src) return [];
     const { url, width, height, alt } = item.cover;
     return [

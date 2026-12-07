@@ -3,25 +3,28 @@ import { HomeFeed } from "@/components/site/home-feed";
 import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { H2, Muted } from "@/components/typography";
-import { getContentByPath, listFeed, type ContentItem } from "@/lib/goatboat";
+import { getContentByPath, listFeed, noAssets, type Asset, type ContentItem } from "@/lib/goatboat";
 import { PAINTING } from "@/lib/site-images";
 
 const SAMPLE = 8;
 const PLAYGROUND_PATH = "/notes/home-feed";
 const SAMPLE_DATE = "2026-03-10";
-const SAMPLE_IMAGE: ContentItem["assets"][number] = {
+const SAMPLE_IMAGE: Asset = {
   id: 0,
-  projectId: null,
-  contentId: null,
   url: PAINTING,
   kind: "image",
   role: "hero",
   alt: "A colorful abstract drawing in a classic painting app",
+  caption: null,
   width: 1280,
   height: 720,
+  duration: null,
+  focusX: null,
+  focusY: null,
+  posterUrl: null,
   sortOrder: 0,
-  createdAt: `${SAMPLE_DATE}T00:00:00.000Z`,
 };
+const WITH_SAMPLE: ContentItem["assets"] = { ...noAssets, thumbnail: SAMPLE_IMAGE, hero: [SAMPLE_IMAGE] };
 
 function metadataSample(
   id: string,
@@ -59,7 +62,7 @@ function metadataSample(
     link: null,
     project,
     section: null,
-    assets: [],
+    assets: noAssets,
   };
 }
 
@@ -152,7 +155,7 @@ const COMPACT_FULL_ENTRY: ContentItem = {
     { slug: "jaygriff-v4", title: "v4" },
   ),
   body: "I built this small visual experiment to see how a compact metadata row sits beneath a real entry.\n\nThe same image and article copy appear in both layouts, so only the metadata arrangement changes.",
-  assets: [SAMPLE_IMAGE],
+  assets: WITH_SAMPLE,
 };
 
 const IMAGE_EXAMPLE: ContentItem = {
@@ -165,7 +168,7 @@ const IMAGE_EXAMPLE: ContentItem = {
     { slug: "jaygriff-v4", title: "jaygriff-v4" },
   ),
   body: "A picture can carry the first impression while the short description gives it context. This entry shows how an image, title, paragraph and metadata row work together.",
-  assets: [SAMPLE_IMAGE],
+  assets: WITH_SAMPLE,
 };
 
 const WRITING_EXAMPLE: ContentItem = {

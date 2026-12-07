@@ -5,7 +5,7 @@ import { MarkdownRenderer } from "@/components/markdown/MarkdownRenderer";
 import { excerpt } from "@/lib/excerpt";
 import { PageLayout } from "@/components/site/page-layout";
 import { H2, H4, Muted, Paragraph, Title } from "@/components/typography";
-import type { ContentItem } from "@/lib/goatboat";
+import { leadPicture, noAssets, type Asset, type ContentItem } from "@/lib/goatboat";
 import { PAINTING } from "@/lib/site-images";
 import styles from "./page.module.css";
 
@@ -18,7 +18,7 @@ const fixture = (
   type: ContentItem["type"],
   body: string | null,
   tags: string[],
-  assets: ContentItem["assets"] = [],
+  assets: ContentItem["assets"] = noAssets,
 ): ContentItem => ({
   id,
   parentId: null,
@@ -50,19 +50,22 @@ const fixture = (
   assets,
 });
 
-const sampleImage: ContentItem["assets"][number] = {
+const sampleImage: Asset = {
   id: 0,
-  projectId: null,
-  contentId: null,
   url: PAINTING,
   kind: "image",
   role: "hero",
   alt: "A colorful abstract drawing in a classic painting app",
+  caption: null,
   width: 1280,
   height: 720,
+  duration: null,
+  focusX: null,
+  focusY: null,
+  posterUrl: null,
   sortOrder: 0,
-  createdAt: PUBLISHED_AT,
 };
+const withSample: ContentItem["assets"] = { ...noAssets, thumbnail: sampleImage, hero: [sampleImage] };
 
 const items: ContentItem[] = [
   fixture(
@@ -71,7 +74,7 @@ const items: ContentItem[] = [
     "artifact",
     "A real image-led entry with a short description and several metadata fields.",
     ["visual-design", "experiments", "webgl"],
-    [sampleImage],
+    withSample,
   ),
   fixture(
     "frame-writing",
@@ -118,8 +121,7 @@ const treatments: Treatment[] = [
 ];
 
 function EntryExample({ item, treatment }: { item: ContentItem; treatment: Treatment }) {
-  const image = item.assets.find((asset) => asset.kind === "image" && asset.role === "hero") ??
-    item.assets.find((asset) => asset.kind === "image" && asset.role === "thumbnail");
+  const image = leadPicture(item.assets);
   const cut = item.body ? excerpt(item.body) : null;
   const time = item.publishedAt
     ? new Date(item.publishedAt)

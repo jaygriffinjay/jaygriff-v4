@@ -26,7 +26,6 @@ export function ProjectLinks({
 }) {
   const links = [
     { label: "Demo", href: project.demoUrl !== project.appHref ? project.demoUrl : null },
-    { label: "Video", href: project.videoUrl },
   ].filter((link): link is { label: string; href: string } => !!link.href);
   const visit = project.appHref;
   const repos = project.repos ?? [];

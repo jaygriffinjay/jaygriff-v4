@@ -6,7 +6,7 @@ import { Artifact } from "@/components/site/artifact";
 import { ChildPages } from "@/components/site/child-pages";
 import { PageLayout } from "@/components/site/page-layout";
 import { PageToc } from "@/components/site/page-toc";
-import { getContentByPath } from "@/lib/goatboat";
+import { getContentByPath, htmlFile } from "@/lib/goatboat";
 import { isDocsPath, isVisible } from "@/lib/page-meta";
 import { slugifyHeading } from "@/lib/slugify-heading";
 import styles from "./content-page.module.css";
@@ -22,7 +22,7 @@ export async function ContentPage({ path }: { path: string }) {
 
   const { item } = result;
   if (!isVisible(item)) notFound();
-  const file = item.type === "artifact" ? item.assets.find((a) => a.kind === "html" && a.role === "hero") : undefined;
+  const file = item.type === "artifact" ? htmlFile(item.assets) : null;
   // An artifact's page is its description and the artifact itself; its body only said the description again, so it isn't shown
   const body = item.type === "artifact" ? null : item.body;
   const toc = body ? item.toc : null;

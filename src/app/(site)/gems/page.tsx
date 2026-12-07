@@ -7,7 +7,7 @@ import { PageLayout } from "@/components/site/page-layout";
 import { Artifact } from "@/components/site/artifact";
 import { TagCloudButton } from "@/components/site/tag-cloud";
 import { Badge } from "@/components/ui/badge";
-import { getContentByPath, listContent, type FeedItem } from "@/lib/goatboat";
+import { getContentByPath, htmlFile, listContent, type FeedItem } from "@/lib/goatboat";
 import { cn } from "@/lib/utils";
 import styles from "./page.module.css";
 
@@ -17,7 +17,7 @@ const tagHref = (tag?: string) => (tag ? `/gems?tag=${encodeURIComponent(tag)}` 
 async function htmlOf(path: string) {
   const page = await getContentByPath(path);
   if (!page || "redirectTo" in page) return null;
-  return page.item.assets.find((a) => a.kind === "html" && a.role === "hero")?.url ?? null;
+  return htmlFile(page.item.assets)?.url ?? null;
 }
 
 /** Every published artifact as a card, filterable by tag. */

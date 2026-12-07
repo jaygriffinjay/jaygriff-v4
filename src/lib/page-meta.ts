@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { getContentByPath, listProjects, type ContentItem, type Project, type Status } from "@/lib/goatboat";
+import { getContentByPath, leadPicture, listProjects, type Project, type Status } from "@/lib/goatboat";
 
 type Visibility = {
   status: Status;
@@ -103,11 +103,8 @@ export async function currentPageMetadata(): Promise<Metadata> {
       : undefined;
   const title = `${item.title} · ${SITE_NAME}`;
   const description = item.description ?? project?.tagline ?? project?.description ?? undefined;
-  // An artifact's hero is its html file, so its sharing image is the thumbnail
-  const image =
-    item.type === "artifact"
-      ? item.assets.find((a) => a.role === "thumbnail")
-      : (item.assets.find((a) => a.role === "hero") ?? item.assets.find((a) => a.role === "thumbnail"));
+  // A hero picture, else the card picture; an artifact's hero is its html file, so it gets the latter
+  const image = leadPicture(item.assets);
   const images = image
     ? [{ url: image.url, alt: image.alt ?? item.title, width: image.width ?? undefined, height: image.height ?? undefined }]
     : undefined;

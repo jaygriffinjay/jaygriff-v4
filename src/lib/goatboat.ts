@@ -7,19 +7,78 @@ export type Status = "draft" | "published" | "private";
 
 export type TocEntry = { depth: number; text: string; id: string };
 
+/** One file as shown in one place: the file's facts, with this place's alt and caption. */
 export type Asset = {
   id: number;
-  projectId: string | null;
-  contentId: string | null;
   url: string;
-  kind: "image" | "video" | "html";
-  role: "thumbnail" | "hero" | "logo" | "gallery";
+  kind: "image" | "video" | "svg" | "html";
+  role: "thumbnail" | "preview" | "hero" | "logo" | "gallery";
   alt: string | null;
+  caption: string | null;
   width: number | null;
   height: number | null;
+  /** A video's length in seconds */
+  duration: number | null;
+  /** Where the subject sits, 0 to 1 across and down; null for the slot's own default */
+  focusX: number | null;
+  focusY: number | null;
+  /** A video's still frame */
+  posterUrl: string | null;
   sortOrder: number;
-  createdAt: string;
 };
+
+/** A page's files by role. goatboat works out the fallbacks, so readers take what's here. */
+export type Assets = {
+  /** The card picture: the thumbnail, else the first hero or gallery picture, else a video's still */
+  thumbnail: Asset | null;
+  /** A short video that plays on the card */
+  preview: Asset | null;
+  /** One, or a carousel in order. An artifact's html file comes first */
+  hero: Asset[];
+  /** An svg, and a raster logo for where an svg can't go */
+  logo: { svg: Asset | null; png: Asset | null };
+  gallery: Asset[];
+};
+
+/** A page with no files. */
+export const noAssets: Assets = { thumbnail: null, preview: null, hero: [], logo: { svg: null, png: null }, gallery: [] };
+
+/** An artifact's html file, which is its first hero. */
+export const htmlFile = (assets: Assets) => (assets.hero[0]?.kind === "html" ? assets.hero[0] : null);
+
+/** The picture a page leads with: a hero that's a picture, else its card picture. */
+export const leadPicture = (assets: Assets) =>
+  assets.hero.find((a) => a.kind === "image" || a.kind === "svg") ?? assets.thumbnail;
+
+// Until goatboat sends files by role it sends a flat list; this sorts one the way goatboat will, so the site works
+// with either. Remove once goatboat's role-sorted shape is deployed.
+type Sent = Omit<Asset, "caption" | "duration" | "focusX" | "focusY" | "posterUrl"> & Partial<Asset>;
+function withRoles<T extends { assets: Assets }>(item: Omit<T, "assets"> & { assets: Assets | Sent[] }): T {
+  if (!Array.isArray(item.assets)) return item as T;
+  const files: Asset[] = [...item.assets]
+    .sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id)
+    .map((a) => ({
+      ...a,
+      kind: a.kind !== "html" && /\.svg$/i.test(new URL(a.url).pathname) ? "svg" : a.kind,
+      caption: a.caption ?? null,
+      duration: a.duration ?? null,
+      focusX: a.focusX ?? null,
+      focusY: a.focusY ?? null,
+      posterUrl: a.posterUrl ?? null,
+    }));
+  const of = (role: Asset["role"]) => files.filter((a) => a.role === role);
+  const isPicture = (a: Asset) => a.kind === "image" || a.kind === "svg";
+  const hero = [...of("hero").filter((a) => a.kind === "html"), ...of("hero").filter((a) => a.kind !== "html")];
+  const logos = of("logo");
+  const assets: Assets = {
+    thumbnail: of("thumbnail")[0] ?? hero.find(isPicture) ?? of("gallery").find(isPicture) ?? null,
+    preview: of("preview")[0] ?? null,
+    hero,
+    logo: { svg: logos.find((a) => a.kind === "svg") ?? null, png: logos.find((a) => a.kind !== "svg") ?? null },
+    gallery: of("gallery"),
+  };
+  return { ...item, assets } as T;
+}
 
 export type FeedItem = {
   id: string;
@@ -32,7 +91,7 @@ export type FeedItem = {
   tags: string[] | null;
   targetUrl: string | null;
   viaName: string | null;
-  cover: Pick<Asset, "contentId" | "url" | "alt" | "width" | "height"> | null;
+  cover: { contentId: string; url: string; alt: string | null; width: number | null; height: number | null } | null;
 };
 
 export type Tag = { tag: string; count: number };
@@ -66,7 +125,6 @@ export type Project = {
   appHref: string | null;
   repos?: string[] | null;
   demoUrl: string | null;
-  videoUrl: string | null;
   tags: string[] | null;
   sortOrder: number;
   createdAt: string;
@@ -104,7 +162,7 @@ export type ContentItem = {
   /** `unfiled` marks goatboat's catch-all for notes with no project: a formality, never shown as a project. */
   project: { slug: string; title: string; status?: Status; unfiled?: true } | null;
   section: { slug: string; title: string } | null;
-  assets: Asset[];
+  assets: Assets;
 };
 
 export type PageLink = Pick<ContentItem, "path" | "type" | "title" | "description" | "publishedAt">;
@@ -191,14 +249,14 @@ export async function getHomeFeed(
   offset = 0,
 ) {
   const res = await get<{ data: ContentItem[]; hasMore: boolean }>("/content/home-feed", { limit, sort, scope, offset });
-  return { items: res?.data ?? [], hasMore: res?.hasMore ?? false };
+  return { items: (res?.data ?? []).map((item) => withRoles<ContentItem>(item)), hasMore: res?.hasMore ?? false };
 }
 
 /** The page at a path, `{ redirectTo }` if it moved, or null if nothing lives there. */
 export async function getContentByPath(path: string) {
   const res = await get<{ data: ContentPage } | { redirectTo: string }>("/content/by-path", { path });
   if (!res) return null;
-  return "redirectTo" in res ? res : res.data;
+  return "redirectTo" in res ? res : { ...res.data, item: withRoles<ContentItem>(res.data.item) };
 }
 
 export type NotesPage = {

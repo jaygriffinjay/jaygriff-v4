@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { BylineChips } from "@/components/site/byline-chips";
 import { relatedNotes } from "@/lib/related";
-import { getContentByPath, listNotes, type ContentItem, type NoteListItem } from "@/lib/goatboat";
+import { getContentByPath, listNotes, noAssets, type ContentItem, type NoteListItem } from "@/lib/goatboat";
 import { Designs, type Sample, type SampleTag } from "./designs";
 import styles from "./page.module.css";
 
@@ -40,7 +40,7 @@ const SAMPLE_POST: ContentItem = {
   link: null,
   project: null,
   section: null,
-  assets: [],
+  assets: noAssets,
 };
 
 // Each of the page's tags, with how many notes carry it and the latest few others, for the tags panel

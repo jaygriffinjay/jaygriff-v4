@@ -6,12 +6,18 @@ const project = { slug: "goatboat", title: "goatboat", tagline: "The content dat
 async function metadataFor(path: string, row: { title: string; description: string | null } | null) {
   vi.resetModules();
   vi.doMock("next/headers", () => ({ headers: async () => new Map([["x-pathname", path]]) }));
-  vi.doMock("@/lib/goatboat", () => ({
-    getContentByPath: vi.fn(async () =>
-      row ? { item: { ...row, path, type: "page", status: "published", assets: [], project: null } } : null,
-    ),
-    listProjects: vi.fn(async () => [project]),
-  }));
+  vi.doMock("@/lib/goatboat", async (load) => {
+    const actual = await load<typeof import("@/lib/goatboat")>();
+    return {
+      ...actual,
+      getContentByPath: vi.fn(async () =>
+        row
+          ? { item: { ...row, path, type: "page", status: "published", assets: actual.noAssets, project: null } }
+          : null,
+      ),
+      listProjects: vi.fn(async () => [project]),
+    };
+  });
   return (await import("@/lib/page-meta")).currentPageMetadata();
 }
 

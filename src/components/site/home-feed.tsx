@@ -10,7 +10,7 @@ import { Artifact } from "./artifact";
 import { FeedBars } from "./feed-bars";
 import { NoteCards } from "./note-cards";
 import { TrailingEllipsis } from "./trailing-ellipsis";
-import type { ContentItem, NotesNav } from "@/lib/goatboat";
+import { htmlFile, leadPicture, type ContentItem, type NotesNav } from "@/lib/goatboat";
 import { noteTagHref } from "@/lib/page-href";
 import type { RelatedNote } from "@/lib/related";
 import { cn } from "@/lib/utils";
@@ -87,11 +87,6 @@ function groupByType(items: ContentItem[]) {
   return blocks;
 }
 
-/** The picture an entry leads with: its hero image, else its thumbnail. An artifact's hero is its html file, which is no picture. */
-const heroOf = (item: ContentItem) =>
-  item.assets.find((a) => a.kind === "image" && a.role === "hero") ??
-  item.assets.find((a) => a.kind === "image" && a.role === "thumbnail");
-
 const sectionsIn = (item: ContentItem) => (item.toc ?? []).filter((e) => e.depth === 2).length;
 
 /** A page's picture, as wide as the column, linking to the page. Pages with no picture have none. */
@@ -105,7 +100,7 @@ function Hero({
   /** How wide the picture shows, so the browser asks for no more pixels than it needs. */
   sizes?: string;
 }) {
-  const image = heroOf(item);
+  const image = leadPicture(item.assets);
   if (!image) return null;
   const picture = (
     // The title already links to the page, so this link stays out of the tab order
@@ -122,7 +117,7 @@ function Hero({
     </NextLink>
   );
   // An artifact's picture opens it fullscreen; it loads the html file from where it's hosted, right here in the feed, with its dock
-  const file = item.type === "artifact" ? item.assets.find((a) => a.kind === "html") : undefined;
+  const file = item.type === "artifact" ? htmlFile(item.assets) : null;
   return file ? (
     <Artifact src={file.url} title={item.title} description={item.description} poster={picture} href={item.path} />
   ) : (
@@ -338,7 +333,7 @@ function Gallery({ items }: { items: ContentItem[] }) {
 /** A day's notes, one or several, as the cards Related uses at the end of an article. */
 function Cards({ items }: { items: ContentItem[] }) {
   const cards = items.map((item) => {
-    const image = heroOf(item);
+    const image = leadPicture(item.assets);
     return {
       path: item.path,
       title: item.title,

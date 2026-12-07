@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Asset, ContentItem } from "@/lib/goatboat";
+import { noAssets, type Asset, type ContentItem } from "@/lib/goatboat";
 
 // The smallest row the metadata code reads; each test overrides what it's about
 function row(fields: Partial<ContentItem> = {}): ContentItem {
@@ -31,13 +31,27 @@ function row(fields: Partial<ContentItem> = {}): ContentItem {
     link: null,
     project: null,
     section: null,
-    assets: [],
+    assets: noAssets,
     ...fields,
   };
 }
 
-function asset(role: Asset["role"], url: string): Asset {
-  return { id: 1, projectId: null, contentId: "c1", url, kind: "image", role, alt: null, width: null, height: null, sortOrder: 0, createdAt: "" };
+function asset(role: Asset["role"], url: string, kind: Asset["kind"] = "image"): Asset {
+  return {
+    id: 1,
+    url,
+    kind,
+    role,
+    alt: null,
+    caption: null,
+    width: null,
+    height: null,
+    duration: null,
+    focusX: null,
+    focusY: null,
+    posterUrl: null,
+    sortOrder: 0,
+  };
 }
 
 // Loads page-meta in production, rendering `path`, with goatboat answering `item` (or nothing) for it
@@ -45,7 +59,8 @@ async function metadataFor(path: string, item: ContentItem | null) {
   vi.resetModules();
   vi.stubEnv("VERCEL_ENV", "production");
   vi.doMock("next/headers", () => ({ headers: async () => new Headers({ "x-pathname": path }) }));
-  vi.doMock("@/lib/goatboat", () => ({
+  vi.doMock("@/lib/goatboat", async (actual) => ({
+    ...(await actual<typeof import("@/lib/goatboat")>()),
     getContentByPath: vi.fn(async () => (item ? { item, breadcrumbs: [], children: [] } : null)),
   }));
   return (await import("@/lib/page-meta")).currentPageMetadata();
@@ -94,9 +109,10 @@ describe("page metadata", () => {
   // Checks: an artifact's sharing image is its screenshot, since its hero is an html file.
   // Expected: the thumbnail's URL, not the hero's.
   it("shares an artifact's thumbnail", async () => {
+    const thumbnail = asset("thumbnail", "https://assets.test/game.jpg");
     const item = row({
       type: "artifact",
-      assets: [asset("hero", "https://assets.test/game.html"), asset("thumbnail", "https://assets.test/game.jpg")],
+      assets: { ...noAssets, hero: [asset("hero", "https://assets.test/game.html", "html")], thumbnail },
     });
     const meta = await metadataFor("/artifacts/game", item);
     expect(meta.openGraph?.images).toEqual([expect.objectContaining({ url: "https://assets.test/game.jpg" })]);
@@ -105,7 +121,13 @@ describe("page metadata", () => {
   // Checks: any other page shares its hero image over its thumbnail.
   // Expected: the hero's URL.
   it("shares a page's hero image", async () => {
-    const item = row({ assets: [asset("thumbnail", "https://assets.test/small.jpg"), asset("hero", "https://assets.test/big.jpg")] });
+    const item = row({
+      assets: {
+        ...noAssets,
+        thumbnail: asset("thumbnail", "https://assets.test/small.jpg"),
+        hero: [asset("hero", "https://assets.test/big.jpg")],
+      },
+    });
     const meta = await metadataFor("/notes/my-page", item);
     expect(meta.openGraph?.images).toEqual([expect.objectContaining({ url: "https://assets.test/big.jpg" })]);
   });

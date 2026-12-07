@@ -1,6 +1,6 @@
 import Image from "next/image";
 import NextLink from "next/link";
-import { getContentByPath, listContent } from "@/lib/goatboat";
+import { getContentByPath, htmlFile, listContent } from "@/lib/goatboat";
 import { Artifact } from "./artifact";
 import styles from "./games-aside.module.css";
 
@@ -17,9 +17,7 @@ export async function GamesAside() {
   const pages = await Promise.all(picked.map((g) => getContentByPath(g.path).catch(() => null)));
   const srcOf = (i: number) => {
     const page = pages[i];
-    return page && !("redirectTo" in page)
-      ? page.item.assets.find((a) => a.kind === "html" && a.role === "hero")?.url
-      : undefined;
+    return page && !("redirectTo" in page) ? htmlFile(page.item.assets)?.url : undefined;
   };
 
   return (
