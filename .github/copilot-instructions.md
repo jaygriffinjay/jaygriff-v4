@@ -56,7 +56,7 @@ src/
 - Images live in the separate public R2 bucket `jaygriff`, served from `assets.jaygriff.com`. The `jaygriff-artifacts` bucket is for artifact HTML files, not site images. Upload images with `aws s3 cp … --profile artifacts` and attach them to a goatboat page as an asset (proposed, like any change).
 - **New files are named by their content, never by route:** `img/<first 16 hex of sha256>.<ext>`, flat, with `--cache-control "public, max-age=31536000, immutable"`. goatboat's asset rows are the index; never organise the bucket into folders.
 - All `next/image` uses share `src/lib/cloudflare-image-loader.ts`. It transforms raster images on `assets.jaygriff.com`; local images, other hosts, and SVGs pass through unchanged. Keep image widths bounded in `next.config.ts`.
-- Screenshots of pages (thumbnails for the feed) use `shot-scraper` at 1280×720 and are kept as lossless PNG originals in R2. Do not JPEG-compress the source; Cloudflare makes optimized delivery variants. Remove the Next.js dev badge (`--javascript "document.querySelectorAll('nextjs-portal').forEach(e => e.remove())"`).
+- Screenshots of pages (thumbnails for the feed and projects) use `shot-scraper` at a 1280×720 page with `--scale-factor 3`, so the original is 3840×2160, and are kept as lossless PNG originals in R2. Look at the shot before uploading it. Do not JPEG-compress the source; Cloudflare makes optimized delivery variants. Remove the Next.js dev badge (`--javascript "document.querySelectorAll('nextjs-portal').forEach(e => e.remove())"`).
 
 ## Scratch
 
