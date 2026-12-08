@@ -199,6 +199,14 @@ body {
   --input: rgb(255 255 255 / 15%);
   /* rules between page regions: the primary blue, faded into the background */
   --separator: color-mix(in oklch, var(--primary) 25%, transparent);
+  /* the backdrop a sheet floats on: a darker navy than the page, with a blue glow from the top left and a violet one
+     from the bottom right. Behind the (site) pages (site-chrome.module.css) and an expanded artifact (fullscreen.module.css) */
+  --backdrop:
+    radial-gradient(70rem 45rem at 0% 0%, color-mix(in oklch, var(--primary) 12%, transparent), transparent 70%),
+    radial-gradient(70rem 45rem at 100% 100%, color-mix(in oklch, var(--violet) 10%, transparent), transparent 70%),
+    #111118;
+  /* the shadow under a sheet on the backdrop */
+  --sheet-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.8);
   /* border of a hovered card, pill or bar: GitHub's emphasis blue, a step deeper than --primary */
   --hover: #388bfd;
   /* focus ring color; drawn as a "gap ring" in styles/focus.css */

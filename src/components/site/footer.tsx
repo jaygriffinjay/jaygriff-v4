@@ -43,12 +43,14 @@ const columns: { title: string; links: FooterLink[] }[] = [
 ];
 
 interface SiteFooterProps {
+  /** Under a page that's a sheet on the backdrop (SiteChrome's backdrop): the sheet's edge parts them, so no rule. */
+  backdrop?: boolean;
   className?: string;
 }
 
-export function SiteFooter({ className }: SiteFooterProps) {
+export function SiteFooter({ backdrop = false, className }: SiteFooterProps) {
   return (
-    <footer className={cn(styles.footer, className)}>
+    <footer className={cn(styles.footer, className)} data-backdrop={backdrop || undefined}>
       <div className={styles.inner}>
         <NextLink href="/" className={styles.brand} aria-label="Jay Griffin, home">
           <Logo className={styles.logo} />

@@ -5,6 +5,14 @@
   @apply border-border w-full border-t;
 }
 
+/* on the backdrop, where the page above is a sheet (from 56rem, as in site-chrome.module.css): no rule, the sheet's
+   edge already parts them */
+@media (width >= 56rem) {
+  .footer[data-backdrop] {
+    @apply border-t-0;
+  }
+}
+
 /* a centered column: mark, then link groups */
 .inner {
   @apply mx-auto flex w-full max-w-3xl flex-col items-center gap-10 px-6 pt-12 pb-14;

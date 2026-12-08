@@ -5,29 +5,23 @@
   @apply mx-auto w-full max-w-[calc(var(--container-page)+3rem)] flex-1 px-4 pb-16 wide:px-6;
 }
 
-/* ─── a backdrop behind the page, where a page sets data-backdrop (the homepage); from 56rem, where there's room round the page ─── */
+/* ─── a backdrop behind the page, with SiteChrome's backdrop (every page of the (site) layout); from 56rem, where there's room round the page ─── */
 @media (width >= 56rem) {
-  /* the backdrop: a darker navy than the page, with a blue glow from the top left and a violet one from the bottom
-     right, fixed to the window so they stay put while the page scrolls over them */
+  /* the backdrop (--backdrop in globals.css), fixed to the window so its glows stay put while the page scrolls over them */
   :global(body):has([data-backdrop]) {
-    background:
-      radial-gradient(70rem 45rem at 0% 0%, color-mix(in oklch, var(--primary) 12%, transparent), transparent 70%),
-      radial-gradient(70rem 45rem at 100% 100%, color-mix(in oklch, var(--violet) 10%, transparent), transparent 70%),
-      #111118;
+    background: var(--backdrop);
     background-attachment: fixed;
   }
 
-  /* the page itself as a sheet on the backdrop: the page's own navy, lifting toward a faint blue further down, with
-     a hairline of light round it and a shadow under it, rounded and inset from the top of the window */
-  .shell:has([data-backdrop]) {
-    @apply mt-4 rounded-2xl;
-    background:
-      radial-gradient(60rem 40rem at 100% 30rem, color-mix(in oklch, var(--primary) 5%, transparent), transparent 70%),
-      var(--background);
+  /* the page itself as a sheet on the backdrop: the page's own flat navy, with a hairline of light round it and a shadow under it, rounded, inset from the top of the window, and with room
+     under it before the footer, which sits on the backdrop */
+  .shell[data-backdrop] {
+    @apply mt-4 mb-16 rounded-2xl;
+    background: var(--background);
     box-shadow:
       inset 0 0 0 1px rgb(255 255 255 / 0.07),
       inset 0 1px 0 rgb(255 255 255 / 0.06),
-      0 30px 80px -30px rgb(0 0 0 / 0.8);
+      var(--sheet-shadow);
   }
 }
 
