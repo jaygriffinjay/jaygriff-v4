@@ -1,5 +1,5 @@
-/* standard text link: accent color, no underline; on hover/focus it becomes a solid color
-   block with dark text and an outline ring. @apply link in a module class on next/link.
+/* standard text link: accent color, no underline; on hover/focus it becomes a block of the color at 90%, with dark
+   text and an outline ring (/notes/link-block-colors compares the options). @apply link in a module class on next/link.
    Set --link-color on the class (or an ancestor) to use a color other than primary.
    Bold, italic and code inside a link take the link's color, so they turn dark with the rest on hover.
    A link whose whole text is inline code looks like plain code, so set data-code-only on it to end the code
@@ -20,10 +20,12 @@
 
   &:hover,
   &:focus-visible {
+    /* the link's colour at 90%, for the fill, its spread and the ring */
+    --link-block: color-mix(in oklch, var(--link-color, var(--primary)) 90%, transparent);
     @apply text-primary-foreground;
-    background-color: var(--link-color, var(--primary));
-    box-shadow: 0 0 0 0.15em var(--link-color, var(--primary));
-    outline-color: var(--link-color, var(--primary));
+    background-color: var(--link-block);
+    box-shadow: 0 0 0 0.15em var(--link-block);
+    outline-color: var(--link-block);
   }
 
   & :is(strong, em, del, code) {

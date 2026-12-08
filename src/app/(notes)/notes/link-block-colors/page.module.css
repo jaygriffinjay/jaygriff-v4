@@ -1,0 +1,155 @@
+@reference "../../../globals.css";
+
+/* a comparison: a heading, then the samples */
+.group {
+  @apply mt-12 flex flex-col gap-4;
+}
+
+/* the grid: a column of strength labels, then a column per option (--columns of them, set by the page) */
+.grid {
+  @apply grid items-center gap-x-6 gap-y-5;
+  grid-template-columns: auto repeat(var(--columns, 2), minmax(0, 1fr));
+}
+
+/* a label in the grid: an option across the top, a strength down the side */
+.label {
+  @apply font-structural text-muted-foreground text-xs;
+}
+
+/* a sample sentence in a cell, at body size */
+.cell {
+  @apply text-base;
+}
+
+/* one strength in the paragraph section: its name and a paragraph; a rule under it */
+.option {
+  @apply border-separator flex flex-col gap-2 border-b pb-6;
+}
+
+/* the strength's name */
+.optionName {
+  @apply text-heading font-semibold;
+}
+
+/* ─── the link ────────────────────────────────────────────────── */
+
+/* the site's link (src/styles/link.css), its hover and focus block drawn in --block with text in --block-text instead
+   of the full blue and dark text: the fill and the spread that pads it in the same colour, and the ring outside them
+   too unless .noRing clears it */
+.link {
+  @apply link;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--block-text);
+    background-color: var(--block);
+    box-shadow: 0 0 0 0.15em var(--block);
+    outline-color: var(--block-ring, var(--block));
+  }
+}
+
+/* no ring outside the block, just the block and its padding */
+.noRing {
+  --block-ring: transparent;
+}
+
+/* the block's corners rounded. The padding is a spread shadow, which follows the radius outward, so the corners the
+   eye sees are the radius plus the 0.15em spread: rounder than the number says */
+.r2 {
+  @apply rounded-[2px];
+}
+
+.r3 {
+  @apply rounded-[3px];
+}
+
+.r4 {
+  @apply rounded-[4px];
+}
+
+.r6 {
+  @apply rounded-[6px];
+}
+
+/* The block from real padding instead of a spread shadow: one shape with one curve, so no seam where the fill's corner
+   and the shadow's meet. The 0.15em of padding is cancelled by as much negative margin at the sides, so the text
+   around the link doesn't move (an inline's top and bottom padding never moves it); each line of a wrapped link gets
+   both (box-decoration-break: clone). Its radius is 4px plus the 0.15em: the curve the spread version shows at 4px */
+.padded {
+  padding: 0.15em;
+  margin-inline: -0.15em;
+  border-radius: calc(4px + 0.15em);
+
+  &:hover,
+  &:focus-visible {
+    box-shadow: none;
+  }
+}
+
+/* the block's strengths: the primary blue at this share */
+.s100 {
+  --block: var(--primary);
+}
+
+.s95 {
+  --block: color-mix(in oklch, var(--primary) 95%, transparent);
+}
+
+.s90 {
+  --block: color-mix(in oklch, var(--primary) 90%, transparent);
+}
+
+.s85 {
+  --block: color-mix(in oklch, var(--primary) 85%, transparent);
+}
+
+.s80 {
+  --block: color-mix(in oklch, var(--primary) 80%, transparent);
+}
+
+.s75 {
+  --block: color-mix(in oklch, var(--primary) 75%, transparent);
+}
+
+.s70 {
+  --block: color-mix(in oklch, var(--primary) 70%, transparent);
+}
+
+.s60 {
+  --block: color-mix(in oklch, var(--primary) 60%, transparent);
+}
+
+.s35 {
+  --block: color-mix(in oklch, var(--primary) 35%, transparent);
+}
+
+.s30 {
+  --block: color-mix(in oklch, var(--primary) 30%, transparent);
+}
+
+/* the separators' blue */
+.s25 {
+  --block: var(--separator);
+}
+
+.s20 {
+  --block: color-mix(in oklch, var(--primary) 20%, transparent);
+}
+
+.s15 {
+  --block: color-mix(in oklch, var(--primary) 15%, transparent);
+}
+
+.s10 {
+  --block: color-mix(in oklch, var(--primary) 10%, transparent);
+}
+
+/* the text on the block: today's dark */
+.textDark {
+  --block-text: var(--primary-foreground);
+}
+
+/* the headings' near-white */
+.textLight {
+  --block-text: var(--heading);
+}

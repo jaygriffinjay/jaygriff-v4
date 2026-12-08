@@ -85,10 +85,15 @@
   @apply hidden truncate wide:table-cell;
 }
 
-/* the project, linking to its notes */
+/* the project, linking to its notes: muted at rest, the standard blue block on hover and focus */
 .project {
   @apply link;
   --link-color: var(--muted-foreground);
+
+  &:hover,
+  &:focus-visible {
+    --link-color: var(--primary);
+  }
 }
 
 /* the section after the project */

@@ -160,6 +160,22 @@ const thicknesses = [
   { label: "2px", className: styles.thick2 },
 ];
 
+// The narrowed section: the two closest distances, from the 2px line up and from 60% up to the full blue
+const closeDistances = distances.slice(0, 2);
+const heavyThicknesses = [
+  { label: "2px", className: styles.thick2 },
+  { label: "2.5px", className: styles.thick25 },
+  { label: "3px", className: styles.thick3 },
+  { label: "3.5px", className: styles.thick35 },
+];
+const strongStrengths = [
+  { label: "60%", className: styles.sep60 },
+  { label: "70%", className: styles.sep70 },
+  { label: "80%", className: styles.sep80 },
+  { label: "90%", className: styles.sep90 },
+  { label: "100%, the full blue", className: styles.sep100 },
+];
+
 // The sample chips' contents
 const controls = [
   { icon: LayersIcon, label: "Also in this project" },
@@ -273,19 +289,29 @@ function Group({
   );
 }
 
+type Setting = { label: string; className: string };
+
 /**
- * The final link section: the whole link underlined in the separator blue on hover, with the text blue. One grid per
- * distance from the text; in each, a row per thickness and a column per strength, each cell a sample link to hover.
+ * A link section of whole underlines on hover, with the text blue. One grid per distance from the text; in each, a row
+ * per thickness and a column per strength, each cell a sample link to hover.
  */
-function FinalLinks() {
+function UnderlineGrids({
+  title,
+  intro,
+  distances,
+  thicknesses,
+  strengths,
+}: {
+  title: string;
+  intro: string;
+  distances: (Setting & { note: string })[];
+  thicknesses: Setting[];
+  strengths: Setting[];
+}) {
   return (
     <section className={styles.group}>
-      <H2>Final: whole underline in separator blue</H2>
-      <Muted>
-        The link hover being honed in on: no block, the text turns blue, and the whole link gets an underline in the
-        separators' blue. Hover each cell. Rows are the line's thickness, columns its strength (25% is the separator
-        itself), and each grid a distance from the text.
-      </Muted>
+      <H2>{title}</H2>
+      <Muted>{intro}</Muted>
       {distances.map((distance) => (
         <div key={distance.label} className={styles.option}>
           <p className={styles.optionName}>{distance.label}</p>
@@ -394,7 +420,20 @@ export default function SpotlightHoversPage() {
           options={byFill(styles.bareSeparatorBlue)}
           Sample={Byline}
         />
-        <FinalLinks />
+        <UnderlineGrids
+          title="Final: whole underline in separator blue"
+          intro="The link hover being honed in on: no block, the text turns blue, and the whole link gets an underline in the separators' blue. Hover each cell. Rows are the line's thickness, columns its strength (25% is the separator itself), and each grid a distance from the text."
+          distances={distances}
+          thicknesses={thicknesses}
+          strengths={strengths}
+        />
+        <UnderlineGrids
+          title="Narrowed: thicker and stronger"
+          intro="From the favourite so far, 2px at 60%, Close and On the edge: thicker lines up to 3.5px, and stronger blues up to the full primary."
+          distances={closeDistances}
+          thicknesses={heavyThicknesses}
+          strengths={strongStrengths}
+        />
       </SpotlightArea>
     </PageLayout>
   );

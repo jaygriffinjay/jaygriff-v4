@@ -331,9 +331,13 @@
   --underline-reach: 64px;
 }
 
-/* the whole link's underline at once: the line away from the stretch is the same colour as the stretch */
-.reachWhole {
-  --underline-rest: var(--underline-color);
+/* the whole link's underline at once. No stretch to follow the pointer, so no covers over a fixed layer either: the
+   line is drawn as one band, --underline-thickness tall, --underline-from-bottom up from the bottom of each line of
+   the link (box-decoration-break: clone gives every line its own). Covers left hairline slivers of blue at the box's
+   right and bottom edges when its size fell between pixels, which showed once the line was strong */
+.reachWhole:hover {
+  background: linear-gradient(var(--underline-color), var(--underline-color)) left 0 bottom
+    var(--underline-from-bottom) / 100% var(--underline-thickness) no-repeat;
 }
 
 /* No fill: blue text in a thin outline, a bar round the link where the block's edge would be. An outline, not a
@@ -370,6 +374,23 @@
   --sep: color-mix(in oklch, var(--primary) 60%, transparent);
 }
 
+.sep70 {
+  --sep: color-mix(in oklch, var(--primary) 70%, transparent);
+}
+
+.sep80 {
+  --sep: color-mix(in oklch, var(--primary) 80%, transparent);
+}
+
+.sep90 {
+  --sep: color-mix(in oklch, var(--primary) 90%, transparent);
+}
+
+/* the full primary blue */
+.sep100 {
+  --sep: var(--primary);
+}
+
 /* ─── the final link section ──────────────────────────────────── */
 
 /* the line's thicknesses, set alongside .linkUnderlineSeparator */
@@ -387,6 +408,18 @@
 
 .thick2 {
   --underline-thickness: 2px;
+}
+
+.thick25 {
+  --underline-thickness: 2.5px;
+}
+
+.thick3 {
+  --underline-thickness: 3px;
+}
+
+.thick35 {
+  --underline-thickness: 3.5px;
 }
 
 /* the line's distances from the text (see --underline-position above): up into the text's box, then down below it */

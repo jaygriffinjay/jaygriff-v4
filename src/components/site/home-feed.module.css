@@ -184,10 +184,15 @@
   @apply text-[1.5em] leading-none;
 }
 
-/* the time, a link to the entry that only lights up on hover */
+/* the time, a link to the entry that only lights up on hover: muted at rest, the standard blue block on hover and focus */
 .quietLink {
   @apply link;
   --link-color: var(--muted-foreground);
+
+  &:hover,
+  &:focus-visible {
+    --link-color: var(--primary);
+  }
 }
 
 /* the project's name, a link to its homepage */
