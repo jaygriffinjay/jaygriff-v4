@@ -213,7 +213,7 @@ export function RelatedPanel({
   };
   const filters = [
     { tag: null, label: "All", count: related.length },
-    ...(item.tags ?? []).map((t) => ({ tag: t, label: `#${t}`, count: related.filter((r) => r.shared.includes(t)).length })),
+    ...(item.tags ?? []).map((t) => ({ tag: t, label: t, count: related.filter((r) => r.shared.includes(t)).length })),
   ].filter((f) => f.count > 0);
 
   return (
@@ -261,11 +261,22 @@ export function RelatedPanel({
               {r.description && <p className={styles.text}>{r.description}</p>}
               <p className={styles.entryMeta}>
                 {r.publishedAt && <span>{formatDate(r.publishedAt)}</span>}
-                {r.shared.map((t) => (
-                  <NextLink key={t} href={noteTagHref(t)} className={styles.tagLink} onClick={() => setOpen(false)}>
-                    #{t}
-                  </NextLink>
-                ))}
+                {r.shared.length > 0 && (
+                  <span className={styles.entryTags}>
+                    {r.shared.map((t) => (
+                      <NextLink
+                        key={t}
+                        href={noteTagHref(t)}
+                        // the tag the panel is filtered to shows as selected, as on /gems's cards
+                        data-on={t === tag || undefined}
+                        className={styles.tagLink}
+                        onClick={() => setOpen(false)}
+                      >
+                        {t}
+                      </NextLink>
+                    ))}
+                  </span>
+                )}
               </p>
             </li>
           ))}

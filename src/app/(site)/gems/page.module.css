@@ -40,9 +40,14 @@
   @apply bg-muted aspect-video w-full;
 }
 
-/* the link around the text under the picture, filling the rest of the card */
+/* everything under the picture, filling the rest of the card: the link round the title and description, then the tags */
+.cardBody {
+  @apply flex flex-1 flex-col p-4;
+}
+
+/* the link around the title and description */
 .cardLink {
-  @apply focus-visible:focus-ring flex flex-1 flex-col gap-1 p-4;
+  @apply focus-visible:focus-ring flex flex-col gap-1 rounded-sm;
 }
 
 /* the artifact's title */
@@ -57,5 +62,15 @@
 
 /* the artifact's tags */
 .cardTags {
-  @apply mt-2 flex flex-wrap gap-1;
+  @apply mt-3 flex flex-wrap gap-1.5;
+}
+
+/* one of the artifact's tags, linking to the page filtered to it: a small chip (src/styles/chip-small.css), to suit the card */
+.cardTag {
+  @apply chip-small;
+
+  /* the tag the page is filtered to: selected, as the filter above it shows, and it keeps that ring under the pointer */
+  &[aria-current="page"] {
+    @apply text-primary ring-primary/60 hover:ring-primary/60;
+  }
 }

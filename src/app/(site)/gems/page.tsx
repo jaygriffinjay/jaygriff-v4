@@ -7,7 +7,6 @@ import { PageLayout } from "@/components/site/page-layout";
 import { Artifact } from "@/components/site/artifact";
 import { HoverPreview } from "@/components/site/hover-preview";
 import { TagCloudButton } from "@/components/site/tag-cloud";
-import { Badge } from "@/components/ui/badge";
 import { getContentByPath, htmlFile, listContent, type FeedItem } from "@/lib/goatboat";
 import { cn } from "@/lib/utils";
 import styles from "./page.module.css";
@@ -58,7 +57,7 @@ export default async function ArtifactsPage({ searchParams }: { searchParams: Pr
       ) : (
         <ul className={styles.grid}>
           {items.map((item, i) => (
-            <ArtifactCard key={item.id} item={item} {...files[i]} />
+            <ArtifactCard key={item.id} item={item} tag={tag} {...files[i]} />
           ))}
         </ul>
       )}
@@ -66,7 +65,18 @@ export default async function ArtifactsPage({ searchParams }: { searchParams: Pr
   );
 }
 
-function ArtifactCard({ item, src, preview }: { item: FeedItem; src: string | null; preview: string | null }) {
+function ArtifactCard({
+  item,
+  tag,
+  src,
+  preview,
+}: {
+  item: FeedItem;
+  /** The tag the page is filtered to, if any: its chip shows as selected */
+  tag?: string;
+  src: string | null;
+  preview: string | null;
+}) {
   const picture = item.cover ? (
     <Image
       src={item.cover.url}
@@ -93,19 +103,27 @@ function ArtifactCard({ item, src, preview }: { item: FeedItem; src: string | nu
     <li className={styles.card}>
       {/* The preview wraps the artifact's open button as well, which lies over the picture and takes the hover */}
       {preview ? <HoverPreview src={preview}>{shown}</HoverPreview> : shown}
-      <NextLink href={item.path} className={styles.cardLink}>
-        <H3 className={styles.cardTitle}>{item.title}</H3>
-        {item.description && <Paragraph className={styles.cardDescription}>{item.description}</Paragraph>}
+      <div className={styles.cardBody}>
+        <NextLink href={item.path} className={styles.cardLink}>
+          <H3 className={styles.cardTitle}>{item.title}</H3>
+          {item.description && <Paragraph className={styles.cardDescription}>{item.description}</Paragraph>}
+        </NextLink>
+        {/* Outside the link above, since a link can't hold links: each tag filters the page to itself */}
         {item.tags && item.tags.length > 0 && (
           <div className={styles.cardTags}>
-            {item.tags.map((tag) => (
-              <Badge key={tag} variant="outline">
-                {tag}
-              </Badge>
+            {item.tags.map((t) => (
+              <NextLink
+                key={t}
+                href={tagHref(t)}
+                aria-current={t === tag ? "page" : undefined}
+                className={styles.cardTag}
+              >
+                {t}
+              </NextLink>
             ))}
           </div>
         )}
-      </NextLink>
+      </div>
     </li>
   );
 }

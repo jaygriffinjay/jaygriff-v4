@@ -138,12 +138,22 @@
   }
 }
 
-/* when it was published and which of the page's tags it shares */
+/* when it was published and which of the page's tags it shares, the date then the tags' chips, centred on one line */
 .entryMeta {
-  @apply font-structural text-muted-foreground flex flex-wrap gap-x-3 text-xs;
+  @apply font-structural text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs;
 }
 
-/* a shared tag, linking to every note with it: a standard blue link, like the feed's tags */
+/* the shared tags' chips, closer to each other than to the date, as on /gems's cards */
+.entryTags {
+  @apply flex flex-wrap gap-1.5;
+}
+
+/* a shared tag, linking to every note with it: a small chip, as the tags on /gems's cards (src/styles/chip-small.css) */
 .tagLink {
-  @apply link;
+  @apply chip-small;
+
+  /* the tag the panel is filtered to: selected, as the filter above shows it, and it keeps that ring under the pointer */
+  &[data-on] {
+    @apply text-primary ring-primary/60 hover:ring-primary/60;
+  }
 }

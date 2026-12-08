@@ -5,9 +5,9 @@
   @apply font-structural flex flex-wrap items-center gap-2;
 }
 
-/* a bar: muted with a 1.25px inset ring at rest; blue text in a separator-blue ring on hover, as in an article's byline */
+/* a bar: muted with a 1.25px inset ring at rest; blue text in a separator-blue ring on hover, as in an article's byline. 24px tall, so 7px corners: the same share of its height as a full chip's 8px of 28px (src/styles/chip.css) */
 .bar {
-  @apply text-muted-foreground ring-border hover:text-primary hover:ring-separator focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-0.5 text-sm no-underline ring-[1.25px] transition-[color,box-shadow] ring-inset;
+  @apply text-muted-foreground ring-border hover:text-primary hover:ring-separator focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-[7px] px-2 py-0.5 text-sm no-underline ring-[1.25px] transition-[color,box-shadow] ring-inset;
 
   /* while its panel is open: the blue at 60%, as a chip's (src/styles/chip.css). After the hover, so it holds under the pointer */
   &[data-popup-open] {

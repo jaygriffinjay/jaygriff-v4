@@ -1,0 +1,16 @@
+/* A small chip, for tags on a card or an entry: the chip (chip.css), muted in a grey ring, blue text in the separators'
+   blue ring on hover, at a smaller size: extra-small text in tighter padding, 20px tall. Its corners are 6px, the same
+   share of its height as a full chip's 8px of 28px, so it reads as the same bar, not a pill.
+   Use as `@apply chip-small;` in a module. */
+@utility chip-small {
+  @apply chip;
+
+  /* the smaller size, nested so it comes after the chip's own declarations: inside a utility, @apply's output lands
+     after the utility's plain declarations, so written beside it these lost to the chip's padding and text size */
+  & {
+    padding: --spacing(0.5) --spacing(2);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    border-radius: var(--radius-sm);
+  }
+}
