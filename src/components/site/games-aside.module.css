@@ -1,10 +1,8 @@
 @reference "../../app/globals.css";
 
-/* a box tinted with the site's blue, like every aside on the homepage */
+/* a clear pane, as every aside on the homepage (src/styles/glass-box.css) */
 .box {
-  @apply font-structural flex flex-col gap-3 rounded-lg p-4 ring-[1.25px] ring-inset;
-  background: color-mix(in oklch, var(--primary) 8%, transparent);
-  --tw-ring-color: color-mix(in oklch, var(--primary) 30%, transparent);
+  @apply glass-box font-structural flex flex-col gap-3 p-4;
 }
 
 /* the box's heading: a section heading above the feed, small beside it */

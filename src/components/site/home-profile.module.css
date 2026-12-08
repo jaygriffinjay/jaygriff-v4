@@ -1,11 +1,9 @@
 @reference "../../app/globals.css";
 
-/* a box tinted with the site's blue, like every aside on the homepage. Above the feed, the line then the portrait on
-   its right, to keep the box short; beside the feed, the portrait centred over the line */
+/* a clear pane, as every aside on the homepage (src/styles/glass-box.css). Above the feed, the line then the
+   portrait on its right, to keep the box short; beside the feed, the portrait centred over the line */
 .profile {
-  @apply font-structural flex flex-row-reverse items-center gap-4 rounded-lg p-4 ring-[1.25px] ring-inset wide:flex-col wide:items-stretch wide:gap-3;
-  background: color-mix(in oklch, var(--primary) 8%, transparent);
-  --tw-ring-color: color-mix(in oklch, var(--primary) 30%, transparent);
+  @apply glass-box font-structural flex flex-row-reverse items-center gap-4 p-4 wide:flex-col wide:items-stretch wide:gap-3;
 }
 
 /* the round portrait, as on the About page */

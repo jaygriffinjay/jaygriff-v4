@@ -6,6 +6,7 @@
 @import "../styles/scrollbar.css";
 @import "../styles/chip.css";
 @import "../styles/chip-small.css";
+@import "../styles/glass-box.css";
 
 /* shadcn components ship dark: variants; the theme is dark-toned, so they always apply */
 @custom-variant dark (&);
