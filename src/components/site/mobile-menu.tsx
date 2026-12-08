@@ -204,8 +204,8 @@ function MobileMenuContent({
                       On this page
                     </>
                   }
-                  eyebrow="On this page"
-                  title={toc.title}
+                  // As the page's own contents panel (toc-disclosure.tsx): the list's first entry is already the page's title
+                  title="On this page"
                   closeLabel="Close contents"
                 >
                   <TocList title={toc.title} titleId={toc.titleId} entries={toc.entries} activeId={activeId} goTo={goTo} />

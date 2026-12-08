@@ -10,14 +10,26 @@
   @apply pb-2;
 }
 
-/* which part's notes the list shows, large and in the accent so it reads as the current filter */
-.showing {
-  @apply text-primary flex items-baseline gap-2 text-lg leading-tight font-semibold;
+/* roomy (in the modal): the sections further apart, to match their bigger names */
+.sections[data-roomy] {
+  @apply gap-8;
 }
 
-/* how many notes it holds, quiet after the name */
-.showingCount {
-  @apply text-muted-foreground text-xs font-normal tabular-nums;
+/* roomy: the section's name as a heading (the site's H3), flush left over its pages, with no space above it of its own */
+.groupTitle {
+  @apply m-0 pb-2;
+}
+
+/* roomy: the pages at body size, each a row with the About page's question highlight (question-list.module.css): a
+   muted fill and blue text on hover, appearing instantly. The padding and negative margin put the fill 0.5rem past the
+   text without moving it, stopping clear of the line down the pages' left */
+.sections[data-roomy] .page {
+  @apply hover:bg-muted -mx-2 rounded-md px-2 py-2 text-base;
+}
+
+/* which part's notes the list shows, on the project's notes home: large and in the accent so it reads as the current filter */
+.showing {
+  @apply text-primary text-lg leading-tight font-semibold;
 }
 
 /* the section's pages, indented off the heading with a thin line down their left, like the homepage's days (home-feed.module.css .stream) */
@@ -34,6 +46,28 @@
 /* one page, muted until hovered or current, like a contents link */
 .page {
   @apply text-muted-foreground hover:text-primary block py-1 text-sm;
+}
+
+/* a subproject on the /notes index, indented under its project with a line of its own, as a subsection hangs in the
+   contents list (table-of-contents.module.css .nested). The list is flat, so each subproject draws a piece of the line
+   down its left; a run of them joins into one line, trimmed at its ends like the outer one */
+.sub {
+  @apply relative pl-4;
+
+  &::before {
+    content: "";
+    @apply border-border absolute top-0 bottom-0 border-l;
+    left: 0.25rem;
+  }
+
+  /* the first subproject under its project, and the last before the next project (or the end) */
+  &:not(.sub + .sub)::before {
+    @apply top-1;
+  }
+
+  &:not(:has(+ .sub))::before {
+    @apply bottom-1;
+  }
 }
 
 /* the page being read: blue and bold */

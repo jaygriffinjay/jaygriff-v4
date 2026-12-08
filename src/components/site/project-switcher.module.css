@@ -25,6 +25,22 @@
   }
 }
 
+/* as a modal's title: the heading's size, but across the whole header (up to the close button), the chevrons at its
+   right end, so its menu, at least as wide as the button, has room to read. A big bar, so it reads as a control: a
+   grey 1.25px inset ring that stays grey, and a muted fill on hover and while its menu is open, with no blue (unlike
+   the chips) so it stays a quiet title. Its edge lines up with the list below, so no negative margin. Its corners keep the
+   same share of its height as a chip's 8px of 28px (0.29): it's 1.25em of text plus 0.75rem of padding tall, and the
+   heading's size grows with the window, so the corners grow with it (about 10px to 13px) */
+.wide {
+  @apply text-h2 ring-border mx-0 w-full px-3 py-1.5 font-bold tracking-tight ring-[1.25px] ring-inset;
+  border-radius: calc(0.36em + 0.22rem);
+  font-family: var(--font-heading);
+
+  & .chevrons {
+    @apply size-5;
+  }
+}
+
 /* at least as wide as the button, and capped so a long list scrolls */
 .menu {
   @apply font-structural max-h-[min(24rem,var(--available-height))];
@@ -33,6 +49,55 @@
 /* one collection: its name */
 .item {
   @apply gap-2;
+}
+
+/* the menu's Projects heading, over the list: in the heading colour and semibold, as a section's name over its pages,
+   at the menu's text size. Unlayered, so it overrides the label's own small muted Tailwind classes */
+.menuHeading {
+  @apply text-heading text-sm font-semibold;
+}
+
+/* in the modal's wide switcher: at the size of the list's section headings (the site's H3) */
+.menuHeadingWide {
+  @apply text-h3 pt-2 pb-1.5;
+  font-family: var(--font-heading);
+}
+
+/* All and the projects, under the heading: indented a little, with a thin line down their left, as the notes list's
+   pages hang off their section (notes-list.module.css .pages); trimmed at its ends */
+.projects {
+  @apply relative pl-3;
+
+  &::before {
+    content: "";
+    @apply border-border absolute top-1.5 bottom-1.5 border-l;
+    left: 0.5rem;
+  }
+}
+
+/* a subproject, indented under its project (the item's inset) with a line of its own down its left, between the
+   project's name and its own, as the notes list hangs subprojects. Each draws a piece, and a run of them joins into
+   one line, trimmed at its ends */
+.itemSub {
+  &::before {
+    content: "";
+    @apply border-border absolute top-0 bottom-0 border-l;
+    left: 1rem;
+  }
+
+  &:not(.itemSub + .itemSub)::before {
+    @apply top-1.5;
+  }
+
+  &:not(:has(+ .itemSub))::before {
+    @apply bottom-1.5;
+  }
+}
+
+/* in the modal's wide switcher: the names at body size, as the pages in the list under it, with a little more room
+   between them. The menu's own item classes are Tailwind utilities in their layer, so this unlayered class wins */
+.itemWide {
+  @apply py-2 text-base;
 }
 
 .itemLabel {

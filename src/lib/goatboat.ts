@@ -242,6 +242,8 @@ export type NotesPage = {
   source?: "db" | "approute";
   /** Which project of the family the note is filed in: the top project's own slug for one of its own notes */
   part?: string;
+  /** Set on the /notes index's own list (lib/notes.ts), not by goatboat: a subproject, indented under its project */
+  sub?: boolean;
 };
 export type NotesSection = { slug: string; title: string; pages: NotesPage[] };
 export type NotesPart = {

@@ -68,16 +68,16 @@ export const getNotesSwitcher = cache(async (): Promise<SwitcherOption[]> => {
 
 /**
  * The /notes index's sidebar: every top-level project with live notes, its own or its
- * subprojects', by title, each leading to its notes front page (which holds its subprojects' notes too). Shaped like a
+ * subprojects', by title, each leading to its notes front page (which holds its subprojects' notes too), with its
+ * subprojects indented under it, each leading to that front page filtered to it (as the switcher's do). Shaped like a
  * project's notes nav so the same list draws it. Unfiled notes have no project to list; the index table shows them.
  */
 export const getNotesIndexNav = cache(async (): Promise<NotesNav | null> => {
   try {
-    const pages = (await notesProjects()).map(({ project: p }) => ({
-      path: `/notes/${p.slug}`,
-      title: p.title,
-      description: null,
-    }));
+    const pages = (await notesProjects()).flatMap(({ project: p, parts }) => [
+      { path: `/notes/${p.slug}`, title: p.title, description: null },
+      ...parts.map((c) => ({ path: `/notes/${p.slug}?part=${c.slug}`, title: c.title, description: null, sub: true })),
+    ]);
     return {
       project: { slug: "notes", title: "Notes", tagline: null, index: true },
       sections: pages.length ? [{ slug: "projects", title: "Projects", pages }] : [],

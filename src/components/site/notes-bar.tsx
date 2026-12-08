@@ -6,6 +6,7 @@ import { LayersIcon } from "lucide-react";
 import type { NotesNav } from "@/lib/goatboat";
 import { NavPanel } from "./nav-panel";
 import { NotesList } from "./notes-list";
+import { usePanelKind } from "./panel";
 import { ProjectSwitcher, type SwitcherProps } from "./project-switcher";
 import styles from "./notes-bar.module.css";
 
@@ -43,13 +44,25 @@ function NotesBarPanel({ nav, switcher, trigger, triggerClassName }: Props) {
           </>
         )
       }
+      // In the modal the switcher across the header says what the list is; the drawer keeps the label for now
       eyebrow="Notes"
+      eyebrowDrawerOnly
       title={nav.project.title}
       subtitle={nav.project.tagline}
-      heading={switcher && <ProjectSwitcher {...switcher} size="heading" />}
+      heading={switcher && <PanelSwitcher {...switcher} />}
       closeLabel="Close notes"
     >
-      <NotesList nav={nav} />
+      <PanelNotes nav={nav} />
     </NavPanel>
   );
+}
+
+/** The switcher as the panel's title: across the whole header in the modal, only as wide as the name in the drawer. */
+function PanelSwitcher(props: SwitcherProps) {
+  return <ProjectSwitcher {...props} size={usePanelKind() === "modal" ? "wide" : "heading"} />;
+}
+
+/** The notes list, roomy in the modal, which has the room for headings and body-size pages; as in the sidebar in the drawer. */
+function PanelNotes({ nav }: { nav: NotesNav }) {
+  return <NotesList nav={nav} roomy={usePanelKind() === "modal"} />;
 }

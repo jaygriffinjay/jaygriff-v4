@@ -13,6 +13,7 @@ export function NavPanel({
   triggerClassName,
   trigger,
   eyebrow,
+  eyebrowDrawerOnly,
   title,
   subtitle,
   heading,
@@ -26,8 +27,10 @@ export function NavPanel({
   triggerClassName?: string;
   /** What the bar shows. */
   trigger: React.ReactNode;
-  /** Small caps line above the title, e.g. "Notes". */
-  eyebrow: string;
+  /** Small caps line above the title, e.g. "Notes"; left out when the title says it all. */
+  eyebrow?: string;
+  /** Show the eyebrow only in the drawer, where the panel has less room to make its heading say what it is. */
+  eyebrowDrawerOnly?: boolean;
   title: string;
   subtitle?: string | null;
   /** Shown in place of the title and subtitle; the title is still read out as the panel's name. */
@@ -39,7 +42,14 @@ export function NavPanel({
     <Panel open={open} onOpenChange={onOpenChange} onOpenChangeComplete={onOpenChangeComplete}>
       <PanelTrigger className={triggerClassName}>{trigger}</PanelTrigger>
       <PanelContent>
-        <NavPanelBody eyebrow={eyebrow} title={title} subtitle={subtitle} heading={heading} closeLabel={closeLabel}>
+        <NavPanelBody
+          eyebrow={eyebrow}
+          eyebrowDrawerOnly={eyebrowDrawerOnly}
+          title={title}
+          subtitle={subtitle}
+          heading={heading}
+          closeLabel={closeLabel}
+        >
           {children}
         </NavPanelBody>
       </PanelContent>
@@ -49,13 +59,15 @@ export function NavPanel({
 
 function NavPanelBody({
   eyebrow,
+  eyebrowDrawerOnly,
   title,
   subtitle,
   heading,
   closeLabel,
   children,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
+  eyebrowDrawerOnly?: boolean;
   title: string;
   subtitle?: string | null;
   heading?: React.ReactNode;
@@ -65,9 +77,9 @@ function NavPanelBody({
   const drawer = usePanelKind() === "drawer";
   return (
     <>
-      <div className={styles.header} data-drawer={drawer || undefined}>
+      <div className={styles.header}>
         <div className={styles.headerText}>
-          <CapsLabel>{eyebrow}</CapsLabel>
+          {eyebrow && (drawer || !eyebrowDrawerOnly) && <CapsLabel>{eyebrow}</CapsLabel>}
           {heading ? (
             <>
               <PanelTitle className={styles.srOnly}>{title}</PanelTitle>

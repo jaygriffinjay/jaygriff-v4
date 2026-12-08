@@ -1,13 +1,8 @@
 @reference "../../app/globals.css";
 
-/* eyebrow, title and subtitle on the left, close on the right */
+/* eyebrow, title and subtitle on the left, close on the right. It stays at the top of the drawer or the modal while the list scrolls under it, so you always know which list you're in, and a menu opened from it (the project switcher's) stays pinned where it opened instead of riding up the page with it. The negative margins and matching padding stretch it over the panel's 20px padding (the drawer's body and the modal's both have 20px), so nothing shows around it; the panel's gap keeps the list below it. Sticking is measured from inside that padding, so top is -5 to reach the panel's edge */
 .header {
-  @apply flex items-start gap-4;
-
-  /* in the drawer it stays at the top while the list scrolls under it, so you always know which list you're in. The negative margins and matching padding stretch it over the body's 20px padding, so nothing shows around it; the body's gap keeps the list below it. Sticking is measured from inside that padding, so top is -5 to reach the drawer's edge */
-  &[data-drawer] {
-    @apply bg-background sticky -top-5 z-10 -mx-5 -mt-5 px-5 pt-5 pb-3;
-  }
+  @apply bg-background sticky -top-5 z-10 -mx-5 -mt-5 flex items-start gap-4 px-5 pt-5 pb-3;
 }
 
 /* eyebrow, title, subtitle stacked; filling the row so a heading like the project switcher can stretch to the close button */

@@ -48,8 +48,8 @@ export function TocDisclosure({
           On this page
         </>
       }
-      eyebrow="On this page"
-      title={title}
+      // Titled for what it is, not the page: the list's first entry is already the page's title, the jump back to the top
+      title="On this page"
       closeLabel="Close contents"
     >
       <TocList title={title} titleId={titleId} entries={entries} activeId={activeId} goTo={goTo} />
