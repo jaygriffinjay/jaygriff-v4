@@ -375,7 +375,7 @@ function Cards({ items }: { items: ContentItem[] }) {
             {items.length} {items.length === 1 ? "note" : "notes"}
           </span>
         </div>
-        <NoteCards pages={cards} columns={items.length <= 4 ? 4 : 3} ellipsis="bright" />
+        <NoteCards pages={cards} columns={items.length <= 4 ? 4 : 3} ellipsis="bright" glass />
       </div>
     </article>
   );
