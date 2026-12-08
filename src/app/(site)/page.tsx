@@ -72,7 +72,8 @@ export default function Home() {
       stickyAside={false}
       className={styles.pageLayout}
     >
-      <section aria-label="Home feed">
+      {/* data-backdrop: the gradient backdrop behind the page, with the page as a sheet on it (site-chrome.module.css) */}
+      <section aria-label="Home feed" data-backdrop>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
         <Suspense fallback={null}>
           <LatestFeed />
