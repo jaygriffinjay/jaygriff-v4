@@ -2,14 +2,19 @@
 
 /* ─── the chips ───────────────────────────────────────────────── */
 
-/* the byline under the title and description: metadata, not controls, so bare parts with a short rule between them (/notes/header-controls compares the options). 22px above it, the same as below it (page-header.module.css .separatorAfterByline), so it sits centred. The parts' own padding spaces them, so only a hair of gap */
+/* the byline under the title and description: metadata, not controls, so bare parts with a short rule between them (/notes/header-controls compares the options). 22px above it, the same as below it (page-header.module.css .separatorAfterByline), so it sits centred. The parts' own padding plus a 6px gap space them: about 12px from text to rule */
 .chips {
-  @apply font-structural mt-5.5 flex flex-wrap items-center gap-x-0.5 gap-y-1;
+  @apply font-structural mt-5.5 flex flex-wrap items-center gap-x-1.5 gap-y-1;
 }
 
-/* a part of the byline: shaped like a chip (src/styles/chip.css) but with no ring at rest, just its icon and text; the chip's blue ring and text on hover and while its popover or panel is open */
+/* a part of the byline: shaped like a chip (src/styles/chip.css) but with no ring at rest, just its icon and text; the chip's separator-blue ring and blue text on hover, and its 60% ring while its popover or panel is open. Half the chip's side padding (6px, not 12px): with no ring at rest, the padding reads as an indent, so less of it brings the first icon nearer the title's edge while leaving the ring room on hover */
 .chip {
-  @apply text-muted-foreground ring-transparent hover:text-primary hover:ring-primary data-popup-open:text-primary data-popup-open:ring-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm ring-[1.25px] transition-[color,box-shadow] ring-inset;
+  @apply text-muted-foreground ring-transparent hover:text-primary hover:ring-separator focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-sm ring-[1.25px] transition-[color,box-shadow] ring-inset;
+
+  /* while its popover is open: the blue at 60%, as a chip's (src/styles/chip.css). After the hover, so it holds under the pointer */
+  &[data-popup-open] {
+    @apply text-primary ring-primary/60;
+  }
 }
 
 /* between two parts: a 1px rule in the border colour, as tall as the text */
@@ -85,14 +90,14 @@
   @apply font-structural flex flex-wrap gap-2;
 }
 
-/* a filter: the same bar as the byline's chips, its 1.25px inset ring blue on hover */
+/* a filter: the same bar as the byline's chips, its 1.25px inset ring separator blue on hover */
 .filter {
-  @apply text-muted-foreground ring-border hover:text-primary hover:ring-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm ring-[1.25px] transition-[color,box-shadow] ring-inset;
+  @apply text-muted-foreground ring-border hover:text-primary hover:ring-separator focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm ring-[1.25px] transition-[color,box-shadow] ring-inset;
 }
 
-/* the filter showing: the chips' open look, a blue ring and text, no fill */
+/* the filter showing: blue text in a ring of the blue at 60%, brighter than a hover's separator blue (25%) but short of the full blue, no fill; it keeps that ring under the pointer */
 .filterOn {
-  @apply text-primary ring-primary;
+  @apply text-primary ring-primary/60 hover:ring-primary/60;
 }
 
 /* the feed's area. The bottom padding is room for the last entry's link hover blocks (0.15em plus their ring). shrink-0 matters: the panel is a height-capped flex column, and an explicit min-height replaces a flex item's usual refusal to shrink below its content, so without it a long list squashes the area and spills out past the panel's bottom padding */

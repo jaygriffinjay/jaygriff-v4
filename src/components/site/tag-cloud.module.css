@@ -5,18 +5,19 @@
   @apply w-fit;
 }
 
-/* the button that opens the cloud: the same pill as the tag filters it sits among, in the link blue; lit while hovered (the opener lies over it, so the hover is on the box) */
+/* the button that opens the cloud: the same chip as the tag filters it sits among (src/styles/chip.css). Fullscreen's invisible opener lies over it, so its hover comes from the box, not the chip's own :hover */
 .button {
-  @apply border-border text-primary inline-flex items-center gap-1.5 rounded-md border px-3 py-1 text-sm transition-colors;
+  @apply chip;
 
+  /* hovered: blue text in a separator-blue ring, as a chip's */
   .opener:hover & {
-    @apply bg-muted text-hover;
+    @apply text-primary ring-separator;
   }
 }
 
-/* the cloud icon in the button */
+/* the cloud icon in the button: blue at rest, the one mark that sets it apart from the filters beside it */
 .buttonIcon {
-  @apply size-3.5;
+  @apply text-primary size-3.5;
 }
 
 /* the cloud's box: fills what it's given (Fullscreen's content area), with the tags placed inside it */

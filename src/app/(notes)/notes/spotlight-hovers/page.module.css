@@ -1,0 +1,422 @@
+@reference "../../../globals.css";
+
+/* ─── page ────────────────────────────────────────────────────── */
+
+/* one kind of control: its heading and intro, then its options */
+.group {
+  @apply mt-12 flex flex-col gap-4;
+}
+
+/* one option: its name, its note and its sample */
+.option {
+  @apply border-separator flex flex-col gap-2 border-b pb-6;
+}
+
+/* the option's name */
+.optionName {
+  @apply text-heading font-semibold;
+}
+
+/* a row of chips, 8px apart like the header's */
+.row {
+  @apply font-structural flex flex-wrap items-center gap-2;
+}
+
+/* the byline's row: the parts and rules closer, as in the real byline */
+.byline {
+  @apply gap-x-1.5;
+}
+
+/* the byline's short rule between parts */
+.divider {
+  @apply bg-border h-3.5 w-px shrink-0;
+}
+
+/* the icon before a chip's label */
+.icon {
+  @apply size-4 shrink-0;
+}
+
+/* ─── the spotlight ───────────────────────────────────────────── */
+
+/* A light at the pointer: the hover look shows at full strength right at the pointer and falls off smoothly to nothing
+   at --spot-size, so it's mostly a partial tint. Subtle feedback, not a whole highlight. Only the hover blue itself,
+   faded; nothing brightened or whitened. --mx and --my are the pointer's position on the element, from
+   spotlight-area.tsx */
+.chipRim,
+.chipRimBlue,
+.bareRim,
+.bareRimWide,
+.chipGlow,
+.bareGlow {
+  --mx: 50%;
+  --my: 50%;
+  --spot-size: 48px;
+  --spot-reveal: radial-gradient(var(--spot-size) circle at var(--mx) var(--my), #000, transparent);
+}
+
+/* The outline-only options. The ::after draws the very same 1.25px inset ring as the chip's own (a box-shadow, so the
+   same shape, corners and anti-aliasing, lying exactly on top of it) in the hover blue, and the reveal shows it only
+   round the pointer. So it changes the ring's colour, never its thickness. It fades in on hover */
+.chipRim,
+.chipRimBlue,
+.bareRim,
+.bareRimWide {
+  @apply relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1.25px var(--primary);
+    mask: var(--spot-reveal);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+
+  &:hover::after {
+    opacity: 1;
+  }
+}
+
+/* ─── control chips ───────────────────────────────────────────── */
+
+/* today's control chip (src/styles/chip.css) */
+.chipCurrent {
+  @apply chip;
+}
+
+/* the chip's shape and grey ring, which stays grey on hover away from the pointer; the text turns blue all at once */
+.chipRim {
+  @apply text-muted-foreground ring-border hover:text-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm ring-[1.25px] transition-[color,box-shadow] ring-inset;
+}
+
+/* the ring turns a dim blue on hover, with a light in the hover blue round the pointer */
+.chipRimBlue {
+  @apply text-muted-foreground ring-border hover:text-primary hover:ring-primary/40 focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm ring-[1.25px] transition-[color,box-shadow] ring-inset;
+}
+
+/* no light, just a quieter hover: the ring turns the separators' blue (--separator, the primary faded to 25%) and the text the primary blue */
+.chipSeparatorBlue {
+  --sep: var(--separator);
+  @apply text-muted-foreground ring-border hover:text-primary hover:ring-(--sep) data-popup-open:text-primary data-popup-open:ring-(--sep) focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm ring-[1.25px] transition-[color,box-shadow,background-color] ring-inset;
+
+  /* a fill on hover only when a .fill class sets one; none otherwise */
+  &:hover,
+  &[data-popup-open] {
+    background-color: var(--fill, transparent);
+  }
+}
+
+/* the light on the text, the icon and the ring together: the chip stays grey, ring and all, and its blue copy (.glow) is revealed round the pointer */
+.chipGlow {
+  @apply text-muted-foreground ring-border focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm ring-[1.25px] ring-inset;
+}
+
+/* ─── the glow copy ───────────────────────────────────────────── */
+
+/* Shared by the text-and-ring options. The chip holds a copy of its own icon and label (.glow) in its hover look, blue
+   text and a blue ring, laid exactly over them: the same padding, layout and corners. The reveal shows the copy only
+   round the pointer, so the text, the icon and the ring take their hover colour together there, and never change
+   thickness. A slightly bigger light than the outline-only options, so it reaches a few letters at once. It fades in on hover */
+.chipGlow,
+.bareGlow {
+  --spot-size: 56px;
+  @apply relative;
+
+  & .glow {
+    @apply text-primary pointer-events-none absolute inset-0 inline-flex items-center gap-1.5 opacity-0;
+    padding: inherit;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1.25px var(--primary);
+    mask: var(--spot-reveal);
+    transition: opacity 150ms ease;
+  }
+
+  &:hover .glow {
+    @apply opacity-100;
+  }
+}
+
+/* ─── invisible chips ─────────────────────────────────────────── */
+
+/* today's byline part (byline-chips.module.css .chip): no ring at rest, the whole ring blue on hover */
+.bareCurrent {
+  @apply text-muted-foreground hover:text-primary hover:ring-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-sm ring-[1.25px] ring-transparent transition-[color,box-shadow] ring-inset;
+}
+
+/* no ring ever; only the spotlight draws one, near the pointer */
+.bareRim {
+  @apply text-muted-foreground hover:text-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-sm transition-colors;
+}
+
+/* the same, with a light wide enough to reach most of the ring */
+.bareRimWide {
+  @apply text-muted-foreground hover:text-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-sm transition-colors;
+  --spot-size: 120px;
+}
+
+/* no light, just a quieter hover: no ring at rest, then a ring in the separators' blue (--separator) and primary blue text */
+.bareSeparatorBlue {
+  --sep: var(--separator);
+  @apply text-muted-foreground hover:text-primary hover:ring-(--sep) data-popup-open:text-primary data-popup-open:ring-(--sep) focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-sm ring-[1.25px] ring-transparent transition-[color,box-shadow,background-color] ring-inset;
+
+  /* a fill on hover only when a .fill class sets one; none otherwise */
+  &:hover,
+  &[data-popup-open] {
+    background-color: var(--fill, transparent);
+  }
+}
+
+/* ─── faint fills ─────────────────────────────────────────────── */
+
+/* a faint blue fill inside the separator-blue ring on hover, at this share of the primary blue: to see whether a fill
+   reads as quieter than the darkening the ring alone seems to cause inside it */
+.fill1 {
+  --fill: color-mix(in oklch, var(--primary) 1%, transparent);
+}
+
+.fill2 {
+  --fill: color-mix(in oklch, var(--primary) 2%, transparent);
+}
+
+.fill3 {
+  --fill: color-mix(in oklch, var(--primary) 3%, transparent);
+}
+
+.fill5 {
+  --fill: color-mix(in oklch, var(--primary) 5%, transparent);
+}
+
+/* the light on the text, the icon and the ring together, with no ring at rest: the byline part stays plain grey, and its blue copy (.glow) is revealed round the pointer */
+.bareGlow {
+  @apply text-muted-foreground focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-sm;
+}
+
+/* ─── links ───────────────────────────────────────────────────── */
+
+/* today's link (src/styles/link.css) */
+.linkCurrent {
+  @apply link;
+}
+
+/* Every underline option: no block, blue text, and a fixed 64px stretch of underline round the pointer with hard ends,
+   no fade. The line sits --underline-position from the bottom of the text's box (an inline's box runs from the top of
+   its tallest letters to the bottom of its descenders): below zero hangs it under the box, using bottom padding (an
+   inline's top and bottom padding doesn't affect layout); above zero lifts it into the box, toward the baseline.
+   On hover, three backgrounds:
+   1. the page colour over everything above the line;
+   2. the page colour over everything below the line;
+   3. a flat ellipse in --underline-color, so only its middle shows, through the gap between the two, as the line.
+      Links can wrap, and each line paints its own background (the link utility's box-decoration-break: clone), so the
+      ellipse is fixed to the window: centred on the pointer across (--vx) and on the line's height on the line of text
+      under it (--uy, that line's bottom, less the lift), and only 3px tall, so it reaches that line's underline and no
+      other's.
+   Away from the stretch, the line is --underline-rest (nothing, or a faint version) */
+.linkUnderline,
+.linkUnderlineFaint,
+.linkUnderlineThick,
+.linkUnderlineThin,
+.linkUnderlineHairline,
+.linkUnderlineSeparator,
+.linkUnderlineLow,
+.linkUnderlineEdge,
+.linkUnderlineClose,
+.linkUnderlineClosest,
+.linkUnderlineQuiet {
+  @apply link;
+  --underline-rest: transparent;
+  --underline-color: var(--primary);
+  --underline-thickness: 1.25px;
+  /* half the revealed stretch's length */
+  --underline-reach: 32px;
+  /* the separators' blue, unless a strength class below sets another */
+  --sep: var(--separator);
+  /* negative: below the text's box, positive: up into it */
+  --underline-position: -0.12em;
+  /* the bottom padding: room to hang the line below the box, when it does */
+  --underline-hang: max(0px, -1 * var(--underline-position));
+  /* the line's bottom edge, measured up from the bottom of the padded box */
+  --underline-from-bottom: calc(var(--underline-hang) + var(--underline-position));
+
+  &:hover {
+    @apply text-primary;
+    box-shadow: none;
+    outline-color: transparent;
+    padding-bottom: var(--underline-hang);
+    background:
+      linear-gradient(var(--background), var(--background)) top / 100%
+        calc(100% - var(--underline-from-bottom) - var(--underline-thickness)) no-repeat,
+      linear-gradient(var(--background), var(--background)) bottom / 100% var(--underline-from-bottom) no-repeat,
+      radial-gradient(
+        var(--underline-reach) 3px at var(--vx, -100px)
+          calc(var(--uy, -100px) - var(--underline-from-bottom) - var(--underline-thickness) / 2),
+        var(--underline-color) 100%,
+        var(--underline-rest) 100%
+      );
+    background-attachment: scroll, scroll, fixed;
+  }
+}
+
+/* over a faint blue underline under the whole link */
+.linkUnderlineFaint {
+  --underline-rest: color-mix(in oklab, var(--primary) 30%, transparent);
+}
+
+/* a 2px line */
+.linkUnderlineThick {
+  --underline-thickness: 2px;
+}
+
+/* a 1px line */
+.linkUnderlineThin {
+  --underline-thickness: 1px;
+}
+
+/* a 0.75px line: one and a half device pixels on a Retina screen, a hair finer than 1px */
+.linkUnderlineHairline {
+  --underline-thickness: 0.75px;
+}
+
+/* the line in the separators' blue (--separator, the primary faded to 25%) */
+.linkUnderlineSeparator {
+  --underline-color: var(--sep);
+}
+
+/* further below the text: 0.3em, about where a block's bottom edge would be */
+.linkUnderlineLow {
+  --underline-position: -0.3em;
+}
+
+/* right on the bottom edge of the text's box, just under the descenders */
+.linkUnderlineEdge {
+  --underline-position: 0px;
+}
+
+/* lifted into the box, where a browser's own underline sits: a little below the baseline, crossing the descenders */
+.linkUnderlineClose {
+  --underline-position: 0.12em;
+}
+
+/* closer still, just under the baseline */
+.linkUnderlineClosest {
+  --underline-position: 0.18em;
+}
+
+/* the three together: thin, close and in the separators' blue */
+.linkUnderlineQuiet {
+  --underline-thickness: 1px;
+  --underline-position: 0.12em;
+  --underline-color: var(--separator);
+}
+
+/* ─── the separator blue, by length and strength ──────────────── */
+
+/* the revealed stretch's lengths, set alongside .linkUnderlineSeparator */
+.reach48 {
+  --underline-reach: 24px;
+}
+
+.reach64 {
+  --underline-reach: 32px;
+}
+
+.reach96 {
+  --underline-reach: 48px;
+}
+
+.reach128 {
+  --underline-reach: 64px;
+}
+
+/* the whole link's underline at once: the line away from the stretch is the same colour as the stretch */
+.reachWhole {
+  --underline-rest: var(--underline-color);
+}
+
+/* No fill: blue text in a thin outline, a bar round the link where the block's edge would be. An outline, not a
+   box-shadow, so each line of a wrapped link gets its own (the link utility's box-decoration-break: clone), and it
+   takes no room. In --sep, the separators' blue unless a strength class sets another */
+.linkBar {
+  @apply link rounded-sm;
+  --sep: var(--separator);
+
+  &:hover {
+    @apply text-primary;
+    background-color: transparent;
+    box-shadow: none;
+    outline: 1.25px solid var(--sep);
+    outline-offset: 0.15em;
+  }
+}
+
+/* The separator blue's strength: the primary blue faded into the background, like --separator (25%) but stronger. Set
+   alongside an option that uses --sep */
+.sep30 {
+  --sep: color-mix(in oklch, var(--primary) 30%, transparent);
+}
+
+.sep40 {
+  --sep: color-mix(in oklch, var(--primary) 40%, transparent);
+}
+
+.sep50 {
+  --sep: color-mix(in oklch, var(--primary) 50%, transparent);
+}
+
+.sep60 {
+  --sep: color-mix(in oklch, var(--primary) 60%, transparent);
+}
+
+/* ─── the final link section ──────────────────────────────────── */
+
+/* the line's thicknesses, set alongside .linkUnderlineSeparator */
+.thick075 {
+  --underline-thickness: 0.75px;
+}
+
+.thick1 {
+  --underline-thickness: 1px;
+}
+
+.thick125 {
+  --underline-thickness: 1.25px;
+}
+
+.thick2 {
+  --underline-thickness: 2px;
+}
+
+/* the line's distances from the text (see --underline-position above): up into the text's box, then down below it */
+.posClose {
+  --underline-position: 0.12em;
+}
+
+.posEdge {
+  --underline-position: 0px;
+}
+
+.posBelow {
+  --underline-position: -0.12em;
+}
+
+.posLow {
+  --underline-position: -0.3em;
+}
+
+/* one distance's grid: a column of thickness labels, then a column per strength */
+.finalGrid {
+  @apply grid grid-cols-[auto_repeat(5,minmax(0,1fr))] items-center gap-x-4 gap-y-3;
+}
+
+/* a label in the grid: a strength across the top, a thickness down the side */
+.finalLabel {
+  @apply font-structural text-muted-foreground text-xs;
+}
+
+/* a sample link in a cell, at body size */
+.finalCell {
+  @apply text-base;
+}

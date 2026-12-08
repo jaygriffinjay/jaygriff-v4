@@ -5,9 +5,9 @@
   @apply flex flex-wrap items-center gap-x-4 gap-y-2;
 }
 
-/* Visit, Source and Notes: a quiet bar with an icon and the word */
+/* Visit, Source and Notes: a quiet bar with an icon and the word; blue text in a separator-blue ring on hover */
 .badge {
-  @apply font-structural text-muted-foreground hover:text-primary hover:ring-primary focus-visible:focus-ring ring-border inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-sm ring-[1.25px] transition-colors ring-inset;
+  @apply font-structural text-muted-foreground hover:text-primary hover:ring-separator focus-visible:focus-ring ring-border inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-sm ring-[1.25px] transition-colors ring-inset;
 }
 
 /* the bar's icon before the word */

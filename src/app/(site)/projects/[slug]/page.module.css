@@ -55,9 +55,9 @@
   @apply mt-3 grid gap-4 sm:grid-cols-2;
 }
 
-/* one subproject: an outlined card, blue on hover, the whole of it a link */
+/* one subproject: an outlined card, its ring the primary blue at 50% on hover (as a note card's), the whole of it a link */
 .card {
-  @apply ring-border hover:ring-primary focus-visible:focus-ring flex h-full flex-col gap-2 rounded-lg p-3 no-underline ring-[1.25px] transition-[box-shadow] ring-inset;
+  @apply ring-border hover:ring-primary/50 focus-visible:focus-ring flex h-full flex-col gap-2 rounded-lg p-3 no-underline ring-[1.25px] transition-[box-shadow] ring-inset;
 }
 
 /* its picture, in the projects page's 16:10 shape; a muted tile when it has none */

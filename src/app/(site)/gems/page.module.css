@@ -5,14 +5,14 @@
   @apply flex flex-wrap gap-2;
 }
 
-/* one tag filter */
+/* one tag filter: a chip (src/styles/chip.css), blue text in a separator-blue ring on hover */
 .filter {
-  @apply border-border text-muted-foreground hover:text-foreground rounded-md border px-3 py-1 text-sm;
+  @apply chip;
 }
 
-/* the filter for the tag currently shown */
+/* the filter for the tag currently shown: blue text in a ring of the blue at 60%, as a selected filter elsewhere (the Related panel's, the project tree's); it keeps that ring under the pointer */
 .filterActive {
-  @apply bg-muted text-foreground;
+  @apply text-primary ring-primary/60 hover:ring-primary/60;
 }
 
 /* the cards, as many to a row as fit */

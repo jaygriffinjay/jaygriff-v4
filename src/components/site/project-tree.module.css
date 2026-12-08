@@ -49,14 +49,14 @@
   }
 }
 
-/* one card: a small outlined tile that is a filter; its 1.25px inset ring blue on hover */
+/* one card: a small outlined tile that is a filter; on hover, blue text in a separator-blue 1.25px inset ring, like the site's chips */
 .card {
-  @apply ring-border text-muted-foreground hover:ring-primary hover:text-foreground focus-visible:focus-ring flex min-w-0 flex-col sm:min-w-28 gap-0.5 rounded-md px-3 py-1.5 text-sm no-underline ring-[1.25px] transition-[color,box-shadow] ring-inset;
+  @apply ring-border text-muted-foreground hover:ring-separator hover:text-primary focus-visible:focus-ring flex min-w-0 flex-col sm:min-w-28 gap-0.5 rounded-md px-3 py-1.5 text-sm no-underline ring-[1.25px] transition-[color,box-shadow] ring-inset;
 }
 
-/* the card showing: outlined in blue, so it reads as the one selected */
+/* the card showing: blue text in a ring of the blue at 60%, brighter than a hover's separator blue (25%) but short of the full blue, so it reads as the one selected; it keeps that ring under the pointer */
 .on {
-  @apply ring-primary text-foreground;
+  @apply ring-primary/60 hover:ring-primary/60 text-primary;
 }
 
 /* name and count on one line */

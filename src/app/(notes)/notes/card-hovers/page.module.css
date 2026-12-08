@@ -1,0 +1,45 @@
+@reference "../../../globals.css";
+
+/* the comparison: a heading, then one option after another */
+.group {
+  @apply mt-12 flex flex-col gap-4;
+}
+
+/* one option: its name, what it is, and a row of cards; a rule under it */
+.option {
+  @apply border-separator flex flex-col gap-2 border-b pb-6;
+}
+
+/* the option's name */
+.optionName {
+  @apply text-heading font-semibold;
+}
+
+/* ─── ring strengths ──────────────────────────────────────────── */
+/* each sets the note cards' hover ring colour (note-cards.module.css reads --card-hover-ring) for the cards inside it */
+
+/* the old hover: the full primary blue */
+.current {
+  --card-hover-ring: var(--color-primary);
+}
+
+/* the separators' blue */
+.sep25 {
+  --card-hover-ring: var(--color-separator);
+}
+
+.sep30 {
+  --card-hover-ring: color-mix(in oklch, var(--color-primary) 30%, transparent);
+}
+
+.sep40 {
+  --card-hover-ring: color-mix(in oklch, var(--color-primary) 40%, transparent);
+}
+
+.sep50 {
+  --card-hover-ring: color-mix(in oklch, var(--color-primary) 50%, transparent);
+}
+
+.sep60 {
+  --card-hover-ring: color-mix(in oklch, var(--color-primary) 60%, transparent);
+}

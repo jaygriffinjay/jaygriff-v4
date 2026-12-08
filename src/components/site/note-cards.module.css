@@ -38,9 +38,9 @@
   @apply flex;
 }
 
-/* one card: an outlined tile whose outline turns blue on hover. A page's is the link itself; an artifact's is a box holding its picture and the link under it. Like the byline chips, the outline is a 1.25px inset ring, not a border: it anti-aliases more smoothly round the corners and takes no room (/notes/outline-smoothing). Keyboard focus swaps it for the site's focus ring. Never transformed or made a layer of its own: an artifact card's fullscreen layer is inside it */
+/* one card: an outlined tile whose outline turns blue on hover. A page's is the link itself; an artifact's is a box holding its picture and the link under it. Like the byline chips, the outline is a 1.25px inset ring, not a border: it anti-aliases more smoothly round the corners and takes no room (/notes/outline-smoothing). Keyboard focus swaps it for the site's focus ring. Never transformed or made a layer of its own: an artifact card's fullscreen layer is inside it. The hover ring is the primary blue at 50%: quieter than the full blue, stronger than a chip's separator blue for the bigger tile. An ancestor can set --card-hover-ring instead (/notes/card-hovers compares strengths with it) */
 .card {
-  @apply ring-border bg-card hover:ring-primary focus-visible:focus-ring flex w-full min-w-0 flex-col gap-1.5 rounded-lg p-3 no-underline ring-[1.25px] transition-[box-shadow] ring-inset sm:p-4;
+  @apply ring-border bg-card hover:ring-[color:var(--card-hover-ring,color-mix(in_oklch,var(--color-primary)_50%,transparent))] focus-visible:focus-ring flex w-full min-w-0 flex-col gap-1.5 rounded-lg p-3 no-underline ring-[1.25px] transition-[box-shadow] ring-inset sm:p-4;
 }
 
 /* the page's picture, at the top of the card inside its padding: 16:9, cropped to fit */
