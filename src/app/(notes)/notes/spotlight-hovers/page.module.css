@@ -453,3 +453,98 @@
 .finalCell {
   @apply text-base;
 }
+
+/* ─── cards ───────────────────────────────────────────────────── */
+
+/* a set of note cards, or the project tree's tiles, under an option */
+.cardSet,
+.tileSet {
+  @apply mt-2;
+}
+
+/* Each card, found by its place in the markup since the site's cards carry no marker: a note card is the one thing in
+   its list item, a project tree tile is a link. Positioned, to hold the two layers below, and isolated, so the light
+   can sit under its content but over its own background */
+:is(.cardSet li > *, .tileSet a) {
+  position: relative;
+  isolation: isolate;
+
+  /* the light: a soft round of --card-light under the pointer, inside the card, behind its text */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      var(--card-light-size, 180px 180px) at var(--mx, -999px) var(--my, -999px),
+      var(--card-light, transparent),
+      transparent
+    );
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+
+  /* the rim: the card's own 1.25px inset ring drawn again in --card-rim, shown only round the pointer, so it never
+     changes the ring's thickness */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1.25px var(--card-rim, transparent);
+    mask: radial-gradient(
+      var(--card-rim-size, 120px 120px) at var(--mx, -999px) var(--my, -999px),
+      #000,
+      transparent
+    );
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+
+  &:hover::before,
+  &:hover::after {
+    opacity: 1;
+  }
+}
+
+/* the note cards' own hover ring stays grey (note-cards.module.css reads --card-hover-ring); the tree's tiles keep theirs */
+.cardRingStays {
+  --card-hover-ring: var(--color-border);
+}
+
+/* a spotlight in the full blue on the ring, round the pointer */
+.cardRim {
+  --card-rim: var(--primary);
+}
+
+/* a faint blue light inside the card, round the pointer */
+.cardLight {
+  --card-light: color-mix(in oklch, var(--primary) 8%, transparent);
+}
+
+/* The spotlight's size: how far the rim and the light reach from the pointer, across and down (an ellipse, so it can
+   follow a card's shape). Today's is 120px for the rim and 180px for the light */
+.spot80 {
+  --card-rim-size: 80px 80px;
+  --card-light-size: 120px 120px;
+}
+
+.spot56 {
+  --card-rim-size: 56px 56px;
+  --card-light-size: 84px 84px;
+}
+
+.spot40 {
+  --card-rim-size: 40px 40px;
+  --card-light-size: 60px 60px;
+}
+
+/* scaled to the card: a share of its own width and height, capped at today's sizes, so a big card gets today's
+   spotlight and a small one a spotlight in proportion */
+.spotScaled {
+  --card-rim-size: min(120px, 50%) min(120px, 100%);
+  --card-light-size: min(180px, 70%) min(180px, 140%);
+}

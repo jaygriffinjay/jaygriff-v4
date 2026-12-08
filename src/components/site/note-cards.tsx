@@ -5,6 +5,7 @@ import type { FeedItem, NotesPage } from "@/lib/goatboat";
 import { cn } from "@/lib/utils";
 import { Artifact } from "./artifact";
 import { ClampedSummary } from "./clamped-summary";
+import { Spotlight } from "./spotlight";
 import styles from "./note-cards.module.css";
 
 type Card = Pick<NotesPage, "path" | "title" | "description" | "publishedAt"> & {
@@ -21,19 +22,23 @@ type Ellipsis = "plain" | "bright";
  * whole card is the link. An artifact's is like its cards elsewhere: the picture opens it fullscreen right there, and
  * the text under it goes to its page. Three columns suits a long list; four suits a short one of up to four (see the
  * module for the widths). `ellipsis="bright"` ends a cut summary in a blue ellipsis: for a few cards, not a page full.
+ * `spotlight` lights a page's card where the pointer is, instead of its whole ring: for the home page's written notes.
+ * An artifact's card never takes it.
  */
 export function NoteCards({
   pages,
   columns = 3,
   ellipsis = "plain",
+  spotlight = false,
   className,
 }: {
   pages: Card[];
   columns?: 3 | 4;
   ellipsis?: Ellipsis;
+  spotlight?: boolean;
   className?: string;
 }) {
-  return (
+  const grid = (
     <ul className={cn(styles.grid, className)} data-columns={columns}>
       {pages.map((page) => (
         <li key={page.path} className={styles.item}>
@@ -53,7 +58,7 @@ export function NoteCards({
               </NextLink>
             </div>
           ) : (
-            <NextLink href={page.path} className={styles.card}>
+            <NextLink href={page.path} className={styles.card} data-spotlight={spotlight ? "" : undefined}>
               {page.cover && <Cover cover={page.cover} className={styles.coverGap} />}
               <CardText page={page} ellipsis={ellipsis} />
             </NextLink>
@@ -62,6 +67,7 @@ export function NoteCards({
       ))}
     </ul>
   );
+  return spotlight ? <Spotlight>{grid}</Spotlight> : grid;
 }
 
 /** A card's picture. The title under it names the page, so the picture says nothing to a screen reader. */

@@ -3,8 +3,12 @@ import { Fragment } from "react";
 import NextLink from "next/link";
 import { CalendarDaysIcon, LayersIcon, ListIcon, TagsIcon, UserRoundIcon } from "lucide-react";
 import { H2, InlineCode, Muted, Paragraph } from "@/components/typography";
+import { NoteCards } from "@/components/site/note-cards";
 import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
+import { ProjectTree } from "@/components/site/project-tree";
+import { getNotesNav, listContent, listProjects } from "@/lib/goatboat";
+import { partFilters } from "@/lib/parts";
 import { cn } from "@/lib/utils";
 import { SpotlightArea } from "./spotlight-area";
 import styles from "./page.module.css";
@@ -352,7 +356,8 @@ function UnderlineGrids({
 }
 
 /** Hover styles with a light that follows the cursor, for chips, the byline's invisible chips and links: a test page. */
-export default function SpotlightHoversPage() {
+export default async function SpotlightHoversPage() {
+  const cards = await cardSamples();
   return (
     <PageLayout hideRelated hideToc>
       <PageHeader
@@ -435,6 +440,173 @@ export default function SpotlightHoversPage() {
           strengths={strongStrengths}
         />
       </SpotlightArea>
+      <CardSection samples={cards} />
+      <SpotSizeSection samples={cards} />
     </PageLayout>
+  );
+}
+
+// ─── cards ──────────────────────────────────────────────────────────
+
+/** Text cards: the site's own test notes, so each card links somewhere real */
+const textCards = [
+  {
+    path: "/notes/spotlight-hovers",
+    title: "Spotlight hovers",
+    description: "Hover styles where a light follows the cursor, for chips, the byline's invisible chips, links and cards.",
+    publishedAt: "2026-12-07T12:00:00Z",
+  },
+  {
+    path: "/notes/header-controls",
+    title: "Header controls",
+    description: "Page header designs where the controls are chips and the byline's metadata is bare.",
+    publishedAt: "2026-12-05T12:00:00Z",
+  },
+  {
+    path: "/notes/card-hovers",
+    title: "Card hovers",
+    description: "The note cards' hover ring at different strengths of the blue.",
+    publishedAt: "2026-12-07T12:00:00Z",
+  },
+  {
+    path: "/notes/link-block-colors",
+    title: "Link block colors",
+    description: "The links' hover block in fainter blues, with and without its ring.",
+    publishedAt: "2026-12-07T12:00:00Z",
+  },
+];
+
+/**
+ * The live cards to try: four artifacts with pictures (as plain page cards, without their fullscreen button, so the
+ * whole card is the link), and the first project with subprojects, for the project tree's tiles.
+ */
+async function cardSamples() {
+  const [artifacts, projects] = await Promise.all([listContent({ type: "artifact" }), listProjects()]);
+  const pictured = artifacts
+    .filter((a) => a.cover)
+    .slice(0, 4)
+    .map((a) => ({ path: a.path, title: a.title, description: a.description, publishedAt: a.publishedAt, cover: a.cover }));
+  const parent = projects.find((p) => !p.parentId && projects.some((q) => q.parentId === p.id));
+  const nav = parent ? await getNotesNav(parent.slug) : null;
+  const tree =
+    parent && nav
+      ? {
+          project: parent,
+          parts: (nav.parts ?? []).flatMap((p) => projects.find((q) => q.slug === p.slug) ?? []),
+          filters: partFilters(nav),
+        }
+      : null;
+  return { pictured, tree };
+}
+
+/** How each card option lights up, set on a wrapper round the cards: today's, or a spotlight's rim, light or both */
+const cardOptions: Option[] = [
+  { name: "Current", note: "Today's: the whole ring turns the blue at 50%.", className: "" },
+  {
+    name: "Spotlight rim",
+    note: "The ring stays grey; the full blue shows on it only round the pointer.",
+    className: cn(styles.cardRingStays, styles.cardRim),
+  },
+  {
+    name: "Spotlight rim over 50%",
+    note: "Today's 50% ring, with the full blue round the pointer on top.",
+    className: styles.cardRim,
+  },
+  {
+    name: "Light inside",
+    note: "Today's 50% ring, and a faint blue light inside the card under the pointer.",
+    className: styles.cardLight,
+  },
+  {
+    name: "Light inside, grey ring",
+    note: "Only the light: the ring stays grey.",
+    className: cn(styles.cardRingStays, styles.cardLight),
+  },
+  {
+    name: "Rim and light",
+    note: "The ring stays grey; round the pointer, the full blue on it and a faint light inside.",
+    className: cn(styles.cardRingStays, styles.cardRim, styles.cardLight),
+  },
+];
+
+/** Rim and light, with the spotlight smaller, or scaled to each card */
+const rimLight = cn(styles.cardRingStays, styles.cardRim, styles.cardLight);
+const spotSizes: Option[] = [
+  { name: "120px, as above", note: "The rim reaches 120px from the pointer, the light 180px.", className: rimLight },
+  { name: "80px", note: "The rim 80px, the light 120px.", className: cn(rimLight, styles.spot80) },
+  { name: "56px", note: "The rim 56px, the light 84px.", className: cn(rimLight, styles.spot56) },
+  { name: "40px", note: "The rim 40px, the light 60px.", className: cn(rimLight, styles.spot40) },
+  {
+    name: "Scaled to the card",
+    note: "A share of each card's own width and height, capped at 120px and 180px: big cards get the full spotlight, small ones one in proportion.",
+    className: cn(rimLight, styles.spotScaled),
+  },
+];
+
+/** Rim and light at smaller sizes, on the text cards, the pictured cards and the tiles. */
+function SpotSizeSection({ samples }: { samples: Awaited<ReturnType<typeof cardSamples>> }) {
+  return (
+    <section className={styles.group}>
+      <H2>Rim and light: spotlight size</H2>
+      <Muted>
+        Rim and light with a smaller spotlight, for small cards, or one scaled to each card so one setting suits every
+        size.
+      </Muted>
+      {spotSizes.map((option) => (
+        <div key={option.name} className={cn(styles.option, option.className)}>
+          <p className={styles.optionName}>{option.name}</p>
+          <Muted>{option.note}</Muted>
+          {samples.tree && (
+            <SpotlightArea target="a" className={styles.tileSet}>
+              <ProjectTree {...samples.tree} current={null} base={`/notes/${samples.tree.project.slug}`} />
+            </SpotlightArea>
+          )}
+          <SpotlightArea target="li > *" className={styles.cardSet}>
+            <NoteCards pages={textCards} columns={4} />
+          </SpotlightArea>
+          {samples.pictured.length > 0 && (
+            <SpotlightArea target="li > *" className={styles.cardSet}>
+              <NoteCards pages={samples.pictured} columns={4} />
+            </SpotlightArea>
+          )}
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/**
+ * Every option on the site's own cards: text note cards, note cards with pictures, and the project tree's tiles. Each
+ * set is its own SpotlightArea, which finds the card under the pointer by its place in the markup, since the cards
+ * carry no marker: a note card is the one thing in its list item, a tile is a link.
+ */
+function CardSection({ samples }: { samples: Awaited<ReturnType<typeof cardSamples>> }) {
+  return (
+    <section className={styles.group}>
+      <H2>Cards</H2>
+      <Muted>
+        The site's own cards: note cards, note cards with pictures, and the project tree's tiles (whose hover ring is
+        the 25% separator blue; the options only add to it).
+      </Muted>
+      {cardOptions.map((option) => (
+        <div key={option.name} className={cn(styles.option, option.className)}>
+          <p className={styles.optionName}>{option.name}</p>
+          <Muted>{option.note}</Muted>
+          <SpotlightArea target="li > *" className={styles.cardSet}>
+            <NoteCards pages={textCards} columns={4} />
+          </SpotlightArea>
+          {samples.pictured.length > 0 && (
+            <SpotlightArea target="li > *" className={styles.cardSet}>
+              <NoteCards pages={samples.pictured} columns={4} />
+            </SpotlightArea>
+          )}
+          {samples.tree && (
+            <SpotlightArea target="a" className={styles.tileSet}>
+              <ProjectTree {...samples.tree} current={null} base={`/notes/${samples.tree.project.slug}`} />
+            </SpotlightArea>
+          )}
+        </div>
+      ))}
+    </section>
   );
 }

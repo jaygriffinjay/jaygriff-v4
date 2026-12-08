@@ -1,0 +1,6 @@
+@reference "../../app/globals.css";
+
+/* the tracker's wrapper: no box of its own, so what it wraps lays out as if it weren't there (pointer events still reach it) */
+.wrap {
+  @apply contents;
+}

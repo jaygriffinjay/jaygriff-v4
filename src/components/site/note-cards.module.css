@@ -43,6 +43,52 @@
   @apply ring-border bg-card hover:ring-[color:var(--card-hover-ring,color-mix(in_oklch,var(--color-primary)_50%,transparent))] focus-visible:focus-ring flex w-full min-w-0 flex-col gap-1.5 rounded-lg p-3 no-underline ring-[1.25px] transition-[box-shadow] ring-inset sm:p-4;
 }
 
+/* A card with the spotlight (NoteCards' spotlight, on the home page's written notes): its ring stays grey on hover,
+   and round the pointer (--mx, --my, from spotlight.tsx) the ring shows the full blue and a faint blue light shows
+   inside (/notes/spotlight-hovers, "Rim and light"). Positioned, to hold the two layers, and isolated, so the light
+   sits over the card's background but under its text */
+.card[data-spotlight] {
+  --card-hover-ring: var(--color-border);
+  position: relative;
+  isolation: isolate;
+
+  /* the light: a soft round of the blue at 8%, reaching 180px from the pointer */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      180px circle at var(--mx, -999px) var(--my, -999px),
+      color-mix(in oklch, var(--primary) 8%, transparent),
+      transparent
+    );
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+
+  /* the rim: the card's 1.25px inset ring drawn again in the full blue, shown only within 120px of the pointer, so it
+     never changes the ring's thickness */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1.25px var(--primary);
+    mask: radial-gradient(120px circle at var(--mx, -999px) var(--my, -999px), #000, transparent);
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+
+  &:hover::before,
+  &:hover::after {
+    opacity: 1;
+  }
+}
+
 /* the page's picture, at the top of the card inside its padding: 16:9, cropped to fit */
 .cover {
   @apply bg-muted aspect-video w-full rounded-md object-cover;
