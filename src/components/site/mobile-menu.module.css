@@ -37,7 +37,7 @@
 
 /* the notes and contents buttons, side by side like the row under the bar on a phone, above the header as there */
 .buttons {
-  @apply mt-6 flex flex-wrap items-center gap-x-5 gap-y-2;
+  @apply mt-6 flex flex-wrap items-center gap-2;
 }
 
 /* an article's own header under the buttons, the very component on the page, separator and all; the page's gap between that row and its title */

@@ -2,14 +2,19 @@
 
 /* ─── the chips ───────────────────────────────────────────────── */
 
-/* the byline under the title and description */
+/* the byline under the title and description: metadata, not controls, so bare parts with a short rule between them (/notes/header-controls compares the options). 22px above it, the same as below it (page-header.module.css .separatorAfterByline), so it sits centred. The parts' own padding spaces them, so only a hair of gap */
 .chips {
-  @apply font-structural mt-5 flex flex-wrap gap-2;
+  @apply font-structural mt-5.5 flex flex-wrap items-center gap-x-0.5 gap-y-1;
 }
 
-/* a quiet square-cornered bar: muted with a hairline at rest; on hover and while its popover or panel is open, a blue outline and text, no fill. The outline is a 1.25px inset ring (a box-shadow), not a border: it anti-aliases more smoothly round the corners, and like a border takes no room (/notes/outline-smoothing compares the options). Keyboard focus swaps it for the site's focus ring */
+/* a part of the byline: shaped like a chip (src/styles/chip.css) but with no ring at rest, just its icon and text; the chip's blue ring and text on hover and while its popover or panel is open */
 .chip {
-  @apply text-muted-foreground ring-border hover:text-primary hover:ring-primary data-popup-open:text-primary data-popup-open:ring-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm ring-[1.25px] transition-[color,box-shadow] ring-inset;
+  @apply text-muted-foreground ring-transparent hover:text-primary hover:ring-primary data-popup-open:text-primary data-popup-open:ring-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm ring-[1.25px] transition-[color,box-shadow] ring-inset;
+}
+
+/* between two parts: a 1px rule in the border colour, as tall as the text */
+.divider {
+  @apply bg-border h-3.5 w-px shrink-0;
 }
 
 .icon {
@@ -90,7 +95,7 @@
   @apply text-primary ring-primary;
 }
 
-/* the feed, then its "every note tagged" link right under the last entry. The bottom padding is room for the link's hover block (0.15em plus its ring). shrink-0 matters: the panel is a height-capped flex column, and an explicit min-height replaces a flex item's usual refusal to shrink below its content, so without it a long list squashes the area and spills out past the panel's bottom padding */
+/* the feed's area. The bottom padding is room for the last entry's link hover blocks (0.15em plus their ring). shrink-0 matters: the panel is a height-capped flex column, and an explicit min-height replaces a flex item's usual refusal to shrink below its content, so without it a long list squashes the area and spills out past the panel's bottom padding */
 .feedArea {
   @apply flex shrink-0 flex-col items-start gap-2 pb-2;
 }
@@ -120,9 +125,20 @@
 .entryTitle {
   @apply link text-heading self-start font-semibold;
   --link-color: var(--heading);
+
+  /* the heading's colour at rest, the standard blue highlight on hover and focus */
+  &:hover,
+  &:focus-visible {
+    --link-color: var(--primary);
+  }
 }
 
 /* when it was published and which of the page's tags it shares */
 .entryMeta {
   @apply font-structural text-muted-foreground flex flex-wrap gap-x-3 text-xs;
+}
+
+/* a shared tag, linking to every note with it: a standard blue link, like the feed's tags */
+.tagLink {
+  @apply link;
 }

@@ -84,15 +84,15 @@
   @apply block;
 }
 
-/* the notes and contents buttons under the nav row */
+/* the notes and contents buttons under the nav row: chips, 8px apart like the byline's */
 .notes {
-  @apply flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 pt-4;
+  @apply flex min-w-0 flex-wrap items-center gap-2 pt-4;
 }
 
 /* a notes page with an aside on a phone: the notes button and the contents button share one row under the nav */
 @media (width < 56rem) {
   .columnsWithNotes {
-    @apply grid-cols-[auto_1fr] gap-x-5 gap-y-4;
+    @apply grid-cols-[auto_1fr] gap-x-2 gap-y-4;
     grid-template-areas: "nav nav" "notes aside" "main main";
   }
 

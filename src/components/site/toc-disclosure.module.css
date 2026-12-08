@@ -19,10 +19,10 @@
   }
 }
 
-/* block-level (flex, not inline-flex) like .toggle, so it lines up with the notes button beside it */
+/* a chip (src/styles/chip.css), block-level (flex, not inline-flex) like .toggle, so it lines up with the notes button beside it */
 .toggleRail {
-  @apply link font-structural flex w-fit cursor-pointer items-center gap-1.5 text-sm;
-  color: var(--muted-foreground);
+  @apply chip font-structural w-fit;
+  display: flex;
 
   @media (width >= 75rem) {
     @apply hidden;
@@ -39,16 +39,19 @@
   @apply text-sm;
 }
 
-/* below the wide breakpoint, opens the list in a panel: muted text and an icon at rest, the standard link's blue block on hover. Block-level (flex, not inline-flex): it sits alone in the contents block, and an inline button would rest on that block's text line and sit a couple of pixels off from the notes button beside it */
+/* below the wide breakpoint, opens the list in a panel: a chip, as it's a control (src/styles/chip.css). Block-level (flex, not inline-flex): it sits alone in the contents block, and an inline button would rest on that block's text line and sit a couple of pixels off from the notes button beside it */
 .toggle {
-  @apply link font-structural flex w-fit cursor-pointer items-center gap-1.5 text-sm wide:hidden;
-  color: var(--muted-foreground);
+  @apply chip font-structural w-fit;
+  display: flex;
+
+  @variant wide {
+    display: none;
+  }
 }
 
 /* the same opener shown at every width, for pages that use it instead of the side column */
 .toggleAlways {
-  @apply link font-structural inline-flex cursor-pointer items-center gap-1.5 text-sm;
-  color: var(--muted-foreground);
+  @apply chip font-structural;
 }
 
 /* the icon before the label */

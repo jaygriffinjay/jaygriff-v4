@@ -1,0 +1,17 @@
+/* A control that opens something: a quiet square-cornered chip with an icon and a label. Muted text in a hairline ring at
+   rest; on hover and while its popover or panel is open, a blue ring and blue text, no fill. The ring is a 1.25px inset
+   box-shadow, not a border: it anti-aliases more smoothly round the corners and takes no room (/notes/outline-smoothing
+   compares the options). Keyboard focus swaps it for the site's focus ring.
+   Use as `@apply chip;` in a module. It's inline-flex; a module that needs it block-level sets `display` after the apply. */
+@utility chip {
+  @apply text-muted-foreground ring-border inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm ring-[1.25px] transition-[color,box-shadow] ring-inset;
+
+  &:hover,
+  &[data-popup-open] {
+    @apply text-primary ring-primary;
+  }
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+}

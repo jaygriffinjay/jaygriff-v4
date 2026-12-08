@@ -1,7 +1,7 @@
 "use client";
 
 import NextLink from "next/link";
-import { useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { CalendarDaysIcon, TagsIcon, UserRoundIcon } from "lucide-react";
 import { CapsLabel } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
@@ -174,7 +174,7 @@ export function RelatedPanel({
   const [tag, setTag] = useState<string | null>(null);
   const shown = tag ? related.filter((r) => r.shared.includes(tag)) : related;
 
-  // The modal sizes to its contents, so each filter would give it a new height. The feed and its link keep the tallest
+  // The modal sizes to its contents, so each filter would give it a new height. The feed keeps the tallest
   // height they've shown instead: they open on All, the longest, so the panel settles there and switching filters never
   // moves it. But never taller than the panel can show, or a short list would scroll through empty space.
   // Measured whenever the area appears or changes size, not on open: the panel's contents mount a moment after it opens,
@@ -246,7 +246,7 @@ export function RelatedPanel({
           </button>
         ))}
       </div>
-      {/* the feed and its link share the held height, so the link sits right under the last note */}
+      {/* the feed holds its tallest height, so switching filters never resizes the panel */}
       <div
         ref={setArea}
         className={cn(styles.feedArea, held > 0 && styles.feedHeld)}
@@ -262,17 +262,14 @@ export function RelatedPanel({
               <p className={styles.entryMeta}>
                 {r.publishedAt && <span>{formatDate(r.publishedAt)}</span>}
                 {r.shared.map((t) => (
-                  <span key={t}>#{t}</span>
+                  <NextLink key={t} href={noteTagHref(t)} className={styles.tagLink} onClick={() => setOpen(false)}>
+                    #{t}
+                  </NextLink>
                 ))}
               </p>
             </li>
           ))}
         </ul>
-        {tag && (
-          <NextLink href={noteTagHref(tag)} className={styles.more} onClick={() => setOpen(false)}>
-            Every note tagged #{tag} →
-          </NextLink>
-        )}
       </div>
     </NavPanel>
   );
@@ -291,35 +288,47 @@ export function BylineChips({ item, related }: { item: BylineItem; related: Rela
     onOpenChange: (next: boolean) => setOpenChip((current) => (next ? name : current === name ? null : current)),
   });
 
-  return (
-    <div className={styles.chips}>
+  // The parts the page has, with a short rule between each two
+  const parts = [
+    <ChipPopover
+      key="author"
+      {...chip("author")}
+      label="Who wrote this"
+      trigger={
+        <>
+          <UserRoundIcon aria-hidden="true" className={styles.icon} />
+          {authorsOf(item)}
+        </>
+      }
+    >
+      <AuthorDetails item={item} />
+    </ChipPopover>,
+    item.publishedAt && (
       <ChipPopover
-        {...chip("author")}
-        label="Who wrote this"
+        key="date"
+        {...chip("date")}
+        label="Dates"
         trigger={
           <>
-            <UserRoundIcon aria-hidden="true" className={styles.icon} />
-            {authorsOf(item)}
+            <CalendarDaysIcon aria-hidden="true" className={styles.icon} />
+            {formatDate(item.publishedAt)}
           </>
         }
       >
-        <AuthorDetails item={item} />
+        <DateDetails item={item} />
       </ChipPopover>
-      {item.publishedAt && (
-        <ChipPopover
-          {...chip("date")}
-          label="Dates"
-          trigger={
-            <>
-              <CalendarDaysIcon aria-hidden="true" className={styles.icon} />
-              {formatDate(item.publishedAt)}
-            </>
-          }
-        >
-          <DateDetails item={item} />
-        </ChipPopover>
-      )}
-      {related.length > 0 && <RelatedPanel item={item} related={related} />}
+    ),
+    related.length > 0 && <RelatedPanel key="related" item={item} related={related} />,
+  ].filter((part): part is React.JSX.Element => !!part);
+
+  return (
+    <div className={styles.chips}>
+      {parts.map((part, i) => (
+        <Fragment key={part.key}>
+          {i > 0 && <span aria-hidden="true" className={styles.divider} />}
+          {part}
+        </Fragment>
+      ))}
     </div>
   );
 }

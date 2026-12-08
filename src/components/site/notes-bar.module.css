@@ -1,9 +1,8 @@
 @reference "../../app/globals.css";
 
-/* opens the project's notes: muted text and an icon at rest, the standard link's blue block on hover */
+/* opens the project's notes: a chip, as it's a control (src/styles/chip.css) */
 .bar {
-  @apply link font-structural inline-flex cursor-pointer items-center gap-1.5 text-sm;
-  color: var(--muted-foreground);
+  @apply chip font-structural;
 }
 
 /* the icon before the label */

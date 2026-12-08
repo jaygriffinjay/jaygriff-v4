@@ -14,3 +14,8 @@
 .separator {
   @apply bg-border mt-6;
 }
+
+/* under a byline: 22px, the same as above the byline (byline-chips.module.css .chips), so the byline sits centred */
+.separatorAfterByline {
+  @apply mt-5.5;
+}

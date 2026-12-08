@@ -103,9 +103,9 @@
 
 /* ─── article and contents ────────────────────────────────────── */
 
-/* the article column, centred in the body; relative for a page's background */
+/* the article column, centred in the body; relative for a page's background. On a phone, 22px above the buttons, the same as under them, so the row sits centred (/notes/header-controls) */
 .content {
-  @apply relative mx-auto w-full min-w-0 px-4 pt-5 pb-16 wide:px-8 wide:pt-10;
+  @apply relative mx-auto w-full min-w-0 px-4 pt-5.5 pb-16 wide:px-8 wide:pt-10;
   max-width: calc(var(--docs-content) + 4rem);
 }
 
@@ -114,9 +114,9 @@
   @apply max-w-content min-w-0;
 }
 
-/* the notes and contents buttons, on a phone */
+/* the notes and contents buttons, on a phone: chips, 8px apart like the byline's, with 22px under them as above */
 .buttons {
-  @apply flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 pb-6;
+  @apply flex min-w-0 flex-wrap items-center gap-2 pb-5.5;
 }
 
 /* the sidebar stands in for the notes button from wide up */
@@ -137,7 +137,7 @@
 /* a phone with the contents above the article: the notes button and the contents bar share one row */
 @media (width < 56rem) {
   .railTop {
-    @apply grid grid-cols-[auto_1fr] items-center gap-x-5;
+    @apply grid grid-cols-[auto_1fr] items-center gap-x-2;
     grid-template-areas: "buttons rail" "main main";
   }
 
@@ -152,19 +152,19 @@
   }
 
   .railTop .main {
-    @apply pt-6;
+    @apply pt-5.5;
     grid-area: main;
   }
 }
 
-/* between the sidebar and the rail fitting (56-75rem), the contents above the article are just the "On this page" button: it gets the phone's spacing (20px under the bar, 24px before the title), not the desktop article top padding and the room a full list would need */
+/* between the sidebar and the rail fitting (56-75rem), the contents above the article are just the "On this page" button: it gets the phone's spacing (22px under the bar, 22px before the title), not the desktop article top padding and the room a full list would need */
 @media (width >= 56rem) and (width < 75rem) {
   .railTop {
-    @apply pt-5;
+    @apply pt-5.5;
   }
 
   .railTop .rail {
-    @apply pb-6;
+    @apply pb-5.5;
   }
 }
 

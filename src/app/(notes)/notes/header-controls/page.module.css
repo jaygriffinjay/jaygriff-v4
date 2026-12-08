@@ -1,0 +1,313 @@
+@reference "../../../globals.css";
+
+/* ─── page ────────────────────────────────────────────────────── */
+
+/* one design: its name and note, then its sample headers */
+.design {
+  @apply mt-12 flex flex-col gap-4;
+}
+
+/* the top of a page, as a real header would sit, with a rule under it */
+.frame {
+  @apply border-separator flex flex-col border-b pb-6;
+}
+
+/* the sample's title, at the page title's size */
+.frameTitle {
+  @apply text-heading text-h1 mt-4 font-semibold;
+}
+
+/* the sample's description, as the header's lead */
+.frameLead {
+  @apply text-muted-foreground mt-heading-below text-lg;
+}
+
+/* the controls above the title: project notes and contents, 8px apart like the byline's chips */
+.topRow {
+  @apply font-structural flex flex-wrap items-center gap-2;
+}
+
+/* A's top row: plain links with no padding of their own, so they keep today's wider gap */
+.linkRow {
+  @apply gap-x-5;
+}
+
+/* the byline under the lead: author, date, related */
+.byline {
+  @apply font-structural mt-5 flex flex-wrap gap-2;
+}
+
+/* a byline with a mark between its parts: the parts' own side padding spaces them, so no gap of its own */
+.delimited {
+  @apply items-center gap-x-0.5;
+}
+
+/* the mark between two parts of the byline, in the site's blue. Its shape comes from data-shape */
+.delimiter {
+  @apply bg-primary shrink-0;
+
+  /* a small square turned on its corner */
+  &[data-shape="diamond"] {
+    @apply size-1.5 rotate-45;
+  }
+
+  /* diamonds taller than they are wide: a box clipped to its four edge midpoints, so the shape follows the box's proportions */
+  &[data-shape^="diamond-"] {
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  }
+
+  /* 6 × 10px */
+  &[data-shape="diamond-tall"] {
+    @apply h-2.5 w-1.5;
+  }
+
+  /* 5 × 12px */
+  &[data-shape="diamond-skinny"] {
+    @apply h-3 w-[5px];
+  }
+
+  /* 4 × 14px */
+  &[data-shape="diamond-needle"] {
+    @apply h-3.5 w-1;
+  }
+
+  /* the tiny marks, 4px: a diamond, a dot and a square */
+  &[data-shape="tiny-diamond"] {
+    @apply size-1 rotate-45;
+  }
+
+  &[data-shape="tiny-dot"] {
+    @apply size-1 rounded-full;
+  }
+
+  &[data-shape="tiny-square"] {
+    @apply size-1;
+  }
+
+  /* a round dot */
+  &[data-shape="dot"] {
+    @apply size-1.5 rounded-full;
+  }
+
+  /* a small square */
+  &[data-shape="square"] {
+    @apply size-1.5;
+  }
+
+  /* a short, thick bar with rounded ends */
+  &[data-shape="bar"] {
+    @apply h-3.5 w-[3px] rounded-full;
+  }
+
+  /* a hairline as tall as the controls */
+  &[data-shape="rule"] {
+    @apply h-6 w-px;
+  }
+
+  /* the site's separator (ui/separator.tsx: 1px, bg-separator) stood up, only as tall as the text (14px, the byline's font size) */
+  &[data-shape="rule-short"] {
+    @apply bg-separator h-3.5 w-px;
+  }
+
+  /* the same, in the border colour */
+  &[data-shape="rule-border"] {
+    @apply bg-border h-3.5 w-px;
+  }
+
+  /* the em dash, as text in blue rather than a drawn shape */
+  &[data-shape="dash"] {
+    @apply text-primary bg-transparent text-sm;
+
+    &::before {
+      content: "—";
+    }
+  }
+}
+
+/* a row pulled left by a control's side padding, so at rest the first icon lines up with the title */
+.aligned {
+  @apply -ml-3;
+}
+
+/* the icon before a control's label */
+.icon {
+  @apply size-4 shrink-0;
+}
+
+/* ─── the controls ────────────────────────────────────────────── */
+
+/* A: the top row's control today (notes-bar.module.css .bar): muted text, the standard link's blue block on hover */
+.currentBar {
+  @apply link font-structural inline-flex cursor-pointer items-center gap-1.5 text-sm;
+  color: var(--muted-foreground);
+}
+
+/* A: the byline's chip today (byline-chips.module.css .chip): a hairline ring at rest, blue ring and text on hover */
+.currentChip {
+  @apply text-muted-foreground ring-border hover:text-primary hover:ring-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm ring-[1.25px] transition-[color,box-shadow] ring-inset;
+}
+
+/* B and C: the chip with no ring at rest (a transparent one, so the hover only changes its colour); blue ring and text on hover */
+.bare {
+  @apply text-muted-foreground hover:text-primary hover:ring-primary focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-sm ring-[1.25px] ring-transparent transition-[color,box-shadow] ring-inset;
+}
+
+/* any control pinned in its hover look, to study it still: the chips' blue ring and text, or the link's blue block */
+.held {
+  &.bare,
+  &.currentChip {
+    @apply text-primary ring-primary;
+  }
+
+  &.currentBar {
+    @apply text-primary-foreground bg-primary;
+    box-shadow: 0 0 0 0.15em var(--primary);
+  }
+}
+
+/* ─── the box model diagram ───────────────────────────────────── */
+
+/* the key: a swatch per kind of space */
+.legend {
+  @apply font-structural text-muted-foreground flex flex-wrap gap-x-5 gap-y-1 text-sm;
+}
+
+/* a swatch and its name */
+.legendItem {
+  @apply inline-flex items-center gap-1.5;
+}
+
+/* the swatch itself, a small square */
+.swatch {
+  @apply size-3.5 rounded-sm;
+}
+
+/* the diagram: the header's parts on the left, each labelled on the right. No gaps of its own, so every pixel of space is a band */
+.spec {
+  @apply border-border grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 rounded-md border p-4;
+}
+
+/* the diagram plain, as the header would really look: no colours, no labels, one column. The bands keep their sizes, so the spacing is the same */
+.specPlain {
+  @apply grid-cols-1;
+
+  & .specLabel {
+    @apply hidden;
+  }
+
+  /* [data-kind] matches the colour rules' weight, plus this class, so it wins wherever it sits in the file */
+  & .band[data-kind],
+  & .bandInline[data-kind] {
+    background: transparent;
+  }
+
+  & .specChip {
+    background: none;
+  }
+}
+
+/* the left cell of a row: the part or the band */
+.specCell {
+  @apply min-w-0;
+}
+
+/* the right cell: what the row is and where its size comes from */
+.specLabel {
+  @apply font-structural text-muted-foreground max-w-56 text-xs;
+}
+
+/* a stretch of space across the cell; its height comes from a size class below */
+.band {
+  @apply block w-full;
+}
+
+/* a stretch of space between two items in a row; its width comes from a size class below */
+.bandInline {
+  @apply self-stretch;
+}
+
+/* the band colours, by kind: margin violet, padding blue, gap grey */
+.band,
+.bandInline {
+  &[data-kind="margin"] {
+    @apply bg-violet/35;
+  }
+
+  &[data-kind="padding"] {
+    @apply bg-primary/30;
+  }
+
+  &[data-kind="gap"] {
+    @apply bg-muted-foreground/35;
+  }
+}
+
+/* the band sizes: the header's real values */
+.h20 {
+  @apply h-5;
+}
+
+.h24 {
+  @apply h-6;
+}
+
+/* the balanced trial's 22px, either side of each row of chips */
+.h22 {
+  @apply h-5.5;
+}
+
+/* the lead's margin, the site's token (8–12px with the screen) */
+.hHeadingBelow {
+  @apply h-heading-below;
+}
+
+.w2 {
+  @apply w-0.5;
+}
+
+.w6px {
+  @apply w-1.5;
+}
+
+.w8 {
+  @apply w-2;
+}
+
+/* a row of chips, with no gap of its own: the gap bands between them are the spacing */
+.specItems {
+  @apply font-structural flex flex-wrap items-center;
+}
+
+/* a chip with its padding filled blue (4px top and bottom, 12px each side), so its content shows plain in the middle */
+.specChip {
+  @apply text-muted-foreground inline-flex items-center px-3 py-1 text-sm;
+  /* the padding is blue; the content box is page-coloured, so the padding shows as a frame */
+  background:
+    linear-gradient(var(--background), var(--background)) content-box,
+    color-mix(in oklab, var(--primary) 30%, transparent);
+}
+
+/* the control chips' hairline ring, drawn over the padding */
+.specChipRing {
+  @apply ring-border rounded-md ring-[1.25px] ring-inset;
+}
+
+/* the byline's 1px rule between parts, as tall as the text */
+.specRule {
+  @apply bg-border h-3.5 w-px shrink-0;
+}
+
+/* the sample title, at the page title's size */
+.specTitle {
+  @apply text-heading text-title font-bold tracking-tight;
+}
+
+/* the sample lead, at the header lead's size */
+.specLead {
+  @apply text-muted-foreground text-base leading-6;
+}
+
+/* the header's closing rule */
+.specSeparator {
+  @apply bg-border block h-px w-full;
+}

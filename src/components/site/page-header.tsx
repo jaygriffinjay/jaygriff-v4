@@ -27,7 +27,7 @@ function HeaderBody({ title, titleId, intro, byline, separator = true, className
       </Title>
       {intro && <Lead className={styles.intro}>{intro}</Lead>}
       {byline && <PageByline item={byline} />}
-      {separator && <Separator className={styles.separator} />}
+      {separator && <Separator className={cn(styles.separator, byline && styles.separatorAfterByline)} />}
     </header>
   );
 }
