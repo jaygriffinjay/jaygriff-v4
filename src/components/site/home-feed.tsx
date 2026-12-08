@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { excerpt } from "@/lib/excerpt";
 import { Artifact } from "./artifact";
 import { FeedBars } from "./feed-bars";
+import { GroupPanel } from "./group-panel";
 import { NoteCards } from "./note-cards";
 import { TrailingEllipsis } from "./trailing-ellipsis";
 import { htmlFile, leadPicture, type ContentItem, type NotesNav } from "@/lib/goatboat";
@@ -139,6 +140,12 @@ function Count({ item, moreWords }: { item: ContentItem; moreWords?: number }) {
     </Paragraph>
   );
 }
+/** What a type is called on the page, one or several: artifacts are gems, as their page (/gems) calls them. */
+const typeName = (type: ContentItem["type"], count = 1) => {
+  const one = type === "artifact" ? "gem" : type;
+  return count === 1 ? one : `${one}s`;
+};
+
 /** Where a tag leads: artifacts to the artifacts page filtered by it, everything else to the notes tag page. */
 const tagHref = (item: ContentItem, tag: string) =>
   item.type === "artifact" ? `/gems?tag=${encodeURIComponent(tag)}` : noteTagHref(tag);
@@ -171,8 +178,8 @@ function TagLine({
     tags: item.tags?.length ? (
       <span key="tags" className={styles.hashTags}>
         {item.tags.map((tag) => (
-          <NextLink key={tag} href={tagHref(item, tag)} className={styles.link}>
-            #{tag}
+          <NextLink key={tag} href={tagHref(item, tag)} className={styles.tagChip}>
+            {tag}
           </NextLink>
         ))}
       </span>
@@ -210,6 +217,15 @@ function TagLine({
   );
 }
 
+/** How the feed draws an entry, passed down from HomeFeed's settings. */
+type EntrySettings = {
+  hero: HeroStyle;
+  metadataOrder: MetadataOrder;
+  metadataLayout: MetadataLayout;
+  metadataSeparators: boolean;
+  bars?: Bars;
+};
+
 function Entry({
   item,
   hero,
@@ -217,14 +233,7 @@ function Entry({
   metadataLayout,
   metadataSeparators,
   bars,
-}: {
-  item: ContentItem;
-  hero: HeroStyle;
-  metadataOrder: MetadataOrder;
-  metadataLayout: MetadataLayout;
-  metadataSeparators: boolean;
-  bars?: Bars;
-}) {
+}: { item: ContentItem } & EntrySettings) {
   // Only handwritten entries are read in the feed; the rest show their description
   const cut = item.body && showsWords(item) ? excerpt(item.body) : null;
   const isCode = item.source === "approute";
@@ -243,7 +252,7 @@ function Entry({
             </H4>
             {!bars && (
               <Badge variant="outline" render={item.type === "artifact" ? <NextLink href="/gems" /> : undefined}>
-                {item.type}
+                {typeName(item.type)}
               </Badge>
             )}
           </div>
@@ -295,21 +304,36 @@ function Entry({
 // Two tiles across on a phone, inside the page's 1rem padding and the grid's 0.75rem gap; from 40rem a tile is at most about 20rem
 const GALLERY_SIZES = "(min-width: 40rem) 20rem, calc((100vw - 2.75rem) / 2)";
 
-/** Several entries of one type from the same day: just their pictures, in a grid within the column, each with its title and tags under it. Everything is in view; nothing to scroll to. */
-function Gallery({ items }: { items: ContentItem[] }) {
+/**
+ * Several entries of one type from the same day: just their pictures, in a grid within the column, each with its title
+ * under it, and its tags too except for gems. Everything is in view; nothing to scroll to. A gem group's bar opens the
+ * day's gems in a panel, each listed as the feed lists a gem on its own.
+ */
+function Gallery({ items, ...entry }: { items: ContentItem[] } & EntrySettings) {
   const { type } = items[0];
+  const label = `${items.length} ${typeName(type, items.length)}`;
   return (
     <article className={styles.entry}>
       <div className={styles.entryFrame}>
         <div className={styles.titleRow}>
           {type === "artifact" ? (
-            <NextLink href="/gems" className={styles.groupBar}>
-              {items.length} {type}s
-            </NextLink>
+            <GroupPanel label={label} title={dayOf(items[0])} triggerClassName={styles.groupBar}>
+              {/* the day as the title, then the group's bar and its entries, as the feed draws a day */}
+              <div className={cn(styles.stream, styles.groupStream)}>
+                <div className={styles.groupHead}>
+                  <div className={styles.entryFrame}>
+                    <div className={styles.titleRow}>
+                      <span className={styles.groupBar}>{label}</span>
+                    </div>
+                  </div>
+                </div>
+                {items.map((item) => (
+                  <Entry key={item.id} item={item} {...entry} />
+                ))}
+              </div>
+            </GroupPanel>
           ) : (
-            <span className={styles.groupBar}>
-              {items.length} {type}s
-            </span>
+            <span className={styles.groupBar}>{label}</span>
           )}
         </div>
         <div className={styles.gallery}>
@@ -321,7 +345,8 @@ function Gallery({ items }: { items: ContentItem[] }) {
                   {item.title}
                 </NextLink>
               </H4>
-              <TagLine item={item} order={["tags"]} layout="inline" separators={false} />
+              {/* A gem's tiles go without their tags: a grid of pictures with chips under each was too busy */}
+              {type !== "artifact" && <TagLine item={item} order={["tags"]} layout="inline" separators={false} />}
             </div>
           ))}
         </div>
@@ -386,7 +411,15 @@ export function HomeFeed({
               isCard(block[0]) ? (
                 <Cards key={block[0].id} items={block} />
               ) : block.length > 1 ? (
-                <Gallery key={block[0].id} items={block} />
+                <Gallery
+                  key={block[0].id}
+                  items={block}
+                  hero={hero}
+                  metadataOrder={metadataOrder}
+                  metadataLayout={metadataLayout}
+                  metadataSeparators={metadataSeparators}
+                  bars={bars}
+                />
               ) : (
                 <Entry
                   key={block[0].id}

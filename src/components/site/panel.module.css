@@ -5,9 +5,9 @@
   @apply fixed inset-0 z-50 bg-black/60 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none;
 }
 
-/* modal: the panel, centred, narrowing with a narrow window and scrolling inside when long; overscroll-none stops it scroll-chaining into the page */
+/* modal: the panel, centred, narrowing with a narrow window and scrolling inside when long; overscroll-none stops it scroll-chaining into the page. Centred with inset-0 and auto margins round a fitted height, not by translating it: a translated box traps anything fixed inside it (an artifact's fullscreen layer would fill only the modal) */
 .modal {
-  @apply scrollbar-blue bg-background border-border fixed top-1/2 left-1/2 z-50 flex max-h-[85dvh] w-[min(36rem,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-6 overflow-y-auto overscroll-none rounded-xl border p-5 shadow-2xl transition-[opacity,scale] duration-200 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none;
+  @apply scrollbar-blue bg-background border-border fixed inset-0 z-50 m-auto flex h-fit max-h-[85dvh] w-[min(36rem,calc(100vw-1.5rem))] flex-col gap-6 overflow-y-auto overscroll-none rounded-xl border p-5 shadow-2xl transition-[opacity,scale] duration-200 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none;
 }
 
 /* bare modal: no surface of its own, just centred and as big as its content, up to nearly the whole window. inset-0 with auto margins centres it both ways while letting it size to its content (a box offset by left-1/2 could only grow to half the window) */

@@ -6,8 +6,9 @@ import { RelatedPanel } from "./byline-chips";
 import { NotesBar } from "./notes-bar";
 import styles from "./feed-bars.module.css";
 
-/** In the database every markdown or code page is a "page"; the ones under /notes are notes, so they say so. */
-const typeLabel = (item: ContentItem) => (item.type === "page" && item.path.startsWith("/notes/") ? "note" : item.type);
+/** In the database every markdown or code page is a "page"; the ones under /notes are notes, so they say so. Artifacts are gems, as their page (/gems) calls them. */
+const typeLabel = (item: ContentItem) =>
+  item.type === "page" && item.path.startsWith("/notes/") ? "note" : item.type === "artifact" ? "gem" : item.type;
 
 const typeHref = (item: ContentItem) =>
   item.type === "artifact" ? "/gems" : item.type === "post" ? "/posts" : "/notes";

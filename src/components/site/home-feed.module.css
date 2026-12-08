@@ -100,9 +100,24 @@
   /* 24px tall, so 7px corners, as the entries' bars (feed-bars.module.css) */
   @apply font-structural text-muted-foreground ring-border inline-flex items-center rounded-[7px] px-2 py-0.5 text-sm no-underline ring-[1.25px] ring-inset;
 
-  &:is(a) {
-    @apply hover:text-primary hover:ring-separator focus-visible:focus-ring transition-[color,box-shadow];
+  &:is(a, button) {
+    @apply hover:text-primary hover:ring-separator focus-visible:focus-ring cursor-pointer transition-[color,box-shadow];
   }
+
+  /* a gem group's bar while its panel is open: the blue at 60%, as an open chip's (src/styles/chip.css) */
+  &[data-popup-open] {
+    @apply text-primary ring-primary/60;
+  }
+}
+
+/* a gem group's panel: its entries at a small scale, 25.5rem wide at most (pictures and text alike), centred in the modal */
+.groupStream {
+  @apply mx-auto w-full max-w-[25.5rem];
+}
+
+/* in a gem group's panel, the group's bar above its entries, as far from the first as the entries are from each other */
+.groupHead {
+  @apply pb-8;
 }
 
 /* entry title; its spacing comes from the entry's gap */
@@ -110,7 +125,7 @@
   @apply m-0 text-h3;
 }
 
-/* a standard link: the count, a tag */
+/* a standard link: the count */
 .link {
   @apply link;
 }
@@ -206,7 +221,12 @@
   @apply size-[0.9em];
 }
 
-/* #hashtags, spaced apart with no commas */
+/* the tags' chips, wrapping, a little apart, as on /gems's cards */
 .hashTags {
-  @apply inline-flex flex-wrap gap-x-2;
+  @apply inline-flex flex-wrap gap-1.5;
+}
+
+/* one tag, linking to its tag page: a small chip, as on /gems's cards and in the Related panel (src/styles/chip-small.css) */
+.tagChip {
+  @apply chip-small;
 }
