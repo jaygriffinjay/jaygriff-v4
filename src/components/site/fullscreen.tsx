@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { useScrollLock } from "@base-ui/utils/useScrollLock";
+import { useMedia } from "@/lib/device";
 import { cn } from "@/lib/utils";
-import { ArtifactDock, type DockLink } from "./artifact-dock";
+import { ArtifactDock, type Placement } from "./artifact-dock";
 import styles from "./fullscreen.module.css";
 
 /** What the content is told: whether it fills the screen, a number that changes on each restart, and how to minimize (say, before following a link to the page behind). */
@@ -21,7 +22,6 @@ export function Fullscreen({
   title,
   description,
   href,
-  more,
   poster,
   onExpandedChange,
   onRestart,
@@ -34,8 +34,6 @@ export function Fullscreen({
   description?: string | null;
   /** Its own page, for the dock's About; left out on that page itself. */
   href?: string;
-  /** Where the dock's ellipsis offers more of the same; all artifacts unless given. */
-  more?: DockLink;
   /** Stands in for the content, as a card's picture or a button: pressing it opens the content fullscreen. */
   poster?: React.ReactNode;
   onExpandedChange?: (expanded: boolean) => void;
@@ -48,6 +46,10 @@ export function Fullscreen({
   const root = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [run, setRun] = useState(0);
+  // On a phone, expanded, the dock waits at the top, pulled down when wanted, leaving the bottom to the thumbs
+  const handheld = useMedia("handheld");
+  const pull = usePull(expanded && handheld, root);
+  const [placement, setPlacement] = usePlacement();
   // The latest callback, so toggle stays the same function (and the ?fullscreen check runs once) when a parent passes a new one each render
   const onChange = useRef(onExpandedChange);
   useEffect(() => {
@@ -112,14 +114,26 @@ export function Fullscreen({
       {poster}
       {live && (
         // The content and its dock together: a column on the page; the whole screen when expanded
-        <div className={styles.stage}>
+        <div className={styles.stage} data-pull={pull.state ?? undefined} data-placement={pull.state ? placement.align : undefined}
+          data-compact={pull.state && placement.compact ? "" : undefined}
+        >
           <div className={cn(styles.content, className)}>{children({ expanded, run, minimize: () => toggle(false, false) })}</div>
+          {pull.state && pull.state !== "open" && (
+            // The strip along the top that pulls the dock down: over the content, so it costs no height, only taps
+            // in it (the content is a frame whose touches the page never sees, so the page needs a strip of its own
+            // to hear a swipe). A tap or a swipe down opens the dock. Gone once the dock is down, so a tap beside
+            // the dock reaches the content, which puts the dock away; kept while it slides in, so the calling tap's
+            // late mouse events land on the strip, not the content
+            <button type="button" className={styles.pull} aria-label="Show controls" {...pull.strip} />
+          )}
           <ArtifactDock
             className={styles.dock}
+            {...pull.dock}
+            placement={pull.state ? placement : undefined}
+            onPlacementChange={setPlacement}
             title={title}
             description={description}
             aboutHref={href}
-            more={more}
             expanded={expanded}
             onToggle={() => toggle(!expanded)}
             onRestart={() => {
@@ -135,4 +149,170 @@ export function Fullscreen({
       )}
     </div>
   );
+}
+
+/** Where the pull-down dock's placement is kept between visits, in this browser. */
+const PLACEMENT_KEY = "jaygriff:dock-placement";
+const DEFAULT_PLACEMENT: Placement = { align: "center", compact: false, minimize: true, restart: true };
+
+/** Reads the saved placement. Each part is kept only if it's a value it can be, so a choice saved before a part
+ * existed keeps the rest. */
+function parsePlacement(raw: string | null): Placement {
+  const placement = { ...DEFAULT_PLACEMENT };
+  try {
+    const saved = JSON.parse(raw ?? "null");
+    if (["left", "center", "right"].includes(saved?.align)) placement.align = saved.align;
+    for (const key of ["compact", "minimize", "restart"] as const) {
+      if (typeof saved?.[key] === "boolean") placement[key] = saved[key];
+    }
+  } catch {}
+  return placement;
+}
+
+// The one placement every fullscreen on the page reads: the stored text and what it parsed to, so each render gets the
+// same object back until it changes (useSyncExternalStore needs that). Told of a change made here (listeners) or in
+// another tab (the storage event)
+let cached: { raw: string | null; placement: Placement } | null = null;
+const listeners = new Set<() => void>();
+
+const placementStore = {
+  get(): Placement {
+    const raw = localStorage.getItem(PLACEMENT_KEY);
+    if (!cached || cached.raw !== raw) cached = { raw, placement: parsePlacement(raw) };
+    return cached.placement;
+  },
+  set(next: Placement) {
+    localStorage.setItem(PLACEMENT_KEY, JSON.stringify(next));
+    listeners.forEach((listener) => listener());
+  },
+  subscribe(listener: () => void) {
+    listeners.add(listener);
+    const onStorage = (event: StorageEvent) => event.key === PLACEMENT_KEY && listener();
+    window.addEventListener("storage", onStorage);
+    return () => {
+      listeners.delete(listener);
+      window.removeEventListener("storage", onStorage);
+    };
+  },
+};
+
+/**
+ * How the pull-down dock sits, chosen in its ellipsis and remembered for every artifact, since what an artifact keeps
+ * under the top of the screen differs from one to the next. One setting for the whole site in this browser: every
+ * fullscreen reads it live, so a change in one is the same in all, on this page and in other tabs. Centred and full
+ * until chosen. The server has no say (it renders the default), which is fine: nothing shows the placement until
+ * fullscreen on a phone, after a tap.
+ */
+function usePlacement() {
+  const placement = useSyncExternalStore(placementStore.subscribe, placementStore.get, () => DEFAULT_PLACEMENT);
+  return [placement, placementStore.set] as const;
+}
+
+/** Where the pull-down dock is: out of sight, sliding down under the finger that called it (and deaf to it), or down. */
+type PullState = "idle" | "opening" | "open";
+
+/** How far a finger has to travel to count as a swipe, in px. */
+const SWIPE = 16;
+/** How long the open dock waits, after the last touch on it, before going back up, in ms. */
+const OPEN_WAIT = 4000;
+/** How long the dock ignores touches after a tap on the strip calls it: the dock lands under that finger, and the
+ * phone's mouse events for the tap, sent after it lifts, would otherwise press or light the button there, in ms. */
+const ARRIVE = 400;
+
+/**
+ * The pull-down dock on a phone. On entering fullscreen the dock shows at the top, so you know it's there, and goes up
+ * after its wait; then nothing shows. A tap or a swipe down on the strip along the top brings it back down over the
+ * content. A touch on an artifact puts it away (the touch still counts in the artifact), as does a swipe up on the
+ * dock, and it goes by itself once it's been left alone a few seconds (for content that can't say it was touched),
+ * unless its ellipsis has a panel open.
+ */
+function usePull(active: boolean, root: React.RefObject<HTMLDivElement | null>) {
+  const [state, setState] = useState<PullState>(active ? "open" : "idle");
+  // Bumped by each touch on the open dock, to start its wait again
+  const [poke, setPoke] = useState(0);
+  const startY = useRef<number | null>(null);
+  // A swipe that a click may follow, so the click doesn't count again
+  const swiped = useRef(false);
+
+  // On entering fullscreen the dock shows, so you know it's there, and goes up after its wait; on leaving, back to rest
+  const [wasActive, setWasActive] = useState(active);
+  if (active !== wasActive) {
+    setWasActive(active);
+    setState(active ? "open" : "idle");
+  }
+
+  // A touch on the content puts the dock away, as a tap outside closes a menu. The content can't be seen through, being
+  // a frame, so an artifact says it's been touched (a script goatboat's artifacts worker adds to each); the touch still
+  // reaches the artifact. Only from a frame in this fullscreen, and never while the ellipsis's panel is open
+  useEffect(() => {
+    if (!active || state === "idle") return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type !== "jaygriff:touch") return;
+      const frames = Array.from(root.current?.querySelectorAll("iframe") ?? []);
+      if (!frames.some((frame) => frame.contentWindow === event.source)) return;
+      if (root.current?.querySelector('[aria-expanded="true"], [data-popup-open]')) return;
+      setState("idle");
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [active, state, root]);
+
+  // Called from the strip, the dock listens once it has landed
+  useEffect(() => {
+    if (state !== "opening") return;
+    const timer = setTimeout(() => setState("open"), ARRIVE);
+    return () => clearTimeout(timer);
+  }, [state]);
+
+  useEffect(() => {
+    if (!active || state === "idle") return;
+    const timer = setTimeout(() => {
+      // Never while the ellipsis's panel is open: its button says so either way, depending on the panel's kind
+      if (root.current?.querySelector('[aria-expanded="true"], [data-popup-open]')) setPoke((n) => n + 1);
+      else setState("idle");
+    }, OPEN_WAIT);
+    return () => clearTimeout(timer);
+  }, [active, state, poke, root]);
+
+  return {
+    state: active ? state : null,
+    /** The strip's handlers: a swipe down, a tap, or a screen reader's activation opens the dock. */
+    strip: {
+      onPointerDown: (event: React.PointerEvent) => {
+        startY.current = event.clientY;
+        swiped.current = false;
+      },
+      onPointerUp: (event: React.PointerEvent) => {
+        if (startY.current === null) return;
+        const down = event.clientY - startY.current;
+        startY.current = null;
+        if (down > SWIPE) {
+          swiped.current = true;
+          setState("opening");
+        }
+      },
+      onClick: () => {
+        if (swiped.current) swiped.current = false;
+        else setState("opening");
+      },
+    },
+    /** The dock's handlers: any touch starts its wait again; a swipe up puts it away. Only touches on the dock itself:
+     * React passes a portal's events up its own tree, so a drag in the ellipsis's drawer (portalled to the end of the
+     * body, but the dock's child in React) would reach these too, and a drag up there would put the dock away. */
+    dock: active
+      ? {
+          onPointerDown: (event: React.PointerEvent) => {
+            if (!event.currentTarget.contains(event.target as Node)) return;
+            startY.current = event.clientY;
+            setPoke((n) => n + 1);
+          },
+          onPointerUp: (event: React.PointerEvent) => {
+            if (!event.currentTarget.contains(event.target as Node) || startY.current === null) return;
+            const moved = event.clientY - startY.current;
+            startY.current = null;
+            if (moved < -SWIPE) setState("idle");
+          },
+        }
+      : {},
+  };
 }

@@ -47,6 +47,100 @@
   view-transition-name: none;
 }
 
+/* ─── the pull-down dock, expanded on a phone (data-pull, from fullscreen.tsx's usePull) ─── */
+
+/* the stage holds only the content, edge to edge: the dock leaves the flow for the top, so the bottom of the screen,
+   where the thumbs are, is all content. On the page's plain colour, not the backdrop's gradient: Safari fills the
+   bars above and below the page with one colour, and a gradient would stop dead against them */
+.root[data-expanded] .stage[data-pull] {
+  @apply gap-0 p-0;
+  background: var(--background);
+}
+
+/* the content fills the screen, with no corners or shadow to float it */
+.root[data-expanded] .stage[data-pull] .content {
+  @apply rounded-none shadow-none;
+}
+
+/* the strip that pulls the dock down: over the content's top edge where the dock comes down, below the status bar,
+   invisible, taking the touches there; keyboard focus rings it. 64px tall and a little wider than the dock
+   (--pull-width), so a tap where you remember the dock being calls it, and the rest of the top is the content's.
+   Placed as the dock is (the custom properties below). touch-action none so a swipe on it is ours, not a scroll or
+   a page refresh */
+.pull {
+  @apply focus-visible:focus-ring absolute z-[5] h-16 cursor-pointer border-0 bg-transparent p-0 outline-none;
+  --pull-width: 11rem;
+  top: env(safe-area-inset-top, 0px);
+  left: var(--dock-left);
+  width: var(--pull-width);
+  translate: var(--dock-shift) 0;
+  touch-action: none;
+
+  /* the dock as its ellipsis alone: narrower */
+  .stage[data-compact] & {
+    --pull-width: 5rem;
+  }
+}
+
+/* where the dock sits along the top, as chosen in its ellipsis (data-placement): its left edge (--dock-left) and how
+   much of its own width it's pulled back by from there (--dock-shift). Centred by default, one class short of the
+   placements below so they win */
+.stage[data-pull] {
+  --dock-left: 50%;
+  --dock-shift: -50%;
+}
+
+/* at the left, 8px in from the edge (and clear of a notch, turned sideways) */
+.stage[data-pull][data-placement="left"] {
+  --dock-left: calc(env(safe-area-inset-left, 0px) + 0.5rem);
+  --dock-shift: 0%;
+}
+
+/* at the right, 8px in */
+.stage[data-pull][data-placement="right"] {
+  --dock-left: calc(100% - env(safe-area-inset-right, 0px) - 0.5rem);
+  --dock-shift: -100%;
+}
+
+/* the dock, pulled down from above the screen: out of sight (and out of reach) until opened, then sliding down to sit
+   just under the top edge, where it's placed. Gone altogether once it's back up (display none, after its slide), so
+   it can't be tabbed to or read out while away */
+.root[data-expanded] .stage[data-pull] .dock {
+  @apply absolute;
+  left: var(--dock-left);
+  top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+  translate: var(--dock-shift) calc(-100% - 1rem - env(safe-area-inset-top, 0px));
+  display: none;
+  touch-action: none;
+  transition:
+    translate 250ms ease-out,
+    display 250ms allow-discrete;
+}
+
+/* the dock down, or on its way down: it slides in from above (@starting-style is where it starts from, as it appears) */
+.root[data-expanded] .stage:is([data-pull="opening"], [data-pull="open"]) .dock {
+  translate: var(--dock-shift) 0;
+  display: flex;
+  transition: translate 250ms ease-out;
+
+  @starting-style {
+    translate: var(--dock-shift) calc(-100% - 1rem - env(safe-area-inset-top, 0px));
+  }
+}
+
+/* on its way down from a tap on the strip it lands under that finger, so it takes no touches until it's settled: the
+   tap's own mouse events, which the phone sends after the finger lifts, would otherwise press or light a button */
+.root[data-expanded] .stage[data-pull="opening"] .dock {
+  pointer-events: none;
+}
+
+/* without motion, the dock appears and goes at once */
+@media (prefers-reduced-motion: reduce) {
+  .root[data-expanded] .stage[data-pull] .dock {
+    transition: none;
+  }
+}
+
 /* a poster as a button that opens the content fullscreen: laid over the whole poster with its corners, invisible, with nothing drawn on it; with a mouse the pointer cursor is the only sign, and keyboard focus gets the site's ring */
 .open {
   @apply focus-visible:focus-ring absolute inset-0 z-10 cursor-pointer rounded-lg bg-transparent;

@@ -23,13 +23,12 @@ export type TagKind = keyof typeof KINDS;
 
 /** A button that opens the tag cloud fullscreen, with the dock; picking a tag minimizes it and shows what carries it. */
 export function TagCloudButton({ tags, kind, className }: { tags: TagCount[]; kind: TagKind; className?: string }) {
-  const { one, many, href } = KINDS[kind];
+  const { one, many } = KINDS[kind];
   return (
     <div className={cn(styles.opener, className)}>
       <Fullscreen
         title="Tag cloud"
         description={`Every ${one} tag, each one's area matching how many ${many} carry it.`}
-        more={{ label: `All ${many}`, href: href() }}
         poster={
           <span className={styles.button}>
             <Cloud aria-hidden className={styles.buttonIcon} />

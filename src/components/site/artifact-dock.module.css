@@ -1,6 +1,6 @@
 @reference "../../app/globals.css";
 
-/* the dock: centred under the artifact, as wide as the name and buttons on it and never wider than the artifact, on the site's panel surface (the same as its drawers and menus). It stays in its place under the artifact and scrolls with it, as one item. Its corners are the artifact's (--radius-artifact), and a button's highlight is that less the 4px inset, so the corners run parallel */
+/* the dock (and the controls left off it, as a dock of their own centred in the ellipsis's drawer): centred under the artifact, as wide as the name and buttons on it and never wider than the artifact, on the site's panel surface (the same as its drawers and menus). It stays in its place under the artifact and scrolls with it, as one item. Its corners are the artifact's (--radius-artifact), and a button's highlight is that less the 4px inset, so the corners run parallel */
 .dock {
   --dock-inset: 4px;
   @apply bg-popover border-border text-foreground rounded-artifact z-10 flex max-w-full min-w-0 items-center gap-1 self-center border;
@@ -25,12 +25,20 @@
   @apply bg-border mx-1 h-5 w-px shrink-0;
 }
 
-/* one control: an icon in a 36px box, grey until hovered, then a shade lighter behind it */
+/* one control: an icon in a 36px box, grey until hovered, then a shade lighter behind it; the ellipsis stays that way
+   the whole time its panel is open (Base UI marks its trigger data-popup-open), not only while a mouse is on it */
 .button {
   @apply text-muted-foreground focus-visible:focus-ring inline-flex size-9 shrink-0 cursor-pointer items-center justify-center no-underline [&>svg]:size-5;
   border-radius: calc(var(--radius-artifact) - var(--dock-inset));
 
-  &:hover {
+  /* hover only where there's a mouse: a phone keeps a tapped button :hover until the next tap elsewhere, so a drawer
+     swiped away (a drag, not a tap) would leave the ellipsis lit */
+  @variant hover {
+    @apply text-foreground;
+    background: color-mix(in oklab, var(--popover), white 7%);
+  }
+
+  &[data-popup-open] {
     @apply text-foreground;
     background: color-mix(in oklab, var(--popover), white 7%);
   }
@@ -48,6 +56,12 @@
   @apply m-0 text-lg font-semibold;
 }
 
+/* the name as a link to the artifact's own page: the site's text link (blue, its hover block), at the heading's size
+   and weight */
+.panelTitleLink {
+  @apply link;
+}
+
 /* closes the panel, the size of the site's other close buttons, pulled toward the corner */
 .panelClose {
   @apply text-primary hover:bg-muted focus-visible:focus-ring -mt-3 -mr-3 ml-auto inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md [&>svg]:size-5;
@@ -58,12 +72,55 @@
   @apply text-muted-foreground m-0 -mt-4 text-sm;
 }
 
-/* the links, one per row */
-.panelItems {
-  @apply -mx-2 flex flex-col;
+
+/* how the dock sits, on a phone: where along the top, then whether it's compact, below a hairline */
+.placements {
+  @apply border-border flex flex-col gap-3 border-t pt-4;
 }
 
-/* one row: an icon and where it goes, with a tap target of a comfortable height */
-.panelItem {
-  @apply text-foreground hover:bg-muted focus-visible:focus-ring flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 text-left no-underline [&>svg]:size-5;
+/* where along the top: three pictures of a phone in a row, splitting the drawer's width */
+.aligns {
+  @apply grid grid-cols-3 gap-2;
+}
+
+/* one place: its picture in a box, grey until chosen; the chosen one is lit, the dock's own button colours. Base UI
+   marks a pressed toggle data-pressed */
+.align {
+  @apply text-muted-foreground focus-visible:focus-ring flex h-16 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-transparent;
+
+  &[data-pressed] {
+    @apply border-border text-foreground;
+    background: color-mix(in oklab, var(--popover), white 7%);
+  }
+}
+
+/* a setting's row (Tiny Menu, a control on or off): its name on the left, the switch on the right; only the switch
+   takes a tap. Disabled (the controls' switches while the dock is tiny), the name greys with the switch */
+.switchRow {
+  @apply text-foreground flex min-h-11 items-center justify-between gap-3 text-sm;
+
+  &[data-disabled] {
+    @apply text-muted-foreground opacity-60;
+  }
+}
+
+/* the phone drawn in the box */
+.phone {
+  @apply h-10 w-auto;
+}
+
+/* its outline */
+.phoneBody {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* the dock on it, or the lone ellipsis: solid, in the primary blue when chosen */
+.phoneDock {
+  fill: currentColor;
+
+  .align[data-pressed] & {
+    fill: var(--primary);
+  }
 }

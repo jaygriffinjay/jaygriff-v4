@@ -28,6 +28,12 @@
 .frame[data-expanded] {
   @apply min-h-0 flex-1;
   height: auto;
+
+  /* on a phone it fills the screen edge to edge (the dock pulls down from the top, fullscreen.module.css), so no
+     border or corners */
+  @variant handheld {
+    @apply rounded-none border-0;
+  }
 }
 
 /* the spinner over a poster's frame while the artifact loads: centred on the screen, above the frame */
