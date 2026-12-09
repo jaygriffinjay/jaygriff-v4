@@ -6,6 +6,20 @@
 }
 
 /* ─── a backdrop behind the page, with SiteChrome's backdrop (every page of the (site) layout); from 56rem, where there's room round the page ─── */
+
+/* the backdrop pages' own colours, at every width: a deeper navy than the site's (globals.css), closer to the backdrop
+   so the sheet is a softer lift and its fades blend, with the surfaces on it (cards, popovers, muted, the hover row,
+   secondary) a step up each in its hue. On the whole document, not just the sheet, so menus and popovers (portalled
+   to the end of the body) take them too; every other layout (the notes, the games) keeps the site's own */
+:global(html):has([data-backdrop]) {
+  --background: #15161f;
+  --card: #1c1d28;
+  --popover: #1c1d28;
+  --muted: #21222e;
+  --accent: #2a2b3a;
+  --secondary: #262734;
+}
+
 @media (width >= 56rem) {
   /* the backdrop (--backdrop in globals.css), fixed to the window so its glows stay put while the page scrolls over them */
   :global(body):has([data-backdrop]) {
@@ -13,15 +27,38 @@
     background-attachment: fixed;
   }
 
-  /* the page itself as a sheet on the backdrop: the page's own flat navy, with a hairline of light round it and a shadow under it, rounded, inset from the top of the window, and with room
-     under it before the footer, which sits on the backdrop */
+  /* the page itself as a sheet on the backdrop, rounded, inset from the top of the window, and with room under it
+     before the footer, which sits on the backdrop. Positioned and isolated to hold its surface: isolate keeps the
+     surface's z-index -1 inside the sheet, which would otherwise put it under the body's own background, out of sight.
+     An expanded artifact inside still covers the screen: the sheet paints above the footer after it, and dialogs
+     portal out to the end of the body */
   .shell[data-backdrop] {
-    @apply mt-4 mb-16 rounded-2xl;
-    background: var(--background);
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.07),
-      inset 0 1px 0 rgb(255 255 255 / 0.06),
-      var(--sheet-shadow);
+    @apply relative isolate mt-4 mb-16 rounded-2xl;
+
+    /* its surface, behind the page's content: the page's own flat navy with a hairline of light round it, fading in
+       over its first 10rem (the header and the nav, which have no background of their own there) and out over its last
+       14rem, so the sheet rises out of the backdrop and dissolves back into it instead of reading as a card. A layer
+       of its own so the fade takes only the surface, never the text over it */
+    &::before {
+      content: "";
+      @apply pointer-events-none absolute inset-0 -z-1 rounded-[inherit];
+      background: var(--background);
+      box-shadow:
+        inset 0 0 0 1px rgb(255 255 255 / 0.07),
+        inset 0 1px 0 rgb(255 255 255 / 0.06);
+      /* the top fade, placed round the header: none of the sheet at all behind the name and the nav (which end about
+         7.5rem down), so they sit on the backdrop with no edge showing even on a bright screen, then rising through the
+         gap under the nav to solid by 10rem, just under the nav's links; the bottom fade linear */
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 7rem,
+        rgb(0 0 0 / 0.15) 8rem,
+        rgb(0 0 0 / 0.6) 9.25rem,
+        #000 10rem,
+        #000 calc(100% - 14rem),
+        transparent
+      );
+    }
   }
 }
 

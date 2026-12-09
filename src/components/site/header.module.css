@@ -1,8 +1,8 @@
 @reference "../../app/globals.css";
 
-/* below the wide breakpoint: a slim bar stuck to the top with the name and menu button, full width past the shell's padding; 44px tall, the 36px title row and 4px above and below (the open menu's top row and My Stack's sticky bar match it). From there up, the intro block above the nav, moved in past the notes column on pages that have one (--notes-offset, set in site-chrome.module.css) */
+/* below the wide breakpoint: a slim bar stuck to the top with the name and menu button, full width past the shell's padding; 44px tall, the 36px title row and 4px above and below (the open menu's top row and My Stack's sticky bar match it). From there up, the intro block above the nav, with no background of its own (it scrolls with the page, and where the sheet fades in from the backdrop a solid one would show as a block), moved in past the notes column on pages that have one (--notes-offset, set in site-chrome.module.css) */
 .header {
-  @apply bg-background sticky top-0 z-40 -mx-4 px-4 py-1 wide:static wide:mx-0 wide:px-0 wide:pt-8 wide:pb-2;
+  @apply bg-background sticky top-0 z-40 -mx-4 px-4 py-1 wide:static wide:mx-0 wide:bg-transparent wide:px-0 wide:pt-8 wide:pb-2;
 
   @media (width >= 80rem) {
     padding-left: var(--notes-offset, 0rem);
