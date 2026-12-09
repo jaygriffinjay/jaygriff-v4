@@ -8,8 +8,47 @@
 /* on the backdrop, where the page above is a sheet (from 56rem, as in site-chrome.module.css): no rule, the sheet's
    edge already parts them */
 @media (width >= 56rem) {
+  /* also the frame for the seam below: positioned and isolated so the seam sits behind the links but over the
+     backdrop, and clipped so its blur can't widen the page */
   .footer[data-backdrop] {
-    @apply border-t-0;
+    @apply relative isolate border-t-0;
+    overflow: clip;
+  }
+
+  /* the seam at the very bottom of the site, where the backdrop's deep dark thins and light from somewhere else leaks
+     through: a sweep of the whole spectrum, rising from the bottom edge in uneven swells (different widths, heights
+     and spacing; reality's edges are never straight), blurred and faint */
+  .footer[data-backdrop]::after {
+    content: "";
+    /* reaching just below the footer's clipped bottom edge, about the blur's own width: a blur fades a shape's own
+       edges too, and this keeps that fade out of sight, so the colour runs right into the window's edge */
+    @apply pointer-events-none absolute inset-x-0 -bottom-10 -z-1 h-66;
+    background: linear-gradient(
+        90deg,
+        #ff2d75,
+        #ff8a00 11%,
+        #ffd23f 19%,
+        #00e0a4 31%,
+        #00b3ff 44%,
+        #5b5cff 56%,
+        #c03cff 68%,
+        #ff2d75 79%,
+        #ff8a00 86%,
+        #00e0ff 100%
+      );
+    /* where the seam shows: a low band right across the bottom edge, so it's lit the whole way along, with overlapping
+       swells of different widths and heights rising out of it; above them it stays dark */
+    mask-image:
+      linear-gradient(to top, rgb(0 0 0 / 0.7), transparent 30%),
+      radial-gradient(20% 70% at 6% 100%, #000, transparent 72%),
+      radial-gradient(16% 45% at 23% 100%, #000, transparent 70%),
+      radial-gradient(22% 95% at 39% 100%, #000, transparent 72%),
+      radial-gradient(14% 50% at 56% 100%, rgb(0 0 0 / 0.85), transparent 70%),
+      radial-gradient(18% 80% at 72% 100%, #000, transparent 72%),
+      radial-gradient(15% 55% at 87% 100%, #000, transparent 70%),
+      radial-gradient(12% 75% at 99% 100%, #000, transparent 70%);
+    filter: blur(20px) saturate(1.2);
+    opacity: 0.22;
   }
 }
 
