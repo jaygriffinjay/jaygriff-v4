@@ -23,25 +23,23 @@ type Ellipsis = "plain" | "bright";
  * the text under it goes to its page. Three columns suits a long list; four suits a short one of up to four (see the
  * module for the widths). `ellipsis="bright"` ends a cut summary in a blue ellipsis: for a few cards, not a page full.
  * `spotlight` lights a page's card where the pointer is, instead of its whole ring: for the home page's written notes.
- * An artifact's card never takes it. `glass` makes the cards clear panes, like the homepage asides (src/styles/glass-box.css).
+ * An artifact's card never takes it. On the backdrop pages the cards are glass (see the module).
  */
 export function NoteCards({
   pages,
   columns = 3,
   ellipsis = "plain",
   spotlight = false,
-  glass = false,
   className,
 }: {
   pages: Card[];
   columns?: 3 | 4;
   ellipsis?: Ellipsis;
   spotlight?: boolean;
-  glass?: boolean;
   className?: string;
 }) {
   const grid = (
-    <ul className={cn(styles.grid, className)} data-columns={columns} data-glass={glass || undefined}>
+    <ul className={cn(styles.grid, className)} data-columns={columns}>
       {pages.map((page) => (
         <li key={page.path} className={styles.item}>
           {page.html && page.cover ? (

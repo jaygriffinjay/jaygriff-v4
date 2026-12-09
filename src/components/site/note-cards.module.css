@@ -43,16 +43,18 @@
   @apply ring-border bg-card hover:ring-[color:var(--card-hover-ring,color-mix(in_oklch,var(--color-primary)_50%,transparent))] focus-visible:focus-ring flex w-full min-w-0 flex-col gap-1.5 rounded-lg p-3 no-underline ring-[1.25px] transition-[box-shadow] ring-inset sm:p-4;
 }
 
-/* glass cards (NoteCards' glass, on the home feed): clear panes like the homepage asides (src/styles/glass-box.css),
-   white at 4% so the page shows through, a 14% white hairline and a faint top highlight. The hairline only at rest, so
-   hover's blue ring still shows. The highlight goes in the variable the ring's box-shadow already draws, not a
-   box-shadow of its own, which would override the focus ring */
-.grid[data-glass] .card {
-  background: rgb(255 255 255 / 0.04);
+/* on the backdrop pages (SiteChrome's backdrop: the (site) layout), every card is a pane of glass over the page's
+   deeper navy: a faint night blue (3.8%) so the page shows through, an 11% outline in the same blue and a faint top
+   highlight. Lifted in blue, not white: a white lift greys the card, which beside the blue reads greenish. The outline
+   only at rest, so hover's blue ring still shows. The highlight goes in the variable the ring's box-shadow already
+   draws, not a box-shadow of its own, which would override the focus ring. Other layouts (the notes) keep the plain
+   card above */
+:global(html):has([data-backdrop]) .card {
+  background: rgb(135 165 240 / 0.038);
   --tw-inset-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
 
   &:not(:hover, :focus-visible) {
-    --tw-ring-color: rgb(255 255 255 / 0.14);
+    --tw-ring-color: rgb(155 185 245 / 0.11);
   }
 }
 
