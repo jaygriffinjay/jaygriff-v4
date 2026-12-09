@@ -200,10 +200,35 @@ body {
   /* rules between page regions: the primary blue, faded into the background */
   --separator: color-mix(in oklch, var(--primary) 25%, transparent);
   /* the backdrop a sheet floats on: a darker navy than the page, with a blue glow from the top left and a violet one
-     from the bottom right. Behind the (site) pages (site-chrome.module.css) and an expanded artifact (fullscreen.module.css) */
+     from the bottom right. Behind the (site) pages (site-chrome.module.css) and an expanded artifact (fullscreen.module.css).
+     Each glow is sized by the window (vw, vh), not rem, so zooming in or out leaves it the same share of the screen
+     instead of shrinking it to a blob in the corner; and it fades on a bell-like curve (flat at its source, easing out,
+     tapering to nothing), not a straight line, so there's no edge where the fade starts or stops. The curve holds its
+     strength further out than a straight line would, so the peaks (7% blue, 6% violet) are lower to keep the corners
+     no stronger than that */
   --backdrop:
-    radial-gradient(70rem 45rem at 0% 0%, color-mix(in oklch, var(--primary) 12%, transparent), transparent 70%),
-    radial-gradient(70rem 45rem at 100% 100%, color-mix(in oklch, var(--violet) 10%, transparent), transparent 70%),
+    radial-gradient(
+      120vw 100vh at 0% 0%,
+      color-mix(in oklch, var(--primary) 7%, transparent),
+      color-mix(in oklch, var(--primary) 5.8%, transparent) 15%,
+      color-mix(in oklch, var(--primary) 4.1%, transparent) 30%,
+      color-mix(in oklch, var(--primary) 2.5%, transparent) 45%,
+      color-mix(in oklch, var(--primary) 1.3%, transparent) 60%,
+      color-mix(in oklch, var(--primary) 0.5%, transparent) 75%,
+      color-mix(in oklch, var(--primary) 0.15%, transparent) 90%,
+      transparent
+    ),
+    radial-gradient(
+      120vw 100vh at 100% 100%,
+      color-mix(in oklch, var(--violet) 6%, transparent),
+      color-mix(in oklch, var(--violet) 5%, transparent) 15%,
+      color-mix(in oklch, var(--violet) 3.5%, transparent) 30%,
+      color-mix(in oklch, var(--violet) 2.2%, transparent) 45%,
+      color-mix(in oklch, var(--violet) 1.1%, transparent) 60%,
+      color-mix(in oklch, var(--violet) 0.45%, transparent) 75%,
+      color-mix(in oklch, var(--violet) 0.13%, transparent) 90%,
+      transparent
+    ),
     #111118;
   /* the shadow under a sheet on the backdrop */
   --sheet-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.8);

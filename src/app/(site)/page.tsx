@@ -50,7 +50,7 @@ async function LatestFeed() {
 
   return (
     <>
-      <HomeFeed items={items} bars={bars} className={styles.feed} />
+      <HomeFeed items={items} bars={bars} />
       <HomeFeedMore start={next} />
     </>
   );

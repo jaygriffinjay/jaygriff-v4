@@ -126,6 +126,13 @@
   @apply pt-0 wide:pt-8;
 }
 
+/* on a backdrop page (site-chrome.tsx), where the window has room for the sheet: 1rem more under the nav, so the
+   sheet's top fade has room to finish before the first heading. On the nav row itself, so it's always right under
+   the links, whatever follows them (the notes and contents chips, an aside, the page) */
+:global([data-backdrop]) .navRow {
+  @apply wide:pb-4;
+}
+
 /* the notes aside: hidden until full desktop, where it replaces the notes button */
 .notesAside {
   @apply hidden;

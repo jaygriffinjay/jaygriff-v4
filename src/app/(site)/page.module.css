@@ -17,15 +17,11 @@
 
 /* the profile, Working on now and the games, stacked in the aside; closer together above the feed, to keep them short */
 .asides {
-  /* beside the feed, pushed down level with the top of the first day's heading's capitals: the feed's 1rem (below),
-     then the room between the top of the heading's line and the top of its capitals. That room is Geist's: an ascent
+  /* beside the feed, pushed down level with the top of the first day's heading's capitals: the extra 1rem a backdrop
+     page leaves under the nav (page-layout.module.css), then the room between the top of the heading's line and the
+     top of its capitals. That room is Geist's: an ascent
      of 1.005em and a descent of 0.295em (a 1.3em content box) in a 1.25 line, so a half-leading of -0.025em, then
      1.005 - 0.71 (its cap height) above the capitals: 0.27em in all, at the heading's size (--text-h2), which changes
      with the window. Change the heading's font or line height and this changes with it */
   @apply flex flex-col gap-4 wide:mt-[calc(1rem+var(--text-h2)*0.27)] wide:gap-6;
-}
-
-/* room above the first day beside the asides; under them, the layout's gap is enough */
-.feed {
-  @apply wide:mt-4;
 }

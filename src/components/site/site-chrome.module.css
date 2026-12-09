@@ -36,7 +36,7 @@
     @apply relative isolate mt-4 mb-16 rounded-2xl;
 
     /* its surface, behind the page's content: the page's own flat navy with a hairline of light round it, fading in
-       over its first 10rem (the header and the nav, which have no background of their own there) and out over its last
+       over its first 13rem (the header and the nav, which have no background of their own there) and out over its last
        14rem, so the sheet rises out of the backdrop and dissolves back into it instead of reading as a card. A layer
        of its own so the fade takes only the surface, never the text over it */
     &::before {
@@ -48,13 +48,17 @@
         inset 0 1px 0 rgb(255 255 255 / 0.06);
       /* the top fade, placed round the header: none of the sheet at all behind the name and the nav (which end about
          7.5rem down), so they sit on the backdrop with no edge showing even on a bright screen, then rising through the
-         gap under the nav to solid by 10rem, just under the nav's links; the bottom fade linear */
+         room under the nav (page-layout.module.css gives backdrop pages an extra 1rem there) and past the first
+         heading to solid by 13rem. It eases in (the square of the way through: 6%, 25%, 56% at each quarter), so it
+         stays faint through the gap above the heading and firms up beside it, instead of showing much sheet above it.
+         The bottom fade is linear */
       mask-image: linear-gradient(
         to bottom,
         transparent 7rem,
-        rgb(0 0 0 / 0.15) 8rem,
-        rgb(0 0 0 / 0.6) 9.25rem,
-        #000 10rem,
+        rgb(0 0 0 / 0.06) 8.5rem,
+        rgb(0 0 0 / 0.25) 10rem,
+        rgb(0 0 0 / 0.56) 11.5rem,
+        #000 13rem,
         #000 calc(100% - 14rem),
         transparent
       );
