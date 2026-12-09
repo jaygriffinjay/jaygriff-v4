@@ -1,16 +1,16 @@
-/* glass-box: the homepage asides' box (profile, now, games) as a clear pane, after the chat cards in Claude Code: no
-   colour of its own, just a step lighter than the page, with a clear light hairline all round that does most of the
-   work, and a faint bevel of light along the top.
+/* glass-box: the homepage asides' box (profile, now, games) as the same pane of glass as the feed's note cards on the
+   backdrop pages (note-cards.module.css): a faint night blue (3.8%) so the page shows through, a 1.25px outline in the
+   same blue at 11%, and a faint highlight along the top. Lifted in blue, not white: a white lift greys the box, which
+   beside the blue reads greenish. Keep the two in step.
    @apply glass-box on the box; add padding and layout in the module.
    No backdrop blur: the page behind is a flat colour, so it would show nothing, and like a transform it would trap a
    game's fixed, full-screen layer inside the box (the games aside opens its games full screen).
    After changing this, make a small edit to each module that applies it: the dev server doesn't rebuild them. */
 @utility glass-box {
-  @apply rounded-[10px];
-  /* white at a whisper, so the page's own navy shows through and the box only lifts a step */
-  background: rgb(255 255 255 / 0.04);
-  /* the hairline all round, and a touch more light along the top edge */
+  @apply rounded-lg;
+  background: rgb(135 165 240 / 0.038);
+  /* the outline all round, and a touch of light along the top edge */
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.14),
+    inset 0 0 0 1.25px rgb(155 185 245 / 0.11),
     inset 0 1px 0 rgb(255 255 255 / 0.06);
 }

@@ -1,6 +1,6 @@
 @reference "../../app/globals.css";
 
-/* a clear pane, as every aside on the homepage (src/styles/glass-box.css) */
+/* a pane of glass like the feed's note cards, as every aside on the homepage (src/styles/glass-box.css) */
 .box {
   @apply glass-box font-structural flex flex-col gap-3 p-4;
 }
@@ -46,7 +46,14 @@
   @apply link text-heading text-sm leading-snug font-medium;
 }
 
-/* the way to every game */
-.all {
-  @apply link self-start text-sm;
+/* the heading and the Random chip: above the feed, one row with the chip at the right, so it costs no height; beside
+   the feed, no box of its own (display: contents), so the two are the aside's own items and the chip can go last */
+.header {
+  @apply flex items-center justify-between gap-3 wide:contents;
+}
+
+/* Random, every aside's way in: at the heading's right above the feed; beside the feed, after the games in the box's
+   bottom-right corner */
+.more {
+  @apply shrink-0 wide:order-last wide:self-end;
 }

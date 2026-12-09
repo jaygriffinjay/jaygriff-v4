@@ -1,0 +1,22 @@
+@reference "../../app/globals.css";
+
+/* holds the chip, only as wide as it, since Fullscreen's invisible opener covers the whole box */
+.opener {
+  @apply w-fit;
+}
+
+/* the chip that opens a random game: the site's chip (src/styles/chip.css). Fullscreen's invisible opener lies over
+   it, so its hover comes from the box, not the chip's own :hover */
+.chip {
+  @apply chip;
+
+  /* hovered: blue text in a separator-blue ring, as a chip's */
+  .opener:hover & {
+    @apply text-primary ring-separator;
+  }
+}
+
+/* the dice: blue at rest, the one mark that says it's a game of chance */
+.icon {
+  @apply text-primary size-3.5;
+}

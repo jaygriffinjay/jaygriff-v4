@@ -1,0 +1,6 @@
+@reference "../../app/globals.css";
+
+/* the chip that opens an aside's panel: the site's chip (src/styles/chip.css), held at 60% blue while its panel is open */
+.trigger {
+  @apply chip;
+}

@@ -24,6 +24,7 @@ export function Artifact({
   size = "md",
   poster,
   href,
+  onExpandedChange,
   className,
 }: {
   /** The full URL of the artifact's HTML file, where it's hosted. */
@@ -38,6 +39,8 @@ export function Artifact({
   poster?: React.ReactNode;
   /** The path of the artifact's own page, for the dock's About; left out on that page itself. */
   href?: string;
+  /** Told when it expands and minimizes. */
+  onExpandedChange?: (expanded: boolean) => void;
   className?: string;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
@@ -73,6 +76,7 @@ export function Artifact({
         onExpandedChange={(next) => {
           setExpanded(next);
           if (next) setLoaded(false);
+          onExpandedChange?.(next);
         }}
         onRestart={() => setLoaded(false)}
       >

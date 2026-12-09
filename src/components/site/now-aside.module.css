@@ -1,6 +1,6 @@
 @reference "../../app/globals.css";
 
-/* a clear pane, as every aside on the homepage (src/styles/glass-box.css) */
+/* a pane of glass like the feed's note cards, as every aside on the homepage (src/styles/glass-box.css) */
 .box {
   @apply glass-box font-structural flex flex-col gap-3 p-4;
 }
@@ -50,7 +50,72 @@
   @apply link text-heading font-medium;
 }
 
-/* the way to every project, as under the games */
-.all {
+/* the heading and the Latest work chip: above the feed, one row with the chip at the right, so it costs no height;
+   beside the feed, no box of its own (display: contents), so the two are the aside's own items and the chip can go
+   last */
+.header {
+  @apply flex items-center justify-between gap-3 wide:contents;
+}
+
+/* Latest work, every aside's way in: at the heading's right above the feed; beside the feed, after the list in the
+   box's bottom-right corner */
+.more {
+  @apply shrink-0 wide:order-last wide:self-end;
+}
+
+/* ─── what Latest work opens ─── */
+
+/* the projects, then the way to all of them */
+.panel {
+  @apply font-structural flex flex-col gap-6;
+}
+
+/* every active project, a hairline between each two */
+.panelProjects {
+  @apply divide-separator m-0 flex list-none flex-col divide-y p-0;
+}
+
+/* one project: its name, its line, its newest notes */
+.panelProject {
+  @apply flex flex-col gap-1.5 py-4 first:pt-0 last:pb-0;
+}
+
+/* the stage dot and the name */
+.panelNameRow {
+  @apply flex items-center gap-2;
+}
+
+/* the project's name, to its page */
+.panelName {
+  @apply link text-heading font-semibold;
+}
+
+/* what the project is */
+.panelTagline {
+  @apply text-muted-foreground m-0 text-sm;
+}
+
+/* its newest notes, under its line */
+.notes {
+  @apply m-0 mt-1.5 flex list-none flex-col gap-1.5 p-0;
+}
+
+/* one note: its title, and when it was published after it */
+.note {
+  @apply flex flex-wrap items-baseline gap-x-2 text-sm;
+}
+
+/* the note's title, to the note */
+.noteLink {
+  @apply link;
+}
+
+/* when it was published */
+.noteDate {
+  @apply text-muted-foreground text-xs;
+}
+
+/* the way to every project */
+.panelAll {
   @apply link self-start text-sm;
 }

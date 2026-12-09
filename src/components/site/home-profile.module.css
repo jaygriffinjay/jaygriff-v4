@@ -1,9 +1,10 @@
 @reference "../../app/globals.css";
 
-/* a clear pane, as every aside on the homepage (src/styles/glass-box.css). Above the feed, the line then the
-   portrait on its right, to keep the box short; beside the feed, the portrait centred over the line */
+/* a pane of glass like the feed's note cards, as every aside on the homepage (src/styles/glass-box.css). Above the
+   feed, the portrait on the left and the line beside it, to keep the box short; beside the feed, the portrait centred
+   over the line */
 .profile {
-  @apply glass-box font-structural flex flex-row-reverse items-center gap-4 p-4 wide:flex-col wide:items-stretch wide:gap-3;
+  @apply glass-box font-structural flex flex-row items-center gap-4 p-4 wide:flex-col wide:items-stretch wide:gap-3;
 }
 
 /* the round portrait, as on the About page */
@@ -16,12 +17,64 @@
   @apply sr-only;
 }
 
+/* the portrait and the About me chip: above the feed, a column at the left with the chip under the portrait, so it
+   costs no height beside the line; beside the feed, no box of its own (display: contents), so the two are the box's
+   own items and the chip can go last */
+.side {
+  @apply flex shrink-0 flex-col items-center gap-2 wide:contents;
+}
+
 /* the line about the site */
 .tagline {
   @apply text-muted-foreground m-0 min-w-0 flex-1 text-base wide:text-sm;
 }
 
-/* "More", to the About page */
-.link {
-  @apply link;
+/* About me, every aside's way in: under the portrait above the feed; beside the feed, after the line in the box's
+   bottom-right corner */
+.more {
+  @apply wide:order-last wide:self-end;
+}
+
+/* ─── what About me opens ─── */
+
+/* the card: portrait, facts, ways to reach me, then the About page */
+.card {
+  @apply font-structural flex flex-col gap-5;
+}
+
+/* the portrait, bigger than the aside's */
+.cardPhoto {
+  @apply border-border size-30 self-center rounded-full border-2 object-cover;
+}
+
+/* the facts, one per line, each after a small blue diamond: a 6px square in the site's blue turned on its corner, as
+   the byline marks /notes/header-controls tried. Centred on the first line: its top at half the line's height
+   (0.5lh), less half the square */
+.facts {
+  @apply text-foreground m-0 flex list-none flex-col gap-2 p-0 text-sm leading-relaxed;
+
+  & li {
+    @apply relative pl-4;
+  }
+
+  & li::before {
+    content: "";
+    @apply bg-primary absolute left-0.5 size-1.5 rotate-45;
+    top: calc(0.5lh - 3px);
+  }
+}
+
+/* where to reach me: chips in a row, wrapping */
+.contact {
+  @apply m-0 flex list-none flex-wrap gap-2 p-0;
+}
+
+/* one way to reach me: a chip with its icon */
+.contactLink {
+  @apply chip no-underline [&>svg]:size-4;
+}
+
+/* the way to the whole story */
+.whole {
+  @apply link self-start text-sm;
 }
