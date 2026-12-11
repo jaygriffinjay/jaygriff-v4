@@ -1,16 +1,18 @@
 @reference "../../app/globals.css";
 
-/* a pane of glass like the feed's note cards, as every aside on the homepage (src/styles/glass-box.css) */
+/* beside the feed, a pane of glass like the feed's note cards, as every aside on the homepage (src/styles/glass-box.css);
+   above the feed, on a phone or a narrow window, no card at all, straight on the page, so it has the whole width */
 .box {
-  @apply glass-box font-structural flex flex-col gap-3 p-4;
+  @apply wide:glass-box font-structural flex flex-col gap-3 wide:p-4;
 }
 
-/* the box's heading: a section heading above the feed, small beside it */
+/* the box's heading: above the feed, the size of the feed's day headings, the page's other headings at its level;
+   small beside it */
 .heading {
-  @apply text-h3 m-0 font-semibold wide:text-base;
+  @apply text-h2 m-0 font-semibold tracking-normal wide:text-base;
 }
 
-/* the heading goes to every game: the heading's colour at rest, the standard blue block on hover and focus */
+/* the heading goes to every game: white at rest like the other headings, the standard blue block on hover and focus */
 .headingLink {
   @apply link;
   --link-color: var(--heading);
@@ -38,12 +40,26 @@
 
 /* the screenshot, in the projects page's 16:10 shape */
 .shot {
-  @apply ring-border bg-muted block aspect-[16/10] w-full rounded-md object-cover object-top ring-[1.25px];
+  @apply ring-border bg-muted block aspect-[16/10] w-full rounded-md object-cover object-top ring-[1.25px] transition-[box-shadow];
 }
 
-/* the game's whole name, wrapping if it's long, linking to its page */
+/* pointing at a game's screenshot, which plays it, turns its outline the blue at 50%, as a note card's does; not its
+   name, which goes to its page */
+.shotBox:hover .shot {
+  @apply ring-primary/50;
+}
+
+/* the game's whole name, wrapping if it's long, linking to its page: bold like an artifact card's name, in the body
+   text's grey at rest as the feed's gem titles are; the usual blue block on hover and focus */
 .title {
-  @apply link text-heading text-sm leading-snug font-medium;
+  /* centred under its screenshot above the feed; beside the feed, left, after the screenshot */
+  @apply link self-center text-center text-sm leading-snug font-semibold tracking-tight wide:self-auto wide:text-left;
+  --link-color: var(--foreground);
+
+  &:hover,
+  &:focus-visible {
+    --link-color: var(--primary);
+  }
 }
 
 /* the heading and the Random chip: above the feed, one row with the chip at the right, so it costs no height; beside

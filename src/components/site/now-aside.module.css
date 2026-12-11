@@ -1,13 +1,15 @@
 @reference "../../app/globals.css";
 
-/* a pane of glass like the feed's note cards, as every aside on the homepage (src/styles/glass-box.css) */
+/* beside the feed, a pane of glass like the feed's note cards, as every aside on the homepage (src/styles/glass-box.css);
+   above the feed, on a phone or a narrow window, no card at all, straight on the page, so it has the whole width */
 .box {
-  @apply glass-box font-structural flex flex-col gap-3 p-4;
+  @apply wide:glass-box font-structural flex flex-col gap-3 wide:p-4;
 }
 
-/* the box's heading: a section heading above the feed, small beside it */
+/* the box's heading: above the feed, the size of the feed's day headings, the page's other headings at its level;
+   small beside it */
 .heading {
-  @apply text-heading text-h3 m-0 font-semibold wide:text-base;
+  @apply text-heading text-h2 m-0 font-semibold tracking-normal wide:text-base;
 }
 
 /* above the feed, always three across, shrinking with the screen; beside it, one under another like the games below */
@@ -27,7 +29,7 @@
 
 /* the project's picture, in the projects page's 16:10 shape; a muted tile when it has none */
 .thumb {
-  @apply bg-muted border-border block aspect-[16/10] w-full shrink-0 rounded-md border object-cover object-top wide:w-28;
+  @apply bg-muted border-border block aspect-[16/10] w-full shrink-0 rounded-md border object-cover object-top transition-colors wide:w-28;
 
   /* a logo stays centred, as on the projects page */
   &[data-centered="true"] {
@@ -35,14 +37,28 @@
   }
 }
 
-/* the name under the thumbnail (beside it, beside the feed), at the list's small size */
-.nameRow {
-  @apply min-w-0 text-sm leading-snug;
+/* pointing at a project's picture turns its outline the blue at 50%, as a note card's does; not its name, as the
+   games and the feed's tiles light only their picture */
+.thumbLink:hover .thumb {
+  @apply border-primary/50;
 }
 
-/* the project's name, linking to its page */
+/* the name under the thumbnail (beside it, beside the feed), at the list's small size */
+.nameRow {
+  /* centred under its thumbnail above the feed; beside the feed, left, after the thumbnail */
+  @apply min-w-0 text-center text-sm leading-snug wide:text-left;
+}
+
+/* the project's name, linking to its page: bold like an artifact card's name, in the body text's grey at rest as the
+   feed's gem titles are, so a list isn't a wall of white; the usual blue block on hover and focus */
 .name {
-  @apply link text-heading font-medium;
+  @apply link font-semibold tracking-tight;
+  --link-color: var(--foreground);
+
+  &:hover,
+  &:focus-visible {
+    --link-color: var(--primary);
+  }
 }
 
 /* the heading and the Latest work chip: above the feed, one row with the chip at the right, so it costs no height;

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import NextLink from "next/link";
+import { H2 } from "@/components/typography";
 import { formatDate } from "@/lib/dates";
 import { getNotesNav, listProjects, type Project } from "@/lib/goatboat";
 import { visibleProjects } from "@/lib/page-meta";
@@ -21,9 +22,9 @@ export async function NowAside() {
     <section aria-labelledby="now-heading" className={styles.box}>
       {/* The heading with the chip opposite it above the feed; beside the feed the chip moves to the bottom right */}
       <div className={styles.header}>
-        <h2 id="now-heading" className={styles.heading}>
+        <H2 id="now-heading" className={styles.heading}>
           Some things I'm working on...
-        </h2>
+        </H2>
         <AsidePanel label="Latest work" title="What I'm working on" subtitle="Every active project, with its newest notes" className={styles.more}>
           <ActiveProjects projects={allActive} />
         </AsidePanel>

@@ -18,22 +18,26 @@ export function HomeProfile() {
   return (
     <section className={styles.profile} aria-label="About Jay Griffin">
       <Title className={styles.name}>Jay Griffin</Title>
-      {/* The portrait with About me under it above the feed; beside the feed the chip moves to the bottom right */}
-      <div className={styles.side}>
-        <Image
-          src={PORTRAIT}
-          alt="Jay Griffin"
-          width={160}
-          height={160}
-          quality={100}
-          priority
-          sizes="5rem"
-          className={styles.photo}
-        />
-        <AsidePanel label="About me" title="Jay Griffin" subtitle="Computer nerd" className={styles.more}>
-          <BioCard />
-        </AsidePanel>
-      </div>
+      {/* The portrait opens the card; its alt names the button */}
+      <AsidePanel
+        title="Jay Griffin"
+        subtitle="Computer nerd"
+        className={styles.photoButton}
+        trigger={
+          <Image
+            src={PORTRAIT}
+            alt="About Jay Griffin"
+            width={160}
+            height={160}
+            quality={100}
+            priority
+            sizes="5rem"
+            className={styles.photo}
+          />
+        }
+      >
+        <BioCard />
+      </AsidePanel>
       <Paragraph className={styles.tagline}>{BIO}</Paragraph>
     </section>
   );
@@ -54,7 +58,7 @@ const CONTACT = [
   { href: "/resume", label: "Resume", icon: FileTextIcon },
 ];
 
-/** What "About me" opens: a bigger portrait, the few facts worth knowing first, where to reach me, and the way to the
+/** What the portrait opens: a bigger portrait, the few facts worth knowing first, where to reach me, and the way to the
  * whole story on the About page. The business card, where /about is the long read. */
 function BioCard() {
   return (

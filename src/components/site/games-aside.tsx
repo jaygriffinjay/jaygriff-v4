@@ -1,5 +1,6 @@
 import Image from "next/image";
 import NextLink from "next/link";
+import { H2 } from "@/components/typography";
 import { getContentByPath, htmlFile, listContent } from "@/lib/goatboat";
 import { Artifact } from "./artifact";
 import { RandomGame, type RandomGameOption } from "./random-game";
@@ -38,11 +39,11 @@ export async function GamesAside() {
     <section aria-labelledby="games-heading" className={styles.box}>
       {/* The heading with the chip opposite it above the feed; beside the feed the chip moves to the bottom right */}
       <div className={styles.header}>
-        <h2 id="games-heading" className={styles.heading}>
+        <H2 id="games-heading" className={styles.heading}>
           <NextLink href="/games" className={styles.headingLink}>
             Play a game?
           </NextLink>
-        </h2>
+        </H2>
         {random.length > 0 && <RandomGame games={random} className={styles.more} />}
       </div>
       <ul className={styles.grid}>
