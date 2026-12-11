@@ -50,6 +50,44 @@
   }
 }
 
+/* a gallery or a day's note cards with its way in: on a narrow page the line under it, as the frame's column has it;
+   on a wide one the chevron beside it, halfway down, the group taking the room and the chevron its own width (after
+   .entryFrame, so this row wins over its column) */
+.grouped {
+  @apply wide:flex-row wide:items-center wide:gap-2;
+
+  & > :first-child {
+    @apply min-w-0 wide:flex-1;
+  }
+}
+
+/* the way into the group in full, in the site's blue with a soft blue square behind it on hover and the focus ring on
+   the keyboard: on a narrow page "6 gems ›" at the right under the group, tall enough for a thumb; on a wide one the
+   chevron alone */
+.more {
+  @apply text-primary hover:bg-primary/10 focus-visible:focus-ring font-structural -mr-2 flex shrink-0 cursor-pointer items-center justify-center gap-0.5 self-end rounded-md border-0 bg-transparent py-2 pr-1 pl-2.5 text-sm transition-colors wide:self-auto wide:p-1;
+
+  /* while its panel is open, it stays lit */
+  &[data-popup-open] {
+    @apply bg-primary/10;
+  }
+}
+
+/* what the line says on a narrow page; beside a wide page's group, only for screen readers */
+.moreLabel {
+  @apply wide:sr-only;
+}
+
+/* the chevron: the text's size in the line, larger alone */
+.moreIcon {
+  @apply size-5 wide:size-6;
+}
+
+/* what the chevron does, for screen readers */
+.srOnly {
+  @apply sr-only;
+}
+
 /* a gallery: several entries of one type from one day, with their pictures in a grid. Two across on a phone; from there as many as fit, the pictures stretching to fill the last row's width */
 .gallery {
   @apply grid grid-cols-2 gap-x-3 gap-y-5;

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import NextLink from "next/link";
 import type { ReactNode } from "react";
-import { Box, CodeXml } from "lucide-react";
+import { Box, ChevronRight, CodeXml } from "lucide-react";
 import { MarkdownRenderer } from "@/components/markdown/MarkdownRenderer";
 import { H3, H4, Muted, Paragraph } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
@@ -329,16 +329,16 @@ const GALLERY_SIZES = "(min-width: 40rem) 20rem, calc((100vw - 2.75rem) / 2)";
 
 /**
  * Several entries of one type from the same day: just their pictures, in a grid within the column, each with its title
- * under it, and its tags too except for gems and projects. Everything is in view; nothing to scroll to. The day's
- * heading opens them in full.
+ * under it, and its tags too except for gems and projects. Everything is in view; nothing to scroll to. The chevron
+ * beside it opens them in full.
  */
-function Gallery({ items }: { items: ContentItem[] }) {
+function Gallery({ items, ...entry }: { items: ContentItem[] } & EntrySettings) {
   const kind = kindOf(items[0]);
   // gems and projects each have a home page of their own, so their tiles are pictures alone
   const picturesOnly = kind === "artifact" || kind === "project";
   return (
     <article className={styles.entry}>
-      <div className={styles.entryFrame}>
+      <div className={cn(styles.entryFrame, styles.grouped)}>
         <div className={styles.gallery}>
           {items.map((item) => (
             <div key={item.id} className={styles.tile}>
@@ -353,8 +353,41 @@ function Gallery({ items }: { items: ContentItem[] }) {
             </div>
           ))}
         </div>
+        <More items={items} {...entry} />
       </div>
     </article>
+  );
+}
+
+/**
+ * The blue chevron beside a gallery or a day's note cards, halfway down, or a "6 gems ›" line under it on a narrow
+ * page, where the side would cost the pictures their width: the group leads somewhere. It opens the group
+ * in a panel, each entry listed in full as the feed lists one on its own; the day's heading opens the whole day.
+ */
+function More({ items, ...entry }: { items: ContentItem[] } & EntrySettings) {
+  const kind = kindOf(items[0]);
+  const what = `${items.length} ${kind === "page" ? (items.length === 1 ? "note" : "notes") : typeName(kind, items.length)}`;
+  return (
+    <GroupPanel
+      label={
+        <>
+          <span className={styles.srOnly}>View </span>
+          {/* shown under the group on a narrow page, where a bare icon wouldn't say what it opens; beside it, for
+              screen readers only */}
+          <span className={styles.moreLabel}>{what}</span>
+          <ChevronRight aria-hidden="true" className={styles.moreIcon} />
+        </>
+      }
+      title={what.replace(/^./, (c) => c.toUpperCase())}
+      subtitle={dayOf(items[0])}
+      triggerClassName={styles.more}
+    >
+      <div className={cn(styles.stream, styles.dayStream)}>
+        {items.map((item) => (
+          <Entry key={item.id} item={item} {...entry} />
+        ))}
+      </div>
+    </GroupPanel>
   );
 }
 
@@ -376,8 +409,8 @@ function DayHeading({ day, items, ...entry }: { day: string; items: ContentItem[
   );
 }
 
-/** A day's notes, one or several, as the cards Related uses at the end of an article; the day's heading opens them in full. */
-function Cards({ items }: { items: ContentItem[] }) {
+/** A day's notes, one or several, as the cards Related uses at the end of an article; the chevron beside them opens them in full. */
+function Cards({ items, ...entry }: { items: ContentItem[] } & EntrySettings) {
   const cards = items.map((item) => {
     const image = leadPicture(item.assets);
     return {
@@ -390,8 +423,10 @@ function Cards({ items }: { items: ContentItem[] }) {
   });
   return (
     <article className={styles.entry}>
-      <div className={styles.entryFrame}>
+      {/* a single note's card is its own way in, so only a group gets the chevron */}
+      <div className={cn(styles.entryFrame, items.length > 1 && styles.grouped)}>
         <NoteCards pages={cards} columns={items.length <= 4 ? 4 : 3} ellipsis="bright" />
+        {items.length > 1 && <More items={items} {...entry} />}
       </div>
     </article>
   );
@@ -433,9 +468,25 @@ export function HomeFeed({
           <div className={styles.stream}>
             {groupByType(dayItems).map((block) =>
               isCard(block[0]) ? (
-                <Cards key={block[0].id} items={block} />
+                <Cards
+                  key={block[0].id}
+                  items={block}
+                  hero={hero}
+                  metadataOrder={metadataOrder}
+                  metadataLayout={metadataLayout}
+                  metadataSeparators={metadataSeparators}
+                  bars={bars}
+                />
               ) : block.length > 1 ? (
-                <Gallery key={block[0].id} items={block} />
+                <Gallery
+                  key={block[0].id}
+                  items={block}
+                  hero={hero}
+                  metadataOrder={metadataOrder}
+                  metadataLayout={metadataLayout}
+                  metadataSeparators={metadataSeparators}
+                  bars={bars}
+                />
               ) : (
                 <Entry
                   key={block[0].id}
