@@ -1,0 +1,59 @@
+@reference "../../../globals.css";
+
+/* the comparison: a heading, then one option after another */
+.group {
+  @apply mt-12 flex flex-col gap-4;
+}
+
+/* one option: its name, what it is, and a gallery; a rule under it */
+.option {
+  @apply border-separator flex flex-col gap-2 border-b pb-6;
+}
+
+/* the option's name */
+.optionName {
+  @apply text-heading font-semibold;
+}
+
+/* the gems, as the home feed's gallery lays them out: two across on a phone, then as many as fit. Its titles' colour
+   comes from the option's two numbers (set on it by the page): the heading's grey mixed --bright with the page, then
+   --blue of the link blue mixed in */
+.gallery {
+  @apply mt-2 grid grid-cols-2 gap-x-3 gap-y-5;
+  --title: color-mix(
+    in oklch,
+    var(--primary) var(--blue, 0%),
+    color-mix(in oklch, var(--heading) var(--bright, 100%), var(--background))
+  );
+
+  @media (width >= 40rem) {
+    @apply gap-x-4;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+}
+
+/* one gem: its screenshot over its title */
+.tile {
+  @apply flex min-w-0 flex-col gap-2;
+}
+
+/* the screenshot, as the feed's: widescreen, cropped from the top */
+.image {
+  @apply bg-muted border-border aspect-video w-full rounded-lg border object-cover object-top;
+}
+
+/* the title, at the feed gallery's size */
+.tileTitle {
+  @apply m-0 text-base font-semibold;
+}
+
+/* the title's link: the option's colour at rest, the usual blue block on hover and focus */
+.titleLink {
+  @apply link;
+  --link-color: var(--title);
+
+  &:hover,
+  &:focus-visible {
+    --link-color: var(--primary);
+  }
+}
