@@ -38,15 +38,17 @@
   @apply w-full shrink-0 wide:w-28;
 }
 
-/* the screenshot, in the projects page's 16:10 shape */
+/* the screenshot, in the projects page's 16:10 shape. Framed by a 1px border on the screenshot itself, as the feed's
+   tiles and the projects above are, so the frame can't drift from the picture and every thumbnail's frame is the same
+   size */
 .shot {
-  @apply ring-border bg-muted block aspect-[16/10] w-full rounded-md object-cover object-top ring-[1.25px] transition-[box-shadow];
+  @apply bg-muted border-border block aspect-[16/10] w-full rounded-md border object-cover object-top transition-colors;
 }
 
-/* pointing at a game's screenshot, which plays it, turns its outline the blue at 50%, as a note card's does; not its
+/* pointing at a game's screenshot, which plays it, turns its frame the blue at 50%, as a note card's does; not its
    name, which goes to its page */
 .shotBox:hover .shot {
-  @apply ring-primary/50;
+  @apply border-primary/50;
 }
 
 /* the game's whole name, wrapping if it's long, linking to its page: bold like an artifact card's name, in the body

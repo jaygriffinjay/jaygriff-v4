@@ -6,12 +6,18 @@ import { RelatedPanel } from "./byline-chips";
 import { NotesBar } from "./notes-bar";
 import styles from "./feed-bars.module.css";
 
-/** In the database every markdown or code page is a "page"; the ones under /notes are notes, so they say so. Artifacts are gems, as their page (/gems) calls them. */
+/** In the database every markdown or code page is a "page"; the ones under /notes are notes, so they say so. Artifacts are gems, as their page (/gems) calls them. A project's home page in the feed stands for the project. */
 const typeLabel = (item: ContentItem) =>
-  item.type === "page" && item.path.startsWith("/notes/") ? "note" : item.type === "artifact" ? "gem" : item.type;
+  item.projectCard
+    ? "project"
+    : item.type === "page" && item.path.startsWith("/notes/")
+      ? "note"
+      : item.type === "artifact"
+        ? "gem"
+        : item.type;
 
 const typeHref = (item: ContentItem) =>
-  item.type === "artifact" ? "/gems" : item.type === "post" ? "/posts" : "/notes";
+  item.projectCard ? "/projects" : item.type === "artifact" ? "/gems" : item.type === "post" ? "/posts" : "/notes";
 
 /**
  * A feed entry's details as bars, like an article's byline: its type, its time, its project, which opens that

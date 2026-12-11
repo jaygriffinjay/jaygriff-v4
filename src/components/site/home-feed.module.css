@@ -96,33 +96,22 @@
   @apply flex flex-wrap items-center gap-x-3 gap-y-1;
 }
 
-/* how many entries a group holds, as a bar like the entries' own: a 1.25px inset ring; blue text in a separator-blue ring on hover when it's a link */
-.groupBar {
-  /* 24px tall, so 7px corners, as the entries' bars (feed-bars.module.css) */
-  @apply font-structural text-muted-foreground ring-border inline-flex items-center rounded-[7px] px-2 py-0.5 text-sm no-underline ring-[1.25px] ring-inset;
-
-  &:is(a, button) {
-    @apply hover:text-primary hover:ring-separator focus-visible:focus-ring cursor-pointer transition-[color,box-shadow];
-  }
-
-  /* a gem group's bar while its panel is open: the blue at 60%, as an open chip's (src/styles/chip.css) */
-  &[data-popup-open] {
-    @apply text-primary ring-primary/60;
-  }
+/* the day's heading as the button that opens the whole day: it looks exactly like the heading, text and all, and only
+   the pointer and the keyboard focus ring say it's a button */
+.dayTrigger {
+  @apply focus-visible:focus-ring m-0 cursor-pointer rounded-sm border-0 bg-transparent p-0 text-left;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
 }
 
-/* a gem group's panel: its entries the modal's whole width, pictures and text alike, without the feed's indent */
-.groupStream {
+/* the day's panel: its entries the modal's whole width, pictures and text alike, without the feed's indent */
+.dayStream {
   @apply w-full;
 
   & .entryFrame {
     @apply pl-0;
   }
-}
-
-/* in a gem group's panel, the group's bar above its entries, as far from the first as the entries are from each other */
-.groupHead {
-  @apply pb-8;
 }
 
 /* entry title; its spacing comes from the entry's gap */
@@ -169,6 +158,11 @@
 
 .hero[data-shape="wide"] .image {
   @apply aspect-[2/1];
+}
+
+/* a project's thumbnail is made as a whole card, at 16:9, so it shows whole in any slot, never cut to the strip */
+.hero[data-kind="project"] .image {
+  @apply aspect-video;
 }
 
 /* rendered markdown opening, spaced like a page body */

@@ -61,11 +61,18 @@ function byDay(items: ContentItem[], sort: "latest" | "oldest") {
   return [...days];
 }
 
-/** Whether an entry shows its words: posts and anything Jay wrote himself. Other pages are cards, never read in the feed. */
-const showsWords = (item: ContentItem) => item.type === "post" || item.authorship === "human";
+/** What an entry is in the feed: its type, or a project, when it's a project's home page standing for the project
+ * (goatboat marks those with projectCard). Projects show and group as gems do. */
+type Kind = ContentItem["type"] | "project";
+const kindOf = (item: ContentItem): Kind => (item.projectCard ? "project" : item.type);
+
+/** Whether an entry shows its words: posts and anything Jay wrote himself, never a project. Other pages are cards,
+ * never read in the feed. */
+const showsWords = (item: ContentItem) =>
+  !item.projectCard && (item.type === "post" || item.authorship === "human");
 
 /** Pages that show as cards, not as an entry with their words. */
-const isCard = (item: ContentItem) => item.type === "page" && !showsWords(item);
+const isCard = (item: ContentItem) => kindOf(item) === "page" && !showsWords(item);
 
 /** A day's entries in order, with entries of one type collected into a single group at the first one's place. Entries that show their words each stand alone. */
 function groupByType(items: ContentItem[]) {
@@ -76,12 +83,12 @@ function groupByType(items: ContentItem[]) {
       blocks.push([item]);
       continue;
     }
-    const group = groups.get(item.type);
+    const group = groups.get(kindOf(item));
     if (group) {
       group.push(item);
     } else {
       const fresh = [item];
-      groups.set(item.type, fresh);
+      groups.set(kindOf(item), fresh);
       blocks.push(fresh);
     }
   }
@@ -105,7 +112,14 @@ function Hero({
   if (!image) return null;
   const picture = (
     // The title already links to the page, so this link stays out of the tab order
-    <NextLink href={item.path} className={styles.hero} data-shape={shape} tabIndex={-1} aria-hidden="true">
+    <NextLink
+      href={item.path}
+      className={styles.hero}
+      data-shape={shape}
+      data-kind={kindOf(item)}
+      tabIndex={-1}
+      aria-hidden="true"
+    >
       <Image
         src={image.url}
         alt=""
@@ -129,7 +143,7 @@ function Hero({
 function Count({ item, moreWords }: { item: ContentItem; moreWords?: number }) {
   const left = moreWords ?? sectionsIn(item);
   if (left <= 0) return null;
-  const unit = moreWords !== undefined ? "words" : "sections";
+  const unit = (moreWords !== undefined ? "word" : "section") + (left === 1 ? "" : "s");
   return (
     <Paragraph>
       [
@@ -140,11 +154,14 @@ function Count({ item, moreWords }: { item: ContentItem; moreWords?: number }) {
     </Paragraph>
   );
 }
-/** What a type is called on the page, one or several: artifacts are gems, as their page (/gems) calls them. */
-const typeName = (type: ContentItem["type"], count = 1) => {
-  const one = type === "artifact" ? "gem" : type;
+/** What a kind is called on the page, one or several: artifacts are gems, as their page (/gems) calls them. */
+const typeName = (kind: Kind, count = 1) => {
+  const one = kind === "artifact" ? "gem" : kind;
   return count === 1 ? one : `${one}s`;
 };
+
+/** Where a kind's badge leads, for the kinds with a page of their own. */
+const KIND_HREF: Partial<Record<Kind, string>> = { artifact: "/gems", project: "/projects" };
 
 /** Where a tag leads: artifacts to the artifacts page filtered by it, everything else to the notes tag page. */
 const tagHref = (item: ContentItem, tag: string) =>
@@ -237,7 +254,12 @@ function Entry({
   // Only handwritten entries are read in the feed; the rest show their description
   const cut = item.body && showsWords(item) ? excerpt(item.body) : null;
   const isCode = item.source === "approute";
-  const opening = item.intro ?? item.description;
+  const kind = kindOf(item);
+  const kindHref = KIND_HREF[kind];
+  // Jay's own words come first wherever they're written: above a post's opening words, or in place of the description
+  const ownWords = (item.projectCard ? item.projectCard.inMyOwnWords : item.inMyOwnWords) ?? null;
+  // Until then a project opens with its tagline, the line its card shows everywhere
+  const opening = ownWords ?? item.projectCard?.tagline ?? item.intro ?? item.description;
   return (
     <article className={styles.entry}>
       <div className={styles.entryFrame}>
@@ -251,12 +273,13 @@ function Entry({
               </NextLink>
             </H4>
             {!bars && (
-              <Badge variant="outline" render={item.type === "artifact" ? <NextLink href="/gems" /> : undefined}>
-                {typeName(item.type)}
+              <Badge variant="outline" render={kindHref ? <NextLink href={kindHref} /> : undefined}>
+                {typeName(kind)}
               </Badge>
             )}
           </div>
           {hero === "between" && <Hero item={item} shape={hero} />}
+          {cut && ownWords && <Paragraph>{ownWords}</Paragraph>}
           {cut ? (
             cut.moreWords > 0 ? (
               <TrailingEllipsis href={item.path} more={cut.moreWords}>
@@ -306,36 +329,16 @@ const GALLERY_SIZES = "(min-width: 40rem) 20rem, calc((100vw - 2.75rem) / 2)";
 
 /**
  * Several entries of one type from the same day: just their pictures, in a grid within the column, each with its title
- * under it, and its tags too except for gems. Everything is in view; nothing to scroll to. A gem group's bar opens the
- * day's gems in a panel, each listed as the feed lists a gem on its own.
+ * under it, and its tags too except for gems and projects. Everything is in view; nothing to scroll to. The day's
+ * heading opens them in full.
  */
-function Gallery({ items, ...entry }: { items: ContentItem[] } & EntrySettings) {
-  const { type } = items[0];
-  const label = `${items.length} ${typeName(type, items.length)}`;
+function Gallery({ items }: { items: ContentItem[] }) {
+  const kind = kindOf(items[0]);
+  // gems and projects each have a home page of their own, so their tiles are pictures alone
+  const picturesOnly = kind === "artifact" || kind === "project";
   return (
     <article className={styles.entry}>
       <div className={styles.entryFrame}>
-        <div className={styles.titleRow}>
-          {type === "artifact" ? (
-            <GroupPanel label={label} title={dayOf(items[0])} triggerClassName={styles.groupBar}>
-              {/* the day as the title, then the group's bar and its entries, as the feed draws a day */}
-              <div className={cn(styles.stream, styles.groupStream)}>
-                <div className={styles.groupHead}>
-                  <div className={styles.entryFrame}>
-                    <div className={styles.titleRow}>
-                      <span className={styles.groupBar}>{label}</span>
-                    </div>
-                  </div>
-                </div>
-                {items.map((item) => (
-                  <Entry key={item.id} item={item} {...entry} />
-                ))}
-              </div>
-            </GroupPanel>
-          ) : (
-            <span className={styles.groupBar}>{label}</span>
-          )}
-        </div>
         <div className={styles.gallery}>
           {items.map((item) => (
             <div key={item.id} className={styles.tile}>
@@ -345,8 +348,8 @@ function Gallery({ items, ...entry }: { items: ContentItem[] } & EntrySettings) 
                   {item.title}
                 </NextLink>
               </H4>
-              {/* A gem's tiles go without their tags: a grid of pictures with chips under each was too busy */}
-              {type !== "artifact" && <TagLine item={item} order={["tags"]} layout="inline" separators={false} />}
+              {/* Gem and project tiles go without their tags: a grid of pictures with chips under each was too busy */}
+              {!picturesOnly && <TagLine item={item} order={["tags"]} layout="inline" separators={false} />}
             </div>
           ))}
         </div>
@@ -355,7 +358,25 @@ function Gallery({ items, ...entry }: { items: ContentItem[] } & EntrySettings) 
   );
 }
 
-/** A day's notes, one or several, as the cards Related uses at the end of an article. */
+/**
+ * A day's heading as the way into the whole day: it looks like any day heading, and opens every entry of the day in a
+ * panel, each listed in full as the feed lists one on its own, notes, gems and projects included.
+ */
+function DayHeading({ day, items, ...entry }: { day: string; items: ContentItem[] } & EntrySettings) {
+  return (
+    <H3 className={styles.dayHeading}>
+      <GroupPanel label={day} title={day} triggerClassName={styles.dayTrigger}>
+        <div className={cn(styles.stream, styles.dayStream)}>
+          {items.map((item) => (
+            <Entry key={item.id} item={item} {...entry} />
+          ))}
+        </div>
+      </GroupPanel>
+    </H3>
+  );
+}
+
+/** A day's notes, one or several, as the cards Related uses at the end of an article; the day's heading opens them in full. */
 function Cards({ items }: { items: ContentItem[] }) {
   const cards = items.map((item) => {
     const image = leadPicture(item.assets);
@@ -370,11 +391,6 @@ function Cards({ items }: { items: ContentItem[] }) {
   return (
     <article className={styles.entry}>
       <div className={styles.entryFrame}>
-        <div className={styles.titleRow}>
-          <span className={styles.groupBar}>
-            {items.length} {items.length === 1 ? "note" : "notes"}
-          </span>
-        </div>
         <NoteCards pages={cards} columns={items.length <= 4 ? 4 : 3} ellipsis="bright" />
       </div>
     </article>
@@ -405,21 +421,21 @@ export function HomeFeed({
     <div className={cn(styles.feed, className)}>
       {byDay(items, sort).map(([day, dayItems]) => (
         <section key={day} className={styles.day}>
-          <H3 className={styles.dayHeading}>{day}</H3>
+          <DayHeading
+            day={day}
+            items={dayItems}
+            hero={hero}
+            metadataOrder={metadataOrder}
+            metadataLayout={metadataLayout}
+            metadataSeparators={metadataSeparators}
+            bars={bars}
+          />
           <div className={styles.stream}>
             {groupByType(dayItems).map((block) =>
               isCard(block[0]) ? (
                 <Cards key={block[0].id} items={block} />
               ) : block.length > 1 ? (
-                <Gallery
-                  key={block[0].id}
-                  items={block}
-                  hero={hero}
-                  metadataOrder={metadataOrder}
-                  metadataLayout={metadataLayout}
-                  metadataSeparators={metadataSeparators}
-                  bars={bars}
-                />
+                <Gallery key={block[0].id} items={block} />
               ) : (
                 <Entry
                   key={block[0].id}

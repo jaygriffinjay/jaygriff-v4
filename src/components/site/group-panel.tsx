@@ -4,7 +4,7 @@ import { useState } from "react";
 import { NavPanel } from "./nav-panel";
 
 /**
- * A group's bar on the home feed ("6 gems") that opens a panel with the group in full, laid out as the feed lays
+ * A trigger on the home feed (a day's heading) that opens a panel with the day in full, laid out as the feed lays
  * out a single entry: a modal, or a drawer on a phone. The listing comes in as children, so it can be drawn on the
  * server; this only holds whether the panel is open.
  */
@@ -14,7 +14,7 @@ export function GroupPanel({
   triggerClassName,
   children,
 }: {
-  /** What the bar says. */
+  /** What the trigger says. */
   label: string;
   title: string;
   triggerClassName?: string;

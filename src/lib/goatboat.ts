@@ -111,6 +111,8 @@ export type ContentItem = {
   title: string;
   description: string | null;
   intro: string | null;
+  /** Jay on why the page exists, in first person; only he writes it. Optional until every goatboat deploy sends it. */
+  inMyOwnWords?: string | null;
   body: string | null;
   toc: TocEntry[] | null;
   authors: string[] | null;
@@ -132,6 +134,9 @@ export type ContentItem = {
   project: { slug: string; title: string; status?: Status; unfiled?: true } | null;
   section: { slug: string; title: string } | null;
   assets: Assets;
+  /** On the home feed only: set when the item is a project's home page, standing for the project itself (dated by
+   * when the project was made, with the project's thumbnail in `assets`). */
+  projectCard?: { tagline: string | null; stage: string | null; inMyOwnWords?: string | null } | null;
   /** The body's images that are library files, by url. Optional until every goatboat deploy sends it. */
   images?: BodyImages;
 };

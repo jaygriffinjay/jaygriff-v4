@@ -49,17 +49,19 @@ export function TrailingEllipsis({
   }, []);
 
   const count = more.toLocaleString("en-US");
+  // "1 section", "2 sections"
+  const noun = more === 1 ? unit.slice(0, -1) : unit;
   const marker = (inline: boolean) => (
     <NextLink
       href={href}
-      aria-label={`${count} more ${unit}`}
-      title={`${count} more ${unit}`}
+      aria-label={`${count} more ${noun}`}
+      title={`${count} more ${noun}`}
       className={inline ? styles.ellipsis : styles.below}
     >
       {/* a word joiner, so the marker can't wrap away from the last word: a line can break between "." and "[",
           so a description (a whole sentence) left the marker alone on the next line, where a prose cut (ending in a
           letter) never did */}
-      {inline && "⁠"}[… {count} {unit}]
+      {inline && "⁠"}[… {count} {noun}]
     </NextLink>
   );
 

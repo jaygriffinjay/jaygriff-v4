@@ -27,7 +27,9 @@
   @apply block w-full shrink-0 wide:w-28;
 }
 
-/* the project's picture, in the projects page's 16:10 shape; a muted tile when it has none */
+/* the project's picture, in the projects page's 16:10 shape; a muted tile when it has none. Framed by a 1px border on
+   the picture itself, as the feed's tiles and the games below are, so the frame can't drift from the picture and
+   every thumbnail's frame is the same size */
 .thumb {
   @apply bg-muted border-border block aspect-[16/10] w-full shrink-0 rounded-md border object-cover object-top transition-colors wide:w-28;
 
@@ -37,8 +39,8 @@
   }
 }
 
-/* pointing at a project's picture turns its outline the blue at 50%, as a note card's does; not its name, as the
-   games and the feed's tiles light only their picture */
+/* pointing at a project's picture turns its frame the blue at 50%, as a note card's does; not its name, as the games
+   and the feed's tiles light only their picture */
 .thumbLink:hover .thumb {
   @apply border-primary/50;
 }
