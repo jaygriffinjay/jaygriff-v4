@@ -37,29 +37,59 @@
   @apply flex flex-col gap-3;
 }
 
+/* the authorship popover while it's short (its explanation closed): smaller corners, since the popover's own 24px on
+   a box this low reads as a pill. Back to the 24px once the explanation opens and it's tall. Over the popover's own
+   rounding (ui/popover.tsx), which sits in Tailwind's utilities layer, so this always wins */
+.popover:has(.head):not(:has(.kindInfo)) {
+  border-radius: 0.875rem;
+}
+
+/* the authorship popover's top line: who wrote it on the left, how it was made on the right */
 .head {
   @apply flex items-center justify-between gap-3;
 }
 
+/* the author's name */
 .name {
   @apply text-heading font-semibold;
 }
 
+/* how it was made (AI-assisted, AI-generated, Human-written): the badge as a button, an info icon at its end, that
+   opens what that means for this kind of page. Blue text in the separator-blue border on hover, and blue while its
+   explanation shows */
+.authorship {
+  @apply cursor-pointer;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    @apply text-primary border-separator;
+  }
+}
+
+/* the info button alone, for a page with no authorship stated, as on /my-stack's status key: the icon alone, white
+   until hovered, blue while its text is showing */
+.infoButton {
+  @apply text-foreground hover:text-primary focus-visible:focus-ring inline-flex shrink-0 cursor-pointer items-center rounded-full bg-transparent transition-colors aria-expanded:text-primary [&>svg]:size-5;
+}
+
+/* the standard copy for this kind of page, under the info button */
 .text {
   @apply text-muted-foreground text-sm leading-6;
 }
 
-/* the page's own authorship note, set apart from the standard copy */
+/* the page's own note on how it was made: right under the author, the first thing read, in full-strength text */
 .note {
-  @apply border-border text-foreground border-l pl-3 text-sm leading-6;
+  @apply text-foreground m-0 text-sm leading-6;
 }
 
-.noteLabel {
-  @apply text-muted-foreground;
+/* what the info button shows: the copy for this kind of page, under a hairline */
+.kindInfo {
+  @apply border-border flex flex-col gap-3 border-t pt-3;
 }
 
-.more {
-  @apply link self-start text-sm font-medium;
+/* a word in that copy linked onward (posts, notes, artifacts): the site's text link */
+.textLink {
+  @apply link;
 }
 
 .code {

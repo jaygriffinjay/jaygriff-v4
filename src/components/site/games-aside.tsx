@@ -48,7 +48,9 @@ export async function GamesAside() {
       <ul className={styles.grid}>
         {picked.map((game, i) => {
           const shot = (
+            // Keyed though it isn't a list item itself: made inside this map, React checks it for a key wherever it lands
             <Image
+              key={game.id}
               src={game.cover!.url}
               alt=""
               width={320}

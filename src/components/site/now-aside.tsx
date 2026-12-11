@@ -4,7 +4,6 @@ import { formatDate } from "@/lib/dates";
 import { getNotesNav, listProjects, type Project } from "@/lib/goatboat";
 import { visibleProjects } from "@/lib/page-meta";
 import { AsidePanel } from "./aside-panel";
-import { StageDot } from "./project-stage";
 import { CENTERED } from "./project-entry";
 import styles from "./now-aside.module.css";
 
@@ -50,7 +49,6 @@ export async function NowAside() {
                 )}
               </NextLink>
               <span className={styles.nameRow}>
-                <StageDot stage="active" />
                 <NextLink href={`/projects/${project.slug}`} className={styles.name}>
                   {project.title}
                 </NextLink>
@@ -77,12 +75,9 @@ async function ActiveProjects({ projects }: { projects: Project[] }) {
             .slice(0, RECENT);
           return (
             <li key={project.id} className={styles.panelProject}>
-              <span className={styles.panelNameRow}>
-                <StageDot stage="active" />
-                <NextLink href={`/projects/${project.slug}`} className={styles.panelName}>
-                  {project.title}
-                </NextLink>
-              </span>
+              <NextLink href={`/projects/${project.slug}`} className={styles.panelName}>
+                {project.title}
+              </NextLink>
               {project.tagline && <p className={styles.panelTagline}>{project.tagline}</p>}
               {recent.length > 0 && (
                 <ul className={styles.notes}>

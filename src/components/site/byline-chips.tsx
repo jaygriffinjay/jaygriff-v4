@@ -2,7 +2,7 @@
 
 import NextLink from "next/link";
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
-import { CalendarDaysIcon, TagsIcon, UserRoundIcon } from "lucide-react";
+import { CalendarDaysIcon, InfoIcon, TagsIcon, UserRoundIcon } from "lucide-react";
 import { CapsLabel } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -32,19 +32,37 @@ const authorshipLabel: Record<NonNullable<ContentItem["authorship"]>, string> = 
 
 // DRAFT COPY, to rewrite in Jay's own words: what every note, post or artifact says about how it was made
 type Kind = "note" | "post" | "artifact";
-const kindCopy: Record<Kind, { text: string; link: { label: string; href: string } }> = {
-  note: {
-    text: "These notes are internal notes that I maintain for building software. They can be anything that I find myself wanting to keep and organize, including completely AI-generated content. I try to mark what each thing is though. If you want to read my writing, that's what my posts are.",
-    link: { label: "Read my posts", href: "/posts" },
-  },
-  post: {
-    text: "Posts are my hand-written articles.",
-    link: { label: "Browse the notes", href: "/notes" },
-  },
-  artifact: {
-    text: "Artifacts are small interactive things, each one a single page of its own. Like my notes, they can be made with a lot of help from AI. I try to mark what each thing is though.",
-    link: { label: "More artifacts", href: "/gems" },
-  },
+// Where each points onward is a word in its own text, linked, not a button after it
+const kindCopy: Record<Kind, React.ReactNode> = {
+  note: (
+    <>
+      These notes are internal notes that I maintain for building software. They can be anything that I find myself
+      wanting to keep and organize, including completely AI-generated content. I try to mark what each thing is though.
+      If you want to read my writing, that's what my{" "}
+      <NextLink href="/posts" className={styles.textLink}>
+        posts
+      </NextLink>{" "}
+      are.
+    </>
+  ),
+  post: (
+    <>
+      Posts are my hand-written articles. Everything else goes in my{" "}
+      <NextLink href="/notes" className={styles.textLink}>
+        notes
+      </NextLink>
+      .
+    </>
+  ),
+  artifact: (
+    <>
+      <NextLink href="/gems" className={styles.textLink}>
+        Artifacts
+      </NextLink>{" "}
+      are small interactive things, each one a single page of its own. Like my notes, they can be made with a lot of help
+      from AI. I try to mark what each thing is though.
+    </>
+  ),
 };
 
 // Which copy a page gets: its own kind's where it has one, a note's otherwise
@@ -85,25 +103,46 @@ function ChipPopover({
   );
 }
 
-/** Who wrote it, how much AI was involved, and what that means for this kind of page. */
+/**
+ * Who wrote it and how much AI was involved, then this page's own note on how it was made. What that means for this
+ * kind of page (the same for every page of the kind) waits behind the info button, for whoever wants it.
+ */
 function AuthorDetails({ item }: { item: BylineItem }) {
   const copy = kindCopy[kindOf(item)];
+  const [more, setMore] = useState(false);
   return (
     <div className={styles.section}>
       <div className={styles.head}>
         <span className={styles.name}>{authorsOf(item)}</span>
-        {item.authorship && <Badge variant="outline">{authorshipLabel[item.authorship]}</Badge>}
+        {/* How it was made, as a badge that's also the info button: it opens what that means for this kind of page.
+            With no authorship stated, the info button alone */}
+        {item.authorship ? (
+          <Badge
+            variant="outline"
+            className={styles.authorship}
+            render={<button type="button" aria-expanded={more} onClick={() => setMore(!more)} />}
+          >
+            {authorshipLabel[item.authorship]}
+            <InfoIcon aria-hidden="true" data-icon="inline-end" />
+          </Badge>
+        ) : (
+          <button
+            type="button"
+            className={styles.infoButton}
+            aria-label={`About ${kindOf(item)}s and AI`}
+            aria-expanded={more}
+            onClick={() => setMore(!more)}
+          >
+            <InfoIcon aria-hidden="true" />
+          </button>
+        )}
       </div>
-      <p className={styles.text}>{copy.text}</p>
-      {item.authorshipNote && (
-        <p className={styles.note}>
-          <span className={styles.noteLabel}>On this page: </span>
-          {item.authorshipNote}
-        </p>
+      {item.authorshipNote && <p className={styles.note}>{item.authorshipNote}</p>}
+      {more && (
+        <div className={styles.kindInfo}>
+          <p className={styles.text}>{copy}</p>
+        </div>
       )}
-      <NextLink href={copy.link.href} className={styles.more}>
-        {copy.link.label} →
-      </NextLink>
     </div>
   );
 }
@@ -304,7 +343,7 @@ export function BylineChips({ item, related }: { item: BylineItem; related: Rela
     <ChipPopover
       key="author"
       {...chip("author")}
-      label="Who wrote this"
+      label="Authorship"
       trigger={
         <>
           <UserRoundIcon aria-hidden="true" className={styles.icon} />

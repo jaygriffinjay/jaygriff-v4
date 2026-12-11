@@ -35,14 +35,9 @@
   }
 }
 
-/* the dot, then the name; a wrapped name hangs past the dot, lined up with its first word */
+/* the name under the thumbnail (beside it, beside the feed), at the list's small size */
 .nameRow {
-  @apply flex min-w-0 items-start gap-1.5 text-sm leading-snug;
-
-  /* centred on the first line: half of (the line's height less the dot's) */
-  & > [data-stage] {
-    @apply mt-[calc((1.375em-0.625rem)/2)];
-  }
+  @apply min-w-0 text-sm leading-snug;
 }
 
 /* the project's name, linking to its page */
@@ -80,14 +75,9 @@
   @apply flex flex-col gap-1.5 py-4 first:pt-0 last:pb-0;
 }
 
-/* the stage dot and the name */
-.panelNameRow {
-  @apply flex items-center gap-2;
-}
-
 /* the project's name, to its page */
 .panelName {
-  @apply link text-heading font-semibold;
+  @apply link text-heading self-start font-semibold;
 }
 
 /* what the project is */
