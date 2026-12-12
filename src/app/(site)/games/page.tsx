@@ -2,7 +2,8 @@
 import Image from "next/image";
 import NextLink from "next/link";
 import { Artifact } from "@/components/site/artifact";
-import { Title } from "@/components/typography";
+import { PageHeader } from "@/components/site/page-header";
+import { PageLayout } from "@/components/site/page-layout";
 import { getContentByPath, htmlFile, listContent } from "@/lib/goatboat";
 import styles from "./page.module.css";
 
@@ -60,18 +61,17 @@ async function games(): Promise<Game[]> {
 }
 
 /**
- * The games, as a masonry wall of liquid-glass cards: each a pane of glass over a blur of its own screenshot, tinted
- * with its palette, with the screenshot inset in it and the game's name in its accent (its description is in the info
- * panel once it's playing). A screenshot plays its game fullscreen right here; a name goes to the game's page.
+ * The games, in the site's page frame like the other pages, as a masonry wall of liquid-glass cards: each a pane of
+ * glass over a blur of its own screenshot, tinted with its palette, with the screenshot inset in it and the game's name
+ * in its accent (its description is in the info panel once it's playing). A screenshot plays its game fullscreen right
+ * here; a name goes to the game's page.
  */
 export default async function GamesPage() {
   const list = await games();
 
   return (
-    <div className={styles.page}>
-      <header className={styles.intro}>
-        <Title className={styles.title}>Games</Title>
-      </header>
+    <PageLayout hideRelated hideToc>
+      <PageHeader />
       <ul className={styles.wall}>
         {list.map((game, index) => {
           const palette = paletteAt(index);
@@ -115,6 +115,6 @@ export default async function GamesPage() {
           );
         })}
       </ul>
-    </div>
+    </PageLayout>
   );
 }

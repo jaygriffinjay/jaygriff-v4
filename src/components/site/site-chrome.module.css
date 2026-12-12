@@ -21,19 +21,28 @@
 }
 
 @media (width >= 56rem) {
-  /* the backdrop (--backdrop in globals.css), fixed to the window so its glows stay put while the page scrolls over them */
-  :global(body):has([data-backdrop]) {
+  /* the backdrop (--backdrop in globals.css), fixed to the window so its glows stay put while the page scrolls over
+     them: a layer of its own behind the page, not a fixed background, which made the browser repaint the whole window
+     on every step of a scroll, the page included. On /games, with a blur behind every card, that halved the frame rate
+     (measured in headless Chromium: about 30fps scrolling, 60 with this) */
+  :global(body):has([data-backdrop])::before {
+    content: "";
+    @apply pointer-events-none fixed inset-0 -z-1;
     background: var(--backdrop);
-    background-attachment: fixed;
   }
 
   /* the page itself as a sheet on the backdrop, rounded, inset from the top of the window, and with room under it
      before the footer, which sits on the backdrop. Positioned and isolated to hold its surface: isolate keeps the
      surface's z-index -1 inside the sheet, which would otherwise put it under the body's own background, out of sight.
-     An expanded artifact inside still covers the screen: the sheet paints above the footer after it, and dialogs
-     portal out to the end of the body */
+     Isolated, an expanded artifact's layer can rise only as high as the sheet, and the footer (positioned and isolated
+     too, and after it) paints over the sheet; so while an artifact inside is expanded, the sheet itself rises above
+     everything. Dialogs portal out to the end of the body, so they need nothing */
   .shell[data-backdrop] {
     @apply relative isolate mt-4 mb-16 rounded-2xl;
+
+    &:has([data-expanded]) {
+      @apply z-50;
+    }
 
     /* its surface, behind the page's content: the page's own flat navy with a hairline of light round it, fading in
        over its first 13rem (the header and the nav, which have no background of their own there) and out over its last
