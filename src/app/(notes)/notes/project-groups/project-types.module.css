@@ -1,0 +1,177 @@
+@reference "../../../globals.css";
+
+/* ─── big cards ─── */
+
+/* a project as a big card: a large picture over its name and tagline, its whole area the link, on glass */
+.bigCard {
+  @apply glass-box font-structural flex min-w-0 flex-col gap-1.5 p-3 pb-4 transition-colors;
+
+  &:hover .bigTitle {
+    @apply text-primary;
+  }
+
+  &:hover .bigImage {
+    @apply scale-[1.02];
+  }
+}
+
+/* the picture: widescreen, cropped from the top, on the muted colour when there's none */
+.bigThumb {
+  @apply bg-muted mb-2 block aspect-video overflow-hidden rounded-lg;
+}
+
+/* the image filling the picture's box, growing a touch on hover */
+.bigImage {
+  @apply size-full object-cover object-top transition-transform duration-300;
+}
+
+/* the name, larger than a small card's, after its stage dot */
+.bigTitle {
+  @apply text-heading flex items-center gap-2 text-lg font-semibold transition-colors;
+}
+
+/* the tagline */
+.bigTagline {
+  @apply text-muted-foreground text-sm;
+}
+
+/* how many subprojects it holds, small */
+.bigSubs {
+  @apply text-muted-foreground mt-auto pt-1 text-xs;
+}
+
+/* big cards two across on a wide screen, one on a phone */
+.bigGrid {
+  @apply grid gap-4 wide:grid-cols-2;
+}
+
+/* ─── the picker ─── */
+
+/* the kinds, then the picked kind's projects */
+.picker {
+  @apply flex flex-col gap-6;
+}
+
+/* as chips: the kinds in a wrapping row */
+.chips {
+  @apply flex flex-wrap gap-2;
+}
+
+/* one kind as a chip: its icon, name and count; blue and filled when picked */
+.chip {
+  @apply font-structural text-muted-foreground hover:text-foreground border-border hover:border-separator focus-visible:focus-ring inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors;
+
+  & svg {
+    @apply size-4;
+  }
+
+  &[aria-selected="true"] {
+    @apply bg-primary/15 border-primary/60 text-primary;
+  }
+}
+
+/* the count, after the name, quieter */
+.chipCount {
+  @apply text-xs tabular-nums opacity-70;
+}
+
+/* as tiles: as many across as fit, at least 11rem each */
+.tiles {
+  @apply grid gap-3;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+}
+
+/* one kind as a tile: its pictures as a collage with its name over the bottom; ringed in blue when picked */
+.tile {
+  @apply focus-visible:focus-ring ring-border hover:ring-separator relative block aspect-[4/3] cursor-pointer overflow-hidden rounded-xl text-left ring-1 transition-shadow;
+
+  &[aria-selected="true"] {
+    @apply ring-primary ring-2;
+  }
+}
+
+/* the collage: the kind's first four pictures, as one, two side by side, or a grid of four */
+.collage {
+  @apply bg-muted absolute inset-0 grid gap-px;
+
+  &[data-count="2"] {
+    @apply grid-cols-2;
+  }
+
+  &[data-count="3"],
+  &[data-count="4"] {
+    @apply grid-cols-2 grid-rows-2;
+  }
+
+  /* three pictures: the first spans the top */
+  &[data-count="3"] > :first-child {
+    @apply col-span-2;
+  }
+}
+
+/* one picture in the collage, filling its cell */
+.collageImage {
+  @apply size-full object-cover object-top;
+}
+
+/* a cell for a project with no picture */
+.collageBlank {
+  @apply bg-muted block;
+}
+
+/* the name over the collage's bottom, on a fade to dark so it reads */
+.tileLabel {
+  @apply font-structural absolute inset-x-0 bottom-0 flex items-center gap-2 px-3 pt-8 pb-2.5;
+  background: linear-gradient(to top, rgb(0 0 0 / 85%), transparent);
+}
+
+/* the kind's icon in a small blue square */
+.tileIcon {
+  @apply bg-primary text-background flex size-6 shrink-0 items-center justify-center rounded-md;
+
+  & svg {
+    @apply size-3.5;
+  }
+}
+
+/* the kind's name, white over the picture, wrapping onto a second line when it's long */
+.tileName {
+  @apply min-w-0 flex-1 text-sm leading-tight font-semibold text-white;
+}
+
+/* how many, at the end */
+.tileCount {
+  @apply text-xs text-white/70 tabular-nums;
+}
+
+/* ─── the picked kind ─── */
+
+/* the picked kind: its name, then its projects */
+.shown {
+  @apply flex flex-col gap-4;
+}
+
+/* the picked kind's name, big, with its icon and line */
+.shownHead {
+  @apply font-structural grid items-center gap-x-3;
+  grid-template-columns: auto 1fr;
+}
+
+/* the icon in a blue-tinted square, as tall as the name and line together */
+.shownIcon {
+  @apply bg-primary/15 text-primary row-span-2 flex size-12 items-center justify-center rounded-xl;
+
+  & svg {
+    @apply size-6;
+  }
+}
+
+/* the kind's name */
+.shownName {
+  @apply text-heading text-2xl font-bold tracking-tight;
+}
+
+/* what's in the kind */
+.shownBlurb {
+  @apply text-muted-foreground text-sm;
+}

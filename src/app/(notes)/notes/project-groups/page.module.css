@@ -1,0 +1,311 @@
+@reference "../../../globals.css";
+
+/* what an option is, in the muted colour */
+.note {
+  @apply text-muted-foreground;
+}
+
+/* ─── option A: big headings ─── */
+
+/* one kind as a chapter: its big heading, then its cards, with room before the next */
+.chapter {
+  @apply flex flex-col gap-6 pt-10;
+}
+
+/* the heading: the icon, then the name; a rule under it that fades out */
+.chapterHead {
+  @apply font-structural relative flex items-center gap-4 pb-4;
+
+  &::after {
+    content: "";
+    @apply absolute inset-x-0 bottom-0 h-px;
+    background: linear-gradient(to right, var(--primary), transparent 70%);
+  }
+}
+
+/* the kind's icon in a big blue-tinted square */
+.chapterIcon {
+  @apply bg-primary/15 text-primary flex size-14 shrink-0 items-center justify-center rounded-2xl;
+
+  & svg {
+    @apply size-7;
+  }
+}
+
+/* the kind's name, big and heavy, tight, from the heading's grey into a little blue */
+.chapterName {
+  @apply m-0 text-4xl font-extrabold tracking-tight wide:text-5xl;
+  background: linear-gradient(to right, var(--heading), color-mix(in oklch, var(--heading), var(--primary) 45%));
+  background-clip: text;
+  color: transparent;
+}
+
+/* the kind's projects as big cards, two across on a wide screen */
+.chapterGrid {
+  @apply grid gap-4 wide:grid-cols-2;
+}
+
+/* ─── A1–A3: subprojects ─── */
+
+/* an image filling its box, cropped from the top */
+.fill {
+  @apply size-full object-cover object-top;
+}
+
+/* A1: a project and its branch across the whole row: the card and the list side by side on a wide screen, the list
+   under the card on a phone */
+.branchFamily {
+  /* one column no wider than the page on a phone, or a one-line tagline would stretch it past the screen */
+  @apply col-span-full grid grid-cols-[minmax(0,1fr)] gap-4 wide:grid-cols-2 wide:items-start;
+}
+
+/* the branch: the subprojects in a column, a line down their left joining them to the project. On a phone it hangs
+   from the card's left, indented; on a wide screen it starts level with the card's top */
+.branch {
+  @apply border-separator m-0 ml-5 flex list-none flex-col gap-3 border-l-2 p-0 pl-5 wide:mt-3 wide:ml-0;
+}
+
+/* one subproject on the branch, with a short line from the branch to it */
+.subItem {
+  @apply relative;
+
+  &::before {
+    content: "";
+    @apply bg-separator absolute top-1/2 -left-5 h-0.5 w-4;
+  }
+}
+
+/* a subproject as a line: small picture, then name and tagline; on glass, the whole line the link */
+.subRow {
+  @apply glass-box font-structural flex items-center gap-3 p-2 transition-colors;
+
+  &:hover .subTitle {
+    @apply text-primary;
+  }
+}
+
+/* the subproject's small picture, widescreen */
+.subThumb {
+  @apply bg-muted block aspect-video w-24 shrink-0 overflow-hidden rounded-md;
+}
+
+/* the name over the tagline */
+.subText {
+  @apply flex min-w-0 flex-col gap-0.5;
+}
+
+/* the subproject's name, after its stage dot */
+.subTitle {
+  @apply text-heading flex items-center gap-2 text-sm font-semibold transition-colors;
+}
+
+/* its tagline, one line */
+.subTagline {
+  @apply text-muted-foreground truncate text-xs;
+}
+
+/* A2: the project and its subprojects in one panel across the row, tinted and ringed, the big card beside a grid of
+   small ones on a wide screen, over them on a phone */
+.boxFamily {
+  @apply bg-primary/5 border-primary/25 col-span-full grid grid-cols-[minmax(0,1fr)] gap-3 rounded-2xl border p-3 wide:grid-cols-2;
+}
+
+/* the subprojects as small cards, two across, filling the panel's other half */
+.boxSubs {
+  @apply grid content-start gap-3;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* A3: the card, as a big card, with its subprojects along its bottom under a rule */
+.stripCard {
+  @apply glass-box font-structural flex min-w-0 flex-col p-3 pb-3;
+}
+
+/* the card's own part: its picture, name and tagline, all one link */
+.stripMain {
+  @apply flex flex-col gap-1.5;
+
+  &:hover .stripTitle {
+    @apply text-primary;
+  }
+}
+
+/* its picture, widescreen, as a big card's */
+.stripThumb {
+  @apply bg-muted mb-2 block aspect-video overflow-hidden rounded-lg;
+}
+
+/* its name, as a big card's */
+.stripTitle {
+  @apply text-heading flex items-center gap-2 text-lg font-semibold transition-colors;
+}
+
+/* its tagline */
+.stripTagline {
+  @apply text-muted-foreground text-sm;
+}
+
+/* the subprojects along the bottom, as many across as fit, under a rule */
+.strip {
+  @apply border-separator m-0 mt-3 grid list-none gap-2 border-t p-0 pt-3;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+}
+
+/* one subproject: its small picture over its name, the link */
+.stripSub {
+  @apply flex flex-col gap-1;
+
+  &:hover .stripSubName {
+    @apply text-primary;
+  }
+}
+
+/* the subproject's small picture */
+.stripSubThumb {
+  @apply bg-muted block aspect-video overflow-hidden rounded-md;
+}
+
+/* the subproject's name, small, one line */
+.stripSubName {
+  @apply text-heading truncate text-xs font-medium transition-colors;
+}
+
+/* one kind of project: its heading, then its projects */
+.group {
+  @apply flex flex-col gap-3;
+}
+
+/* a kind's heading: its name and count, its line under */
+.groupHead {
+  @apply font-structural flex flex-col gap-0.5 pt-4;
+}
+
+/* the kind's name */
+.groupName {
+  @apply text-heading m-0 text-lg font-semibold;
+}
+
+/* how many projects, after the name, quieter */
+.groupCount {
+  @apply text-muted-foreground ml-1 text-sm font-normal tabular-nums;
+}
+
+/* what's in the kind, small and muted */
+.groupBlurb {
+  @apply text-muted-foreground text-sm;
+}
+
+/* option 1: today's list, separated by rules, as /projects has it */
+.list {
+  @apply divide-separator flex flex-col divide-y;
+}
+
+/* ─── cards (options 2, 3 and 5) ─── */
+
+/* a project as a card: a picture over its name and tagline, its whole area the link, on glass */
+.card {
+  @apply glass-box font-structural flex min-w-0 flex-col gap-1 p-2.5 pb-3 transition-colors;
+
+  &:hover .cardTitle {
+    @apply text-primary;
+  }
+}
+
+/* the picture: widescreen, cropped from the top, on the muted colour when there's none */
+.cardThumb {
+  @apply bg-muted mb-1.5 block aspect-video overflow-hidden rounded-md;
+}
+
+/* the image filling the picture's box */
+.cardImage {
+  @apply size-full object-cover object-top;
+}
+
+/* the name, after its stage dot */
+.cardTitle {
+  @apply text-heading flex items-center gap-2 font-semibold transition-colors;
+}
+
+/* the tagline, two lines at most */
+.cardTagline {
+  @apply text-muted-foreground line-clamp-2 text-sm;
+}
+
+/* how many subprojects it holds, small */
+.cardSubs {
+  @apply text-muted-foreground mt-auto pt-1 text-xs;
+}
+
+/* option 2: as many cards across as fit, at least 14rem each */
+.grid {
+  @apply grid gap-3;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+
+/* option 3: one row that scrolls sideways, each card a fixed width, snapping to cards */
+.shelf {
+  @apply scrollbar-blue flex snap-x gap-3 overflow-x-auto overscroll-x-contain pb-2;
+
+  & > * {
+    @apply w-60 shrink-0 snap-start;
+  }
+}
+
+/* option 5: what's active, bigger cards, two across on a wide screen */
+.featured {
+  @apply grid gap-4 wide:grid-cols-2;
+}
+
+/* ─── the index (options 4 and 5) ─── */
+
+/* the kinds in columns, two on a wide screen, each kind kept whole in its column */
+.index {
+  @apply gap-8 wide:columns-2;
+
+  & > * {
+    @apply break-inside-avoid;
+  }
+}
+
+/* one kind in the index */
+.indexGroup {
+  @apply mb-4 flex flex-col gap-1.5;
+}
+
+/* the kind's projects, a line each */
+.indexList {
+  @apply m-0 flex list-none flex-col p-0;
+}
+
+/* a project's line: icon, name, tagline, stage dot at the end; the whole line is the link */
+.indexRow {
+  @apply font-structural hover:bg-muted/50 -mx-2 flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm transition-colors;
+
+  &:hover .indexTitle {
+    @apply text-primary;
+  }
+}
+
+/* the project's icon, muted, in a fixed box so names line up */
+.indexIcon {
+  @apply text-muted-foreground flex size-4 shrink-0 items-center justify-center;
+
+  & svg {
+    @apply size-4;
+  }
+}
+
+/* the name */
+.indexTitle {
+  @apply text-heading shrink-0 font-medium transition-colors;
+}
+
+/* the tagline, cut to one line */
+.indexTagline {
+  @apply text-muted-foreground min-w-0 flex-1 truncate;
+}
+
+/* the stage dot at the line's end */
+.indexStage {
+  @apply ml-auto shrink-0;
+}

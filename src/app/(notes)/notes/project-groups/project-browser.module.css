@@ -1,0 +1,245 @@
+@reference "../../../globals.css";
+
+/* an image filling its box, cropped from the top */
+.fill {
+  @apply size-full object-cover object-top;
+}
+
+/* ─── the page: A3, smaller ─── */
+
+/* one kind: its heading, then its cards, with room before the next */
+.chapter {
+  @apply flex flex-col gap-5 pt-8;
+}
+
+/* the heading: icon, then name, over a blue rule that fades out */
+.chapterHead {
+  @apply font-structural relative flex items-center gap-3 pb-3;
+
+  &::after {
+    content: "";
+    @apply absolute inset-x-0 bottom-0 h-px;
+    background: linear-gradient(to right, var(--primary), transparent 70%);
+  }
+}
+
+/* the kind's icon in a blue-tinted square */
+.chapterIcon {
+  @apply bg-primary/15 text-primary flex size-11 shrink-0 items-center justify-center rounded-xl;
+
+  & svg {
+    @apply size-5.5;
+  }
+}
+
+/* the kind's name, big and heavy, from the heading's grey into a little blue */
+.chapterName {
+  @apply m-0 text-3xl font-extrabold tracking-tight wide:text-4xl;
+  background: linear-gradient(to right, var(--heading), color-mix(in oklch, var(--heading), var(--primary) 45%));
+  background-clip: text;
+  color: transparent;
+}
+
+/* the cards, as many across as fit at 15rem or more: three on a wide page, one on a phone */
+.grid {
+  @apply grid items-start gap-3;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+}
+
+/* a project's card, on glass: its own part, then its subprojects along the bottom */
+.card {
+  @apply glass-box font-structural flex min-w-0 flex-col p-2.5;
+}
+
+/* the card's own part, one button: picture, name, tagline */
+.cardMain {
+  @apply focus-visible:focus-ring flex cursor-pointer flex-col gap-1 rounded-md text-left;
+
+  &:hover .cardTitle {
+    @apply text-primary;
+  }
+
+  &:hover .fill {
+    @apply scale-[1.02];
+  }
+
+  & .fill {
+    @apply transition-transform duration-300;
+  }
+}
+
+/* its picture, widescreen */
+.cardThumb {
+  @apply bg-muted mb-1.5 block aspect-video overflow-hidden rounded-md;
+}
+
+/* its name after its stage dot */
+.cardTitle {
+  @apply text-heading flex items-center gap-2 font-semibold transition-colors;
+}
+
+/* its tagline, two lines at most */
+.cardTagline {
+  @apply text-muted-foreground line-clamp-2 text-sm;
+}
+
+/* the subprojects along the bottom, as many across as fit, under a rule */
+.strip {
+  @apply border-separator m-0 mt-2.5 grid list-none gap-2 border-t p-0 pt-2.5;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+}
+
+/* one subproject, a button: its small picture over its name */
+.stripSub {
+  @apply focus-visible:focus-ring flex w-full cursor-pointer flex-col gap-1 rounded-sm text-left;
+
+  &:hover .stripName {
+    @apply text-primary;
+  }
+}
+
+/* its small picture */
+.stripThumb {
+  @apply bg-muted block aspect-video overflow-hidden rounded-sm;
+}
+
+/* its name, small, one line */
+.stripName {
+  @apply text-heading truncate text-xs font-medium transition-colors;
+}
+
+/* ─── the lightbox ─── */
+
+/* the lightbox's surface: as wide as a reading column, nearly as tall as the window; its content scrolls and its
+   way through stays at the bottom. On a phone the drawer gives it the room */
+.box {
+  @apply bg-background border-border font-structural relative flex max-h-[88dvh] w-[min(46rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border shadow-2xl;
+
+  @variant handheld {
+    @apply max-h-none w-full rounded-none border-0 shadow-none;
+  }
+}
+
+/* everything but the way through, scrolling */
+.scroll {
+  @apply scrollbar-blue min-h-0 flex-1 overflow-y-auto overscroll-none;
+}
+
+/* the project's picture across the top, widescreen */
+.hero {
+  @apply bg-muted block aspect-video w-full overflow-hidden;
+}
+
+/* the words and links under the picture */
+.body {
+  @apply flex flex-col gap-3 p-5;
+}
+
+/* its kind, and for a subproject its parent, small and muted above the name */
+.kind {
+  @apply text-muted-foreground flex items-center gap-1.5 text-sm;
+
+  & svg {
+    @apply size-4;
+  }
+}
+
+/* the parent's name, a button back to it */
+.parentLink {
+  @apply text-primary focus-visible:focus-ring cursor-pointer rounded-sm hover:underline;
+}
+
+/* the project's name */
+.title {
+  @apply text-heading m-0 text-2xl font-bold tracking-tight;
+}
+
+/* its tagline */
+.tagline {
+  @apply text-foreground m-0 text-base;
+}
+
+/* its description, when it says more than the tagline */
+.description {
+  @apply text-muted-foreground m-0 text-sm leading-relaxed;
+}
+
+/* the links out, in a wrapping row */
+.links {
+  @apply flex flex-wrap gap-2 pt-1;
+}
+
+/* one link out */
+.linkOut {
+  @apply font-structural;
+}
+
+/* its tags, in a wrapping row */
+.tags {
+  @apply m-0 flex list-none flex-wrap gap-1.5 p-0;
+}
+
+/* one tag, a small muted bar */
+.tag {
+  @apply bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-xs;
+}
+
+/* its subprojects, under a label */
+.children {
+  @apply border-separator flex flex-col gap-2 border-t pt-3;
+}
+
+/* "Inside it" */
+.childrenLabel {
+  @apply text-muted-foreground text-xs font-semibold tracking-wide uppercase;
+}
+
+/* the subprojects, as many across as fit */
+.childList {
+  @apply m-0 grid list-none gap-2.5 p-0;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+}
+
+/* one subproject, a button to it */
+.child {
+  @apply focus-visible:focus-ring flex w-full cursor-pointer flex-col gap-1 rounded-sm text-left;
+
+  &:hover .childName {
+    @apply text-primary;
+  }
+}
+
+/* its picture */
+.childThumb {
+  @apply bg-muted block aspect-video overflow-hidden rounded-md;
+}
+
+/* its name after its stage dot */
+.childName {
+  @apply text-heading flex items-center gap-1.5 text-sm font-medium transition-colors;
+}
+
+/* the way through: previous, where this is, next, along the bottom */
+.nav {
+  @apply border-border flex shrink-0 items-center justify-between gap-2 border-t px-2 py-1.5;
+}
+
+/* a step to the project before or after, named */
+.step {
+  @apply text-muted-foreground hover:text-foreground min-w-0 max-w-[40%];
+}
+
+/* the next or previous project's name, cut when long */
+.stepName {
+  @apply truncate;
+}
+
+/* "3 of 24" */
+.place {
+  @apply text-muted-foreground shrink-0 text-xs tabular-nums;
+}
+
+/* the close button, over the picture's top right corner, on a dark disc so it reads on any picture */
+.close {
+  @apply absolute top-2.5 right-2.5 rounded-full bg-black/55 text-white hover:bg-black/75 hover:text-white;
+}
