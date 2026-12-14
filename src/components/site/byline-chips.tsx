@@ -1,7 +1,7 @@
 "use client";
 
 import NextLink from "next/link";
-import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { CalendarDaysIcon, InfoIcon, TagsIcon, UserRoundIcon } from "lucide-react";
 import { CapsLabel } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
@@ -373,11 +373,11 @@ export function BylineChips({ item, related }: { item: BylineItem; related: Rela
 
   return (
     <div className={styles.chips}>
-      {parts.map((part, i) => (
-        <Fragment key={part.key}>
-          {i > 0 && <span aria-hidden="true" className={styles.divider} />}
+      {/* each part carries the rule before it (module), so a part that wraps to a new line doesn't leave one behind */}
+      {parts.map((part) => (
+        <span key={part.key} className={styles.part}>
           {part}
-        </Fragment>
+        </span>
       ))}
     </div>
   );

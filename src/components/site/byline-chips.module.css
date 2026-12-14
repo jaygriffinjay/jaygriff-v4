@@ -4,7 +4,24 @@
 
 /* the byline under the title and description: metadata, not controls, so bare parts with a short rule between them (/notes/header-controls compares the options). 22px above it, the same as below it (page-header.module.css .separatorAfterByline), so it sits centred. The parts' own padding plus a 6px gap space them: about 12px from text to rule */
 .chips {
-  @apply font-structural mt-5.5 flex flex-wrap items-center gap-x-1.5 gap-y-1;
+  /* 13px between parts: 6px either side of the 1px rule */
+  @apply font-structural mt-5.5 flex flex-wrap items-center gap-x-[13px] gap-y-1;
+  /* clips 4px out from its left edge, room for a focus ring, but not the 7px out where the rule of a part that starts
+     a line falls, so a wrapped line never starts with a rule. Generous on the other sides, which clip nothing */
+  clip-path: inset(-1rem -1rem -1rem -4px);
+}
+
+/* one part of the byline, holding the rule before it */
+.part {
+  @apply relative flex items-center;
+
+  /* the rule between it and the part before: a 1px rule in the border colour, as tall as the text, in the middle of
+     the gap. On a part that starts a line it falls outside the byline's left edge, where .chips clips it */
+  & + &::before {
+    @apply bg-border absolute top-1/2 h-3.5 w-px -translate-y-1/2;
+    content: "";
+    left: -7px;
+  }
 }
 
 /* a part of the byline: shaped like a chip (src/styles/chip.css) but with no ring at rest, just its icon and text; the chip's separator-blue ring and blue text on hover, and its 60% ring while its popover or panel is open. Half the chip's side padding (6px, not 12px): with no ring at rest, the padding reads as an indent, so less of it brings the first icon nearer the title's edge while leaving the ring room on hover */
@@ -15,11 +32,6 @@
   &[data-popup-open] {
     @apply text-primary ring-primary/60;
   }
-}
-
-/* between two parts: a 1px rule in the border colour, as tall as the text */
-.divider {
-  @apply bg-border h-3.5 w-px shrink-0;
 }
 
 .icon {
