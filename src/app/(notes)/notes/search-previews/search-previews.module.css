@@ -1,0 +1,176 @@
+@reference "../../../globals.css";
+
+/* The mockups copy surfaces that aren't this site's (a white results page, a light chat), so they use those surfaces'
+   own colours and Arial rather than the theme's */
+
+/* the whole tester: the form, then each preview under its heading */
+.previews {
+  @apply flex flex-col gap-4;
+}
+
+/* the presets and the two inputs */
+.form {
+  @apply flex flex-col gap-4;
+}
+
+/* buttons that fill in a title and description to compare */
+.presets {
+  @apply flex flex-wrap gap-2;
+}
+
+/* one input with its label and count */
+.field {
+  @apply flex flex-col gap-1.5;
+}
+
+/* the label on the left, the count on the right */
+.fieldHead {
+  @apply flex items-baseline justify-between;
+}
+
+/* the text's length against roughly where results cut it; red once past */
+.count {
+  @apply text-muted-foreground text-sm tabular-nums;
+
+  &[data-over] {
+    @apply text-destructive;
+  }
+}
+
+/* a stretch of a white results page, as wide as results run on a desktop */
+.searchPage {
+  @apply rounded-lg p-6;
+  background: #fff;
+  font-family: arial, sans-serif;
+
+  /* a phone's results: a narrow column with less room around it */
+  &[data-phone] {
+    @apply w-[360px] max-w-full p-4;
+  }
+}
+
+/* one result, at most as wide as a desktop result's text */
+.result {
+  @apply flex max-w-[600px] flex-col;
+}
+
+/* the icon, then the site's name above its address */
+.site {
+  @apply mb-1 flex items-center gap-3;
+}
+
+/* the favicon in a pale circle */
+.favicon {
+  @apply flex size-7 shrink-0 items-center justify-center rounded-full;
+  background: #f1f3f4;
+}
+
+/* the name and address in a column */
+.siteText {
+  @apply flex min-w-0 flex-col leading-tight;
+}
+
+/* the site's name */
+.siteName {
+  font-size: 14px;
+  color: #202124;
+}
+
+/* the address, smaller and grey, on one line */
+.siteUrl {
+  @apply truncate;
+  font-size: 12px;
+  color: #4d5156;
+}
+
+/* the title: a large blue link line, cut to one line on a desktop and wrapping on a phone */
+.resultTitle {
+  @apply truncate;
+  font-size: 20px;
+  line-height: 1.3;
+  color: #1a0dab;
+
+  .searchPage[data-phone] & {
+    @apply whitespace-normal;
+    font-size: 18px;
+  }
+}
+
+/* the description: grey, two lines on a desktop and three on a phone at most */
+.resultDescription {
+  @apply mt-1 line-clamp-2;
+  font-size: 14px;
+  line-height: 1.58;
+  color: #4d5156;
+
+  .searchPage[data-phone] & {
+    @apply line-clamp-3;
+  }
+}
+
+/* a large link card: the share image over the text, as wide as a post in a feed */
+.card {
+  @apply max-w-[500px] overflow-hidden rounded-xl border;
+  background: #fff;
+  font-family: arial, sans-serif;
+}
+
+/* the share image at its own 1.91:1 shape */
+.cardImage {
+  @apply block h-auto w-full;
+  aspect-ratio: 1200 / 630;
+}
+
+/* the site, title and description under the image */
+.cardText {
+  @apply flex flex-col gap-0.5 px-3 py-2.5;
+  border-top: 1px solid #e5e7eb;
+}
+
+/* the site's address, small and grey */
+.cardHost {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* the title, bold, on one line */
+.cardTitle {
+  @apply truncate font-bold;
+  font-size: 15px;
+  color: #111827;
+}
+
+/* the description, two lines at most */
+.cardDescription {
+  @apply line-clamp-2;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+/* a chat unfurl: a grey bar down the left, the text beside it */
+.unfurl {
+  @apply flex max-w-[500px] flex-col gap-0.5 rounded-lg py-1 pr-3 pl-3;
+  background: #fff;
+  border-left: 4px solid #dddddd;
+  font-family: arial, sans-serif;
+}
+
+/* the site's name, bold and small */
+.unfurlSite {
+  @apply font-bold;
+  font-size: 13px;
+  color: #1d1c1d;
+}
+
+/* the title as a blue link */
+.unfurlTitle {
+  @apply font-bold;
+  font-size: 15px;
+  color: #1264a3;
+}
+
+/* the description, in full as chats tend to show it */
+.unfurlDescription {
+  font-size: 15px;
+  color: #1d1c1d;
+}

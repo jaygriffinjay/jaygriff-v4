@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { BIO, HomeProfile } from "@/components/site/home-profile";
+import { BIO, HOME_TITLE, HomeProfile } from "@/components/site/home-profile";
 import { HomeFeed } from "@/components/site/home-feed";
 import { loadFeedBatch } from "@/components/site/home-feed-batch";
 import { HomeFeedMore } from "@/components/site/home-feed-more";
@@ -11,21 +11,19 @@ import { siteUrl } from "@/lib/page-meta";
 import { PORTRAIT } from "@/lib/site-images";
 import styles from "./page.module.css";
 
-const TITLE = "Jay Griffin's Website";
-
 // The homepage has no goatboat row to take a description and picture from, so it sets its own; the card is drawn by /og/home
 export const metadata: Metadata = {
-  title: TITLE,
+  title: HOME_TITLE,
   description: BIO,
   openGraph: {
-    title: TITLE,
+    title: HOME_TITLE,
     description: BIO,
     url: "/",
     siteName: "Jay Griffin",
     type: "website",
-    images: [{ url: "/og/home", width: 1200, height: 630, alt: TITLE }],
+    images: [{ url: "/og/home", width: 1200, height: 630, alt: HOME_TITLE }],
   },
-  twitter: { card: "summary_large_image", title: TITLE, description: BIO, images: ["/og/home"] },
+  twitter: { card: "summary_large_image", title: HOME_TITLE, description: BIO, images: ["/og/home"] },
 };
 
 // Tells search engines whose site this is and where else I am, so a search for my name finds it

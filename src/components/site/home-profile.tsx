@@ -6,9 +6,12 @@ import { PORTRAIT } from "@/lib/site-images";
 import { AsidePanel } from "./aside-panel";
 import styles from "./home-profile.module.css";
 
-/** My bio, word for word; the homepage's meta description too. */
+/** The homepage's title: in search results, link previews and on its share card */
+export const HOME_TITLE = "Jay Griffin – Web Developer";
+
+/** My bio, word for word; the homepage's meta description and its share card's text too. */
 export const BIO =
-  "Welcome to my website where I do my work and publish it too! On here I document my development work, share my thoughts, and maybe even post some personal stuff.";
+  "Hi, I'm Jay, a web developer. On here I document my work, share my thoughts, and maybe even post some personal stuff.";
 
 /**
  * Who I am, beside the feed: my picture, centred, then a line about the site. Above the feed on a narrow screen. The
