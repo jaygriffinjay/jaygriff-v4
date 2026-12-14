@@ -18,9 +18,21 @@
 }
 
 /* the portrait as the button that opens the card: a blue ring with a gap of page between it and the photo, so it reads
-   as something to tap, brighter on hover */
+   as something to tap, brighter on hover. It holds the plus badge */
 .photoButton {
-  @apply ring-primary/60 hover:ring-primary focus-visible:focus-ring block shrink-0 cursor-pointer self-center rounded-full bg-transparent p-[3px] ring-2 transition-shadow;
+  @apply ring-primary/60 hover:ring-primary focus-visible:focus-ring relative block shrink-0 cursor-pointer self-center rounded-full bg-transparent p-[3px] ring-2 transition-shadow;
+}
+
+/* the plus on the portrait's lower right: a small circle in the site's blue, edged in the page's colour so it stands off
+   the ring, its plus in the page's colour (/notes/portrait-affordance compares the options) */
+.badge {
+  @apply bg-primary text-background absolute -right-0.5 -bottom-0.5 flex size-5 items-center justify-center rounded-full;
+  box-shadow: 0 0 0 2px var(--background);
+
+  & svg {
+    @apply size-3.5;
+    stroke-width: 2.5;
+  }
 }
 
 /* the line about the site */

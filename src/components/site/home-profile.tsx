@@ -1,6 +1,6 @@
 import Image from "next/image";
 import NextLink from "next/link";
-import { FileTextIcon, GithubIcon, LinkedinIcon, MailIcon } from "lucide-react";
+import { FileTextIcon, GithubIcon, LinkedinIcon, MailIcon, PlusIcon } from "lucide-react";
 import { Paragraph, Title } from "@/components/typography";
 import { PORTRAIT } from "@/lib/site-images";
 import { AsidePanel } from "./aside-panel";
@@ -27,16 +27,22 @@ export function HomeProfile() {
         subtitle="Computer nerd"
         className={styles.photoButton}
         trigger={
-          <Image
-            src={PORTRAIT}
-            alt="About Jay Griffin"
-            width={160}
-            height={160}
-            quality={100}
-            priority
-            sizes="5rem"
-            className={styles.photo}
-          />
+          <>
+            <Image
+              src={PORTRAIT}
+              alt="About Jay Griffin"
+              width={160}
+              height={160}
+              quality={100}
+              priority
+              sizes="5rem"
+              className={styles.photo}
+            />
+            {/* a blue plus on its lower right, so it reads as something with more behind it */}
+            <span className={styles.badge} aria-hidden="true">
+              <PlusIcon />
+            </span>
+          </>
         }
       >
         <BioCard />

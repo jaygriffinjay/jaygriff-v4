@@ -1,0 +1,73 @@
+@reference "../../../globals.css";
+
+/* one option: its name, what it is, then the two layouts; a rule under it */
+.option {
+  @apply border-separator flex flex-col gap-2 border-b pb-6;
+}
+
+/* the option's name */
+.optionName {
+  @apply text-heading font-semibold;
+}
+
+/* what the option is, in the muted colour */
+.note {
+  @apply text-muted-foreground text-sm;
+}
+
+/* the aside and the phone row side by side, stacking when there's no room */
+.layouts {
+  @apply mt-2 flex flex-wrap items-start gap-6;
+}
+
+/* as the bio beside the feed (home-profile.module.css): a glass card as wide as the aside, the portrait centred over
+   the line */
+.aside {
+  @apply glass-box font-structural flex w-64 flex-col items-stretch gap-3 p-4;
+}
+
+/* as the bio above the feed on a phone: no card, the portrait on the left and the line beside it, phone width */
+.row {
+  @apply font-structural flex w-[22rem] max-w-full flex-row items-center gap-4;
+}
+
+/* the portrait and, for the caption option, its words: stacked in the aside, the words under the portrait */
+.portraitGroup {
+  @apply flex shrink-0 flex-col items-center gap-1.5 self-center;
+}
+
+/* the portrait's button, as the homepage's: a blue ring with a gap of page, brighter on hover; it holds the badge */
+.photoButton {
+  @apply ring-primary/60 hover:ring-primary relative block shrink-0 cursor-pointer rounded-full p-[3px] ring-2 transition-shadow;
+}
+
+/* the round portrait, as the homepage's */
+.photo {
+  @apply border-border size-16 rounded-full border-2 object-cover;
+}
+
+/* the badge: a small circle in the site's blue on the portrait's lower right, edged in the page's colour so it stands
+   off the ring, its icon in the page's colour */
+.badge {
+  @apply bg-primary text-background absolute -right-0.5 -bottom-0.5 flex size-5 items-center justify-center rounded-full;
+  box-shadow: 0 0 0 2px var(--background);
+
+  & svg {
+    @apply size-3.5;
+    stroke-width: 2.5;
+  }
+}
+
+/* "About me" under the portrait: small, in the link blue, with a chevron after it */
+.caption {
+  @apply text-primary flex items-center gap-0.5 text-xs font-medium;
+
+  & svg {
+    @apply size-3.5;
+  }
+}
+
+/* the line about the site, as the homepage's */
+.tagline {
+  @apply text-muted-foreground min-w-0 flex-1 text-sm;
+}
