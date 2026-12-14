@@ -61,8 +61,9 @@ function createComponents(images: BodyImages): Components {
     h6: ({ node, children }) => <H6 id={headingId(node)}>{children}</H6>,
     p: ({ children }) => <Paragraph>{children}</Paragraph>,
     ul: ({ className, children }) => <List className={isTaskList(className) ? styles.taskList : undefined}>{children}</List>,
-    ol: ({ className, children }) => (
-      <List ordered className={isTaskList(className) ? styles.taskList : undefined}>
+    // `start` keeps a list's own first number: "7. Seven" counts from 7
+    ol: ({ className, start, children }) => (
+      <List ordered start={start} className={isTaskList(className) ? styles.taskList : undefined}>
         {children}
       </List>
     ),
