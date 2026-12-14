@@ -73,6 +73,8 @@ export function Blockquote({
 
 interface ListProps extends React.HTMLAttributes<HTMLUListElement | HTMLOListElement> {
   ordered?: boolean;
+  /** An ordered list's first number, when it doesn't count from 1 */
+  start?: number;
 }
 
 export function List({ ordered, className, ...props }: ListProps) {
