@@ -1,0 +1,132 @@
+@reference "../../app/globals.css";
+
+/* the page behind, dimmed as the lightbox dims it (panel.module.css). A click on it closes the window and goes no
+   further, so it never follows a link underneath; the wheel still scrolls the page behind */
+.backdrop {
+  @apply fixed inset-0 z-50 bg-black/60 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none;
+}
+
+/* the window: sized from the screen, not its content, so a 3-line snippet opens as big as a 500-line file, as in an
+   editor. About 70% of the screen's width (capped at 1100px, and never under 36rem unless the screen is), 75% of its
+   height, centred across with its top 8% down, so the first lines sit near eye level. Placed with inset and auto
+   margins, not translated: a translated box traps anything fixed inside it. Not clipped to its rounded corners, so the
+   resize zones can reach just outside it; the title bar and body round their own corners instead */
+.window {
+  @apply bg-popover border-border fixed inset-x-0 top-[8dvh] z-50 mx-auto flex h-[75dvh] flex-col rounded-xl border shadow-2xl outline-none;
+  width: min(max(70vw, 36rem), 1100px, calc(100vw - 2rem));
+
+  /* opening, it grows out of the button that opened it (--window-origin, set from window.tsx; its own middle without
+     one), from a fifth of its size and fading in, easing out so it settles; closing, it shrinks back into the button,
+     a little quicker and easing in. Nothing moves with reduced motion */
+  transform-origin: var(--window-origin, center);
+  transition:
+    scale 240ms cubic-bezier(0.2, 0.9, 0.3, 1),
+    opacity 180ms ease-out;
+
+  &[data-starting-style] {
+    @apply scale-20 opacity-0;
+  }
+
+  &[data-ending-style] {
+    @apply scale-20 opacity-0;
+    transition:
+      scale 180ms cubic-bezier(0.5, 0, 0.8, 0.4),
+      opacity 180ms ease-in;
+  }
+
+  @variant motion-reduce {
+    transition: none;
+  }
+}
+
+/* once moved or resized, the window has a frame of its own (--window-x, -y, -width, -height, from use-window-frame.ts)
+   in place of its first place on the screen */
+.window[data-placed] {
+  @apply m-0;
+  inset: auto;
+  left: var(--window-x);
+  top: var(--window-y);
+  width: var(--window-width);
+  height: var(--window-height);
+}
+
+/* an edge or corner to resize from: an unseen strip 8px wide straddling the border, half outside the window and half
+   in, over everything in it, with the resize cursor for its direction, as on a desktop. Corners are 16px squares over
+   the rounded corners, so the very corner (outside the curve) still catches */
+.edge {
+  @apply absolute z-10;
+  touch-action: none;
+
+  &[data-edge="n"] {
+    @apply inset-x-3 -top-1 h-2 cursor-ns-resize;
+  }
+
+  &[data-edge="s"] {
+    @apply inset-x-3 -bottom-1 h-2 cursor-ns-resize;
+  }
+
+  &[data-edge="e"] {
+    @apply inset-y-3 -right-1 w-2 cursor-ew-resize;
+  }
+
+  &[data-edge="w"] {
+    @apply inset-y-3 -left-1 w-2 cursor-ew-resize;
+  }
+
+  &[data-edge="ne"] {
+    @apply -top-1 -right-1 size-4 cursor-nesw-resize;
+  }
+
+  &[data-edge="sw"] {
+    @apply -bottom-1 -left-1 size-4 cursor-nesw-resize;
+  }
+
+  &[data-edge="nw"] {
+    @apply -top-1 -left-1 size-4 cursor-nwse-resize;
+  }
+
+  &[data-edge="se"] {
+    @apply -right-1 -bottom-1 size-4 cursor-nwse-resize;
+  }
+}
+
+/* the title bar: what's in the window on the left, the window's buttons on the right. It's the handle to move the
+   window by, so the pointer becomes the move cursor over it (its buttons keep their own) */
+.titleBar {
+  @apply border-border flex shrink-0 cursor-grab items-center gap-3 border-b py-1.5 pr-1.5 pl-4 select-none active:cursor-grabbing;
+  touch-action: none;
+}
+
+/* the title, one line, cut short with an ellipsis when it's long */
+.title {
+  @apply font-structural text-foreground m-0 min-w-0 flex-1 truncate text-sm font-medium;
+}
+
+/* the window's own buttons, at the end of the title bar */
+.controls {
+  @apply flex shrink-0 items-center gap-0.5;
+}
+
+/* a window button: faded until pointed at, so it doesn't compete with what's in the window */
+.control {
+  @apply text-muted-foreground hover:text-foreground focus-visible:focus-ring opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100;
+}
+
+/* the toolbar under the title bar: the content's own buttons in a row, always showing, and the menu at its end */
+.toolbar {
+  @apply border-border flex shrink-0 items-center gap-0.5 border-b px-1.5 py-1;
+  /* on the content's own background when it gives one (--window-surface, set by the caller's class), so the toolbar
+     reads as part of what's below it and only the title bar stands apart */
+  background: var(--window-surface, transparent);
+}
+
+/* the "…" that opens the menu, pushed to the end of the toolbar */
+.menuButton {
+  @apply text-muted-foreground hover:text-foreground focus-visible:focus-ring ml-auto;
+}
+
+/* what the window shows: it fills the rest of the window and scrolls itself, clipped to the window's bottom corners
+   (just inside its 1px border, 12px less 1) */
+.body {
+  @apply flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-[11px];
+}

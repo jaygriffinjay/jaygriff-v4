@@ -40,6 +40,17 @@ export const sekuya = localFont({
   display: "swap",
 });
 
-export const fontVariables = [geistSans, geistMono, jetbrainsMono, sekuya, inter]
+// file icons for code blocks, VS Code's own Seti theme (license in fonts/Seti-LICENSE.txt); glyphs, not text, so no
+// fallback metrics, and only loaded once a code block shows one
+export const seti = localFont({
+  variable: "--font-seti",
+  src: "./fonts/seti.woff",
+  weight: "400",
+  display: "block",
+  preload: false,
+  adjustFontFallback: false,
+});
+
+export const fontVariables = [geistSans, geistMono, jetbrainsMono, sekuya, inter, seti]
   .map((f) => f.variable)
   .join(" ");

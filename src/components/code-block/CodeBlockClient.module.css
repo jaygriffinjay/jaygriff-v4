@@ -25,10 +25,25 @@
   @apply flex items-center gap-3 py-1 pr-1 pl-3;
 }
 
-/* plain-text language label in the top-left corner */
+/* plain-text language label in the top-left corner, after the file's icon */
 .language {
-  @apply text-xs;
+  @apply text-xs whitespace-nowrap;
   color: #cccccc;
+}
+
+/* a file's icon, as VS Code draws it: its Seti glyph (--font-seti) in its own colour (--icon-color, from the theme), at
+   the theme's 150% of the text beside it, in a square box so names after it line up, sitting on the text's middle */
+.fileIcon {
+  @apply mr-1 -ml-0.5 inline-block text-center align-middle;
+  font-family: var(--font-seti);
+  font-size: 1.5em;
+  line-height: 1;
+  width: 1em;
+  color: var(--icon-color);
+  font-style: normal;
+  font-weight: normal;
+  /* the glyphs sit a little low on the middle line */
+  translate: 0 -0.05em;
 }
 
 /* file path for single-file blocks */
@@ -350,6 +365,75 @@
   & .codeStacked {
     @apply relative overflow-hidden;
   }
+}
+
+/* the block in a window (site/window.tsx), which sets its size: it fills the window's body with no frame of its own,
+   the explorer always beside the code whatever the width, and the code bigger and roomier than on the page, since
+   there's space. The code scrolls both ways inside */
+.block[data-expanded="window"] {
+  @apply flex min-h-0 flex-1 flex-col rounded-none;
+  box-shadow: none;
+
+  & .body {
+    @apply min-h-0 flex-1;
+  }
+
+  /* wider than on the page, so full paths fit: at 13rem two files in one folder cut to the same "src/components/…".
+     A hairline between it and the code, which goes with it when the sidebar button hides it */
+  & .explorer {
+    @apply grid w-72;
+    border-right: 1px solid rgb(255 255 255 / 6%);
+  }
+
+  /* the window sets the explorer's height, so the rows that size it on the page aren't needed */
+  & .explorerSizer {
+    @apply hidden;
+  }
+
+  & .explorerList {
+    @apply pt-1.5;
+  }
+
+  & .code {
+    @apply overflow-auto;
+  }
+
+  /* the code at the size the toolbar sets (--code-size, 14px to start), lines roomier than on the page */
+  & .code :global(pre) {
+    font-size: var(--code-size, 14px);
+    line-height: 1.7;
+  }
+}
+
+/* a button in the window's toolbar: its icon and its name, in the window's own muted colours; a turned-off one
+   (the smallest or largest size reached) fainter */
+.toolButton {
+  @apply text-muted-foreground hover:text-foreground focus-visible:focus-ring font-structural disabled:opacity-40;
+}
+
+/* the code window: its toolbar on the editor background, like the code under it */
+.window {
+  --window-surface: #1e1e1e;
+}
+
+/* a hairline between the code size and the copy and wrap buttons */
+.toolDivider {
+  @apply bg-border mx-1 h-4 w-px shrink-0;
+}
+
+/* leaves the sidebar button at the start and pushes the rest to the far end of the toolbar, by the menu */
+.toolSpacer {
+  @apply flex-1;
+}
+
+/* the code size: minus, the size in its box, plus, in a row */
+.fontSize {
+  @apply flex items-center gap-0.5;
+}
+
+/* the size in a small bordered box, as a word processor shows it: typed into to set it, its figures centred */
+.fontSizeInput {
+  @apply border-input text-foreground focus-visible:focus-ring h-7 w-10 rounded-md border bg-transparent text-center text-sm tabular-nums;
 }
 
 /* expanded, in the lightbox or the drawer: no overscroll bounce in any direction, like the page. On the page a block only stops sideways, so scrolling down it carries on down the page; expanded there's nothing behind to carry on to, and a bounce at the ends would only shake the code */

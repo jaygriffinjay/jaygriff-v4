@@ -1,12 +1,31 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, Copy, EllipsisIcon, Maximize2, Minimize2 } from "lucide-react";
+import {
+  Check,
+  Copy,
+  EllipsisIcon,
+  Maximize2,
+  Minimize2,
+  MinusIcon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PlusIcon,
+} from "lucide-react";
 import { Panel, PanelClose, PanelContent, PanelTitle, usePanelKind } from "@/components/site/panel";
+import { Window } from "@/components/site/window";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { matches } from "@/lib/device";
 import { cn } from "@/lib/utils";
+import type { FileIcon } from "./file-icon";
 import styles from "./CodeBlockClient.module.css";
 
 export interface HighlightedFile {
@@ -15,7 +34,18 @@ export interface HighlightedFile {
   language: string;
   /** raw text; what the copy button copies */
   content: string;
+  /** its file icon, worked out on the server (file-icon.ts) */
+  icon: FileIcon;
   highlighted: ReactNode;
+}
+
+/** A file's icon, as VS Code draws it: its Seti glyph in its colour, the size of the text beside it */
+function FileGlyph({ icon }: { icon: FileIcon }) {
+  return (
+    <span className={styles.fileIcon} style={{ "--icon-color": icon.color } as React.CSSProperties} aria-hidden="true">
+      {icon.glyph}
+    </span>
+  );
 }
 
 interface CodeBlockClientProps {
@@ -30,7 +60,142 @@ interface CodeBlockClientProps {
   initialIndex?: number;
   /** The block's width on the page, in pixels, when it was expanded: the lightbox is never narrower, so expanding never shrinks it */
   pageWidth?: number;
+  /** This copy is the window view (desktops and trackpad tablets): it draws its own Window, open while `open` is */
+  windowed?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Where on the screen the window grows from: the button that opened it */
+  origin?: { x: number; y: number };
 }
+
+/** File extensions for the languages that commonly come without a file name, for the window's placeholder name */
+const EXTENSIONS: Record<string, string> = {
+  typescript: "ts",
+  javascript: "js",
+  python: "py",
+  bash: "sh",
+  shell: "sh",
+  shellscript: "sh",
+  sh: "sh",
+  markdown: "md",
+  yaml: "yml",
+  text: "txt",
+  plaintext: "txt",
+};
+
+// The window's code size, in pixels: where it starts, and how small and large the toolbar's buttons take it
+const FONT_SIZE = { start: 14, min: 10, max: 24 };
+
+// Whether the window's explorer shows is kept apart for single-file and multi-file blocks, since each starts its own
+// way: a single file's window without it, as the block is on the page; several files' with it, to choose between them
+type FileCount = "single" | "multi";
+type KeptSettings = { fontSize?: number; sidebar?: Partial<Record<FileCount, boolean>> };
+type WindowSettings = { fontSize: number; sidebar: boolean };
+const SETTINGS_KEY = "code-window-settings";
+
+/** How a new code window starts, and what "Reset to default" puts back: the explorer only for several files */
+const defaultSettings = (files: FileCount): WindowSettings => ({ fontSize: FONT_SIZE.start, sidebar: files === "multi" });
+
+function readKept(): KeptSettings {
+  try {
+    const kept = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "null");
+    return kept && typeof kept === "object" ? kept : {};
+  } catch {
+    return {};
+  }
+}
+
+/** The code window's settings as last left for this kind of block, or its defaults where there are none */
+function loadSettings(files: FileCount): WindowSettings {
+  const defaults = defaultSettings(files);
+  const kept = readKept();
+  const fontSize = Number(kept.fontSize);
+  const sidebar = kept.sidebar?.[files];
+  return {
+    fontSize: fontSize >= FONT_SIZE.min && fontSize <= FONT_SIZE.max ? fontSize : defaults.fontSize,
+    sidebar: typeof sidebar === "boolean" ? sidebar : defaults.sidebar,
+  };
+}
+
+/** Keeps the settings for this kind of block, leaving the other kind's explorer choice as it was */
+function saveSettings(files: FileCount, settings: WindowSettings) {
+  const kept = readKept();
+  try {
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({ fontSize: settings.fontSize, sidebar: { ...kept.sidebar, [files]: settings.sidebar } }),
+    );
+  } catch {
+    // storage full or turned off: the settings just won't be remembered
+  }
+}
+
+/**
+ * The window's code size, as a word processor has it: smaller and larger buttons either side of the size in a box,
+ * which can be typed into. Enter or leaving the box takes what's typed, kept within the least and greatest sizes;
+ * Esc, or anything that isn't a number, puts back the size it had
+ */
+function FontSizeControl({ size, onChange }: { size: number; onChange: (size: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const clamp = (value: number) => Math.min(FONT_SIZE.max, Math.max(FONT_SIZE.min, value));
+  const commit = () => {
+    const typed = Math.round(Number(draft));
+    if (draft?.trim() && Number.isFinite(typed)) onChange(clamp(typed));
+    setDraft(null);
+  };
+
+  return (
+    <div className={styles.fontSize} role="group" aria-label="Text size">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        className={styles.toolButton}
+        aria-label="Smaller text"
+        disabled={size <= FONT_SIZE.min}
+        onClick={() => onChange(clamp(size - 1))}
+      >
+        <MinusIcon />
+      </Button>
+      <input
+        className={styles.fontSizeInput}
+        inputMode="numeric"
+        aria-label="Text size in pixels"
+        value={draft ?? String(size)}
+        onFocus={(event) => event.currentTarget.select()}
+        onChange={(event) => setDraft(event.currentTarget.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.currentTarget.blur();
+          if (event.key === "Escape") {
+            // only the edit is let go: the window stays open
+            event.stopPropagation();
+            setDraft(null);
+            const input = event.currentTarget;
+            requestAnimationFrame(() => input.blur());
+          }
+          if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+            event.preventDefault();
+            onChange(clamp(size + (event.key === "ArrowUp" ? 1 : -1)));
+            setDraft(null);
+          }
+        }}
+      />
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        className={styles.toolButton}
+        aria-label="Larger text"
+        disabled={size >= FONT_SIZE.max}
+        onClick={() => onChange(clamp(size + 1))}
+      >
+        <PlusIcon />
+      </Button>
+    </div>
+  );
+}
+
+/** A name for a file that has none, from its language, so the window's explorer always has something to list: snippet.tsx */
+const placeholderName = (language: string) => `snippet.${EXTENSIONS[language] ?? language}`;
 
 // The wrap button shows what pressing it does, drawn like lucide's icons so they sit with the others
 const iconProps = {
@@ -85,12 +250,44 @@ export function CodeBlockClient({
   expanded = false,
   initialIndex = 0,
   pageWidth,
+  windowed = false,
+  open = false,
+  onOpenChange,
+  origin: windowOrigin,
 }: CodeBlockClientProps) {
   const [activeIndex, setActiveIndex] = useState(initialIndex);
   const [expandOpen, setExpandOpen] = useState(false);
   const [expandWidth, setExpandWidth] = useState(0);
+  const [windowOpen, setWindowOpen] = useState(false);
+  // A new window view each time it opens, so it starts on the file being read with the block's own settings
+  const [windowKey, setWindowKey] = useState(0);
+  // Line numbers can be turned off in the window's menu; on the page they're the block's own setting
+  const [numbers, setNumbers] = useState(lineNumbers);
+  // The window's own settings: its code size, and whether the explorer shows. Kept for every code window, the explorer
+  // apart for single-file and multi-file blocks (the window view only ever renders in the browser, after a press, so it
+  // can read them as it starts)
+  const fileCount: FileCount = files.length > 1 ? "multi" : "single";
+  const defaults = defaultSettings(fileCount);
+  const [fontSize, setFontSize] = useState(() => (windowed ? loadSettings(fileCount).fontSize : defaults.fontSize));
+  const [sidebar, setSidebar] = useState(() => (windowed ? loadSettings(fileCount).sidebar : defaults.sidebar));
+  // Where the window grows from: the middle of the button that opened it
+  const [origin, setOrigin] = useState<{ x: number; y: number }>();
+
+  useEffect(() => {
+    if (windowed) saveSettings(fileCount, { fontSize, sidebar });
+  }, [windowed, fileCount, fontSize, sidebar]);
   const figureRef = useRef<HTMLElement>(null);
   const [wrap, setWrap] = useState(false);
+  // The window's "Reset to default" puts every setting back as this block's window first starts, as well as its size
+  // and place
+  const settingsChanged =
+    fontSize !== defaults.fontSize || sidebar !== defaults.sidebar || wrap || numbers !== lineNumbers;
+  const resetSettings = () => {
+    setFontSize(defaults.fontSize);
+    setSidebar(defaults.sidebar);
+    setWrap(false);
+    setNumbers(lineNumbers);
+  };
   const [copied, setCopied] = useState(false);
   const [overflows, setOverflows] = useState(false);
   const [more, setMore] = useState({ left: false, right: false });
@@ -141,10 +338,18 @@ export function CodeBlockClient({
     };
   }, [isMultiFile]);
 
-  // Notes the block's width on the page as it opens, for the lightbox's least width
-  function openExpanded() {
-    setExpandWidth(figureRef.current?.offsetWidth ?? 0);
-    setExpandOpen(true);
+  // A phone gets the drawer; everything else, the window, which grows from the middle of whatever was pressed. The
+  // drawer notes the block's width on the page as it opens
+  function openExpanded(event: React.MouseEvent<HTMLElement>) {
+    if (matches("handheld")) {
+      setExpandWidth(figureRef.current?.offsetWidth ?? 0);
+      setExpandOpen(true);
+      return;
+    }
+    const pressed = event.currentTarget.getBoundingClientRect();
+    setOrigin({ x: pressed.left + pressed.width / 2, y: pressed.top + pressed.height / 2 });
+    setWindowKey((key) => key + 1);
+    setWindowOpen(true);
   }
 
   async function copy() {
@@ -158,10 +363,13 @@ export function CodeBlockClient({
     setTimeout(() => setCopied(false), 1500);
   }
 
-  // A block on the page can go without a header, but if you've chosen to expand it there's room for one, so the expanded view always has it
-  const showHeader = header || expanded;
-  // Wrap is only offered once a line overflows, and stays while wrapping so it can be turned off
-  const showWrap = overflows || wrap;
+  // A block on the page can go without a header, but if you've chosen to expand it there's room for one, so the expanded view always has it. The window's title bar and toolbar take its place there
+  const showHeader = !windowed && (header || expanded);
+  // Wrap is only offered once a line overflows, and stays while wrapping so it can be turned off; the window has room to always offer it
+  const showWrap = windowed || overflows || wrap;
+  // The window's explorer follows its sidebar button, so even one file can have it; on the page only several files do
+  const showExplorer = windowed ? sidebar : isMultiFile;
+  const nameOf = (file: HighlightedFile) => file.path ?? (windowed ? placeholderName(file.language) : undefined);
   const toggleWrap = () => setWrap((value) => !value);
 
   const buttons = (
@@ -246,18 +454,22 @@ export function CodeBlockClient({
     </div>
   );
 
-  return (
-    // Its own provider with no grace period: by default, once one tooltip has shown, the next opens instantly
-    <TooltipProvider timeout={0}>
+  const figure = (
     <figure
       ref={figureRef}
       className={cn(styles.block, className)}
       data-wrap={wrap}
       data-header={showHeader}
-      data-line-numbers={lineNumbers}
+      data-line-numbers={numbers}
       data-fit={fit}
-      data-expanded={expanded ? (panelKind === "drawer" ? "drawer" : "lightbox") : undefined}
-      style={pageWidth ? ({ "--page-width": `${pageWidth}px` } as React.CSSProperties) : undefined}
+      data-expanded={windowed ? "window" : expanded ? (panelKind === "drawer" ? "drawer" : "lightbox") : undefined}
+      style={
+        windowed
+          ? ({ "--code-size": `${fontSize}px` } as React.CSSProperties)
+          : pageWidth
+            ? ({ "--page-width": `${pageWidth}px` } as React.CSSProperties)
+            : undefined
+      }
     >
       {showHeader ? (
         <div className={styles.header}>
@@ -269,7 +481,10 @@ export function CodeBlockClient({
                 <span className={cn(styles.valueStack, styles.pathStack)}>
                   {files.map((file, index) => (
                     <span key={file.key} className={cn(styles.headerUnit, styles.stacked)} data-active={index === activeIndex}>
-                      <span className={styles.language}>{file.language}</span>
+                      <span className={styles.language}>
+                        <FileGlyph icon={file.icon} />
+                        {file.language}
+                      </span>
                       {file.path && <span className={styles.path}>{file.path}</span>}
                     </span>
                   ))}
@@ -278,17 +493,20 @@ export function CodeBlockClient({
             />
           ) : (
             <>
-              <span className={styles.language}>{active.language}</span>
+              <span className={styles.language}>
+                <FileGlyph icon={active.icon} />
+                {active.language}
+              </span>
               {active.path && <PathTip path={active.path} element={<span className={styles.path}>{active.path}</span>} />}
             </>
           )}
           {actions}
         </div>
       ) : (
-        actions
+        !windowed && actions
       )}
 
-      {isMultiFile && (
+      {isMultiFile && !windowed && (
         <div
           ref={tabsRef}
           className={styles.tabs}
@@ -309,6 +527,7 @@ export function CodeBlockClient({
                   className={styles.tab}
                   onClick={() => setActiveIndex(index)}
                 >
+                  <FileGlyph icon={file.icon} />
                   {file.path ? fileName(file.path) : `File ${index + 1}`}
                 </button>
               }
@@ -318,7 +537,7 @@ export function CodeBlockClient({
       )}
 
       <div className={styles.body}>
-        {isMultiFile && (
+        {showExplorer && (
           <nav className={styles.explorer} aria-label="Explorer">
             {/* Empty rows the size of the list, capped, give the explorer the height of its list up to about half a screen and no more; the real list fills whatever height the block ends up with and scrolls only if it's taller than that */}
             <div className={styles.explorerSizer} aria-hidden="true">
@@ -340,7 +559,8 @@ export function CodeBlockClient({
                       className={styles.explorerItem}
                       onClick={() => setActiveIndex(index)}
                     >
-                      {file.path ?? `File ${index + 1}`}
+                      <FileGlyph icon={file.icon} />
+                      {nameOf(file) ?? `File ${index + 1}`}
                     </button>
                   }
                 />
@@ -374,8 +594,82 @@ export function CodeBlockClient({
         </div>
       </div>
     </figure>
+  );
+
+  if (windowed) {
+    return (
+      <TooltipProvider timeout={0}>
+        <Window
+          open={open}
+          onOpenChange={(next) => onOpenChange?.(next)}
+          title={nameOf(active) ?? active.language}
+          icon={<FileGlyph icon={active.icon} />}
+          // every code window opens where the last one was left
+          storageKey="code"
+          origin={windowOrigin}
+          className={styles.window}
+          changed={settingsChanged}
+          onReset={resetSettings}
+          toolbar={
+            // the explorer's toggle on its own at the start, as in an editor; the rest at the far end, by the menu: the
+            // code's size, then the content's own buttons, named as well as drawn since a toolbar has the room
+            <>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className={styles.toolButton}
+                aria-label={sidebar ? "Hide files" : "Show files"}
+                aria-pressed={sidebar}
+                onClick={() => setSidebar((value) => !value)}
+              >
+                {sidebar ? <PanelLeftClose /> : <PanelLeftOpen />}
+              </Button>
+              <span className={styles.toolSpacer} />
+              <FontSizeControl size={fontSize} onChange={setFontSize} />
+              <span className={styles.toolDivider} aria-hidden="true" />
+              <Button variant="ghost" size="sm" className={styles.toolButton} onClick={copy}>
+                {copied ? <Check /> : <Copy />}
+                {copied ? "Copied" : "Copy"}
+              </Button>
+              <Button variant="ghost" size="sm" className={styles.toolButton} onClick={toggleWrap}>
+                {wrap ? <NoWrapIcon /> : <WrapIcon />}
+                {wrap ? "Unwrap" : "Wrap"}
+              </Button>
+            </>
+          }
+          menu={
+            <DropdownMenuCheckboxItem checked={numbers} onCheckedChange={setNumbers}>
+              Line numbers
+            </DropdownMenuCheckboxItem>
+          }
+        >
+          {figure}
+        </Window>
+      </TooltipProvider>
+    );
+  }
+
+  return (
+    // Its own provider with no grace period: by default, once one tooltip has shown, the next opens instantly
+    <TooltipProvider timeout={0}>
+    {figure}
+    {!expanded && windowKey > 0 && (
+      // Opens on the file being read, in a window on desktops and tablets; there from the first time it's opened
+      <CodeBlockClient
+        key={windowKey}
+        files={files}
+        header={header}
+        lineNumbers={lineNumbers}
+        fit={false}
+        windowed
+        open={windowOpen}
+        onOpenChange={setWindowOpen}
+        origin={origin}
+        initialIndex={activeIndex}
+      />
+    )}
     {!expanded && (
-      // Opens on the file being read; a drawer on phones and a lightbox everywhere else, chosen by the Panel
+      // Opens on the file being read; on a phone, in a drawer
       <Panel open={expandOpen} onOpenChange={setExpandOpen}>
         {/* the editor background (.block in the module), so the drawer's swipe handle strip matches the code under it */}
         <PanelContent bare surface="#1e1e1e">
