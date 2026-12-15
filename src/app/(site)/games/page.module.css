@@ -1,17 +1,22 @@
 @reference "../../globals.css";
 
-/* the wall: masonry columns inside the page's frame, as many as fit at 14rem or more each, up to three (one on a
-   phone), filled top to bottom, so cards of different heights pack without gaps. No margin of its own: the page body
-   spaces it from the header */
+/* the wall: masonry columns inside the page's frame, two (a phone gets two too, to see more games at once) and three
+   when the page is wide, filled top to bottom, so cards of different heights pack without gaps. No margin of its own:
+   the page body spaces it from the header */
 .wall {
   @apply list-none p-0;
-  columns: 3 14rem;
-  column-gap: 1.25rem;
+  columns: 2;
+  column-gap: 0.75rem;
+
+  @variant wide {
+    columns: 3;
+    column-gap: 1.25rem;
+  }
 }
 
 /* one game: a pane of liquid glass over a blur of its own screenshot, tinted with its palette (--card-top, --card-bottom and --card-accent, set per game). isolate keeps the glow behind it inside the card. Never split between two columns. With a mouse it lifts a little on hover, to say it's there to be clicked; but not while its game is open, since a moved (transformed) card would trap the game's fixed, full-screen layer inside the card */
 .card {
-  @apply relative isolate mb-5 flex flex-col gap-3 overflow-hidden rounded-2xl p-2.5 transition-[translate,box-shadow] duration-200 ease-out motion-reduce:transition-none;
+  @apply relative isolate mb-3 flex flex-col gap-2 overflow-hidden rounded-2xl p-2 transition-[translate,box-shadow] duration-200 ease-out motion-reduce:transition-none;
   break-inside: avoid;
   /* what shows before the glow's picture loads, and round its blurred edges */
   background: var(--card-bottom);
@@ -69,6 +74,6 @@
 
 /* the game's name in its accent; links to the game's page, its hover block in the accent too. A name that wraps onto a second line makes its card taller, which is what keeps the wall uneven */
 .name {
-  @apply link self-start text-xl leading-tight font-bold wide:text-2xl;
+  @apply link self-start text-base leading-tight font-bold wide:text-2xl;
   --link-color: var(--card-accent);
 }
