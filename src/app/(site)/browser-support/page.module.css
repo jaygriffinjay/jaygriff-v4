@@ -1,0 +1,231 @@
+@reference "../../globals.css";
+
+/* the verdict colours, for everything that shows one: works takes my-stack's "ideal" green, partly an amber, no the
+   destructive red */
+.verdict,
+.chip,
+.featureWithout {
+  --works: oklch(0.596 0.145 163.225);
+  --partly: oklch(0.78 0.15 75);
+  --broken: var(--destructive);
+}
+
+/* inline links, as in prose */
+.link {
+  @apply link;
+}
+
+/* ─── the board ─── */
+
+/* the board: a pane of glass holding the browsers, under a title strip */
+.board {
+  @apply glass-box font-structural flex flex-col gap-4 overflow-hidden p-0 pb-4;
+}
+
+/* "Works in", centred on a strip across the top */
+.boardTitle {
+  @apply text-heading bg-muted/60 border-border m-0 border-b py-3 text-center text-xl font-semibold tracking-tight;
+}
+
+/* the three browsers side by side, on a phone too, so they compare at a glance */
+.tiles {
+  @apply m-0 grid list-none grid-cols-3 gap-2 px-3 py-0 wide:gap-3 wide:px-4;
+}
+
+/* one browser: its logo over its name, the version big, and when it came out */
+.tile {
+  @apply border-border bg-background/40 flex min-w-0 flex-col items-center gap-1 rounded-xl border px-1.5 pt-3 pb-2.5 text-center wide:px-3 wide:pt-4 wide:pb-3;
+
+  /* the logos shrink with the tile on a phone */
+  & .logo {
+    width: clamp(2rem, 9vw, 3.25rem);
+  }
+}
+
+/* the logos in a row, the second tucked a little behind the first */
+.logos {
+  @apply inline-flex shrink-0 items-center;
+
+  & > * + * {
+    @apply -ml-[0.3em];
+  }
+}
+
+/* one logo, keeping its shape */
+.logo {
+  @apply h-auto shrink-0;
+}
+
+/* the browser's name */
+.tileName {
+  @apply text-muted-foreground mt-1.5 text-xs font-medium wide:mt-2 wide:text-sm;
+}
+
+/* the version it works from, big, in the site's blue */
+.version {
+  @apply text-primary text-3xl leading-none font-bold tracking-tight tabular-nums wide:text-4xl;
+}
+
+/* the plus after it, smaller and fainter */
+.plus {
+  @apply text-primary/60 ml-0.5 align-top text-xl wide:text-2xl;
+}
+
+/* when that version came out */
+.released {
+  @apply text-muted-foreground text-xs;
+}
+
+/* the date and the caniuse link, under the tiles */
+.boardNote {
+  @apply text-muted-foreground m-0 px-4 text-center text-sm;
+}
+
+/* ─── who else counts as each browser ─── */
+
+/* the notes under the board, a line each */
+.alsoList {
+  @apply m-0 flex list-none flex-col gap-1.5 p-0;
+}
+
+/* one note: the browser's small logo, then the words */
+.also {
+  @apply text-muted-foreground flex items-center gap-2.5 text-sm;
+}
+
+/* ─── devices ─── */
+
+/* the devices in two columns on a wide screen */
+.devices {
+  @apply m-0 grid list-none gap-2 p-0 wide:grid-cols-2;
+}
+
+/* one device: icon, name over reason, and its badge at the end */
+.device {
+  @apply border-border flex items-center gap-3 rounded-xl border px-3 py-2.5;
+}
+
+/* the phone or computer icon, muted */
+.deviceIcon {
+  @apply text-muted-foreground flex shrink-0;
+
+  & svg {
+    @apply size-5;
+  }
+}
+
+/* the name over the reason */
+.deviceText {
+  @apply flex min-w-0 flex-1 flex-col;
+}
+
+/* the device's name */
+.deviceName {
+  @apply text-heading font-structural text-sm font-semibold;
+}
+
+/* why it does or doesn't work */
+.deviceWhy {
+  @apply text-muted-foreground text-xs;
+}
+
+/* the badge: a coloured disc with a dark icon */
+.verdict {
+  @apply flex size-8 shrink-0 items-center justify-center rounded-full;
+  background: var(--works);
+  color: var(--background);
+
+  & svg {
+    @apply size-4.5;
+    stroke-width: 3;
+  }
+
+  &[data-verdict="mostly"] {
+    background: var(--partly);
+  }
+
+  &[data-verdict="no"] {
+    background: var(--broken);
+  }
+}
+
+/* the badge's word, for screen readers only */
+.verdictLabel {
+  @apply sr-only;
+}
+
+/* ─── the feature table ─── */
+
+/* the table of features against browsers */
+.matrix {
+  @apply font-structural;
+}
+
+/* a browser's column heading: just its logos, centred */
+.matrixHead {
+  @apply text-center;
+}
+
+/* a feature's name over what it's for */
+.featureCell {
+  @apply flex min-w-32 flex-col gap-0.5 whitespace-normal;
+}
+
+/* the feature's name, as code */
+.featureName {
+  @apply text-heading font-mono text-sm font-medium;
+}
+
+/* what the site uses it for */
+.featurePurpose {
+  @apply text-muted-foreground text-xs;
+}
+
+/* what happens without it, for a feature above the line */
+.featureWithout {
+  @apply text-xs;
+  color: var(--partly);
+}
+
+/* a version's cell, centred */
+.versionCell {
+  @apply text-center;
+}
+
+/* the first version with the feature, as a squared chip: blue within the line, amber above it */
+.chip {
+  @apply bg-primary/15 text-primary inline-block min-w-10 rounded-md px-1.5 py-0.5 font-mono text-xs tabular-nums wide:min-w-12 wide:px-2 wide:text-sm;
+
+  &[data-above] {
+    color: var(--partly);
+    background: color-mix(in oklch, var(--partly) 15%, transparent);
+  }
+}
+
+/* ─── extras ─── */
+
+/* the extras as cards, as many across as fit */
+.extras {
+  @apply m-0 grid list-none gap-2 p-0;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+
+/* one extra: its name, what it adds, and what's left without it */
+.extra {
+  @apply border-border font-structural flex flex-col gap-1 rounded-xl border px-3 py-2.5;
+}
+
+/* the feature's name, as code */
+.extraName {
+  @apply text-heading font-mono text-sm font-medium;
+}
+
+/* what it adds */
+.extraAdds {
+  @apply text-foreground text-sm;
+}
+
+/* what a browser without it shows instead */
+.extraWithout {
+  @apply text-muted-foreground text-xs;
+}
