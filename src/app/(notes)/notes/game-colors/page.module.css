@@ -1,0 +1,67 @@
+@reference "../../../globals.css";
+
+/* a heading over each wall */
+.heading {
+  @apply text-heading mt-8 mb-4 text-lg font-semibold;
+}
+
+/* a wall of cards, as on /games: two columns, three when the page is wide */
+.wall {
+  @apply list-none p-0;
+  columns: 2;
+  column-gap: 0.75rem;
+
+  @variant wide {
+    columns: 3;
+    column-gap: 1.25rem;
+  }
+}
+
+/* one game's card, as on /games: a pane of liquid glass over a blur of its own screenshot, tinted by --card-top, --card-bottom and --card-accent. These cards aren't playable, so there is no open state */
+.card {
+  @apply relative isolate mb-3 flex flex-col gap-2 overflow-hidden rounded-2xl p-2;
+  break-inside: avoid;
+  background: var(--card-bottom);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.75);
+
+  /* the glass itself: the tint, a sheen from the top left, and a bevel of light along the edges */
+  &::before {
+    content: "";
+    @apply pointer-events-none absolute inset-0 rounded-[inherit];
+    background:
+      radial-gradient(120% 70% at 12% 0%, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.04) 45%, transparent 70%),
+      linear-gradient(170deg, color-mix(in oklab, var(--card-top) 55%, transparent), color-mix(in oklab, var(--card-bottom) 70%, transparent));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      inset 0 -18px 32px -14px rgb(255 255 255 / 0.12),
+      inset 1px 0 0 rgb(255 255 255 / 0.1),
+      inset -1px 0 0 rgb(255 255 255 / 0.08);
+  }
+}
+
+/* behind the glass: the screenshot, blown up, blurred, saturated and darkened */
+.glow {
+  @apply pointer-events-none -z-10 object-cover;
+  transform: scale(1.35);
+  filter: blur(28px) saturate(1.7) brightness(0.62);
+}
+
+/* the screenshot, whole, inset in the glass */
+.shot {
+  @apply block h-auto w-full rounded-lg;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.12),
+    0 8px 20px -8px rgb(0 0 0 / 0.6);
+}
+
+/* the name under the screenshot; positioned, so it sits in front of the glass's sheen */
+.text {
+  @apply relative flex flex-col px-1.5 pb-1.5;
+}
+
+/* a game's name in its accent, as on /games but not a link */
+.name {
+  color: var(--card-accent);
+  @apply self-start text-base leading-tight font-bold wide:text-2xl;
+}
