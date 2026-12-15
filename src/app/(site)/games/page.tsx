@@ -5,14 +5,19 @@ import { Artifact } from "@/components/site/artifact";
 import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { getContentByPath, htmlFile, listContent } from "@/lib/goatboat";
-import { glassColors } from "@/lib/image-colors";
+import { glassColors, type GlassColors } from "@/lib/image-colors";
 import styles from "./page.module.css";
 
 // Which artifacts count as games
 const TAG = "browser-games";
 
 /** What a game's glass wears if its screenshot can't be sampled: a dark blue-violet gradient and a light accent */
-const FALLBACK = { top: "oklch(0.42 0.14 275)", bottom: "oklch(0.25 0.09 270)", accent: "oklch(0.9 0.08 270)" };
+const FALLBACK: GlassColors = {
+  top: "oklch(0.42 0.14 275)",
+  bottom: "oklch(0.25 0.09 270)",
+  accent: "oklch(0.9 0.08 270)",
+  glow: ["oklch(0.4 0.12 275)", "oklch(0.4 0.12 275)", "oklch(0.4 0.12 275)", "oklch(0.4 0.12 275)"],
+};
 
 type Game = {
   id: string;
@@ -22,7 +27,7 @@ type Game = {
   src: string;
   shot: { url: string; width: number; height: number; alt: string | null };
   /** The glass colours sampled from the screenshot: a gradient from top to bottom, and an accent for the name */
-  colors: { top: string; bottom: string; accent: string };
+  colors: GlassColors;
 };
 
 /** Every published game with a screenshot and an html file, newest first. The list doesn't carry the html file, so each game's own page data is asked, as the artifacts page does. */
@@ -74,6 +79,10 @@ export default async function GamesPage() {
                   "--card-top": palette.top,
                   "--card-bottom": palette.bottom,
                   "--card-accent": palette.accent,
+                  "--glow-tl": palette.glow[0],
+                  "--glow-tr": palette.glow[1],
+                  "--glow-bl": palette.glow[2],
+                  "--glow-br": palette.glow[3],
                 } as React.CSSProperties
               }
             >
@@ -94,10 +103,6 @@ export default async function GamesPage() {
                   />
                 }
               />
-              {/* the glass's backdrop: the game's own screenshot, small, blurred and saturated, so the card glows in its colours */}
-              <span className={styles.glowClip}>
-                <Image src={game.shot.url} alt="" aria-hidden fill sizes="12rem" className={styles.glow} />
-              </span>
               <div className={styles.text}>
                 <NextLink href={game.path} className={styles.name}>
                   {game.title}

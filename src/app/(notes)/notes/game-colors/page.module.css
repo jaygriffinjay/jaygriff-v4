@@ -21,7 +21,12 @@
 .card {
   @apply relative isolate mb-3 flex flex-col gap-2 overflow-hidden rounded-2xl p-2;
   break-inside: avoid;
-  background: var(--card-bottom);
+  background:
+    radial-gradient(100% 75% at 0% 0%, var(--glow-tl), transparent 75%),
+    radial-gradient(100% 75% at 100% 0%, var(--glow-tr), transparent 75%),
+    radial-gradient(100% 75% at 0% 100%, var(--glow-bl), transparent 75%),
+    radial-gradient(100% 75% at 100% 100%, var(--glow-br), transparent 75%),
+    var(--card-bottom);
   border: 1px solid rgb(255 255 255 / 0.14);
   box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.75);
 
@@ -38,20 +43,6 @@
       inset 1px 0 0 rgb(255 255 255 / 0.1),
       inset -1px 0 0 rgb(255 255 255 / 0.08);
   }
-}
-
-/* the glow's own clip, behind the glass; composited and masked so iOS Safari clips the blurred picture to the card's rounded corners */
-.glowClip {
-  @apply pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit];
-  transform: translateZ(0);
-  mask-image: radial-gradient(white, black);
-}
-
-/* behind the glass: the screenshot, blown up, blurred, saturated and darkened */
-.glow {
-  @apply object-cover;
-  transform: scale(1.35);
-  filter: blur(28px) saturate(1.7) brightness(0.62);
 }
 
 /* the screenshot, whole, inset in the glass */

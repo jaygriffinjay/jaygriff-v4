@@ -14,12 +14,17 @@
   }
 }
 
-/* one game: a pane of liquid glass over a blur of its own screenshot, tinted with its palette (--card-top, --card-bottom and --card-accent, set per game). isolate keeps the glow behind it inside the card. Never split between two columns. With a mouse it lifts a little on hover, to say it's there to be clicked; but not while its game is open, since a moved (transformed) card would trap the game's fixed, full-screen layer inside the card */
+/* one game: a pane of liquid glass over a glow of its own screenshot's colours, tinted with its palette (--card-top, --card-bottom and --card-accent, set per game). Never split between two columns. With a mouse it lifts a little on hover, to say it's there to be clicked; but not while its game is open, since a moved (transformed) card would trap the game's fixed, full-screen layer inside the card */
 .card {
   @apply relative isolate mb-3 flex flex-col gap-2 overflow-hidden rounded-2xl p-2 transition-[translate,box-shadow] duration-200 ease-out motion-reduce:transition-none;
   break-inside: avoid;
-  /* what shows before the glow's picture loads, and round its blurred edges */
-  background: var(--card-bottom);
+  /* the glow: a colour in each corner (--glow-tl, --glow-tr, --glow-bl and --glow-br, sampled from the game's screenshot), fading into the dark of the bottom colour. Plain gradients, so they're clipped to the card's corners everywhere. (A blurred copy of the screenshot did this before, but iOS Safari didn't clip it to the corners, and the blurs were too heavy for it) */
+  background:
+    radial-gradient(100% 75% at 0% 0%, var(--glow-tl), transparent 75%),
+    radial-gradient(100% 75% at 100% 0%, var(--glow-tr), transparent 75%),
+    radial-gradient(100% 75% at 0% 100%, var(--glow-bl), transparent 75%),
+    radial-gradient(100% 75% at 100% 100%, var(--glow-br), transparent 75%),
+    var(--card-bottom);
   border: 1px solid rgb(255 255 255 / 0.14);
   box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.75);
 
@@ -50,20 +55,6 @@
       box-shadow: 0 30px 70px -22px rgb(0 0 0 / 0.85);
     }
   }
-}
-
-/* the glow's own clip, at the card's size and corners, behind the glass. iOS Safari doesn't clip a blurred, scaled picture to its parent's rounded corners (the glow showed square past the card's), unless the clipping parent is composited and masked; so the card's overflow isn't relied on, and the card can't take a transform of its own (it would trap the open game's full-screen layer) */
-.glowClip {
-  @apply pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit];
-  transform: translateZ(0);
-  mask-image: radial-gradient(white, black);
-}
-
-/* behind the glass: the game's own screenshot, small, blown up past the card's edges, blurred and saturated, and darkened enough that white text reads on it, so each card glows in its game's colours */
-.glow {
-  @apply object-cover;
-  transform: scale(1.35);
-  filter: blur(28px) saturate(1.7) brightness(0.62);
 }
 
 /* the screenshot, whole at its own 16:9, inset in the glass with a hairline of light round it and a soft shadow under it */

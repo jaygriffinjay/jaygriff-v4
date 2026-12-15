@@ -8,7 +8,7 @@ import { glassColors, type GlassColors } from "@/lib/image-colors";
 import styles from "./page.module.css";
 
 /** The hand-made palettes /games hands out by position, as they are there */
-const PALETTES: GlassColors[] = [
+const PALETTES: Omit<GlassColors, "glow">[] = [
   { top: "oklch(0.42 0.17 295)", bottom: "oklch(0.25 0.11 280)", accent: "oklch(0.88 0.1 300)" },
   { top: "oklch(0.45 0.1 195)", bottom: "oklch(0.26 0.07 215)", accent: "oklch(0.9 0.09 185)" },
   { top: "oklch(0.5 0.13 65)", bottom: "oklch(0.29 0.09 40)", accent: "oklch(0.93 0.11 85)" },
@@ -18,6 +18,9 @@ const PALETTES: GlassColors[] = [
   { top: "oklch(0.45 0.18 335)", bottom: "oklch(0.26 0.12 320)", accent: "oklch(0.9 0.09 340)" },
   { top: "oklch(0.5 0.15 35)", bottom: "oklch(0.28 0.1 20)", accent: "oklch(0.92 0.09 45)" },
 ];
+
+/** A palette as a card's colours: its glow is the palette's own top and bottom, since it has no screenshot to sample */
+const flat = (p: Omit<GlassColors, "glow">): GlassColors => ({ ...p, glow: [p.top, p.top, p.bottom, p.bottom] });
 
 type Card = { id: string; title: string; shot: { url: string; width: number; height: number }; colors: GlassColors };
 
@@ -34,13 +37,14 @@ function Wall({ cards }: { cards: Card[] }) {
               "--card-top": colors.top,
               "--card-bottom": colors.bottom,
               "--card-accent": colors.accent,
+              "--glow-tl": colors.glow[0],
+              "--glow-tr": colors.glow[1],
+              "--glow-bl": colors.glow[2],
+              "--glow-br": colors.glow[3],
             } as React.CSSProperties
           }
         >
           <Image src={shot.url} alt="" width={shot.width} height={shot.height} sizes="20rem" className={styles.shot} />
-          <span className={styles.glowClip}>
-            <Image src={shot.url} alt="" aria-hidden fill sizes="12rem" className={styles.glow} />
-          </span>
           <div className={styles.text}>
             <span className={styles.name}>{title}</span>
           </div>
@@ -63,13 +67,13 @@ export default async function GameColorsPage() {
     id: item.id,
     title: item.title,
     shot: shot(i),
-    colors: PALETTES[i % PALETTES.length],
+    colors: flat(PALETTES[i % PALETTES.length]),
   }));
   const next: Card[] = feed.map((item, i) => ({
     id: item.id,
     title: item.title,
     shot: shot(i),
-    colors: sampled[i] ?? PALETTES[i % PALETTES.length],
+    colors: sampled[i] ?? flat(PALETTES[i % PALETTES.length]),
   }));
 
   return (

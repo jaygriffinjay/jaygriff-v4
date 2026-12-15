@@ -4,7 +4,13 @@ const ASSET_HOST = "assets.jaygriff.com";
 /** The sample is this many pixels wide: plenty to find a hue, and a small download */
 const SAMPLE_WIDTH = 48;
 
-export type GlassColors = { top: string; bottom: string; accent: string };
+/** A card's colours: the glass's gradient and the name's accent, and a glow of one colour for each corner of the card (top left, top right, bottom left, bottom right) */
+export type GlassColors = {
+  top: string;
+  bottom: string;
+  accent: string;
+  glow: [string, string, string, string];
+};
 
 type Lch = { l: number; c: number; h: number };
 
@@ -76,7 +82,21 @@ export async function glassColors(url: string): Promise<GlassColors | null> {
     if (top.c < 0.02) top = whole;
     if (bottom.c < 0.02) bottom = whole;
 
+    // the glow: the colour of each quarter of the picture, the way the blurred screenshot used to show it, dark enough for white text
+    const quarter = (right: boolean, lower: boolean) => {
+      const at: Lch[] = [];
+      for (let y = lower ? Math.floor(info.height / 2) : 0; y < (lower ? info.height : Math.floor(info.height / 2)); y++) {
+        for (let x = right ? Math.floor(info.width / 2) : 0; x < (right ? info.width : Math.floor(info.width / 2)); x++) {
+          at.push(pixels[y * info.width + x]);
+        }
+      }
+      const d = dominant(at);
+      const own = d.c < 0.02 ? whole : d;
+      return oklch(0.4, strength(own.c) * 0.9, own.h);
+    };
+
     return {
+      glow: [quarter(false, false), quarter(true, false), quarter(false, true), quarter(true, true)],
       top: oklch(0.45, strength(top.c), top.h),
       bottom: oklch(0.26, strength(bottom.c) * 0.75, bottom.h),
       accent: oklch(0.9, 0.09, top.h),
