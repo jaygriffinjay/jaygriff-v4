@@ -18,7 +18,7 @@ type CodeBlockProps = {
 
 /**
  * VS Code-style code block. Pass a single `code` string, or `files` for a
- * multi-file block (tabs on mobile, explorer on larger screens).
+ * multi-file block (tabs on the page, an explorer when expanded on a larger screen).
  */
 export async function CodeBlock(props: CodeBlockProps) {
   const files: CodeFile[] =

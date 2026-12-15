@@ -138,9 +138,9 @@
   }
 }
 
-/* file strip for multi-file blocks below the site's wide breakpoint, where the explorer takes over; on the editor background like everything else. No scrollbar: instead an edge fades out while there are more files past it */
+/* file strip for multi-file blocks on the page, at every width, so the code keeps the column's full width for reading; the lightbox swaps it for the explorer from the wide breakpoint up. On the editor background like everything else. No scrollbar: instead an edge fades out while there are more files past it */
 .tabs {
-  @apply flex gap-0.5 overflow-x-auto overscroll-x-none px-1.5 pb-1 wide:hidden;
+  @apply flex gap-0.5 overflow-x-auto overscroll-x-none px-1.5 pb-1;
   scrollbar-width: none;
   --fade-left: 0rem;
   --fade-right: 0rem;
@@ -185,9 +185,9 @@
   @apply flex;
 }
 
-/* file list beside the code; replaces the tabs from the site's wide breakpoint up. It's as tall as the block: the sizer inside sets its least height, and the list fills it */
+/* file list beside the code, only in the expanded views where there's room for it: the lightbox from the site's wide breakpoint up, and the window. It's as tall as the block: the sizer inside sets its least height, and the list fills it */
 .explorer {
-  @apply relative hidden w-52 shrink-0 wide:grid;
+  @apply relative hidden w-52 shrink-0;
 }
 
 /* unseen rows the size of the list, capped at about half a screen so many files don't stretch the block; padding and gap match the list's */
@@ -343,6 +343,15 @@
   /* with files stacked, the scroller inside does the scrolling; this just clips the unseen copies that size it */
   & .codeStacked {
     @apply relative overflow-hidden;
+  }
+
+  /* from the wide breakpoint up, the explorer beside the code in place of the file strip */
+  & .tabs {
+    @apply wide:hidden;
+  }
+
+  & .explorer {
+    @apply wide:grid;
   }
 
   & .explorerSizer {

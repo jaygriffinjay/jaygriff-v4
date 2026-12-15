@@ -85,7 +85,7 @@ const basics = (
     <H2>Single file with a path</H2>
     <CodeBlock files={[sampleSnippet]} />
 
-    <H2>Multiple files (tabs on mobile, explorer on desktop)</H2>
+    <H2>Multiple files (tabs on the page, explorer when expanded)</H2>
     <CodeBlock files={sampleProject} />
 
     <H2>Long line (try wrap)</H2>
@@ -138,7 +138,10 @@ const sizes = (
     </Muted>
 
     <H2>Many files, one with a very long path</H2>
-    <Muted>The explorer scrolls past about half a screen. In the lightbox the header keeps one width across files.</Muted>
+    <Muted>
+      On the page the file strip scrolls sideways. Expanded, the explorer scrolls past about half a screen, and in the
+      lightbox the header keeps one width across files.
+    </Muted>
     <CodeBlock files={manyFiles} />
 
     <H2>Widths, fitted, with header</H2>

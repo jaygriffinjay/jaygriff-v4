@@ -60,7 +60,7 @@ export default function PythonJavascriptNodePage() {
       <H2>What runs in the browser</H2>
       <Paragraph>
         A website is a folder of files. The browser downloads them and does everything itself: HTML says what's on the
-        page, CSS says how it looks, JavaScript says what it does. Click through the files in the explorer.
+        page, CSS says how it looks, JavaScript says what it does. Click through the files.
       </Paragraph>
       <CodeBlock files={websiteFiles} />
       <Paragraph>
