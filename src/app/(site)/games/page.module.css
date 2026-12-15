@@ -1,23 +1,17 @@
 @reference "../../globals.css";
 
-/* the wall: masonry columns inside the page's frame, two (a phone gets two too, to see more games at once) and three
-   when the page is wide, filled top to bottom, so cards of different heights pack without gaps. No margin of its own:
-   the page body spaces it from the header */
+/* the wall: a grid inside the page's frame, two columns (a phone gets two too, to see more games at once) and three when the page is wide, in rows, so the cards of a row are as tall as the tallest (a name that wraps). Not CSS columns: a game opens fullscreen in a fixed layer inside its card, and iOS Safari misplaces a fixed layer inside the second column of a multi-column layout, so the games there wouldn't open properly. No margin of its own: the page body spaces it from the header */
 .wall {
-  @apply list-none p-0;
-  columns: 2;
-  column-gap: 0.75rem;
+  @apply grid list-none grid-cols-2 gap-3 p-0;
 
   @variant wide {
-    columns: 3;
-    column-gap: 1.25rem;
+    @apply grid-cols-3 gap-5;
   }
 }
 
-/* one game: a pane of liquid glass over a glow of its own screenshot's colours, tinted with its palette (--card-top, --card-bottom and --card-accent, set per game). Never split between two columns. With a mouse it lifts a little on hover, to say it's there to be clicked; but not while its game is open, since a moved (transformed) card would trap the game's fixed, full-screen layer inside the card */
+/* one game: a pane of liquid glass over a glow of its own screenshot's colours, tinted with its palette (--card-top, --card-bottom and --card-accent, set per game). It clips nothing (no overflow, no isolation): its game's fixed, full-screen layer is inside it, and iOS Safari is unreliable with a fixed layer inside a clipped, rounded parent. With a mouse it lifts a little on hover, to say it's there to be clicked; but not while its game is open, since a moved (transformed) card would trap the game's fixed, full-screen layer inside the card */
 .card {
-  @apply relative isolate mb-3 flex flex-col gap-2 overflow-hidden rounded-2xl p-2 transition-[translate,box-shadow] duration-200 ease-out motion-reduce:transition-none;
-  break-inside: avoid;
+  @apply relative flex flex-col gap-2 rounded-2xl p-2 transition-[translate,box-shadow] duration-200 ease-out motion-reduce:transition-none;
   /* the glow: a colour in each corner (--glow-tl, --glow-tr, --glow-bl and --glow-br, sampled from the game's screenshot), fading into the dark of the bottom colour. Plain gradients, so they're clipped to the card's corners everywhere. (A blurred copy of the screenshot did this before, but iOS Safari didn't clip it to the corners, and the blurs were too heavy for it) */
   background:
     radial-gradient(100% 75% at 0% 0%, var(--glow-tl), transparent 75%),
@@ -42,7 +36,7 @@
       inset -1px 0 0 rgb(255 255 255 / 0.08);
   }
 
-  /* the moment its game opens, the card drops the lift at once, with no easing back: while it's still moving it's still transformed. And it rises above everything: its game's full-screen layer is inside it, and isolate makes the card a layer of its own, which the cards after it would otherwise paint over */
+  /* the moment its game opens, the card drops the lift at once, with no easing back: while it's still moving it's still transformed. And it rises above everything: its game's full-screen layer is inside it, and the card is a layer of its own (positioned, with a z-index), which the cards after it would otherwise paint over */
   &:has([data-expanded]) {
     @apply z-50;
     transition: none;
