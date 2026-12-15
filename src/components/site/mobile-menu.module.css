@@ -1,8 +1,8 @@
 @reference "../../app/globals.css";
 
-/* blue hamburger beside the site name, the size of the artifact's expand button: a 36px box, as tall as the title row, with a 20px icon. The negative right margin lines the icon up with the page's edge */
+/* blue menu dots beside the site name, the size of the artifact's expand button: a 36px box, as tall as the title row, the dots about as wide as a 20px icon. The negative right margin lines them up with the page's edge */
 .trigger {
-  @apply text-primary hover:bg-muted focus-visible:focus-ring -mr-2 inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md [&>svg]:size-5;
+  @apply text-primary hover:bg-muted focus-visible:focus-ring -mr-2 inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md;
 }
 
 /* below the wide breakpoint only, where the header has no nav links of its own */

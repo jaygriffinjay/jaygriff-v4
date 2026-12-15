@@ -6,6 +6,7 @@ import { SiteFooter } from "./footer";
 import { MobileMenu, ReportNotes } from "./mobile-menu";
 import { NotesBar } from "./notes-bar";
 import { NotesList } from "./notes-list";
+import { NotesSettings } from "./notes-settings";
 import { SiteNav } from "./nav";
 import { PageTocButton } from "./page-toc";
 import { PrevNext } from "./prev-next";
@@ -43,7 +44,8 @@ interface DocsLayoutProps {
 /**
  * The notes' documentation layout: a navigation sidebar down the left edge, and beside it a bar with the
  * site name and nav over the article and its contents rail. On a phone the sidebar and the contents open
- * from buttons under the bar instead. PageLayout hands every page under /notes/ to this.
+ * from buttons under the bar instead. On a wider screen the menu in the bar can hide the sidebar and the rail, which
+ * then open from the same buttons. PageLayout hands every page under /notes/ to this.
  */
 export function DocsLayout({
   children,
@@ -91,7 +93,9 @@ export function DocsLayout({
               Jay Griffin
             </NextLink>
             <SiteNav className={styles.nav} />
+            {/* the menu: the phone's full-screen one below the wide breakpoint, the layout's switches from there up */}
             <MobileMenu footer={<SiteFooter />} className={styles.menu} />
+            <NotesSettings rail={Boolean(aside)} className={styles.menu} />
           </div>
         </header>
 

@@ -4,12 +4,13 @@ import { createContext, useContext, useEffect, useRef, useState, type MouseEvent
 import { usePathname } from "next/navigation";
 import NextLink from "next/link";
 import { Dialog } from "@base-ui/react/dialog";
-import { ListIcon, MenuIcon, XIcon } from "lucide-react";
+import { ListIcon, XIcon } from "lucide-react";
 import { pinHeading, useActiveHeading } from "@/hooks/use-active-heading";
 import { CapsLabel } from "@/components/typography";
 import type { NotesNav, TocEntry } from "@/lib/goatboat";
 import { cn } from "@/lib/utils";
 import { BreadcrumbTrail, type Crumb } from "./breadcrumb-trail";
+import { MenuDots } from "./menu-dots";
 import { NavPanel } from "./nav-panel";
 import { SiteNav } from "./nav";
 import { NotesBar } from "./notes-bar";
@@ -94,7 +95,7 @@ export function ReportToc({ title, titleId, entries }: PageToc) {
   return null;
 }
 
-/** Hamburger that opens a full-screen overlay with the page's headings and the footer. Phone-only unless `always`, for a header with no nav links of its own. */
+/** Menu button (three dots) that opens a full-screen overlay with the page's headings and the footer. Phone-only unless `always`, for a header with no nav links of its own. */
 export function MobileMenu({
   footer,
   className,
@@ -168,7 +169,7 @@ function MobileMenuContent({
   return (
     <Dialog.Root open={open} onOpenChange={menuOpenChange} onOpenChangeComplete={scrollToPending}>
       <Dialog.Trigger className={cn(styles.trigger, !always && styles.phoneOnly, className)} aria-label="Open menu">
-        <MenuIcon aria-hidden="true" />
+        <MenuDots />
       </Dialog.Trigger>
 
       <Dialog.Portal>

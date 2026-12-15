@@ -1,0 +1,28 @@
+@reference "../../app/globals.css";
+
+/* the blue dots at the bar's right end, from the wide breakpoint up, where the phone's menu button isn't shown; the
+   same 36px button as that one (mobile-menu.module.css .trigger), its negative margin lining the dots up with the
+   bar's edge */
+.trigger {
+  @apply text-primary hover:bg-muted focus-visible:focus-ring -mr-2 hidden size-9 shrink-0 cursor-pointer items-center justify-center rounded-md wide:inline-flex;
+}
+
+/* the switches under their heading */
+.group {
+  @apply font-structural flex flex-col;
+}
+
+/* "Layout", over the switches */
+.heading {
+  @apply pb-1;
+}
+
+/* one setting: its name taking the room, then its key and its switch */
+.row {
+  @apply text-foreground flex min-h-11 items-center gap-3 text-base;
+}
+
+/* the setting's name, pushing the key and switch to the right */
+.label {
+  @apply flex-1;
+}

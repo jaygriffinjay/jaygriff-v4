@@ -3,7 +3,11 @@
 /*
  * The notes' documentation layout (docs-layout.tsx). Below the wide breakpoint: one column, a slim sticky bar
  * on top and the notes and contents behind buttons. From wide up: the sidebar down the left edge and the body
- * beside it. From --docs-rail-at up, the contents rail sits at the article's right edge.
+ * beside it. From 75rem up, the contents rail sits at the article's right edge.
+ *
+ * The menu in the bar (notes-settings.tsx) can hide the sidebar and the rail, marking <html> with
+ * data-notes-sidebar="hidden" and data-notes-rail="hidden". Hidden, each falls back to its narrow-screen form: the
+ * notes button, or the "On this page" button above the article.
  *
  * --docs-topbar: the bar's height, which the pinned rail sits below
  * --docs-content: the article and its rail with the gap between them; the bar's contents line up with it
@@ -46,6 +50,17 @@
 /* the notes list fills the rest of the height and scrolls on its own when long; the padding leaves room for a link's hover block, which clips against the scroll box */
 .sidebarList {
   @apply scrollbar-blue min-h-0 flex-1 overflow-y-auto px-6 pt-6 pb-12;
+}
+
+/* the sidebar hidden from the menu: the body takes the whole width, and the notes button stands in for the sidebar as on a phone (.notesButton, .buttonsOnlyNotes below) */
+@media (width >= 56rem) {
+  :global(html[data-notes-sidebar="hidden"]) .docs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :global(html[data-notes-sidebar="hidden"]) .sidebar {
+    display: none;
+  }
 }
 
 /* ─── body ────────────────────────────────────────────────────── */
@@ -96,7 +111,7 @@
   }
 }
 
-/* the menu button keeps to the bar's right edge */
+/* the menu button keeps to the bar's right edge, on a phone and from wide up */
 .menu {
   @apply ml-auto;
 }
@@ -127,6 +142,15 @@
 /* with only the notes button, the row goes with it */
 .buttonsOnlyNotes {
   @apply wide:hidden;
+}
+
+/* with the sidebar hidden, the notes button and its row stay at every width */
+:global(html[data-notes-sidebar="hidden"]) .notesButton {
+  display: contents;
+}
+
+:global(html[data-notes-sidebar="hidden"]) .buttonsOnlyNotes {
+  display: flex;
 }
 
 /* the contents rail in the flow, above or below the article, until there's room beside it */
@@ -168,24 +192,80 @@
   }
 }
 
-/* room for the rail at the article's right edge: article and rail side by side, the rail pinned under the bar */
+/* the same from 75rem up while the rail is hidden from the menu, since it's the same button above the article */
 @media (width >= 75rem) {
-  .contentWithRail {
+  :global(html[data-notes-rail="hidden"]) .railTop {
+    @apply pt-5.5;
+  }
+
+  :global(html[data-notes-rail="hidden"]) .railTop .rail {
+    @apply pb-5.5;
+  }
+}
+
+/* the sidebar hidden too, so both buttons show above the article: they share one row, as on a phone (.railTop under 56rem). Between 56 and 75rem the rail is a button anyway; from 75rem up, only while it's hidden as well */
+@media (width >= 56rem) and (width < 75rem) {
+  :global(html[data-notes-sidebar="hidden"]) .railTop {
+    @apply grid grid-cols-[auto_1fr] items-center gap-x-2;
+    grid-template-areas: "buttons rail" "main main";
+  }
+
+  :global(html[data-notes-sidebar="hidden"]) .railTop .buttons {
+    @apply pb-0;
+    grid-area: buttons;
+  }
+
+  :global(html[data-notes-sidebar="hidden"]) .railTop .rail {
+    @apply pb-0;
+    grid-area: rail;
+  }
+
+  :global(html[data-notes-sidebar="hidden"]) .railTop .main {
+    @apply pt-5.5;
+    grid-area: main;
+  }
+}
+
+@media (width >= 75rem) {
+  :global(html[data-notes-sidebar="hidden"][data-notes-rail="hidden"]) .railTop {
+    @apply grid grid-cols-[auto_1fr] items-center gap-x-2;
+    grid-template-areas: "buttons rail" "main main";
+  }
+
+  :global(html[data-notes-sidebar="hidden"][data-notes-rail="hidden"]) .railTop .buttons {
+    @apply pb-0;
+    grid-area: buttons;
+  }
+
+  :global(html[data-notes-sidebar="hidden"][data-notes-rail="hidden"]) .railTop .rail {
+    @apply pb-0;
+    grid-area: rail;
+  }
+
+  :global(html[data-notes-sidebar="hidden"][data-notes-rail="hidden"]) .railTop .main {
+    @apply pt-5.5;
+    grid-area: main;
+  }
+}
+
+/* room for the rail at the article's right edge: article and rail side by side, the rail pinned under the bar. Not while the rail is hidden from the menu, when it stays above the article as below 75rem */
+@media (width >= 75rem) {
+  :global(html:not([data-notes-rail="hidden"])) .contentWithRail {
     @apply grid items-start gap-x-16;
     grid-template-columns: minmax(0, var(--container-content)) var(--container-aside);
     grid-template-areas: "buttons rail" "main rail";
   }
 
-  .contentWithRail .buttons {
+  :global(html:not([data-notes-rail="hidden"])) .contentWithRail .buttons {
     grid-area: buttons;
   }
 
-  .contentWithRail .main {
+  :global(html:not([data-notes-rail="hidden"])) .contentWithRail .main {
     grid-area: main;
   }
 
   /* scrolls on its own when long; the padding leaves room for a link's hover block, and the negative margin and wider box keep the contents where they were */
-  .contentWithRail .rail {
+  :global(html:not([data-notes-rail="hidden"])) .contentWithRail .rail {
     @apply scrollbar-blue sticky -m-2 w-[calc(100%+1rem)] overflow-y-auto p-2;
     grid-area: rail;
     top: calc(var(--docs-topbar) + 2rem);
@@ -193,7 +273,7 @@
   }
 
   /* a page's own aside can stay in the flow instead */
-  .contentWithRail .rail[data-sticky="false"] {
+  :global(html:not([data-notes-rail="hidden"])) .contentWithRail .rail[data-sticky="false"] {
     @apply static max-h-none overflow-visible;
   }
 }

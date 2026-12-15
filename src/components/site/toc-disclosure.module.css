@@ -10,22 +10,25 @@
   @apply hidden wide:block;
 }
 
-/* the notes layout's version: the list only once it fits beside the article (75rem, .contentWithRail in docs-layout.module.css; keep the two in step), the bar below that */
+/* the notes layout's version: the list only once it fits beside the article (75rem, .contentWithRail in docs-layout.module.css; keep the two in step) and isn't hidden from the layout's menu, the bar otherwise */
 .besideRail {
   @apply hidden;
-
-  @media (width >= 75rem) {
-    @apply block;
-  }
 }
 
 /* a chip (src/styles/chip.css), block-level (flex, not inline-flex) like .toggle, so it lines up with the notes button beside it */
 .toggleRail {
   @apply chip font-structural w-fit;
   display: flex;
+}
 
-  @media (width >= 75rem) {
-    @apply hidden;
+/* from 75rem up, with the rail not hidden: the list, not the bar */
+@media (width >= 75rem) {
+  :global(html:not([data-notes-rail="hidden"])) .besideRail {
+    display: block;
+  }
+
+  :global(html:not([data-notes-rail="hidden"])) .toggleRail {
+    display: none;
   }
 }
 

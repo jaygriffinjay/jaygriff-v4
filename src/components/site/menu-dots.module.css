@@ -1,0 +1,11 @@
+@reference "../../app/globals.css";
+
+/* the three dots in a row, 2px apart: about the width of an 18px icon, so it fits the same buttons */
+.dots {
+  @apply inline-flex shrink-0 items-center gap-0.5;
+}
+
+/* one 5px dot, in the button's text colour */
+.dot {
+  @apply block size-[5px] shrink-0 rounded-full bg-current;
+}
