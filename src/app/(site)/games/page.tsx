@@ -95,7 +95,9 @@ export default async function GamesPage() {
                 }
               />
               {/* the glass's backdrop: the game's own screenshot, small, blurred and saturated, so the card glows in its colours */}
-              <Image src={game.shot.url} alt="" aria-hidden fill sizes="12rem" className={styles.glow} />
+              <span className={styles.glowClip}>
+                <Image src={game.shot.url} alt="" aria-hidden fill sizes="12rem" className={styles.glow} />
+              </span>
               <div className={styles.text}>
                 <NextLink href={game.path} className={styles.name}>
                   {game.title}

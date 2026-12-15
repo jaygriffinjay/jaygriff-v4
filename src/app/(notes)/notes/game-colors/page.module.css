@@ -40,9 +40,16 @@
   }
 }
 
+/* the glow's own clip, behind the glass; composited and masked so iOS Safari clips the blurred picture to the card's rounded corners */
+.glowClip {
+  @apply pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit];
+  transform: translateZ(0);
+  mask-image: radial-gradient(white, black);
+}
+
 /* behind the glass: the screenshot, blown up, blurred, saturated and darkened */
 .glow {
-  @apply pointer-events-none -z-10 object-cover;
+  @apply object-cover;
   transform: scale(1.35);
   filter: blur(28px) saturate(1.7) brightness(0.62);
 }

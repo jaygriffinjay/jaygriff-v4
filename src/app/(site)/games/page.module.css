@@ -52,9 +52,16 @@
   }
 }
 
+/* the glow's own clip, at the card's size and corners, behind the glass. iOS Safari doesn't clip a blurred, scaled picture to its parent's rounded corners (the glow showed square past the card's), unless the clipping parent is composited and masked; so the card's overflow isn't relied on, and the card can't take a transform of its own (it would trap the open game's full-screen layer) */
+.glowClip {
+  @apply pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit];
+  transform: translateZ(0);
+  mask-image: radial-gradient(white, black);
+}
+
 /* behind the glass: the game's own screenshot, small, blown up past the card's edges, blurred and saturated, and darkened enough that white text reads on it, so each card glows in its game's colours */
 .glow {
-  @apply pointer-events-none -z-10 object-cover;
+  @apply object-cover;
   transform: scale(1.35);
   filter: blur(28px) saturate(1.7) brightness(0.62);
 }

@@ -38,7 +38,9 @@ function Wall({ cards }: { cards: Card[] }) {
           }
         >
           <Image src={shot.url} alt="" width={shot.width} height={shot.height} sizes="20rem" className={styles.shot} />
-          <Image src={shot.url} alt="" aria-hidden fill sizes="12rem" className={styles.glow} />
+          <span className={styles.glowClip}>
+            <Image src={shot.url} alt="" aria-hidden fill sizes="12rem" className={styles.glow} />
+          </span>
           <div className={styles.text}>
             <span className={styles.name}>{title}</span>
           </div>
