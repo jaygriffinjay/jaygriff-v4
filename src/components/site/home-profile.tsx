@@ -9,9 +9,13 @@ import styles from "./home-profile.module.css";
 /** The homepage's title: in search results, link previews and on its share card */
 export const HOME_TITLE = "Jay Griffin – Web Developer";
 
-/** My bio, word for word; the homepage's meta description and its share card's text too. */
+/** My bio for search results and link previews: the homepage's meta description and its share card's text. It introduces me, since there it's all a stranger sees. */
 export const BIO =
   "Hi, I'm Jay, a web developer. On here I document my work, share my thoughts, and maybe even post some personal stuff.";
+
+/** The line under my picture on the homepage, where the header has already said who I am. */
+const TAGLINE =
+  "Welcome to my website where I document my work, share my thoughts, and maybe even post some personal stuff!";
 
 /**
  * Who I am, beside the feed: my picture, centred, then a line about the site. Above the feed on a narrow screen. The
@@ -47,7 +51,7 @@ export function HomeProfile() {
       >
         <BioCard />
       </AsidePanel>
-      <Paragraph className={styles.tagline}>{BIO}</Paragraph>
+      <Paragraph className={styles.tagline}>{TAGLINE}</Paragraph>
     </section>
   );
 }
