@@ -1,0 +1,119 @@
+@reference "../../../globals.css";
+
+/* the two versions side by side on a wide screen, one over the other on a phone */
+.compare {
+  @apply grid grid-cols-[minmax(0,1fr)] gap-4 wide:grid-cols-2;
+}
+
+/* one version: its name over its sample */
+.column {
+  @apply flex min-w-0 flex-col gap-2;
+}
+
+/* which version it is */
+.columnName {
+  @apply font-structural text-muted-foreground text-sm font-semibold;
+}
+
+/* a sample in a ringed box, its blocks spaced as on a page */
+.sample {
+  @apply border-border rounded-xl border p-5;
+
+  & > * + * {
+    @apply mt-flow;
+  }
+}
+
+/* ─── the retrofit: the same look from bare elements. These rules stand in for the proposed site-wide
+   typography.css; there they'd sit in the base layer without this wrapper ─── */
+.retrofit {
+  /* subsection heading, as H3 */
+  & h3 {
+    @apply text-heading text-h3 font-semibold;
+  }
+
+  /* standard paragraph, as Paragraph */
+  & p {
+    @apply text-base leading-6;
+  }
+
+  /* muted paragraph at body size, as Lead */
+  & p[data-variant="lead"] {
+    @apply text-muted-foreground;
+  }
+
+  /* small muted paragraph, as Muted */
+  & p[data-variant="muted"] {
+    @apply text-muted-foreground text-sm;
+  }
+
+  /* small, bold, all-caps label, as CapsLabel */
+  & [data-variant="caps-label"] {
+    @apply font-structural text-heading block text-xs font-semibold tracking-widest uppercase;
+  }
+
+  /* fine print, as Small */
+  & small {
+    @apply text-muted-foreground text-sm;
+  }
+
+  /* pulled-out quotation with a primary rule on the left, as Blockquote */
+  & blockquote {
+    @apply border-primary text-muted-foreground border-l-4 pl-4 italic;
+  }
+
+  /* shared list spacing and indent, as List */
+  & :is(ul, ol) {
+    @apply space-y-0.5 pl-6 leading-normal;
+  }
+
+  /* bulleted list */
+  & ul {
+    @apply list-disc;
+  }
+
+  /* numbered list */
+  & ol {
+    @apply list-decimal;
+  }
+
+  /* strong emphasis, a step brighter than body text, as Bold */
+  & strong {
+    @apply text-heading font-[550];
+  }
+
+  /* light emphasis, as Italic */
+  & em {
+    @apply italic;
+  }
+
+  /* underline with a little room under the text, as Underline */
+  & u {
+    @apply underline underline-offset-2;
+  }
+
+  /* struck-out text, as Strikethrough */
+  & s {
+    @apply line-through;
+  }
+
+  /* marker highlight: a faint blue tint, square-edged, its side padding repeated on every line, as Highlight */
+  & mark {
+    @apply bg-primary/20 text-heading px-1;
+    box-decoration-break: clone;
+  }
+
+  /* inline code: blue mono text on a faint lifted chip, as InlineCode */
+  & code {
+    @apply rounded-sm;
+    color: var(--code);
+    font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+    font-size: 0.9em;
+    font-style: normal;
+    background: oklch(1 0 0 / 7%);
+    padding: 0.01em 0.15em;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 3%);
+    box-decoration-break: clone;
+    overflow-wrap: break-word;
+  }
+}
