@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
   Check,
   Copy,
@@ -301,6 +301,13 @@ export function CodeBlockClient({
   const isMultiFile = files.length > 1;
   // Both expanded views keep one size across files: the lightbox's width and height, the drawer's height
   const stacked = expanded && isMultiFile;
+  // On the page, every file is rendered, each in its own panel, the inactive ones hidden: so search engines, view-source
+  // and find-in-page see all of them, not just the first (a request's response, say). The expanded and window views
+  // render only the file being read
+  const filePanels = isMultiFile && !expanded && !windowed;
+  const idBase = useId();
+  const tabId = (index: number) => `${idBase}-tab-${index}`;
+  const panelId = (index: number) => `${idBase}-panel-${index}`;
 
   // measure only while unwrapped; wrapped code never overflows
   useEffect(() => {
@@ -318,6 +325,22 @@ export function CodeBlockClient({
   useEffect(() => {
     if (expanded) codeRef.current?.scrollTo(0, 0);
   }, [expanded, activeIndex]);
+
+  // Find-in-page can search the hidden files: once running, their panels are hidden "until found", and a match in one
+  // switches the block to that file. React only writes hidden as on or off, so this sets it on the elements itself, again
+  // whenever the active file changes (React puts a plain hidden back on the file just left). Where a browser doesn't
+  // support it, the panels stay plainly hidden, still in the page for search engines
+  useEffect(() => {
+    const el = codeRef.current;
+    if (!el || !filePanels || !("onbeforematch" in document.body)) return;
+    const panels = Array.from(el.querySelectorAll<HTMLElement>("[data-file-panel]"));
+    for (const panel of panels) if (panel.hidden) panel.setAttribute("hidden", "until-found");
+    const found = (event: Event) => setActiveIndex(panels.indexOf(event.currentTarget as HTMLElement));
+    for (const panel of panels) panel.addEventListener("beforematch", found);
+    return () => {
+      for (const panel of panels) panel.removeEventListener("beforematch", found);
+    };
+  }, [filePanels, activeIndex]);
 
   // which ends of the file strip have files scrolled out of view, so those edges can fade
   useEffect(() => {
@@ -523,6 +546,8 @@ export function CodeBlockClient({
                 <button
                   type="button"
                   role="tab"
+                  id={tabId(index)}
+                  aria-controls={filePanels ? panelId(index) : undefined}
                   aria-selected={index === activeIndex}
                   className={styles.tab}
                   onClick={() => setActiveIndex(index)}
@@ -572,7 +597,7 @@ export function CodeBlockClient({
         <div
           ref={stacked ? undefined : codeRef}
           className={cn(styles.code, stacked && styles.codeStacked)}
-          role={isMultiFile ? "tabpanel" : undefined}
+          role={isMultiFile && !filePanels ? "tabpanel" : undefined}
         >
           {stacked ? (
             // Unseen copies of every file share one grid cell and give the box the size of the biggest; the active file sits over them and does the scrolling, so a small file doesn't scroll because a big one is hidden behind it
@@ -588,6 +613,19 @@ export function CodeBlockClient({
                 {active.highlighted}
               </div>
             </>
+          ) : filePanels ? (
+            files.map((file, index) => (
+              <div
+                key={file.key}
+                id={panelId(index)}
+                role="tabpanel"
+                aria-labelledby={tabId(index)}
+                hidden={index !== activeIndex}
+                data-file-panel
+              >
+                {file.highlighted}
+              </div>
+            ))
           ) : (
             active.highlighted
           )}
