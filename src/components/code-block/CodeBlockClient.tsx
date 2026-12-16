@@ -488,6 +488,9 @@ export function CodeBlockClient({
       data-header={showHeader}
       data-line-numbers={numbers}
       data-fit={fit}
+      // on a phone, a block in the page (not one opened large) runs edge to edge unless it's fitted to its code
+      // (content.css)
+      data-bleed={!fit && !expanded && !windowed ? "" : undefined}
       data-expanded={windowed ? "window" : expanded ? (panelKind === "drawer" ? "drawer" : "lightbox") : undefined}
       style={
         windowed

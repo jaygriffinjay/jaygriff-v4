@@ -45,7 +45,7 @@ Metadata comes from the row too: the root layout's `generateMetadata` handles it
 
 **`PageHeader`** (`components/site/page-header.tsx`): `intro` (fallback when the row has none), `showIntro`, `separator`, `meta` (force the byline on or off), `titleClassName`.
 
-**Layout primitives** (`components/layout/`): `PageBody` owns the vertical rhythm between direct children (`mt-flow`, more above headings), so blocks never set their own outer margins. `FullBleed` lets a block run the full window width out of the frame. `Container` is a centred 640px column for pages outside `PageLayout`.
+**Layout primitives** (`components/layout/`): `PageBody` owns the vertical rhythm between direct children (`mt-flow`, more above headings), so blocks never set their own outer margins. `FullBleed` lets a block run the full window width out of the frame, at every width. On a phone (under `wide`), a block marked `data-bleed` runs edge to edge when it sits at the top level of page content or in a figure there (`content.css`): `ContentImage`, `CodeBlock` (unless `fit`), `VideoPlayer` and `Table` already mark themselves. `Container` is a centred 640px column for pages outside `PageLayout`.
 
 ## Typography (`@/components/typography`)
 
@@ -78,6 +78,11 @@ The scale lives in `src/styles/content.css`, on elements, in `@layer components`
 - `ProjectEntry`, `ProjectLinks`, `ProjectTree`, `StageDot` / `StageTag` / `StageKey`: project rows, their links, subproject cards, stage indicators.
 - `Pagination` + `PageJump` (`pageHref` from `@/lib/page-href`): numbered paging.
 
+**Media in page content** (markdown bodies use the same ones, so a code page looks like a body)
+- `ContentImage` (`content-image.tsx`): an image in content. Give `width` and `height` when known (next/image); without them it's resized from a set of widths. Rounded, column-wide at most, edge to edge on a phone when large.
+- `Figure` (`figure.tsx`): wraps anything with a `title` (caps label above) and/or `caption` (small, centred, below).
+- `VideoPlayer` (`video-player.tsx`): `src`, `poster`, `controls`, or `autoPlay loop muted` for a GIF-like loop.
+
 **On-page structure**
 - `PageTabs` (`page-tabs.tsx`): tabs `{ id, label, children }[]`; all panels stay in the HTML, the chosen tab sits in the URL hash. `listClassName`, `tabClassName` for restyling.
 - `QuestionList` (`question-list.tsx`): Q&A, a question reveals its answer. `ExpandAllToggle` beside it.
@@ -94,7 +99,7 @@ The scale lives in `src/styles/content.css`, on elements, in `@layer components`
 
 ## shadcn (`@/components/ui/<name>`)
 
-In use in the site (already restyled to match): `badge`, `table`, `popover`, `dropdown-menu`, `tooltip` (provider in the root layout), `button`, `tabs`, `separator`, `spinner`, `card`, `breadcrumb`. `dialog` and `drawer` are used inside `Panel`, don't reach for them directly.
+In use in the site (already restyled to match): `badge`, `table`, `popover`, `dropdown-menu`, `tooltip` (provider in the root layout), `button`, `tabs`, `separator`, `spinner`, `card`, `breadcrumb`. `dialog` and `drawer` are used inside `Panel`, don't reach for them directly. `Table` takes `columns` (its column count) to size on a curve, at least 10rem a column, instead of spanning the column; `TableHead` and `TableCell` take `align` (`left`, `center`, `right`; right lines up digits), as markdown's colons do.
 
 Everything else in `src/components/ui/` is installed but not used in the site yet (most appear only on the `/notes/components` demo pages), so it still has shadcn's default look and may need restyling in its own file the first time.
 
@@ -127,7 +132,8 @@ Icons: `lucide-react`.
 - `@/lib/scroll-box`: `scrollBox`, `revealIn` (scroll a box, not the page).
 - `@/lib/slugify-heading`: heading ids matching goatboat's.
 - Hooks: `useActiveHeading` / `pinHeading`, `useJumpAfterClose` (jump to a heading after a modal closes), `useShownPart`.
-- Images: `next/image` with R2 URLs on `assets.jaygriff.com`; the loader is already configured.
+- Images: `next/image` with R2 URLs on `assets.jaygriff.com`; the loader is already configured. In page content, use `ContentImage`; elsewhere, `CONTENT_IMAGE_SIZES` (`@/lib/content-image-sizes`) is `sizes` for an image as wide as the content column.
+- A test page can show the code that renders it: `import source from "./file.tsx?raw"` gives a `.tsx` file's text (a turbopack rule in `next.config.ts`), as `/notes/md-html-tsx` does.
 
 ## Past design decisions
 

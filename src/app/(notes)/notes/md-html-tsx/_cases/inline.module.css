@@ -1,0 +1,6 @@
+@reference "../../../../globals.css";
+
+/* the inline text link */
+.link {
+  @apply link;
+}

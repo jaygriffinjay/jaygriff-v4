@@ -22,6 +22,12 @@ const nextConfig: NextConfig = {
   // contents but not its name, so the live HTML (new) loaded the previous deploy's CSS (old): the artifact dock rendered
   // unstyled. Browsers re-download static files after each deploy, which is fine here
   supportsImmutableAssets: false,
+  // `import source from "./file.tsx?raw"` gives a file's text, for test pages that show the code that renders them
+  turbopack: {
+    rules: {
+      "*.tsx": { condition: { query: "?raw" }, type: "text" },
+    },
+  },
   experimental: {
     agentUpgrade: "security",
   },

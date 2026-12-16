@@ -1,4 +1,3 @@
-import Image from "next/image";
 import NextLink from "next/link";
 import { Children, isValidElement } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
@@ -7,6 +6,7 @@ import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import type { Element, ElementContent } from "hast";
 import { CodeBlock } from "@/components/code-block/CodeBlock";
+import { ContentImage } from "@/components/site/content-image";
 import { Figure } from "@/components/site/figure";
 import { VideoPlayer } from "@/components/site/video-player";
 import {
@@ -23,8 +23,15 @@ import {
   ListItem,
   Paragraph,
 } from "@/components/typography";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import cloudflareImageLoader from "@/lib/cloudflare-image-loader";
+import {
+  type CellAlign,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { BodyImages } from "@/lib/goatboat";
 import { slugifyHeading } from "@/lib/slugify-heading";
 import { contentSchema } from "./allowlist";
@@ -47,6 +54,10 @@ function columnCount(table: Element): number | undefined {
   return row?.children.filter((cell) => isElement(cell) && (cell.tagName === "th" || cell.tagName === "td")).length;
 }
 
+/** A cell's alignment from its style, if it's one a table cell takes. */
+const cellAlign = (value: unknown): CellAlign | undefined =>
+  value === "left" || value === "center" || value === "right" ? value : undefined;
+
 // remark-gfm marks task lists and items with these classes
 const isTaskList = (className: string | undefined) => className?.includes("contains-task-list");
 const isTaskItem = (className: string | undefined) => className?.includes("task-list-item");
@@ -54,21 +65,6 @@ const isTaskItem = (className: string | undefined) => className?.includes("task-
 // A nested list is sent to the item as a ul or ol element carrying its hast node
 const isNestedList = (child: React.ReactNode) =>
   isValidElement<{ node?: Element }>(child) && ["ul", "ol"].includes(child.props.node?.tagName ?? "");
-
-// An article image is as wide as the column at most
-const IMAGE_SIZES = "(min-width: 56rem) 42rem, calc(100vw - 2rem)";
-// The widths an image is offered at, as next/image would (next.config.ts's deviceSizes)
-const IMAGE_WIDTHS = [640, 800, 1080, 1920];
-
-/** A src and srcset at Cloudflare-resized widths, for a library image whose size isn't known; none for other hosts. */
-function resized(src: string) {
-  if (cloudflareImageLoader({ src, width: IMAGE_WIDTHS[0] }) === src) return {};
-  return {
-    src: cloudflareImageLoader({ src, width: 1080 }),
-    srcSet: IMAGE_WIDTHS.map((width) => `${cloudflareImageLoader({ src, width })} ${width}w`).join(", "),
-    sizes: IMAGE_SIZES,
-  };
-}
 
 function createComponents(images: BodyImages): Components {
   // Duplicate headings get -1, -2, … like goatboat's TOC
@@ -197,35 +193,26 @@ function createComponents(images: BodyImages): Components {
     tbody: ({ children }) => <TableBody>{children}</TableBody>,
     tr: ({ children }) => <TableRow>{children}</TableRow>,
     // A column's alignment, from GFM's :--: syntax, is `align` on each of its cells, which react-markdown hands over as
-    // style.textAlign; it reaches the module as data-align, since the table's own text-left would beat a plain style
-    th: ({ style, children }) => (
-      <TableHead className={styles.headCell} data-align={style?.textAlign}>
-        {children}
-      </TableHead>
-    ),
+    // style.textAlign; it becomes the cells' own align prop, as a TSX table sets it
+    th: ({ style, children }) => <TableHead align={cellAlign(style?.textAlign)}>{children}</TableHead>,
     td: ({ style, children }) => (
-      <TableCell className={styles.cell} data-align={style?.textAlign}>
+      <TableCell align={cellAlign(style?.textAlign)} className={styles.cell}>
         {children}
       </TableCell>
     ),
     hr: () => <hr className={styles.rule} />,
+    // A library file is drawn at its real size, which goatboat sends with the body, so the text doesn't jump when it
+    // loads; any other at the column's width
     img: ({ src, alt }) => {
       if (typeof src !== "string") return null;
-      // A library file is drawn at its real size, resized by Cloudflare, so the text doesn't jump when it loads
       const file = images[src];
-      return file?.width && file.height ? (
-        <Image
+      return (
+        <ContentImage
           src={src}
-          alt={alt || file.alt || ""}
-          width={file.width}
-          height={file.height}
-          sizes={IMAGE_SIZES}
-          className={styles.image}
+          alt={alt || file?.alt || ""}
+          width={file?.width ?? undefined}
+          height={file?.height ?? undefined}
         />
-      ) : (
-        // Size unknown: drawn at its own size, so the text may move once it loads. A library file is still resized by
-        // Cloudflare, the browser picking a width from the srcset; any other image is drawn as it is
-        <img src={src} alt={alt ?? ""} {...resized(src)} className={styles.image} />
       );
     },
   };

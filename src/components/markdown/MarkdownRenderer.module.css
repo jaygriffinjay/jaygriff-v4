@@ -32,32 +32,9 @@
   @apply align-top whitespace-normal;
 }
 
-/* a column aligned with GFM's colons (:--: centre, --: right), header and cells alike */
-.headCell,
-.cell {
-  &[data-align="center"] {
-    @apply text-center;
-  }
-
-  /* a right-aligned column is usually numbers: every digit the same width, so they line up */
-  &[data-align="right"] {
-    @apply text-right tabular-nums;
-  }
-}
-
 /* horizontal rule between sections */
 .rule {
   @apply border-separator my-10;
-}
-
-/* images inside the body: a block of its own, as an image standing alone is (unwrap.ts), so no line's gap sits under it */
-.image {
-  @apply block h-auto max-w-full rounded-lg;
-}
-
-/* an image in the middle of a sentence stays in the line */
-p > .image {
-  @apply inline;
 }
 
 /* a task list: no bullets or numbers, the checkboxes take their place */

@@ -4,4 +4,10 @@
    own text. Its blocks' spacing is PageBody's, as on a real page */
 .rendered {
   @apply border-border border-l-2 pl-4;
+
+  /* on a phone, flush with the page as on a real one, so an image can run edge to edge (content-image) without
+     pushing past the window's edge; the labels above set it apart */
+  @media (width < 56rem) {
+    @apply border-l-0 pl-0;
+  }
 }

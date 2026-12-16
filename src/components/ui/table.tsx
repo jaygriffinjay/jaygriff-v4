@@ -17,6 +17,9 @@ function Table({
   return (
     <div
       data-slot="table-container"
+      // on a phone, in page content, the scrolling frame runs edge to edge while the table keeps to the column
+      // (content.css)
+      data-bleed="padded"
       className="scrollbar-blue relative w-full overflow-x-auto overscroll-x-none"
     >
       <table
@@ -85,12 +88,27 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   )
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+/** A column's alignment, set on each of its cells, header included. */
+type CellAlign = "left" | "center" | "right"
+
+// A right-aligned column is usually numbers: every digit the same width, so they line up
+const alignClass: Record<CellAlign, string> = {
+  left: "text-left",
+  center: "text-center",
+  right: "text-right tabular-nums",
+}
+
+function TableHead({
+  className,
+  align,
+  ...props
+}: Omit<React.ComponentProps<"th">, "align"> & { align?: CellAlign }) {
   return (
     <th
       data-slot="table-head"
       className={cn(
         "h-10 px-3 text-left align-middle font-medium whitespace-nowrap text-heading [&:has([role=checkbox])]:pr-0",
+        align && alignClass[align],
         className
       )}
       {...props}
@@ -98,12 +116,17 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   )
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+function TableCell({
+  className,
+  align,
+  ...props
+}: Omit<React.ComponentProps<"td">, "align"> & { align?: CellAlign }) {
   return (
     <td
       data-slot="table-cell"
       className={cn(
         "h-9 px-3 py-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        align && alignClass[align],
         className
       )}
       {...props}
@@ -124,6 +147,7 @@ function TableCaption({
   )
 }
 
+export type { CellAlign }
 export {
   Table,
   TableHeader,

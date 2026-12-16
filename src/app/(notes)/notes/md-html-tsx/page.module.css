@@ -1,0 +1,13 @@
+@reference "../../../globals.css";
+
+/* a case's rendering, a PageBody of its own: set off by a rule down its left, so it can't be mistaken for the page's
+   own text */
+.rendered {
+  @apply border-border border-l-2 pl-4;
+
+  /* on a phone, flush with the page as on a real one, so an image can run edge to edge (content-image) without
+     pushing past the window's edge; the labels above set it apart */
+  @media (width < 56rem) {
+    @apply border-l-0 pl-0;
+  }
+}

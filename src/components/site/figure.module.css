@@ -1,9 +1,10 @@
 @reference "../../app/globals.css";
 
 /* the figure: as wide as the column, like the code, tables and quotes it may hold, which size to the column themselves
-   (a code block is a size container, so it has no width of its own to shrink to) */
+   (a code block is a size container, so it has no width of its own to shrink to). Its one column never grows past
+   that for a long unbroken word, like a URL left as text by a figure missing its blank lines: the word wraps */
 .figure {
-  @apply grid w-full;
+  @apply grid w-full grid-cols-[minmax(0,1fr)] wrap-break-word;
 
   /* holding a picture, a video or a table (inside its scrolling wrapper), as wide as that, up to the column, so its
      caption can match it; a wider table scrolls inside the column as usual */
