@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { CapsLabel, H2, InlineCode, Paragraph } from "@/components/typography";
 import type { BodyImages } from "@/lib/goatboat";
-import { PAINTING } from "@/lib/site-images";
+import { PAINTING, PORTRAIT } from "@/lib/site-images";
 import CodeFigure from "./_cases/code-figure";
 import codeFigureSource from "./_cases/code-figure.tsx?raw";
 import Details from "./_cases/details";
@@ -22,14 +22,32 @@ import Lists from "./_cases/lists";
 import listsSource from "./_cases/lists.tsx?raw";
 import Quote from "./_cases/quote";
 import quoteSource from "./_cases/quote.tsx?raw";
+import SmallImages from "./_cases/small-images";
+import smallImagesSource from "./_cases/small-images.tsx?raw";
+import SmallVideos from "./_cases/small-videos";
+import smallVideosSource from "./_cases/small-videos.tsx?raw";
 import Table from "./_cases/table";
 import tableSource from "./_cases/table.tsx?raw";
+import Video from "./_cases/video";
+import videoSource from "./_cases/video.tsx?raw";
 import styles from "./page.module.css";
 
 const fence = "```";
 
-// The body's images by url, as goatboat sends them with a real page, so a body's image is drawn as it is there
-const images: BodyImages = { [PAINTING]: { width: 1280, height: 722, alt: null } };
+// A library video with a poster, 960×540
+const CLIP = "https://assets.jaygriff.com/img/c2b0d0aeaf1a756c.mp4";
+const STILL = "https://assets.jaygriff.com/img/82d877c8b1fd61e5.png";
+// The same video standing in for a small one: given as 320 wide, under its own url so it can have its own size
+const SMALL_CLIP = `${CLIP}?small`;
+
+// The body's images by url, as goatboat sends them with a real page, so a body's image is drawn as it is there. The
+// portrait stands in for a small image: it's given as 240 wide, so it's drawn (and fetched) at that size
+const images: BodyImages = {
+  [PAINTING]: { width: 1280, height: 722, alt: null },
+  [PORTRAIT]: { width: 240, height: 240, alt: null },
+  [CLIP]: { width: 960, height: 540, alt: null, poster: STILL },
+  [SMALL_CLIP]: { width: 320, height: 180, alt: null, poster: STILL },
+};
 
 type Case = {
   title: string;
@@ -147,6 +165,60 @@ A paragraph with **bold**, *italic*, ~~struck~~, \`code\` and a [link](/notes).
     Tsx: Image,
     tsx: imageSource,
     file: "image.tsx",
+  },
+  {
+    title: "Small images",
+    check:
+      "Three images narrower than the column: centred, then on the left and on the right. Markdown has no way to place an image, so its last two are HTML's <img align>.",
+    md: `
+![My portrait](${PORTRAIT})
+
+<img src="${PORTRAIT}" alt="My portrait" align="left">
+
+<img src="${PORTRAIT}" alt="My portrait" align="right">
+`,
+    html: `
+<img src="${PORTRAIT}" alt="My portrait">
+<img src="${PORTRAIT}" alt="My portrait" align="left">
+<img src="${PORTRAIT}" alt="My portrait" align="right">
+`,
+    Tsx: SmallImages,
+    tsx: smallImagesSource,
+    file: "small-images.tsx",
+  },
+  {
+    title: "A video",
+    check:
+      "A video with controls, showing its still frame before it plays. The body names only the file: goatboat sends a library video's size and poster with the body, so it holds its shape before it loads and runs edge to edge on a phone from the start.",
+    md: `
+<video controls src="${CLIP}"></video>
+`,
+    html: `
+<video controls src="${CLIP}"></video>
+`,
+    Tsx: Video,
+    tsx: videoSource,
+    file: "video.tsx",
+  },
+  {
+    title: "Small videos",
+    check:
+      "Three videos narrower than the column: centred, then on the left and on the right, placed with align as images are. Small, they stay in the column on a phone.",
+    md: `
+<video controls src="${SMALL_CLIP}"></video>
+
+<video controls src="${SMALL_CLIP}" align="left"></video>
+
+<video controls src="${SMALL_CLIP}" align="right"></video>
+`,
+    html: `
+<video controls src="${SMALL_CLIP}"></video>
+<video controls src="${SMALL_CLIP}" align="left"></video>
+<video controls src="${SMALL_CLIP}" align="right"></video>
+`,
+    Tsx: SmallVideos,
+    tsx: smallVideosSource,
+    file: "small-videos.tsx",
   },
   {
     title: "Code under a title",

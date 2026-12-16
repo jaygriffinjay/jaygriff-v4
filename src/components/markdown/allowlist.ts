@@ -71,7 +71,8 @@ export const contentSchema: Schema = {
     code: [["className", /^language-./], ...Object.values(FENCE_OPTIONS)],
     // the hidden "Footnotes" heading GFM puts over the notes
     h2: ["id", ["className", "sr-only"]],
-    img: ["src", "alt", "title"],
+    // an image's place in the column when it's narrower: left, center or right
+    img: ["src", "alt", "title", ["align", "left", "center", "right"]],
     // a task list's checkbox, always disabled
     input: ["type", "checked", "disabled"],
     // a task list's items, and each footnote (by id)
@@ -87,7 +88,8 @@ export const contentSchema: Schema = {
     // an edit's halves: a link to why it was made, and when
     del: ["cite", "dateTime"],
     ins: ["cite", "dateTime"],
-    video: ["src", "controls", "autoPlay", "loop", "muted", "poster"],
+    // a video's place in the column when it's narrower, as an image's
+    video: ["src", "controls", "autoPlay", "loop", "muted", "poster", ["align", "left", "center", "right"]],
   },
   // a table's parts only inside a table
   ancestors: {

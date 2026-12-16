@@ -6,7 +6,7 @@ import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import type { Element, ElementContent } from "hast";
 import { CodeBlock } from "@/components/code-block/CodeBlock";
-import { ContentImage } from "@/components/site/content-image";
+import { ContentImage, type ImageAlign } from "@/components/site/content-image";
 import { Figure } from "@/components/site/figure";
 import { VideoPlayer } from "@/components/site/video-player";
 import {
@@ -170,17 +170,25 @@ function createComponents(images: BodyImages): Components {
         </Figure>
       );
     },
-    video: ({ src, poster, controls, autoPlay, loop, muted }) =>
-      typeof src === "string" ? (
+    // A library file comes with its size, so it holds its shape before it loads, and its still frame, used unless the
+    // body gives a poster of its own. `align` places a narrower one, as for an image
+    video: ({ src, poster, controls, autoPlay, loop, muted, node }) => {
+      if (typeof src !== "string") return null;
+      const file = images[src];
+      return (
         <VideoPlayer
           src={src}
-          poster={typeof poster === "string" ? poster : undefined}
+          poster={typeof poster === "string" ? poster : (file?.poster ?? undefined)}
+          width={file?.width ?? undefined}
+          height={file?.height ?? undefined}
           controls={controls}
           autoPlay={autoPlay}
           loop={loop}
           muted={muted}
+          align={node?.properties.align as ImageAlign | undefined}
         />
-      ) : null,
+      );
+    },
     // The only section the allowlist keeps is GFM's footnotes, at the end of the body
     section: ({ children }) => (
       <section data-footnotes="" className={styles.footnotes}>
@@ -202,8 +210,9 @@ function createComponents(images: BodyImages): Components {
     ),
     hr: () => <hr className={styles.rule} />,
     // A library file is drawn at its real size, which goatboat sends with the body, so the text doesn't jump when it
-    // loads; any other at the column's width
-    img: ({ src, alt }) => {
+    // loads; any other at the column's width. HTML's <img align> sets where a narrower one sits (the allowlist keeps
+    // only left, center and right)
+    img: ({ src, alt, node }) => {
       if (typeof src !== "string") return null;
       const file = images[src];
       return (
@@ -212,6 +221,7 @@ function createComponents(images: BodyImages): Components {
           alt={alt || file?.alt || ""}
           width={file?.width ?? undefined}
           height={file?.height ?? undefined}
+          align={node?.properties.align as ImageAlign | undefined}
         />
       );
     },

@@ -137,12 +137,18 @@ export type ContentItem = {
   /** On the home feed only: set when the item is a project's home page, standing for the project itself (dated by
    * when the project was made, with the project's thumbnail in `assets`). */
   projectCard?: { tagline: string | null; stage: string | null; inMyOwnWords?: string | null } | null;
-  /** The body's images that are library files, by url. Optional until every goatboat deploy sends it. */
+  /** The body's images and videos that are library files, by url. Optional until every goatboat deploy sends it. */
   images?: BodyImages;
 };
 
-/** What the site needs to draw an image from a page's body: its size, and alt text for when the markdown has none. */
-export type BodyImages = Record<string, { width: number | null; height: number | null; alt: string | null }>;
+/**
+ * What the site needs to draw an image or video from a page's body: its size, alt text for when the markdown has none,
+ * and a video's still frame. `poster` is optional until every goatboat deploy sends it.
+ */
+export type BodyImages = Record<
+  string,
+  { width: number | null; height: number | null; alt: string | null; poster?: string | null }
+>;
 
 export type PageLink = Pick<ContentItem, "path" | "type" | "title" | "description" | "publishedAt">;
 

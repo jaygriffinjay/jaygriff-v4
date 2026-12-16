@@ -1,6 +1,17 @@
 @reference "../../app/globals.css";
 
-/* a video in the column: its own width at most, never wider than the column, rounded like a body image */
+/* a video in the column: its own width at most, never wider than the column, centred when narrower, rounded like a
+   body image */
 .video {
-  @apply block h-auto max-w-full rounded-lg;
+  @apply mx-auto block h-auto max-w-full rounded-lg;
+}
+
+/* a narrower video set to the column's left edge */
+.video[data-align="left"] {
+  @apply ml-0;
+}
+
+/* a narrower video set to the column's right edge */
+.video[data-align="right"] {
+  @apply mr-0;
 }

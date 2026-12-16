@@ -1,9 +1,19 @@
 @reference "../../app/globals.css";
 
 /* an image in page content: a block of its own (as an image standing alone in markdown is, unwrap.ts), so no line's gap
-   sits under it, as wide as the column at most */
+   sits under it, as wide as the column at most, and centred when narrower */
 .image {
-  @apply block h-auto max-w-full rounded-lg;
+  @apply mx-auto block h-auto max-w-full rounded-lg;
+}
+
+/* a narrower image set to the column's left edge */
+.image[data-align="left"] {
+  @apply ml-0;
+}
+
+/* a narrower image set to the column's right edge */
+.image[data-align="right"] {
+  @apply mr-0;
 }
 
 /* an image in the middle of a sentence stays in the line */

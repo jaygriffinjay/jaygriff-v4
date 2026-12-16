@@ -79,9 +79,9 @@ The scale lives in `src/styles/content.css`, on elements, in `@layer components`
 - `Pagination` + `PageJump` (`pageHref` from `@/lib/page-href`): numbered paging.
 
 **Media in page content** (markdown bodies use the same ones, so a code page looks like a body)
-- `ContentImage` (`content-image.tsx`): an image in content. Give `width` and `height` when known (next/image); without them it's resized from a set of widths. Rounded, column-wide at most, edge to edge on a phone when large.
+- `ContentImage` (`content-image.tsx`): an image in content. Give `width` and `height` when known (next/image); without them it's resized from a set of widths. Rounded, column-wide at most, edge to edge on a phone when large. One narrower than the column is centred; `align` (`left`, `right`) moves it, as `<img align>` does in a body.
 - `Figure` (`figure.tsx`): wraps anything with a `title` (caps label above) and/or `caption` (small, centred, below).
-- `VideoPlayer` (`video-player.tsx`): `src`, `poster`, `controls`, or `autoPlay loop muted` for a GIF-like loop.
+- `VideoPlayer` (`video-player.tsx`): `src`, `poster`, `controls`, or `autoPlay loop muted` for a GIF-like loop. Give `width` and `height` when known, so it holds its shape before loading; a body's library videos get theirs, and their poster, from goatboat. Placed like an image: centred when narrower, `align` for left or right.
 
 **On-page structure**
 - `PageTabs` (`page-tabs.tsx`): tabs `{ id, label, children }[]`; all panels stay in the HTML, the chosen tab sits in the URL hash. `listClassName`, `tabClassName` for restyling.

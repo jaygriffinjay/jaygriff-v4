@@ -20,8 +20,12 @@ function resized(src: string) {
   };
 }
 
+/** Where an image narrower than the column sits in it. */
+export type ImageAlign = "left" | "center" | "right";
+
 /**
- * An image in a page's content, as wide as the column at most, with rounded corners. On a phone, a large one standing
+ * An image in a page's content, as wide as the column at most, with rounded corners. One narrower than the column is
+ * centred in it unless `align` says left or right; nothing wraps around it. On a phone, a large one standing
  * on its own at the top level of the content (or in a figure there) runs edge to edge, square (data-bleed, in
  * content.css). Markdown bodies and code pages both draw their images with it, so they look the same.
  *
@@ -33,26 +37,24 @@ export function ContentImage({
   alt,
   width,
   height,
+  align = "center",
   className,
 }: {
   src: string;
   alt: string;
   width?: number;
   height?: number;
+  align?: ImageAlign;
   className?: string;
 }) {
-  const bleed = width === undefined || width >= BLEED_MIN_WIDTH;
+  const shared = {
+    className: cn(styles.image, className),
+    "data-bleed": width === undefined || width >= BLEED_MIN_WIDTH || undefined,
+    "data-align": align,
+  };
   return width && height ? (
-    <Image
-      src={src}
-      alt={alt}
-      width={width}
-      height={height}
-      sizes={CONTENT_IMAGE_SIZES}
-      className={cn(styles.image, className)}
-      data-bleed={bleed || undefined}
-    />
+    <Image src={src} alt={alt} width={width} height={height} sizes={CONTENT_IMAGE_SIZES} {...shared} />
   ) : (
-    <img src={src} alt={alt} {...resized(src)} className={cn(styles.image, className)} data-bleed={bleed || undefined} />
+    <img src={src} alt={alt} {...resized(src)} {...shared} />
   );
 }
