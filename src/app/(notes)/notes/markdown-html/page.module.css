@@ -1,0 +1,7 @@
+@reference "../../../globals.css";
+
+/* the rendered output of one case, a PageBody of its own: set off by a rule down its left, so it can't be mistaken for
+   the page's own text. Its blocks' spacing is PageBody's, as on a real page */
+.rendered {
+  @apply border-border border-l-2 pl-4;
+}

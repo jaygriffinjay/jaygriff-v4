@@ -2,6 +2,8 @@ import Image from "next/image";
 import NextLink from "next/link";
 import { Children, isValidElement } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import type { Element, ElementContent } from "hast";
 import { CodeBlock } from "@/components/code-block/CodeBlock";
@@ -23,6 +25,7 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { BodyImages } from "@/lib/goatboat";
 import { slugifyHeading } from "@/lib/slugify-heading";
+import { contentSchema } from "./allowlist";
 import styles from "./MarkdownRenderer.module.css";
 
 function textOf(node: Element | ElementContent | undefined): string {
@@ -92,6 +95,8 @@ function createComponents(images: BodyImages): Components {
       return <CodeBlock code={textOf(code).replace(/\n$/, "")} language={language} />;
     },
     a: ({ node, href = "", children }) => {
+      // A link the allowlist took the target from (a javascript: one, say) is just its text, not a link to this page
+      if (!href) return <>{children}</>;
       // A link that is only inline code looks like plain code, so it gets an underline; mixed text doesn't
       const only = node?.children.length === 1 ? node.children[0] : null;
       const codeOnly = only?.type === "element" && only.tagName === "code";
@@ -133,12 +138,18 @@ function createComponents(images: BodyImages): Components {
 }
 
 /**
- * Renders a markdown body with the site's own components, as direct children of the page's PageBody. Raw HTML in the
- * source is dropped. `images` is the page's body images from goatboat, by url.
+ * Renders a markdown body with the site's own components, as direct children of the page's PageBody. HTML in the
+ * source is parsed into real elements (rehype-raw), then cut down to the format's allowlist (rehype-sanitize with
+ * `contentSchema`), so only the elements and attributes the format names ever reach the page. `images` is the page's
+ * body images from goatboat, by url.
  */
 export function MarkdownRenderer({ source, images = {} }: { source: string; images?: BodyImages }) {
   return (
-    <ReactMarkdown remarkPlugins={[remarkGfm]} components={createComponents(images)} skipHtml>
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm]}
+      rehypePlugins={[rehypeRaw, [rehypeSanitize, contentSchema]]}
+      components={createComponents(images)}
+    >
       {source}
     </ReactMarkdown>
   );
