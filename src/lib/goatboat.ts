@@ -296,6 +296,27 @@ export async function listNotes() {
   return (await get<{ data: NoteListItem[] }>("/notes"))?.data ?? [];
 }
 
+/**
+ * The body format goatboat owns: what a page body may contain, in rehype-sanitize's schema shape with a pattern as
+ * `{ pattern }`, and the options a code fence takes. See goatboat's src/lib/format.ts.
+ */
+export type BodyFormat = {
+  fenceOptions: Record<string, string>;
+  tagNames: string[];
+  attributes: Record<string, (string | [string, ...(string | boolean | { pattern: string })[]])[]>;
+  ancestors: Record<string, string[]>;
+  required: Record<string, Record<string, string | boolean>>;
+  protocols: Record<string, string[]>;
+  strip: string[];
+  clobber: string[];
+};
+
+export async function getBodyFormat() {
+  const format = (await get<{ data: BodyFormat }>("/format"))?.data;
+  if (!format) throw new Error("goatboat /api/format: no body format (is goatboat older than the site?)");
+  return format;
+}
+
 export async function listTags() {
   return (await get<{ data: Tag[] }>("/tags"))?.data ?? [];
 }

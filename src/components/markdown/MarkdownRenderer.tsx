@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/table";
 import type { BodyImages } from "@/lib/goatboat";
 import { slugifyHeading } from "@/lib/slugify-heading";
-import { contentSchema } from "./allowlist";
+import { bodyFormat } from "./allowlist";
 import { remarkFenceOptions } from "./fence-options";
 import { rehypeUnwrap } from "./unwrap";
 import styles from "./MarkdownRenderer.module.css";
@@ -267,15 +267,16 @@ function createComponents(images: BodyImages): Components {
 /**
  * Renders a markdown body with the site's own components, as direct children of the page's PageBody. A code fence's
  * options (```ts title="a.ts" nolines) are read into its code block (fence-options.ts). HTML in the
- * source is parsed into real elements (rehype-raw), then cut down to the format's allowlist (rehype-sanitize with
- * `contentSchema`), so only the elements and attributes the format names ever reach the page. `images` is the page's
- * body images from goatboat, by url.
+ * source is parsed into real elements (rehype-raw), then cut down to the body format goatboat owns (rehype-sanitize
+ * with the schema allowlist.ts builds from it), so only the elements and attributes the format names ever reach the
+ * page. `images` is the page's body images from goatboat, by url.
  */
-export function MarkdownRenderer({ source, images = {} }: { source: string; images?: BodyImages }) {
+export async function MarkdownRenderer({ source, images = {} }: { source: string; images?: BodyImages }) {
+  const { schema, fenceOptions } = await bodyFormat();
   return (
     <ReactMarkdown
-      remarkPlugins={[remarkGfm, remarkFenceOptions]}
-      rehypePlugins={[rehypeRaw, [rehypeSanitize, contentSchema], rehypeUnwrap]}
+      remarkPlugins={[remarkGfm, [remarkFenceOptions, fenceOptions]]}
+      rehypePlugins={[rehypeRaw, [rehypeSanitize, schema], rehypeUnwrap]}
       components={createComponents(images)}
     >
       {source}
