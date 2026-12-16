@@ -63,6 +63,8 @@ export const contentSchema: Schema = {
     "i",
     "u",
     "small",
+    // the format's own elements, for what neither markdown nor HTML has; hyphenated, as HTML requires
+    "code-block",
   ],
   attributes: {
     // links, and GFM's footnote references and the links back from each note
@@ -89,6 +91,8 @@ export const contentSchema: Schema = {
     del: ["cite", "dateTime"],
     ins: ["cite", "dateTime"],
     // a video's place in the column when it's narrower, as an image's
+    // several fences as one block: the fence options that apply to the whole block (a fence's title stays its own)
+    "code-block": ["nolines", "noheader", "fit"],
     video: ["src", "controls", "autoPlay", "loop", "muted", "poster", ["align", "left", "center", "right"]],
   },
   // a table's parts only inside a table

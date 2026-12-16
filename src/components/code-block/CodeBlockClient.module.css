@@ -166,6 +166,12 @@
   }
 }
 
+/* with no header above it, the strip is the block's top edge: the same room above the tabs as beside them, so the
+   first one doesn't sit in the corner */
+.block[data-header="false"] .tabs {
+  @apply pt-1.5;
+}
+
 /* one file in the strip; looks like an explorer row */
 .tab {
   @apply shrink-0 rounded-sm px-2.5 py-1 text-xs whitespace-nowrap;

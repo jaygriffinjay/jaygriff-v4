@@ -58,6 +58,26 @@ function columnCount(table: Element): number | undefined {
 const cellAlign = (value: unknown): CellAlign | undefined =>
   value === "left" || value === "center" || value === "right" ? value : undefined;
 
+/**
+ * A code fence, as the HTML tree has it (a pre holding a code), read back into its code, language and options
+ * (fence-options.ts). A boolean option is on when its attribute is there at all. None for a pre that isn't a fence.
+ */
+function readFence(pre: Element) {
+  const code = pre.children.find((kid): kid is Element => kid.type === "element" && kid.tagName === "code");
+  if (pre.tagName !== "pre" || !code) return undefined;
+  const { className, dataTitle, dataNolines, dataNoheader, dataFit } = code.properties;
+  return {
+    code: textOf(code).replace(/\n$/, ""),
+    language: ((className as string[] | undefined) ?? [])
+      .find((c) => c.startsWith("language-"))
+      ?.slice("language-".length),
+    title: typeof dataTitle === "string" && dataTitle ? dataTitle : undefined,
+    nolines: dataNolines !== undefined,
+    noheader: dataNoheader !== undefined,
+    fit: dataFit !== undefined,
+  };
+}
+
 // remark-gfm marks task lists and items with these classes
 const isTaskList = (className: string | undefined) => className?.includes("contains-task-list");
 const isTaskItem = (className: string | undefined) => className?.includes("task-list-item");
@@ -118,21 +138,37 @@ function createComponents(images: BodyImages): Components {
     blockquote: ({ children }) => <Blockquote>{children}</Blockquote>,
     code: ({ children }) => <InlineCode>{children}</InlineCode>,
     pre: ({ node }) => {
-      const code = node?.children[0];
-      if (code?.type !== "element") return null;
-      const { className, dataTitle, dataNolines, dataNoheader, dataFit } = code.properties;
-      const language = ((className as string[] | undefined) ?? [])
-        .find((c) => c.startsWith("language-"))
-        ?.slice("language-".length);
-      // the fence's options (fence-options.ts): a boolean one is on when its attribute is there at all
+      const fence = node && readFence(node);
+      if (!fence) return null;
       return (
         <CodeBlock
-          code={textOf(code).replace(/\n$/, "")}
-          language={language}
-          filename={typeof dataTitle === "string" && dataTitle ? dataTitle : undefined}
-          lineNumbers={dataNolines === undefined}
-          header={dataNoheader === undefined}
-          fit={dataFit !== undefined}
+          code={fence.code}
+          language={fence.language}
+          filename={fence.title}
+          lineNumbers={!fence.nolines}
+          header={!fence.noheader}
+          fit={fence.fit}
+        />
+      );
+    },
+    // Several fences in one block, each a file: its title is the file's path (an untitled one is named by its
+    // language), and the block's own options apply to all of them; a fence's other options don't. Anything in it that
+    // isn't a fence is left out, as an unknown fence option is (goatboat's check rejects both). One holding no fence at
+    // all, which is what missing blank lines leave (its fences still raw text), shows its contents as they are, as an
+    // unknown element would
+    "code-block": ({ node, children }) => {
+      const fences = (node?.children ?? []).flatMap((kid) => {
+        const fence = kid.type === "element" ? readFence(kid) : undefined;
+        return fence ? [fence] : [];
+      });
+      if (!fences.length) return <>{children}</>;
+      const { nolines, noheader, fit } = node?.properties ?? {};
+      return (
+        <CodeBlock
+          files={fences.map((fence, i) => ({ id: String(i), path: fence.title, language: fence.language, content: fence.code }))}
+          lineNumbers={nolines === undefined}
+          header={noheader === undefined}
+          fit={fit !== undefined}
         />
       );
     },

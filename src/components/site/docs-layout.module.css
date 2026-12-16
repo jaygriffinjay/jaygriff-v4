@@ -153,6 +153,14 @@
   display: flex;
 }
 
+/* and from wide up, the row above the article gets the phone's spacing, 22px under the bar as under the row, not the
+   desktop article's top padding (as .railTop does when the contents button is in the row too) */
+@media (width >= 56rem) {
+  :global(html[data-notes-sidebar="hidden"]) .content:has(> .buttons) {
+    @apply pt-5.5;
+  }
+}
+
 /* the contents rail in the flow, above or below the article, until there's room beside it */
 .rail {
   @apply w-full min-w-0 pb-8;

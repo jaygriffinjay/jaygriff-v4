@@ -576,7 +576,8 @@ export function CodeBlockClient({
                   onClick={() => setActiveIndex(index)}
                 >
                   <FileGlyph icon={file.icon} />
-                  {file.path ? fileName(file.path) : `File ${index + 1}`}
+                  {/* a file with no path is named by its language, as a single block's header names it */}
+                  {file.path ? fileName(file.path) : file.languageName}
                 </button>
               }
             />
