@@ -1,0 +1,265 @@
+/*
+ * The site's text styles, written once, on elements. An element gets them in one of two ways:
+ *
+ * - inside page content ([data-content], on PageBody), any element with no class of its own: markdown's output, HTML
+ *   written in a page body, a bare <p> or <mark> in a TSX page;
+ * - anywhere, an element with data-prose, which is what the typography components (components/typography.tsx) render:
+ *   <Paragraph> is <p data-prose>, <Lead> is <p data-prose data-variant="lead">.
+ *
+ * An element with a class and no data-prose belongs to its own component, so these rules leave it alone: a layout list
+ * (<ul className={styles.list}>) gets no bullets, whether it's in content or not.
+ *
+ * Every selector is in :where(), so it weighs nothing, and the whole file is in the components layer, so any class
+ * (a module's, unlayered) always wins, whatever the load order. Element looks only, never the space between blocks,
+ * which is PageBody's. A variant's rule is the whole look on its own: the element's base rule skips anything with a
+ * data-variant, so nothing of a paragraph's (its line height, say) leaks into a muted line.
+ */
+@layer components {
+  /* ─── Headings ─── */
+
+  /* the page's own title (Title): an h1 a step smaller than a markdown h1 */
+  :where([data-prose][data-variant="title"]) {
+    @apply text-heading text-title font-bold tracking-tight;
+  }
+
+  /* h1 inside content */
+  :where([data-content] h1:not([class]), h1[data-prose]:not([data-variant])) {
+    @apply text-heading text-h1 font-bold tracking-tight;
+  }
+
+  /* section heading */
+  :where([data-content] h2:not([class]), h2[data-prose]:not([data-variant])) {
+    @apply text-heading text-h2 font-bold tracking-tight;
+  }
+
+  /* subsection heading */
+  :where([data-content] h3:not([class]), h3[data-prose]:not([data-variant])) {
+    @apply text-heading text-h3 font-semibold;
+  }
+
+  /* minor heading */
+  :where([data-content] h4:not([class]), h4[data-prose]:not([data-variant])) {
+    @apply text-heading text-h4 font-semibold;
+  }
+
+  /* small heading */
+  :where([data-content] h5:not([class]), h5[data-prose]:not([data-variant])) {
+    @apply text-heading text-base font-medium;
+  }
+
+  /* smallest heading */
+  :where([data-content] h6:not([class]), h6[data-prose]:not([data-variant])) {
+    @apply text-heading text-sm font-medium;
+  }
+
+  /* ─── Body text ─── */
+
+  /* standard paragraph */
+  :where([data-content] p:not([class]), p[data-prose]:not([data-variant])) {
+    @apply text-base leading-6;
+  }
+
+  /* muted paragraph at body size (Lead) */
+  :where([data-prose][data-variant="lead"]) {
+    @apply text-muted-foreground text-base leading-6;
+  }
+
+  /* small muted paragraph (Muted) */
+  :where([data-prose][data-variant="muted"]) {
+    @apply text-muted-foreground text-sm;
+  }
+
+  /* ─── Labels ─── */
+
+  /* small, bold, all-caps label (CapsLabel) */
+  :where([data-prose][data-variant="caps-label"]) {
+    @apply font-structural text-heading block text-xs font-semibold tracking-widest uppercase;
+  }
+
+  /* fine print / secondary text */
+  :where([data-content] small:not([class]), small[data-prose]:not([data-variant])) {
+    @apply text-muted-foreground text-sm;
+  }
+
+  /* pulled-out quotation with a primary rule on the left */
+  :where([data-content] blockquote:not([class]), blockquote[data-prose]:not([data-variant])) {
+    @apply border-primary text-muted-foreground border-l-4 pl-4 italic;
+  }
+
+  /* ─── Lists ─── */
+
+  /* shared list spacing and indent: Tailwind's reset takes a list's bullets and indent, so a list in content gets them
+     back here, and a classed list (a layout) keeps the reset's plain stack */
+  :where([data-content] :is(ul, ol):not([class]), :is(ul, ol)[data-prose]:not([data-variant])) {
+    @apply space-y-0.5 pl-6 leading-normal;
+  }
+
+  /* bulleted list */
+  :where([data-content] ul:not([class]), ul[data-prose]:not([data-variant])) {
+    @apply list-disc;
+  }
+
+  /* numbered list */
+  :where([data-content] ol:not([class]), ol[data-prose]:not([data-variant])) {
+    @apply list-decimal;
+  }
+
+  /* ─── Inline ─── */
+
+  /* strong emphasis, a step brighter than body text (same as headings); between medium and semibold, so it stands out
+     without shouting. b, from HTML written elsewhere, looks the same */
+  :where([data-content] :is(strong, b):not([class]), :is(strong, b)[data-prose]:not([data-variant])) {
+    @apply text-heading font-[550];
+  }
+
+  /* light emphasis; i, from HTML written elsewhere, looks the same */
+  :where([data-content] :is(em, i):not([class]), :is(em, i)[data-prose]:not([data-variant])) {
+    @apply italic;
+  }
+
+  /* underline with a little breathing room under the text */
+  :where([data-content] u:not([class]), u[data-prose]:not([data-variant])) {
+    @apply underline underline-offset-2;
+  }
+
+  /* struck-out text: del from markdown's ~~, s from Strikethrough and HTML written elsewhere. A plain strike, not
+     coloured, since ~~ is mostly just a strike, not the removed half of an edit */
+  :where([data-content] :is(s, del):not([class]), :is(s, del)[data-prose]:not([data-variant])) {
+    @apply line-through;
+  }
+
+  /* ─── Edits, styled like a diff ───
+     An edit is a del straight before an ins. Around words, it's the change itself: a stronger red and green tint. Around
+     blocks (paragraphs, lists), it's a range, like a diff's changed lines: a faint tint, with the words that changed
+     inside it marked by a del or ins of their own, in the stronger tint. Each edit and each range carries a diff's − or
+     + (words inside a range don't: the range's says it), so an edit doesn't rest on red and green alone. Square edges,
+     as in a diff. A del on its own (markdown's ~~) stays a plain strike */
+
+  /* added text: a green tint, always, since an ins only ever means added. HTML's underline goes; the tint and the +
+     replace it */
+  :where([data-content] ins:not([class]), ins[data-prose]:not([data-variant])) {
+    @apply bg-inserted/20 text-heading px-0.5 no-underline;
+    box-decoration-break: clone;
+  }
+
+  /* removed text, when an ins follows it: a red tint, with the − instead of a strike */
+  :where([data-content] del:not([class]):has(+ ins), del[data-prose]:not([data-variant]):has(+ ins)) {
+    @apply bg-destructive/20 text-heading px-0.5 no-underline;
+    box-decoration-break: clone;
+  }
+
+  /* a changed word's tint as tall as its line, as in a diff, where a word's tint and its line's are the same height. An
+     inline background covers only the font's own box (1.3em in Geist), so the rest of the line height is added as
+     padding, which doesn't move the line */
+  :where([data-content] :is(del, ins):not([class]), :is(del, ins)[data-prose]:not([data-variant])) {
+    padding-block: max(0px, calc((1lh - 1.3em) / 2));
+  }
+
+  /* a changed word's marker, inside its tint: a muted − or +, as in a terminal diff, where the tint carries the colour;
+     a little room before the words. The empty alt text keeps screen readers to the elements' own meaning */
+  :where(
+      [data-content] del:not([class]):has(+ ins),
+      [data-content] del:not([class]):has(> :is(p, ul, ol, blockquote, figure, table, pre, div, h2, h3, h4, h5, h6))
+    )::before {
+    @apply text-muted-foreground mr-0.5 font-normal;
+    content: "−" / "";
+  }
+
+  /* the added word's marker */
+  :where([data-content] ins:not([class]), ins[data-prose]:not([data-variant]))::before {
+    @apply text-muted-foreground mr-0.5 font-normal;
+    content: "+" / "";
+  }
+
+  /* a range: a del or ins around whole blocks is a block of its own, faintly tinted, with a gutter down its left for its
+     marker; no strike or underline over all of it */
+  :where([data-content] :is(del, ins):not([class]):has(> :is(p, ul, ol, blockquote, figure, table, pre, div, h2, h3, h4, h5, h6))) {
+    @apply relative block py-0 pr-3 pl-8;
+    text-decoration: none;
+  }
+
+  /* a range's marker, in the gutter beside its first line, as a diff puts it beside each line; a body text line tall
+     so it sits level with the text */
+  :where([data-content] :is(del, ins):not([class]):has(> :is(p, ul, ol, blockquote, figure, table, pre, div, h2, h3, h4, h5, h6)))::before {
+    @apply absolute top-0 left-3 m-0 leading-6;
+  }
+
+  /* a removed range */
+  :where([data-content] del:not([class]):has(> :is(p, ul, ol, blockquote, figure, table, pre, div, h2, h3, h4, h5, h6))) {
+    @apply bg-destructive/10;
+  }
+
+  /* an added range */
+  :where([data-content] ins:not([class]):has(> :is(p, ul, ol, blockquote, figure, table, pre, div, h2, h3, h4, h5, h6))) {
+    @apply bg-inserted/10;
+  }
+
+  /* a range's blocks as far apart as a page's: they aren't PageBody's direct children, so its spacing doesn't reach
+     them */
+  :where([data-content] :is(del, ins):not([class]) > * + *) {
+    @apply mt-flow;
+  }
+
+  /* no marker on words inside a range: the range's own − or + already says it */
+  :where([data-content] :is(del, ins) :is(del, ins))::before {
+    content: none;
+  }
+
+  /* the words that changed inside a removed range: the stronger red, whether or not an ins follows them */
+  :where([data-content] del del:not([class])) {
+    @apply bg-destructive/25 text-heading px-0.5 no-underline;
+    box-decoration-break: clone;
+  }
+
+  /* the words that changed inside an added range: the stronger green */
+  :where([data-content] ins ins:not([class])) {
+    @apply bg-inserted/30;
+  }
+
+  /* marker highlight: a faint blue tint (like Copilot's chat bubbles) with text a step brighter; square-edged, and the
+     side padding repeats on every line it wraps across */
+  :where([data-content] mark:not([class]), mark[data-prose]:not([data-variant])) {
+    @apply bg-primary/20 text-heading px-1;
+    box-decoration-break: clone;
+  }
+
+  /* inline code, carried over from jaygriff v2: blue mono text on a faint lifted chip. Never the code inside a code
+     block, which sits in a pre */
+  :where([data-content] :not(pre) > code:not([class]), code[data-prose]:not([data-variant])) {
+    @apply rounded-sm;
+    color: var(--code);
+    font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+    font-size: 0.9em;
+    /* never inherit italics, e.g. from a blockquote around it */
+    font-style: normal;
+    /* translucent white so the chip lifts off both the page and card backgrounds */
+    background: oklch(1 0 0 / 7%);
+    padding: 0.01em 0.15em;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 3%);
+    box-decoration-break: clone;
+    overflow-wrap: break-word;
+  }
+
+  /* a key to press: mono text on a small raised key, its thicker bottom edge the key's side */
+  :where([data-content] kbd:not([class]), kbd[data-prose]:not([data-variant])) {
+    @apply text-heading border-border bg-muted rounded-sm border border-b-2 px-1.5;
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    /* never inherit italics, as inline code */
+    font-style: normal;
+    box-decoration-break: clone;
+  }
+
+  /* ─── Disclosure ─── */
+
+  /* a details' blocks, once open, as far apart as a page's: they aren't PageBody's direct children, so its spacing
+     doesn't reach them */
+  :where([data-content] details:not([class]) > * + *) {
+    @apply mt-flow;
+  }
+
+  /* the line that opens and closes a details: as bright as a heading, and showing it can be clicked */
+  :where([data-content] summary:not([class])) {
+    @apply text-heading cursor-pointer font-medium;
+  }
+}

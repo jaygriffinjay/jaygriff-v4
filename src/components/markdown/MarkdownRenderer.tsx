@@ -20,7 +20,6 @@ import {
   List,
   ListItem,
   Paragraph,
-  Strikethrough,
 } from "@/components/typography";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { BodyImages } from "@/lib/goatboat";
@@ -84,7 +83,6 @@ function createComponents(images: BodyImages): Components {
     input: ({ checked, disabled }) => <input type="checkbox" checked={checked} disabled={disabled} className={styles.checkbox} />,
     strong: ({ children }) => <Bold>{children}</Bold>,
     em: ({ children }) => <Italic>{children}</Italic>,
-    del: ({ children }) => <Strikethrough>{children}</Strikethrough>,
     blockquote: ({ children }) => <Blockquote>{children}</Blockquote>,
     code: ({ children }) => <InlineCode>{children}</InlineCode>,
     pre: ({ node }) => {

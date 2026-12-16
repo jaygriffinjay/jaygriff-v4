@@ -34,10 +34,11 @@ src/
     layout.tsx      # Root layout (TooltipProvider, fonts, site shell)
   components/
     typography.tsx  # All text components (H1–H6, Paragraph, InlineCode, …) in one file
-    typography.module.css  # The whole type scale, commented, in one place
     ui/             # shadcn components (direct imports, no barrel)
   lib/
     utils.ts        # cn() utility
+  styles/
+    content.css     # The whole type scale, on elements, commented, in one place
 ```
 
 ## Workflow

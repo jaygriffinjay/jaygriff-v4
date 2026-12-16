@@ -62,7 +62,7 @@ Metadata comes from the row too: the root layout's `generateMetadata` handles it
 | `Blockquote`, `List` (`ordered`), `ListItem` | Block elements |
 | `Bold`, `Italic`, `Underline`, `Strikethrough`, `Highlight`, `InlineCode` | Inline |
 
-The scale lives in `typography.module.css`, in `@layer components`, so a class you pass always wins. Code blocks: `CodeBlock` (`components/code-block/CodeBlock.tsx`, async server component), `code` string or `files: CodeFile[]` for a multi-file block. Markdown: `MarkdownRenderer` with `source`.
+The scale lives in `src/styles/content.css`, on elements, in `@layer components`, so a class you pass always wins. Each component is its element with `data-prose` (and `data-variant` for `Title`, `Lead`, `Muted`, `CapsLabel`). Inside page content (`PageBody`'s `data-content`), a bare element with no class gets the same look with no component: `<p>` looks like `<Paragraph>`. Code blocks: `CodeBlock` (`components/code-block/CodeBlock.tsx`, async server component), `code` string or `files: CodeFile[]` for a multi-file block. Markdown: `MarkdownRenderer` with `source`.
 
 ## Site components by job (`@/components/site/…`)
 

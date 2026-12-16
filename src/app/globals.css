@@ -7,6 +7,8 @@
 @import "../styles/chip.css";
 @import "../styles/chip-small.css";
 @import "../styles/glass-box.css";
+/* the text styles on elements: in page content, and wherever a typography component puts data-prose */
+@import "../styles/content.css";
 
 /* shadcn components ship dark: variants; the theme is dark-toned, so they always apply */
 @custom-variant dark (&);
@@ -20,6 +22,7 @@
   --color-separator: var(--separator);
   --color-hover: var(--hover);
   --color-destructive: var(--destructive);
+  --color-inserted: var(--inserted);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -194,6 +197,9 @@ body {
   --accent: #303040;
   --accent-foreground: #ffffff;
   --destructive: oklch(0.704 0.191 22.216);
+  /* added text in an edit (ins in content.css): a green at the same lightness and chroma as --destructive, its removed
+     counterpart in an edit pair */
+  --inserted: oklch(0.704 0.191 145);
   /* translucent white so lines and fields read on both page and card */
   --border: rgb(255 255 255 / 10%);
   --input: rgb(255 255 255 / 15%);

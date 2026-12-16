@@ -64,6 +64,14 @@ export async function highlight(code: string, language: string): Promise<ReactNo
           const columns = [...leading].reduce((sum, c) => sum + (c === "\t" ? TAB_SIZE : 1), 0);
           if (columns) node.properties.style = `--indent:${columns}`;
         },
+        // no strike through markdown's ~~struck~~, which the theme draws as VS Code does: in source, the line runs
+        // through the characters being shown, and the ~~ already says it. Bold and italic stay; they hide nothing
+        span(node) {
+          const style = node.properties.style;
+          if (typeof style === "string" && style.includes("line-through")) {
+            node.properties.style = style.replace(/;?text-decoration:line-through/, "");
+          }
+        },
       },
     ],
   });

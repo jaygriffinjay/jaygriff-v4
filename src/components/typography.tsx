@@ -1,6 +1,7 @@
 import { slugifyHeading } from "@/lib/slugify-heading";
-import { cn } from "@/lib/utils";
-import styles from "./typography.module.css";
+
+// Each component is its element with data-prose, which gives it the site's text style wherever it is
+// (src/styles/content.css); a variant adds data-variant. A class passed in always wins over that style.
 
 type HeadingProps = React.HTMLAttributes<HTMLHeadingElement>;
 
@@ -9,66 +10,63 @@ const headingId = ({ id, children }: HeadingProps) =>
   id ?? (typeof children === "string" ? slugifyHeading(children) || undefined : undefined);
 
 /** The page's own title: an h1 at the title size, a step under H1, which is for h1s inside markdown. */
-export function Title({ className, ...props }: HeadingProps) {
-  return <h1 className={cn(styles.title, className)} {...props} />;
+export function Title(props: HeadingProps) {
+  return <h1 data-prose="" data-variant="title" {...props} />;
 }
 
-export function H1({ className, ...props }: HeadingProps) {
-  return <h1 className={cn(styles.h1, className)} {...props} />;
+export function H1(props: HeadingProps) {
+  return <h1 data-prose="" {...props} />;
 }
 
-export function H2({ className, ...props }: HeadingProps) {
-  return <h2 id={headingId(props)} className={cn(styles.h2, className)} {...props} />;
+export function H2(props: HeadingProps) {
+  return <h2 id={headingId(props)} data-prose="" {...props} />;
 }
 
-export function H3({ className, ...props }: HeadingProps) {
-  return <h3 id={headingId(props)} className={cn(styles.h3, className)} {...props} />;
+export function H3(props: HeadingProps) {
+  return <h3 id={headingId(props)} data-prose="" {...props} />;
 }
 
-export function H4({ className, ...props }: HeadingProps) {
-  return <h4 id={headingId(props)} className={cn(styles.h4, className)} {...props} />;
+export function H4(props: HeadingProps) {
+  return <h4 id={headingId(props)} data-prose="" {...props} />;
 }
 
-export function H5({ className, ...props }: HeadingProps) {
-  return <h5 id={headingId(props)} className={cn(styles.h5, className)} {...props} />;
+export function H5(props: HeadingProps) {
+  return <h5 id={headingId(props)} data-prose="" {...props} />;
 }
 
-export function H6({ className, ...props }: HeadingProps) {
-  return <h6 id={headingId(props)} className={cn(styles.h6, className)} {...props} />;
+export function H6(props: HeadingProps) {
+  return <h6 id={headingId(props)} data-prose="" {...props} />;
 }
 
-export function Paragraph({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn(styles.paragraph, className)} {...props} />;
+export function Paragraph(props: React.HTMLAttributes<HTMLParagraphElement>) {
+  return <p data-prose="" {...props} />;
 }
 
 /** Muted paragraph at body size: the intro under a title, a tagline, an empty-state line. */
-export function Lead({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn(styles.lead, className)} {...props} />;
+export function Lead(props: React.HTMLAttributes<HTMLParagraphElement>) {
+  return <p data-prose="" data-variant="lead" {...props} />;
 }
 
 /** Small muted paragraph: a one-line summary in a list, side-column copy. */
-export function Muted({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn(styles.muted, className)} {...props} />;
+export function Muted(props: React.HTMLAttributes<HTMLParagraphElement>) {
+  return <p data-prose="" data-variant="muted" {...props} />;
 }
 
 /** Small, bold, all-caps label: side-column headings, footer columns, Previous/Next. Wrap it in an h2 where it heads a section. */
-export function CapsLabel({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) {
-  return <span className={cn(styles.capsLabel, className)} {...props} />;
+export function CapsLabel(props: React.HTMLAttributes<HTMLSpanElement>) {
+  return <span data-prose="" data-variant="caps-label" {...props} />;
 }
 
-export function Small({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
-  return <small className={cn(styles.small, className)} {...props} />;
+export function Small(props: React.HTMLAttributes<HTMLElement>) {
+  return <small data-prose="" {...props} />;
 }
 
-export function Text({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) {
-  return <span className={className} {...props} />;
+export function Text(props: React.HTMLAttributes<HTMLSpanElement>) {
+  return <span {...props} />;
 }
 
-export function Blockquote({
-  className,
-  ...props
-}: React.BlockquoteHTMLAttributes<HTMLQuoteElement>) {
-  return <blockquote className={cn(styles.blockquote, className)} {...props} />;
+export function Blockquote(props: React.BlockquoteHTMLAttributes<HTMLQuoteElement>) {
+  return <blockquote data-prose="" {...props} />;
 }
 
 interface ListProps extends React.HTMLAttributes<HTMLUListElement | HTMLOListElement> {
@@ -77,40 +75,35 @@ interface ListProps extends React.HTMLAttributes<HTMLUListElement | HTMLOListEle
   start?: number;
 }
 
-export function List({ ordered, className, ...props }: ListProps) {
+export function List({ ordered, ...props }: ListProps) {
   const Tag = ordered ? "ol" : "ul";
-  return (
-    <Tag
-      className={cn(styles.list, ordered ? styles.ordered : styles.unordered, className)}
-      {...props}
-    />
-  );
+  return <Tag data-prose="" {...props} />;
 }
 
 export function ListItem(props: React.LiHTMLAttributes<HTMLLIElement>) {
   return <li {...props} />;
 }
 
-export function Bold({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
-  return <strong className={cn(styles.bold, className)} {...props} />;
+export function Bold(props: React.HTMLAttributes<HTMLElement>) {
+  return <strong data-prose="" {...props} />;
 }
 
-export function Italic({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
-  return <em className={cn(styles.italic, className)} {...props} />;
+export function Italic(props: React.HTMLAttributes<HTMLElement>) {
+  return <em data-prose="" {...props} />;
 }
 
-export function Underline({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) {
-  return <span className={cn(styles.underline, className)} {...props} />;
+export function Underline(props: React.HTMLAttributes<HTMLElement>) {
+  return <u data-prose="" {...props} />;
 }
 
-export function Strikethrough({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
-  return <s className={cn(styles.strikethrough, className)} {...props} />;
+export function Strikethrough(props: React.HTMLAttributes<HTMLElement>) {
+  return <s data-prose="" {...props} />;
 }
 
-export function Highlight({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
-  return <mark className={cn(styles.highlight, className)} {...props} />;
+export function Highlight(props: React.HTMLAttributes<HTMLElement>) {
+  return <mark data-prose="" {...props} />;
 }
 
-export function InlineCode({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
-  return <code className={cn(styles.inlineCode, className)} {...props} />;
+export function InlineCode(props: React.HTMLAttributes<HTMLElement>) {
+  return <code data-prose="" {...props} />;
 }

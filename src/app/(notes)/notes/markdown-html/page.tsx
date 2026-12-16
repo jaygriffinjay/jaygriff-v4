@@ -1,12 +1,9 @@
 // goatboat: 451852a7-8e81-4f7b-b1cc-a9d3c56ae3c3
 import { Fragment } from "react";
-import { CodeBlock } from "@/components/code-block/CodeBlock";
-import { PageBody } from "@/components/layout/PageBody";
-import { MarkdownRenderer } from "@/components/markdown/MarkdownRenderer";
+import { MarkdownExample } from "@/components/markdown/MarkdownExample";
 import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
-import { CapsLabel, H2, InlineCode, Paragraph } from "@/components/typography";
-import styles from "./page.module.css";
+import { H2, InlineCode, Paragraph } from "@/components/typography";
 
 const fence = "```";
 
@@ -21,7 +18,7 @@ If a < b and x<y, then 1 <2. An arrow <- and a fake tag <3 stay text too.
   {
     title: "HTML the format allows",
     check:
-      "Keys, superscript, subscript and a highlight, then a details that opens. They come through as real elements; their styling comes in a later step, so they may look plain for now.",
+      "Keys, superscript, subscript and a highlight, then a details that opens. They come through as real elements, styled as elements: the keys as keys, the highlight like any other, and the details' summary bright and clickable.",
     md: `
 Press <kbd>Cmd</kbd> <kbd>K</kbd>, square it with x<sup>2</sup>, drink H<sub>2</sub>O, and <mark>**highlight**</mark> this.
 
@@ -136,13 +133,7 @@ export default function MarkdownHtmlPage() {
         <Fragment key={title}>
           <H2>{title}</H2>
           <Paragraph>{check}</Paragraph>
-          <CapsLabel>Written</CapsLabel>
-          <CodeBlock code={md.trim()} language="md" />
-          <CapsLabel>Rendered</CapsLabel>
-          {/* a PageBody of its own, so the output is spaced exactly as on a real page, where markdown renders straight into one */}
-          <PageBody className={styles.rendered}>
-            <MarkdownRenderer source={md} />
-          </PageBody>
+          <MarkdownExample source={md} />
         </Fragment>
       ))}
     </PageLayout>

@@ -17,5 +17,5 @@ For CSS modules, `css-modules.instructions.md` adds module-specific rules on top
 ## The global files only (`src/app/globals.css`, `src/styles/**`)
 
 4. **Theme colours go in two places.** Define the value in `:root` as `--name`, then map it in the `@theme inline` block as `--color-name: var(--name)`. Without the mapping, utilities like `text-name` and `bg-name` don't exist.
-5. **One shared utility per file in `src/styles/`**, declared with `@utility` and imported from `globals.css` (`link.css`, `focus.css`, `scrollbar.css`). Put a comment at the top saying how to use it and what it promises, so the file explains itself.
+5. **One shared utility per file in `src/styles/`**, declared with `@utility` and imported from `globals.css` (`link.css`, `focus.css`, `scrollbar.css`). Put a comment at the top saying how to use it and what it promises, so the file explains itself. The one file that isn't a utility is `content.css`: the site's text styles on elements, in page content and wherever `data-prose` asks for them.
 6. **No page- or component-specific styling in these files.** If only one place uses it, it goes in that place's module. Add to the global files only when two or more places need the same thing.

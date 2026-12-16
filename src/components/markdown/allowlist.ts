@@ -53,6 +53,15 @@ export const contentSchema: Schema = {
     "sub",
     "mark",
     "video",
+    // added text, the other half of an edit: <del>old</del> <ins>new</ins>
+    "ins",
+    // what HTML written elsewhere uses: struck, bold, italic and underlined text, and fine print. Markdown's ~~, ** and
+    // * make del, strong and em, which look the same
+    "s",
+    "b",
+    "i",
+    "u",
+    "small",
   ],
   attributes: {
     // links, and GFM's footnote references and the links back from each note
@@ -74,6 +83,9 @@ export const contentSchema: Schema = {
     th: ["align"],
     td: ["align"],
     details: ["open"],
+    // an edit's halves: a link to why it was made, and when
+    del: ["cite", "dateTime"],
+    ins: ["cite", "dateTime"],
     video: ["src", "controls", "autoPlay", "loop", "muted", "poster"],
   },
   // a table's parts only inside a table
@@ -93,6 +105,7 @@ export const contentSchema: Schema = {
     href: ["http", "https", "mailto"],
     src: ["http", "https"],
     poster: ["http", "https"],
+    cite: ["http", "https"],
   },
   // removed with everything inside them, not just unwrapped
   strip: ["script", "style", "iframe", "object", "embed", "noscript", "template", "textarea", "title", "svg", "math"],
