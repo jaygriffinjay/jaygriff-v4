@@ -25,6 +25,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { BodyImages } from "@/lib/goatboat";
 import { slugifyHeading } from "@/lib/slugify-heading";
 import { contentSchema } from "./allowlist";
+import { remarkFenceOptions } from "./fence-options";
 import styles from "./MarkdownRenderer.module.css";
 
 function textOf(node: Element | ElementContent | undefined): string {
@@ -88,9 +89,21 @@ function createComponents(images: BodyImages): Components {
     pre: ({ node }) => {
       const code = node?.children[0];
       if (code?.type !== "element") return null;
-      const classes = (code.properties.className as string[] | undefined) ?? [];
-      const language = classes.find((c) => c.startsWith("language-"))?.slice("language-".length);
-      return <CodeBlock code={textOf(code).replace(/\n$/, "")} language={language} />;
+      const { className, dataTitle, dataNolines, dataNoheader, dataFit } = code.properties;
+      const language = ((className as string[] | undefined) ?? [])
+        .find((c) => c.startsWith("language-"))
+        ?.slice("language-".length);
+      // the fence's options (fence-options.ts): a boolean one is on when its attribute is there at all
+      return (
+        <CodeBlock
+          code={textOf(code).replace(/\n$/, "")}
+          language={language}
+          filename={typeof dataTitle === "string" && dataTitle ? dataTitle : undefined}
+          lineNumbers={dataNolines === undefined}
+          header={dataNoheader === undefined}
+          fit={dataFit !== undefined}
+        />
+      );
     },
     a: ({ node, href = "", children }) => {
       // A link the allowlist took the target from (a javascript: one, say) is just its text, not a link to this page
@@ -136,7 +149,8 @@ function createComponents(images: BodyImages): Components {
 }
 
 /**
- * Renders a markdown body with the site's own components, as direct children of the page's PageBody. HTML in the
+ * Renders a markdown body with the site's own components, as direct children of the page's PageBody. A code fence's
+ * options (```ts title="a.ts" nolines) are read into its code block (fence-options.ts). HTML in the
  * source is parsed into real elements (rehype-raw), then cut down to the format's allowlist (rehype-sanitize with
  * `contentSchema`), so only the elements and attributes the format names ever reach the page. `images` is the page's
  * body images from goatboat, by url.
@@ -144,7 +158,7 @@ function createComponents(images: BodyImages): Components {
 export function MarkdownRenderer({ source, images = {} }: { source: string; images?: BodyImages }) {
   return (
     <ReactMarkdown
-      remarkPlugins={[remarkGfm]}
+      remarkPlugins={[remarkGfm, remarkFenceOptions]}
       rehypePlugins={[rehypeRaw, [rehypeSanitize, contentSchema]]}
       components={createComponents(images)}
     >

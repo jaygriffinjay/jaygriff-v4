@@ -1,5 +1,5 @@
 import { fileIcon } from "./file-icon";
-import { highlight, resolveLanguage } from "./highlight";
+import { highlight, languageName, resolveLanguage } from "./highlight";
 import { CodeBlockClient, type HighlightedFile } from "./CodeBlockClient";
 import type { CodeFile } from "./types";
 
@@ -32,6 +32,7 @@ export async function CodeBlock(props: CodeBlockProps) {
         key: file.id ?? file.path ?? String(index),
         path: file.path,
         language,
+        languageName: languageName(language),
         content,
         icon: fileIcon(file.path, language),
         highlighted: await highlight(content, language),

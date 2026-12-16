@@ -1,4 +1,5 @@
 import type { Options as Schema } from "rehype-sanitize";
+import { FENCE_OPTIONS } from "./fence-options";
 
 /**
  * The format's whole vocabulary: every element a page body may contain and the attributes each may carry, as a
@@ -66,8 +67,8 @@ export const contentSchema: Schema = {
   attributes: {
     // links, and GFM's footnote references and the links back from each note
     a: ["href", "title", "id", "ariaDescribedBy", "ariaLabel", "dataFootnoteRef", "dataFootnoteBackref", ["className", "data-footnote-backref"]],
-    // a fence's language, which picks the highlighter
-    code: [["className", /^language-./]],
+    // a fence's language, which picks the highlighter, and its options (fence-options.ts)
+    code: [["className", /^language-./], ...Object.values(FENCE_OPTIONS)],
     // the hidden "Footnotes" heading GFM puts over the notes
     h2: ["id", ["className", "sr-only"]],
     img: ["src", "alt", "title"],

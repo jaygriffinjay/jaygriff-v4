@@ -31,7 +31,10 @@ import styles from "./CodeBlockClient.module.css";
 export interface HighlightedFile {
   key: string;
   path?: string;
+  /** the language's id as written (ts, sh), for the highlighter and placeholder file names */
   language: string;
+  /** the language's full name, for people (TypeScript, Shell), worked out on the server (highlight.ts) */
+  languageName: string;
   /** raw text; what the copy button copies */
   content: string;
   /** its file icon, worked out on the server (file-icon.ts) */
@@ -497,31 +500,48 @@ export function CodeBlockClient({
       {showHeader ? (
         <div className={styles.header}>
           {stacked ? (
-            // Each file's language and path are one unit, and the units share one grid cell, so the header is as wide as the longest unit, doesn't change width when you switch files, and the gap between language and path is always the same
+            // Each file's label (its icon and path, or its icon and language when it has no path) is one unit, and the units share one grid cell, so the header is as wide as the longest unit and doesn't change width when you switch files
             <PathTip
               path={active.path}
               element={
                 <span className={cn(styles.valueStack, styles.pathStack)}>
                   {files.map((file, index) => (
                     <span key={file.key} className={cn(styles.headerUnit, styles.stacked)} data-active={index === activeIndex}>
-                      <span className={styles.language}>
-                        <FileGlyph icon={file.icon} />
-                        {file.language}
-                      </span>
-                      {file.path && <span className={styles.path}>{file.path}</span>}
+                      {file.path ? (
+                        <span className={styles.path}>
+                          <FileGlyph icon={file.icon} />
+                          {file.path}
+                        </span>
+                      ) : (
+                        <span className={styles.language}>
+                          <FileGlyph icon={file.icon} />
+                          {file.languageName}
+                        </span>
+                      )}
                     </span>
                   ))}
                 </span>
               }
             />
           ) : (
-            <>
+            // A file with a path is named by its icon and path, which already ends in its extension, so the language
+            // isn't repeated; one without a path is named by its icon and language
+            active.path ? (
+              <PathTip
+                path={active.path}
+                element={
+                  <span className={styles.path}>
+                    <FileGlyph icon={active.icon} />
+                    {active.path}
+                  </span>
+                }
+              />
+            ) : (
               <span className={styles.language}>
                 <FileGlyph icon={active.icon} />
-                {active.language}
+                {active.languageName}
               </span>
-              {active.path && <PathTip path={active.path} element={<span className={styles.path}>{active.path}</span>} />}
-            </>
+            )
           )}
           {actions}
         </div>
@@ -640,7 +660,7 @@ export function CodeBlockClient({
         <Window
           open={open}
           onOpenChange={(next) => onOpenChange?.(next)}
-          title={nameOf(active) ?? active.language}
+          title={nameOf(active) ?? active.languageName}
           icon={<FileGlyph icon={active.icon} />}
           // every code window opens where the last one was left
           storageKey="code"
@@ -711,7 +731,7 @@ export function CodeBlockClient({
       <Panel open={expandOpen} onOpenChange={setExpandOpen}>
         {/* the editor background (.block in the module), so the drawer's swipe handle strip matches the code under it */}
         <PanelContent bare surface="#1e1e1e">
-          <PanelTitle className={styles.srOnly}>{active.path ?? `${active.language} code`}</PanelTitle>
+          <PanelTitle className={styles.srOnly}>{active.path ?? `${active.languageName} code`}</PanelTitle>
           <CodeBlockClient
             files={files}
             header={header}

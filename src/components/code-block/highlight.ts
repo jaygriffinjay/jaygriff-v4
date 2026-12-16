@@ -3,6 +3,7 @@ import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { toJsxRuntime } from "hast-util-to-jsx-runtime";
 import {
   bundledLanguages,
+  bundledLanguagesInfo,
   createHighlighter,
   type BundledLanguage,
   type Highlighter,
@@ -42,6 +43,17 @@ function getHighlighter() {
 export function resolveLanguage(file: CodeFile): string {
   const extension = file.path?.split(".").pop()?.toLowerCase() ?? "";
   return file.language ?? EXTENSION_LANGUAGES[extension] ?? "text";
+}
+
+/**
+ * A language's full name for the code block's label, whichever of its ids or aliases was written: ts and typescript
+ * are both TypeScript, sh, bash and zsh are all Shell. Shiki's own names; plain text, which isn't a Shiki language,
+ * is "Plain text", and an id Shiki doesn't know is shown as written.
+ */
+export function languageName(language: string): string {
+  if (language === "text" || language === "txt" || language === "plaintext") return "Plain text";
+  const info = bundledLanguagesInfo.find((l) => l.id === language || l.aliases?.includes(language));
+  return info?.name ?? language;
 }
 
 export async function highlight(code: string, language: string): Promise<ReactNode> {

@@ -25,10 +25,10 @@
   @apply flex items-center gap-3 py-1 pr-1 pl-3;
 }
 
-/* plain-text language label in the top-left corner, after the file's icon */
+/* plain-text language label in the top-left corner, after the file's icon, for a file with no path; grey, like a path */
 .language {
   @apply text-xs whitespace-nowrap;
-  color: #cccccc;
+  color: #858585;
 }
 
 /* a file's icon, as VS Code draws it: its Seti glyph (--font-seti) in its own colour (--icon-color, from the theme), at
@@ -46,7 +46,8 @@
   translate: 0 -0.05em;
 }
 
-/* file path for single-file blocks */
+/* a file's path in the top-left corner, after its icon, in place of the language (the path's extension already says
+   it); grey, like the language label. Truncates from the end when narrow */
 .path {
   @apply truncate text-xs;
   color: #858585;
@@ -307,7 +308,7 @@
   @apply grid min-w-0;
 }
 
-/* a file's language and path together, with the header's usual gap between them */
+/* one file's label in a stacked header: its icon and path, or its icon and language; can shrink so a long path truncates */
 .headerUnit {
   @apply flex min-w-0 items-center gap-3;
 }
