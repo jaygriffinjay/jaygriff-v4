@@ -1,0 +1,6 @@
+@reference "../../app/globals.css";
+
+/* a video in the column: its own width at most, never wider than the column, rounded like a body image */
+.video {
+  @apply block h-auto max-w-full rounded-lg;
+}

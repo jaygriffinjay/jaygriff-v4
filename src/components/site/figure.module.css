@@ -1,0 +1,37 @@
+@reference "../../app/globals.css";
+
+/* the figure: as wide as the column, like the code, tables and quotes it may hold, which size to the column themselves
+   (a code block is a size container, so it has no width of its own to shrink to) */
+.figure {
+  @apply grid w-full;
+
+  /* holding a picture, a video or a table (inside its scrolling wrapper), as wide as that, up to the column, so its
+     caption can match it; a wider table scrolls inside the column as usual */
+  &:has(> :is(img, video), > * > table) {
+    @apply w-fit max-w-full;
+  }
+
+  /* the blocks it holds (two code blocks under one title, say) as far apart as the page's */
+  & > * + * {
+    @apply mt-flow;
+  }
+
+  /* but a title sits close over what it names, and a caption close under what it describes */
+  & > .title + *,
+  & > .caption {
+    @apply mt-2;
+  }
+}
+
+/* the title above the content, in the caps label look (data-variant): left-aligned, as a label is, and like the
+   caption it doesn't widen the figure */
+.title {
+  contain: inline-size;
+}
+
+/* the caption under the content: small, muted and centred under it. It doesn't widen the figure (inline-size
+   containment), so it wraps at the content's width */
+.caption {
+  @apply text-muted-foreground text-center text-sm leading-5;
+  contain: inline-size;
+}

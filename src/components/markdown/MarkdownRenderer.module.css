@@ -5,9 +5,44 @@
   @apply link;
 }
 
+/* a footnote reference and a footnote are link targets: jumping to one leaves room for the sticky header, as a
+   heading does (PageBody) */
+.link[data-footnote-ref],
+.footnotes li {
+  @apply scroll-mt-4 wide:scroll-mt-24;
+}
+
+/* the footnotes at the end of the body: set off from it by a rule, in smaller, muted text */
+.footnotes {
+  @apply border-separator text-muted-foreground border-t pt-6;
+
+  /* the notes' own text, which the paragraph and list styles would otherwise set at body size */
+  & :is(p, li) {
+    @apply text-sm leading-5;
+  }
+}
+
+/* a heading only screen readers get: GFM's "Footnotes" over the notes */
+.srOnly {
+  @apply sr-only;
+}
+
 /* table cells wrap instead of forcing horizontal scroll */
 .cell {
   @apply align-top whitespace-normal;
+}
+
+/* a column aligned with GFM's colons (:--: centre, --: right), header and cells alike */
+.headCell,
+.cell {
+  &[data-align="center"] {
+    @apply text-center;
+  }
+
+  /* a right-aligned column is usually numbers: every digit the same width, so they line up */
+  &[data-align="right"] {
+    @apply text-right tabular-nums;
+  }
 }
 
 /* horizontal rule between sections */
@@ -15,9 +50,14 @@
   @apply border-separator my-10;
 }
 
-/* images inside the body */
+/* images inside the body: a block of its own, as an image standing alone is (unwrap.ts), so no line's gap sits under it */
 .image {
-  @apply h-auto max-w-full rounded-lg;
+  @apply block h-auto max-w-full rounded-lg;
+}
+
+/* an image in the middle of a sentence stays in the line */
+p > .image {
+  @apply inline;
 }
 
 /* a task list: no bullets or numbers, the checkboxes take their place */
