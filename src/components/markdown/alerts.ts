@@ -6,7 +6,8 @@ const MARKER = /^\[!([A-Za-z]+)\][ \t]*(?:\n|$)/;
 /** The quote as a callout, if its first line is a marker for one of the kinds: the marker comes off its text. */
 function toCallout(quote: Blockquote, kinds: string[]) {
   const first = quote.children[0];
-  const text = first?.type === "paragraph" ? first.children[0] : undefined;
+  if (first?.type !== "paragraph") return;
+  const text = first.children[0];
   if (text?.type !== "text") return;
   const match = text.value.match(MARKER);
   const kind = match?.[1].toLowerCase();
