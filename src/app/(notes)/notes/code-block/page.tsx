@@ -113,11 +113,9 @@ ${fence}
   },
   {
     title: "Under a title",
-    check: "A code-block in a figure, the figure's first figcaption its title, as for a single fence.",
+    check: "A code-block in a figure with a title (its title attribute), as for a single fence.",
     md: `
-<figure>
-
-<figcaption>Request and response</figcaption>
+<figure title="Request and response">
 
 <code-block>
 
@@ -130,6 +128,30 @@ ${fence}json title="response.json"
 ${fence}
 
 </code-block>
+
+</figure>
+`,
+  },
+  {
+    title: "Fitted, under a title and over a caption",
+    check:
+      "A fitted code-block in a figure with both a title (its title attribute) and a caption (its figcaption): narrower than the column, centred between them.",
+    md: `
+<figure title="Two small files">
+
+<code-block fit>
+
+${fence}ts title="a.ts"
+export const a = 1;
+${fence}
+
+${fence}ts title="b.ts"
+export const b = 2;
+${fence}
+
+</code-block>
+
+<figcaption>Each as short as it gets</figcaption>
 
 </figure>
 `,

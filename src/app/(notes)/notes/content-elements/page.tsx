@@ -30,6 +30,18 @@ The format is markdown first[^markdown], with HTML where markdown has nothing[^h
 `,
   },
   {
+    title: "An image drawn smaller",
+    check:
+      "<img width> draws it 320px wide, its height following, so it's narrower than the column: centred, then set left and right by align. Each asks Cloudflare for a file sized to 320px, not the column.",
+    md: `
+<img src="${IMAGE}" alt="The Games page: a wall of glass cards" width="320">
+
+<img src="${IMAGE}" alt="The Games page: a wall of glass cards" width="320" align="left">
+
+<img src="${IMAGE}" alt="The Games page: a wall of glass cards" width="320" align="right">
+`,
+  },
+  {
     title: "An image with a title",
     check: "The same image with a title: the title becomes its caption, under it, small and muted.",
     md: `
@@ -96,11 +108,9 @@ The **whole** server: one \`port\`.
   {
     title: "A title instead of a caption",
     check:
-      "The figcaption written first, before the content: it's a title, above the code, in the caps label look and left-aligned.",
+      "The figure's title attribute: a title above the code, in the caps label look and centred, with no tooltip on hover.",
     md: `
-<figure>
-
-<figcaption>Request and response</figcaption>
+<figure title="Request and response">
 
 ${fence}http
 GET /api/pages/notes/fence-options
@@ -114,12 +124,27 @@ ${fence}
 `,
   },
   {
+    title: "A title and a caption",
+    check:
+      "The title attribute above and the figcaption below, both centred, with the table narrower than the column centred between them.",
+    md: `
+<figure title="Keys">
+
+| Key | Does |
+| :-- | :-- |
+| <kbd>Cmd</kbd> + <kbd>K</kbd> | Search |
+| <kbd>Esc</kbd> | Close |
+
+<figcaption>The two that work everywhere on the site</figcaption>
+
+</figure>
+`,
+  },
+  {
     title: "A titled image",
     check: "A title above an image works the same way, and an image's own markdown title stays a caption under it.",
     md: `
-<figure>
-
-<figcaption>Before</figcaption>
+<figure title="Before">
 
 ![The games wall](${IMAGE} "Every card the same size, a screenshot each")
 

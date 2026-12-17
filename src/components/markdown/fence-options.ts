@@ -34,6 +34,9 @@ function walk(node: Nodes, options: Record<string, string>) {
  * - `nolines`: no line numbers
  * - `noheader`: no header; copy and wrap float over the code
  * - `fit`: as wide as the code, not the column
+ * - `highlight`: lines to mark for emphasis, by the numbers shown ("3-5,8")
+ * - `diff`: each line starts with +, - or a space, as git prints a diff, and is marked added or removed
+ * - `start`: the first line's number, for an excerpt from further down a file
  *
  * Anything else on the line is dropped. The format keeps exactly these attributes on `code`.
  */

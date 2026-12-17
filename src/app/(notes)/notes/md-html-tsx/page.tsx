@@ -224,9 +224,7 @@ A paragraph with **bold**, *italic*, ~~struck~~, \`code\` and a [link](/notes).
     title: "Code under a title",
     check: "Two code blocks under one title, in the caps label look. In HTML, a code block is a pre holding a code with its language as a class.",
     md: `
-<figure>
-
-<figcaption>Request and response</figcaption>
+<figure title="Request and response">
 
 ${fence}http
 GET /api/pages/notes/fence-options
@@ -239,8 +237,7 @@ ${fence}
 </figure>
 `,
     html: `
-<figure>
-<figcaption>Request and response</figcaption>
+<figure title="Request and response">
 <pre><code class="language-http">GET /api/pages/notes/fence-options</code></pre>
 <pre><code class="language-json">{ "title": "Fence options" }</code></pre>
 </figure>

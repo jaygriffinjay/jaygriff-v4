@@ -15,6 +15,12 @@
   @apply w-fit max-w-full;
 }
 
+/* fit, in a figure (Figure, which keeps the column's width round code): centred under its title and over its
+   caption, which are centred too */
+:global(figure) > .block[data-fit="true"] {
+  @apply mx-auto;
+}
+
 /* a size container takes no width from its content, which would collapse a fitted block; the wrap indent cap then measures against the viewport */
 .block[data-fit="true"] .code {
   container-type: normal;
@@ -239,8 +245,10 @@
     min-width: 100%;
   }
 
+  /* the numbering, from the fence's start: --line-start is the number before the first line, set on the pre
+     (highlight.ts), so an excerpt numbers as its file does */
   & :global(code) {
-    counter-reset: line;
+    counter-reset: line var(--line-start, 0);
   }
 
   /* hanging indent in both modes so tab stops measure from the code, not the gutter */
@@ -256,6 +264,58 @@
     content: counter(line);
     color: #6e7681;
     text-indent: 0;
+  }
+}
+
+/* a marked line (data-mark, from highlight.ts): as wide as the code area, so its tint runs the whole row, and its own
+   stacking context, so the tint can sit under its text but over the editor's background */
+.code :global(.line[data-mark]) {
+  @apply relative isolate w-full;
+}
+
+/* the tint itself, from the row's left edge (the gutter's, or the code's padding without numbers) into the right
+   padding, the pre's pr-4 */
+.code :global(.line[data-mark])::after {
+  @apply pointer-events-none absolute inset-y-0 right-[-1rem] left-0 -z-10;
+  content: "";
+}
+
+/* a highlighted line: a faint blue tint and a bar down its left edge, the site's primary blue */
+.code :global(.line[data-mark="highlight"])::after {
+  @apply bg-primary/12;
+  box-shadow: inset 2px 0 var(--color-primary);
+}
+
+/* a diff's added line: the green of an edit's added text (ins in content.css) */
+.code :global(.line[data-mark="add"])::after {
+  @apply bg-inserted/15;
+}
+
+/* a diff's removed line: the red of an edit's removed text */
+.code :global(.line[data-mark="remove"])::after {
+  @apply bg-destructive/15;
+}
+
+/* a diff's gutter: wider, for a marker column after the number. Each line's number is followed by a space for an
+   unchanged line or a + for an added one, so colour isn't the only cue; a removed line has no number in the new
+   version, so it shows its − alone, in the marker column, and doesn't count */
+.code :global(pre[data-diff]) {
+  --gutter: 4.25rem;
+
+  & :global(.line)::before {
+    @apply w-12;
+    content: counter(line) "  ";
+  }
+
+  & :global(.line[data-mark="add"])::before {
+    content: counter(line) " +";
+    color: var(--color-inserted);
+  }
+
+  & :global(.line[data-mark="remove"])::before {
+    counter-increment: none;
+    content: "−";
+    color: var(--color-destructive);
   }
 }
 
@@ -284,6 +344,30 @@
 
   & :global(.line)::before {
     display: none;
+  }
+}
+
+/* no line numbers: a marked line's tint covers the code's left padding too, so the row is tinted edge to edge */
+.block[data-line-numbers="false"] .code :global(.line[data-mark])::after {
+  @apply left-[-1rem];
+}
+
+/* no line numbers, in a diff: the gutter keeps just the marker column (+, − or a space), since the markers carry what
+   the colours do */
+.block[data-line-numbers="false"] .code :global(pre[data-diff]) {
+  --gutter: 1.5rem;
+
+  & :global(.line)::before {
+    @apply mr-2 inline-block w-4;
+    content: " ";
+  }
+
+  & :global(.line[data-mark="add"])::before {
+    content: "+";
+  }
+
+  & :global(.line[data-mark="remove"])::before {
+    content: "−";
   }
 }
 

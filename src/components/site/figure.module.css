@@ -6,9 +6,11 @@
 .figure {
   @apply grid w-full grid-cols-[minmax(0,1fr)] wrap-break-word;
 
-  /* holding a picture, a video or a table (inside its scrolling wrapper), as wide as that, up to the column, so its
-     caption can match it; a wider table scrolls inside the column as usual */
-  &:has(> :is(img, video), > * > table) {
+  /* holding a picture or a video, as wide as that, up to the column, so a long caption wraps under it. Not a table:
+     its width is worked out from the column's, which a figure sized by its content would leave it without, so a
+     table's figure keeps the column's width and centres the table instead (table.tsx), as does a fitted code block's
+     (CodeBlockClient.module.css) */
+  &:has(> :is(img, video)) {
     @apply w-fit max-w-full;
   }
 
@@ -24,9 +26,10 @@
   }
 }
 
-/* the title above the content, in the caps label look (data-variant): left-aligned, as a label is, and like the
-   caption it doesn't widen the figure */
+/* the title above the content, in the caps label look (data-variant), centred over it like the caption under it,
+   since what a figure holds is centred in it; like the caption it doesn't widen the figure */
 .title {
+  @apply text-center;
   contain: inline-size;
 }
 

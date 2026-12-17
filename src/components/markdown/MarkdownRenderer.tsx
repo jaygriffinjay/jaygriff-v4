@@ -65,7 +65,8 @@ const cellAlign = (value: unknown): CellAlign | undefined =>
 function readFence(pre: Element) {
   const code = pre.children.find((kid): kid is Element => kid.type === "element" && kid.tagName === "code");
   if (pre.tagName !== "pre" || !code) return undefined;
-  const { className, dataTitle, dataNolines, dataNoheader, dataFit } = code.properties;
+  const { className, dataTitle, dataNolines, dataNoheader, dataFit, dataHighlight, dataDiff, dataStart } = code.properties;
+  const start = Number(dataStart);
   return {
     code: textOf(code).replace(/\n$/, ""),
     language: ((className as string[] | undefined) ?? [])
@@ -75,6 +76,11 @@ function readFence(pre: Element) {
     nolines: dataNolines !== undefined,
     noheader: dataNoheader !== undefined,
     fit: dataFit !== undefined,
+    // the lines to mark ("3-5,8"), whether it's a diff, and the first line's number: options of the file itself, so a
+    // fence keeps them inside a code-block too
+    highlight: typeof dataHighlight === "string" && dataHighlight ? dataHighlight : undefined,
+    diff: dataDiff !== undefined,
+    start: Number.isInteger(start) && start > 0 ? start : undefined,
   };
 }
 
@@ -148,11 +154,15 @@ function createComponents(images: BodyImages): Components {
           lineNumbers={!fence.nolines}
           header={!fence.noheader}
           fit={fence.fit}
+          highlight={fence.highlight}
+          diff={fence.diff}
+          start={fence.start}
         />
       );
     },
     // Several fences in one block, each a file: its title is the file's path (an untitled one is named by its
-    // language), and the block's own options apply to all of them; a fence's other options don't. Anything in it that
+    // language), and its highlight, diff and start are its own; the block's options (nolines, noheader, fit) apply to
+    // all of them, and a fence's own copies of those don't. Anything in it that
     // isn't a fence is left out, as an unknown fence option is (goatboat's check rejects both). One holding no fence at
     // all, which is what missing blank lines leave (its fences still raw text), shows its contents as they are, as an
     // unknown element would
@@ -165,7 +175,15 @@ function createComponents(images: BodyImages): Components {
       const { nolines, noheader, fit } = node?.properties ?? {};
       return (
         <CodeBlock
-          files={fences.map((fence, i) => ({ id: String(i), path: fence.title, language: fence.language, content: fence.code }))}
+          files={fences.map((fence, i) => ({
+            id: String(i),
+            path: fence.title,
+            language: fence.language,
+            content: fence.code,
+            highlight: fence.highlight,
+            diff: fence.diff,
+            start: fence.start,
+          }))}
           lineNumbers={nolines === undefined}
           header={noheader === undefined}
           fit={fit !== undefined}
@@ -191,18 +209,18 @@ function createComponents(images: BodyImages): Components {
         </a>
       );
     },
-    // A figure's figcaption becomes Figure's title when it's written first, above whatever else the figure holds (an
-    // image, a video, code, a table), and its caption when it's written anywhere after
-    figure: ({ children }) => {
+    // A figure's title attribute is Figure's title, a short name above whatever the figure holds (an image, a video,
+    // code, a table), as a TSX page passes it; its figcaption, which can hold markdown, is the caption under it. The
+    // title isn't written to the page as an attribute, so it shows no tooltip
+    figure: ({ node, children }) => {
       const kids = Children.toArray(children).filter((kid) => !(typeof kid === "string" && !kid.trim()));
-      const figcaption = kids.find(
+      const caption = kids.find(
         (kid): kid is React.ReactElement<{ children?: React.ReactNode }> => isValidElement(kid) && kid.type === "figcaption",
       );
-      const text = figcaption?.props.children;
-      const first = figcaption !== undefined && kids[0] === figcaption;
+      const title = node?.properties.title;
       return (
-        <Figure title={first ? text : undefined} caption={first ? undefined : text}>
-          {kids.filter((kid) => kid !== figcaption)}
+        <Figure title={typeof title === "string" && title ? title : undefined} caption={caption?.props.children}>
+          {kids.filter((kid) => kid !== caption)}
         </Figure>
       );
     },
@@ -251,12 +269,15 @@ function createComponents(images: BodyImages): Components {
     img: ({ src, alt, node }) => {
       if (typeof src !== "string") return null;
       const file = images[src];
+      // <img width> draws it narrower than its own size (the allowlist keeps only a whole number of pixels)
+      const shown = Number(node?.properties.width);
       return (
         <ContentImage
           src={src}
           alt={alt || file?.alt || ""}
           width={file?.width ?? undefined}
           height={file?.height ?? undefined}
+          shown={Number.isInteger(shown) && shown > 0 ? shown : undefined}
           align={node?.properties.align as ImageAlign | undefined}
         />
       );

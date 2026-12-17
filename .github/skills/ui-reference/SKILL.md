@@ -62,7 +62,7 @@ Metadata comes from the row too: the root layout's `generateMetadata` handles it
 | `Blockquote`, `List` (`ordered`), `ListItem` | Block elements |
 | `Bold`, `Italic`, `Underline`, `Strikethrough`, `Highlight`, `InlineCode` | Inline |
 
-The scale lives in `src/styles/content.css`, on elements, in `@layer components`, so a class you pass always wins. Each component is its element with `data-prose` (and `data-variant` for `Title`, `Lead`, `Muted`, `CapsLabel`). Inside page content (`PageBody`'s `data-content`), a bare element with no class gets the same look with no component: `<p>` looks like `<Paragraph>`. Code blocks: `CodeBlock` (`components/code-block/CodeBlock.tsx`, async server component), `code` string or `files: CodeFile[]` for a multi-file block. Markdown: `MarkdownRenderer` with `source`.
+The scale lives in `src/styles/content.css`, on elements, in `@layer components`, so a class you pass always wins. Each component is its element with `data-prose` (and `data-variant` for `Title`, `Lead`, `Muted`, `CapsLabel`). Inside page content (`PageBody`'s `data-content`), a bare element with no class gets the same look with no component: `<p>` looks like `<Paragraph>`. Code blocks: `CodeBlock` (`components/code-block/CodeBlock.tsx`, async server component), `code` string or `files: CodeFile[]` for a multi-file block; each file (or the single `code`) takes `highlight` ("3-5,8", by the numbers shown), `diff` (lines starting with `+`, `-` or a space; copy copies the new version) and `start` (the first line's number). Markdown: `MarkdownRenderer` with `source`.
 
 ## Site components by job (`@/components/site/…`)
 
@@ -79,7 +79,7 @@ The scale lives in `src/styles/content.css`, on elements, in `@layer components`
 - `Pagination` + `PageJump` (`pageHref` from `@/lib/page-href`): numbered paging.
 
 **Media in page content** (markdown bodies use the same ones, so a code page looks like a body)
-- `ContentImage` (`content-image.tsx`): an image in content. Give `width` and `height` when known (next/image); without them it's resized from a set of widths. Rounded, column-wide at most, edge to edge on a phone when large. One narrower than the column is centred; `align` (`left`, `right`) moves it, as `<img align>` does in a body.
+- `ContentImage` (`content-image.tsx`): an image in content. Give `width` and `height` when known (next/image); without them it's resized from a set of widths. Rounded, column-wide at most, edge to edge on a phone when large. One narrower than the column is centred; `align` (`left`, `right`) moves it, as `<img align>` does in a body. `shown` draws it narrower than its own width, its height following and its file sized to match, as `<img width>` does in a body.
 - `Figure` (`figure.tsx`): wraps anything with a `title` (caps label above) and/or `caption` (small, centred, below).
 - `VideoPlayer` (`video-player.tsx`): `src`, `poster`, `controls`, or `autoPlay loop muted` for a GIF-like loop. Give `width` and `height` when known, so it holds its shape before loading; a body's library videos get theirs, and their poster, from goatboat. Placed like an image: centred when narrower, `align` for left or right.
 

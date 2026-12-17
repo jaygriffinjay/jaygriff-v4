@@ -64,6 +64,101 @@ ${fence}
 `,
   },
   {
+    title: "highlight",
+    check:
+      "Lines 3 and 5 to 6 marked for emphasis: a faint blue tint across the whole row, and a blue bar down its left edge. The other lines stay as they are.",
+    md: `
+${fence}ts title="src/server.ts" highlight="3,5-6"
+import { handler } from "./handler";
+
+const port = Number(process.env.PORT ?? 3000);
+
+export const server = Bun.serve({ port, fetch: handler });
+console.log(\`Listening on \${port}\`);
+${fence}
+`,
+  },
+  {
+    title: "start",
+    check: "An excerpt from further down a file: its lines are numbered from 40, as they are in the file.",
+    md: `
+${fence}ts title="src/server.ts" start="40"
+export function stop() {
+  server.stop();
+}
+${fence}
+`,
+  },
+  {
+    title: "start and highlight together",
+    check: "highlight counts by the numbers shown, so with start=\"40\", highlight=\"41\" marks the second line.",
+    md: `
+${fence}ts start="40" highlight="41"
+export function stop() {
+  server.stop();
+}
+${fence}
+`,
+  },
+  {
+    title: "diff",
+    check:
+      "Written as git prints a diff, with +, - or a space starting each line. The markers come off and the code is highlighted as TypeScript; added lines are green with a + after their number, the removed line red with a − and no number, since it isn't in the new version. Copy copies the new version only.",
+    md: `
+${fence}ts title="src/server.ts" diff
+ import { handler } from "./handler";
+
+-export const server = Bun.serve({ port: 3000, fetch: handler });
++const port = Number(process.env.PORT ?? 3000);
++export const server = Bun.serve({ port, fetch: handler });
+${fence}
+`,
+  },
+  {
+    title: "diff with nolines",
+    check: "No line numbers, but the gutter keeps its + and − markers, since the colours shouldn't be the only cue.",
+    md: `
+${fence}ts diff nolines
+ const a = 1;
+-const b = 2;
++const b = 3;
+${fence}
+`,
+  },
+  {
+    title: "diff, start and highlight together",
+    check:
+      "Numbered from 10, the removed line skipped: the unchanged line is 10, the added ones 11 and 12. highlight=\"10\" tints the unchanged line blue.",
+    md: `
+${fence}ts diff start="10" highlight="10"
+ const a = 1;
+-const b = 2;
++const b = 3;
++const c = 4;
+${fence}
+`,
+  },
+  {
+    title: "Each file its own, in a code-block",
+    check: "In a code-block, highlight, diff and start belong to each fence, as the file's own: the first tab highlights a line, the second is a diff.",
+    md: `
+<code-block>
+
+${fence}ts title="before.ts" highlight="2"
+const a = 1;
+const b = 2;
+${fence}
+
+${fence}ts title="change.ts" diff
+ const a = 1;
+-const b = 2;
++const b = 3;
+${fence}
+
+</code-block>
+`,
+  },
+  {
     title: "Other ways to quote",
     check:
       "Single quotes, and a value with no quotes at all, as HTML allows: both titles should show. The second has a space around its =, which HTML allows too.",
@@ -80,9 +175,9 @@ ${fence}
   {
     title: "An option the format doesn't know",
     check:
-      "highlight and copy aren't options: they're dropped, and the block looks like a plain fence with its title. goatboat will reject them when checking is built.",
+      "lines and copy aren't options: they're dropped, and the block looks like a plain fence with its title. goatboat's check rejects them.",
     md: `
-${fence}ts title="a.ts" highlight="1-2" copy
+${fence}ts title="a.ts" lines="1-2" copy
 const a = 1;
 const b = 2;
 ${fence}
@@ -91,7 +186,7 @@ ${fence}
   {
     title: "A title never closed",
     check:
-      "A title whose quote never closes doesn't take the rest of the line: there's no title, and the nolines after it still works. goatboat will reject this one too.",
+      "A title whose quote never closes doesn't take the rest of the line: there's no title, and the nolines after it still works. goatboat's check rejects this one too.",
     md: `
 ${fence}ts title="a.ts nolines
 const a = 1;

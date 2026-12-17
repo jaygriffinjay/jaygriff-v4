@@ -25,7 +25,8 @@ function Table({
       <table
         data-slot="table"
         className={cn(
-          "caption-bottom text-sm",
+          // in a figure, a table narrower than the column is centred, under its title and over its caption
+          "caption-bottom text-sm in-[figure]:mx-auto",
           columns
             ? "w-auto min-w-[min(100%,calc(var(--table-columns)*10rem))]"
             : "w-full",

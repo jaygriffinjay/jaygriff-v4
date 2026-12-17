@@ -8,6 +8,7 @@ import {
   type BundledLanguage,
   type Highlighter,
 } from "shiki";
+import type { LineMark } from "./lines";
 import type { CodeFile } from "./types";
 
 const THEME = "dark-plus";
@@ -56,7 +57,16 @@ export function languageName(language: string): string {
   return info?.name ?? language;
 }
 
-export async function highlight(code: string, language: string): Promise<ReactNode> {
+/**
+ * The code as Shiki's highlighted <pre>, its lines marked as `marks` says (data-mark: highlight, add or remove, which
+ * CodeBlockClient.module.css tints) and its numbering from `start`. A diff's pre carries data-diff, so its gutter shows
+ * the + and − markers. All of it rides on the pre itself, so every view of the block (tabs, the expanded copy) has it.
+ */
+export async function highlight(
+  code: string,
+  language: string,
+  { marks = [], start = 1, diff = false }: { marks?: (LineMark | undefined)[]; start?: number; diff?: boolean } = {},
+): Promise<ReactNode> {
   const highlighter = await getHighlighter();
   const lang = language in bundledLanguages ? (language as BundledLanguage) : "text";
 
@@ -70,11 +80,19 @@ export async function highlight(code: string, language: string): Promise<ReactNo
     theme: THEME,
     transformers: [
       {
-        // each line's indentation in columns, so wrapped rows can hang at it (see .line in CodeBlockClient.module.css)
+        // where the numbering starts, as the counter's value before the first line, and whether it's a diff
+        pre(node) {
+          if (start !== 1) node.properties.style = `${node.properties.style ?? ""};--line-start:${start - 1}`;
+          if (diff) node.properties["data-diff"] = "";
+        },
+        // each line's indentation in columns, so wrapped rows can hang at it (see .line in CodeBlockClient.module.css),
+        // and its mark
         line(node, lineNumber) {
           const leading = /^[ \t]*/.exec(sourceLines[lineNumber - 1] ?? "")?.[0] ?? "";
           const columns = [...leading].reduce((sum, c) => sum + (c === "\t" ? TAB_SIZE : 1), 0);
           if (columns) node.properties.style = `--indent:${columns}`;
+          const mark = marks[lineNumber - 1];
+          if (mark) node.properties["data-mark"] = mark;
         },
         // no strike through markdown's ~~struck~~, which the theme draws as VS Code does: in source, the line runs
         // through the characters being shown, and the ~~ already says it. Bold and italic stay; they hide nothing
