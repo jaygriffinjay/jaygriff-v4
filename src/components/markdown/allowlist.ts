@@ -36,5 +36,8 @@ export const bodyFormat = cache(async () => {
       ]),
     ) as Schema["attributes"],
   };
-  return { schema, fenceOptions };
+  // a callout's kinds, the values an aside's data-kind may take, which GitHub's alert markers name too (alerts.ts)
+  const kind = attributes.aside?.find((attribute) => typeof attribute !== "string" && attribute[0] === "dataKind");
+  const calloutKinds = typeof kind === "object" ? kind.slice(1).filter((value) => typeof value === "string") : [];
+  return { schema, fenceOptions, calloutKinds };
 });

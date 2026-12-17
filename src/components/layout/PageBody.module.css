@@ -15,10 +15,10 @@
     @apply mt-heading-below;
   }
 
-  /* blocks inside a list item (a code block under a step, a quote, a table) get the same room as on the page, above and
-     below, instead of touching the item's text and the next item; lists are only spaced as text otherwise. At any
-     depth in the item, since a task item wraps its own content in a div of its own */
-  & li :is(figure, blockquote, table) {
+  /* blocks inside a list item (a code block under a step, a quote, a callout, a table) get the same room as on the
+     page, above and below, instead of touching the item's text and the next item; lists are only spaced as text
+     otherwise. At any depth in the item, since a task item wraps its own content in a div of its own */
+  & li :is(figure, blockquote, aside, table) {
     @apply my-flow;
   }
 

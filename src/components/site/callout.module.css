@@ -1,0 +1,52 @@
+@reference "../../app/globals.css";
+
+/* the callout: a rounded box tinted its kind's colour (--kind), with a faint border of it, the label over the
+   contents. Under the wide breakpoint, at the top level of a page's content, it runs edge to edge, square, its text
+   kept to the column (data-bleed="padded", content.css), as a code block does */
+.callout {
+  @apply grid grid-cols-[minmax(0,1fr)] rounded-lg border px-4 py-3;
+  background: color-mix(in oklch, var(--kind) 8%, transparent);
+  border-color: color-mix(in oklch, var(--kind) 30%, transparent);
+
+  /* the kinds' colours: the site's blue, the edits' green, the violet, an amber of the same lightness, the edits' red */
+  &[data-kind="note"] {
+    --kind: var(--primary);
+  }
+  &[data-kind="tip"] {
+    --kind: var(--inserted);
+  }
+  &[data-kind="important"] {
+    --kind: var(--violet);
+  }
+  &[data-kind="warning"] {
+    --kind: oklch(0.8 0.15 75);
+  }
+  &[data-kind="caution"] {
+    --kind: var(--destructive);
+  }
+}
+
+/* the label: the kind's icon and name (or the title), in its colour */
+.label {
+  @apply flex items-center gap-2 font-semibold;
+  color: var(--kind);
+}
+
+/* the kind's icon, sized to the label's text */
+.icon {
+  @apply size-[1.1em] shrink-0;
+}
+
+/* the kind's name before a title, for screen readers only */
+.srOnly {
+  @apply sr-only;
+}
+
+/* the contents: blocks spaced as on the page */
+.body {
+  @apply mt-1.5;
+
+  & > * + * {
+    @apply mt-flow;
+  }
+}

@@ -269,7 +269,8 @@
  *
  * Outside the layer, since it has to beat the width and corners a component's own module gives it. A block that can
  * use the whole screen marks itself data-bleed: a large image (ContentImage), a code block that isn't fitted
- * (CodeBlock), a large video once its size is known (VideoPlayer), a table's scrolling frame (Table). Under the wide
+ * (CodeBlock), a large video once its size is known (VideoPlayer), a table's scrolling frame (Table), a callout
+ * (Callout). Under the wide
  * breakpoint, one at the top level of the content, or in a figure there (a captioned image is a figure in a figure
  * with a title), is pulled out by Container's 1rem padding to the window's edges, square. A figure holding one stays
  * as wide as the column, so its title and caption do too. Anywhere else (a list, a quote) it stays in the column.
@@ -277,9 +278,12 @@
 @media (width < 56rem) {
   :is([data-content] > *, [data-content] > figure > *, [data-content] > figure > figure > *)[data-bleed] {
     @apply -mx-4 w-screen max-w-none rounded-none;
+    /* no border down the sides, which would sit against the screen's edges (a callout's); the lines above and below stay */
+    border-inline-width: 0;
 
     /* "padded": the frame reaches the edges but what it holds keeps to the column, so a table narrower than the
-       column stays where it is, and a wider one scrolls from edge to edge */
+       column stays where it is, and a wider one scrolls from edge to edge, and a callout's tint fills the width with
+       its text where the page's is */
     &[data-bleed="padded"] {
       @apply px-4;
     }

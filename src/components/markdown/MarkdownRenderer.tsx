@@ -6,6 +6,7 @@ import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import type { Element, ElementContent } from "hast";
 import { CodeBlock } from "@/components/code-block/CodeBlock";
+import { Callout } from "@/components/site/callout";
 import { ContentImage, type ImageAlign } from "@/components/site/content-image";
 import { Figure } from "@/components/site/figure";
 import { VideoPlayer } from "@/components/site/video-player";
@@ -21,6 +22,7 @@ import {
 } from "@/components/ui/table";
 import type { BodyImages } from "@/lib/goatboat";
 import { slugifyHeading } from "@/lib/slugify-heading";
+import { remarkAlerts } from "./alerts";
 import { bodyFormat } from "./allowlist";
 import { remarkFenceOptions } from "./fence-options";
 import { rehypeUnwrap } from "./unwrap";
@@ -234,6 +236,16 @@ function createComponents(images: BodyImages): Components {
         />
       );
     },
+    // A callout, written as an aside or as GitHub's alert syntax (alerts.ts turns that into the same aside): its kind,
+    // and a title in place of the kind's name
+    aside: ({ node, children }) => {
+      const { dataKind, title } = node?.properties ?? {};
+      return (
+        <Callout kind={typeof dataKind === "string" ? dataKind : undefined} title={typeof title === "string" && title ? title : undefined}>
+          {children}
+        </Callout>
+      );
+    },
     // The only section the allowlist keeps is GFM's footnotes, at the end of the body
     section: ({ children }) => (
       <section data-footnotes="" className={styles.footnotes}>
@@ -284,10 +296,10 @@ function createComponents(images: BodyImages): Components {
  * page. `images` is the page's body images from goatboat, by url.
  */
 export async function MarkdownRenderer({ source, images = {} }: { source: string; images?: BodyImages }) {
-  const { schema, fenceOptions } = await bodyFormat();
+  const { schema, fenceOptions, calloutKinds } = await bodyFormat();
   return (
     <ReactMarkdown
-      remarkPlugins={[remarkGfm, [remarkFenceOptions, fenceOptions]]}
+      remarkPlugins={[remarkGfm, [remarkFenceOptions, fenceOptions], [remarkAlerts, calloutKinds]]}
       rehypePlugins={[rehypeRaw, [rehypeSanitize, schema], rehypeUnwrap]}
       components={createComponents(images)}
     >
