@@ -1,0 +1,82 @@
+@reference "../../app/globals.css";
+
+/* the viewer, the whole window, near black so a picture's own colours read true: the strip of items above, the
+   caption bar under it. Fades in and out */
+.popup {
+  @apply fixed inset-0 z-50 flex flex-col text-white outline-none transition-opacity duration-150;
+  background: #08080b;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    @apply opacity-0;
+  }
+}
+
+/* the strip's window: everything above the caption bar; the strip slides inside it */
+.viewport {
+  @apply min-h-0 flex-1 overflow-hidden;
+}
+
+/* the strip: every item side by side, a window's width each */
+.track {
+  @apply flex h-full touch-pan-y;
+}
+
+/* one item, centred in the window with room round it for the buttons on a wide screen */
+.slide {
+  @apply flex h-full min-w-0 flex-[0_0_100%] items-center justify-center px-2 pt-14 wide:px-16 wide:pt-16;
+}
+
+/* the picture or video, as large as fits, its own shape kept; a video's controls sit on it */
+.media {
+  @apply h-auto max-h-full w-auto max-w-full object-contain select-none;
+}
+
+/* under the item: its place in the gallery and its caption, on one line when they fit */
+.bar {
+  @apply flex min-h-14 items-baseline justify-center gap-3 px-4 py-3 text-center text-sm;
+}
+
+/* 3 / 8, in figures that don't shift as the number changes */
+.count {
+  @apply shrink-0 text-white/60 tabular-nums;
+}
+
+/* the item's caption */
+.caption {
+  @apply text-white/90;
+}
+
+/* the buttons over the viewer: square with rounded corners, light on the dark, brighter on hover */
+.close,
+.prev,
+.next {
+  @apply absolute flex size-10 items-center justify-center rounded-[10px] text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:focus-ring disabled:opacity-0;
+
+  & svg {
+    @apply size-6;
+  }
+}
+
+/* close, in the top right corner, clear of a phone's notch; over the strip, which Embla moves with a transform and
+   so paints above anything positioned before it */
+.close {
+  @apply z-10;
+  top: calc(env(safe-area-inset-top) + 0.5rem);
+  right: calc(env(safe-area-inset-right) + 0.5rem);
+}
+
+/* previous and next, at the sides halfway down; on a touch screen you swipe, so they're hidden */
+.prev,
+.next {
+  @apply top-1/2 -translate-y-1/2 touch:hidden;
+}
+
+.prev {
+  @apply left-3;
+}
+
+.next {
+  @apply right-3;
+}

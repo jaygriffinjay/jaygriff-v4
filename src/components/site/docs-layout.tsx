@@ -65,7 +65,9 @@ export function DocsLayout({
 }: DocsLayoutProps) {
   const switcher = { label: home.label, current, projects, nav: notesButton };
   const asideBlock = aside && (
-    <div className={styles.rail} data-sticky={stickyAside ? undefined : "false"}>
+    // data-run-out-stop: a gallery's slides, which run on past the column, stop short of the rail when it's beside them
+    // (media-gallery.tsx)
+    <div className={styles.rail} data-sticky={stickyAside ? undefined : "false"} data-run-out-stop="">
       {aside}
     </div>
   );

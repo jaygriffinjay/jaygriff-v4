@@ -7,6 +7,8 @@ declare module "react" {
     interface IntrinsicElements {
       /** Several code fences shown as one multi-file CodeBlock */
       "code-block": HTMLAttributes<HTMLElement> & { nolines?: string; noheader?: string; fit?: string };
+      /** Images and videos as a MediaGallery: a mosaic, or with slides one at a time */
+      "media-gallery": HTMLAttributes<HTMLElement> & { slides?: string };
     }
   }
 }

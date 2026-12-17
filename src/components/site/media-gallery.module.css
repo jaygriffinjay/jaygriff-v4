@@ -1,0 +1,112 @@
+@reference "../../app/globals.css";
+
+/* the gallery: a mosaic or slides, as wide as the column. Under the wide breakpoint, at the top level of a page's
+   content, a mosaic runs edge to edge, square (data-bleed, content.css) */
+.gallery {
+  @apply w-full;
+}
+
+/* an item on the page: a button that opens it full screen, its picture filling it, on the muted colour while it
+   loads; it brightens a little on hover */
+.tile {
+  @apply bg-muted relative block min-w-0 cursor-zoom-in overflow-hidden transition-[filter] hover:brightness-110 focus-visible:focus-ring;
+}
+
+/* the picture in a tile: fills it, cropped only where the tile's shape isn't quite its own (a very tall or wide
+   picture, which the lightbox shows whole) */
+.picture {
+  @apply absolute inset-0 size-full object-cover;
+}
+
+/* a video's play mark, centred on its still frame: a dark rounded square with a white triangle */
+.play {
+  @apply absolute top-1/2 left-1/2 flex size-10 -translate-1/2 items-center justify-center rounded-[10px] text-white;
+  background: rgb(0 0 0 / 0.55);
+
+  & svg {
+    @apply size-5 fill-current;
+  }
+}
+
+/* ─── mosaic ─── */
+
+/* the rows, close together, the whole rounded at its outer corners only, like one picture cut into pieces */
+.mosaic {
+  @apply flex flex-col gap-1 overflow-hidden rounded-lg;
+
+  /* square at the window's edges, when it runs edge to edge on a phone */
+  @variant max-wide {
+    :global([data-content]) > .gallery > & {
+      @apply rounded-none;
+    }
+  }
+}
+
+/* a row: as tall as its shape (--ratio, from mosaic.ts) makes it across the column, its cells side by side */
+.row {
+  @apply flex gap-1;
+  aspect-ratio: var(--ratio);
+}
+
+/* a place in a row: its share of the width is its shape (--grow), so the row's items are one height */
+.cell {
+  flex: var(--grow) 1 0;
+}
+
+/* two items stacked in one place, sharing its height by their shapes */
+.stack {
+  @apply flex flex-col gap-1;
+}
+
+/* an item in a stack: its share of the height is 1 over its shape (--grow), so both are the place's width */
+.stacked {
+  flex: var(--grow) 1 0;
+}
+
+/* ─── slides ─── */
+
+/* the window the slides move in: from the column's left edge out past its right one, to the window's edge or a rail
+   beside it (--run-out, measured), so the next slide runs off the page rather than stopping at the column, without
+   making the page scroll sideways */
+.slidesViewport {
+  @apply overflow-hidden;
+  margin-right: calc(-1 * var(--run-out, 0px));
+}
+
+/* the slides side by side, a little apart */
+.slidesTrack {
+  @apply flex touch-pan-y gap-3;
+}
+
+/* a slide: one height for all (lower on a phone), its own shape across, never wider than most of the window so the
+   next one shows; rounded */
+.slide {
+  @apply flex-none rounded-lg;
+  height: min(30rem, 56vw);
+  aspect-ratio: var(--ratio);
+  max-width: 88%;
+}
+
+/* under the slides: back and forward, the place (2/6) and the slide's caption */
+.slidesBar {
+  @apply text-muted-foreground mt-2 flex items-center gap-1 text-sm;
+}
+
+/* back or forward: a small square with rounded corners; faded at either end */
+.step {
+  @apply flex size-8 items-center justify-center rounded-md transition-colors hover:bg-accent hover:text-foreground focus-visible:focus-ring disabled:opacity-30 disabled:hover:bg-transparent;
+
+  & svg {
+    @apply size-4;
+  }
+}
+
+/* the place, in figures that don't shift as it changes */
+.count {
+  @apply mr-2 ml-2 tabular-nums;
+}
+
+/* the current slide's caption */
+.caption {
+  @apply min-w-0;
+}

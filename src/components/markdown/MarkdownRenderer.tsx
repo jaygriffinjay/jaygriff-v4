@@ -9,6 +9,7 @@ import { CodeBlock } from "@/components/code-block/CodeBlock";
 import { Callout } from "@/components/site/callout";
 import { ContentImage, type ImageAlign } from "@/components/site/content-image";
 import { Figure } from "@/components/site/figure";
+import { type GalleryItem, MediaGallery } from "@/components/site/media-gallery";
 import { VideoPlayer } from "@/components/site/video-player";
 import { H2, H3, H4, H5, H6, List } from "@/components/typography";
 import {
@@ -71,6 +72,33 @@ function readFence(pre: Element) {
     diff: dataDiff !== undefined,
     start: Number.isInteger(start) && start > 0 ? start : undefined,
   };
+}
+
+/**
+ * A gallery's items, read from its tree in order: each image (markdown's, alone in its paragraph or several in one,
+ * or an <img>) with its title as the caption, a titled image as unwrapping made it (a figure holding it and its
+ * caption), and each <video>, with its size and still frame from the library. Anything else in it is left out, as
+ * goatboat's check says.
+ */
+function galleryItems(node: Element, images: BodyImages): GalleryItem[] {
+  const text = (value: unknown) => (typeof value === "string" && value ? value : undefined);
+  return node.children.flatMap((kid): GalleryItem[] => {
+    if (kid.type !== "element") return [];
+    const { tagName, properties } = kid;
+    if (tagName === "p") return galleryItems(kid, images);
+    if (tagName === "figure") {
+      const [item] = galleryItems(kid, images);
+      const caption = kid.children.find((c): c is Element => c.type === "element" && c.tagName === "figcaption");
+      return item ? [{ ...item, caption: caption ? textOf(caption) : item.caption }] : [];
+    }
+    const src = text(properties.src);
+    if (!src || (tagName !== "img" && tagName !== "video")) return [];
+    const file = images[src];
+    const size = { width: file?.width ?? undefined, height: file?.height ?? undefined };
+    return tagName === "img"
+      ? [{ kind: "image", src, alt: text(properties.alt) ?? file?.alt ?? "", caption: text(properties.title), ...size }]
+      : [{ kind: "video", src, alt: file?.alt ?? "", poster: text(properties.poster) ?? file?.poster ?? undefined, ...size }];
+  });
 }
 
 // remark-gfm marks task lists and items with these classes
@@ -245,6 +273,12 @@ function createComponents(images: BodyImages): Components {
           {children}
         </Callout>
       );
+    },
+    // Images and videos as a gallery that opens in a lightbox: a mosaic, or with `slides` one at a time. The body
+    // only lists them; how they're laid out is MediaGallery's. One with nothing in it isn't drawn
+    "media-gallery": ({ node }) => {
+      const items = node ? galleryItems(node, images) : [];
+      return items.length ? <MediaGallery items={items} slides={node?.properties.slides !== undefined} /> : null;
     },
     // The only section the allowlist keeps is GFM's footnotes, at the end of the body
     section: ({ children }) => (

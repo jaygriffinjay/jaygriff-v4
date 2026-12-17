@@ -95,7 +95,13 @@ export async function PageLayout({
     );
   }
 
-  const asideBlock = aside && <div className={styles.aside} data-sticky={stickyAside ? undefined : "false"}>{aside}</div>;
+  // data-run-out-stop: a gallery's slides, which run on past the column, stop short of it when it's beside them
+  // (media-gallery.tsx)
+  const asideBlock = aside && (
+    <div className={styles.aside} data-sticky={stickyAside ? undefined : "false"} data-run-out-stop="">
+      {aside}
+    </div>
+  );
 
   return (
     <div
