@@ -14,8 +14,9 @@
 .root[data-expanded] .stage {
   @apply fixed inset-0 z-50 gap-3 overflow-auto overscroll-contain p-2 pb-3;
   scrollbar-width: none;
-  /* the site's backdrop (globals.css), so the content floats on it as a page does */
-  background: var(--backdrop);
+  /* the page's own colour, flat, with none of the backdrop's glows at any width, so nothing competes with what's shown
+     full screen; not the backdrop's deeper navy, which is too dark without its glows */
+  background: var(--background);
 }
 
 /* the content's box, named so the browser can morph it between inline and expanded */

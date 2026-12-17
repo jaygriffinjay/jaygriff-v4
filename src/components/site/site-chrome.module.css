@@ -5,7 +5,9 @@
   @apply mx-auto w-full max-w-[calc(var(--container-page)+3rem)] flex-1 px-4 pb-16 wide:px-6;
 }
 
-/* ─── a backdrop behind the page, with SiteChrome's backdrop (every page of the (site) layout); from 56rem, where there's room round the page ─── */
+/* ─── a backdrop behind the page, with SiteChrome's backdrop (every page of the (site) layout): at every width, with
+   the page a sheet on it from 56rem, where there's room round the page. Narrower, the page sits straight on the
+   backdrop, full width, and the phone header goes see-through over it (header.module.css) ─── */
 
 /* the backdrop pages' own colours, at every width: a deeper navy than the site's (globals.css), closer to the backdrop
    so the sheet is a softer lift and its fades blend, with the surfaces on it (cards, popovers, muted, the hover row,
@@ -18,19 +20,42 @@
   --muted: #21222e;
   --accent: #2a2b3a;
   --secondary: #262734;
+
+  /* on a phone below the wide breakpoint, the page colour is the backdrop's deeper navy (--backdrop-base): with no
+     sheet and no glows there, the page sits on it, so everything drawn in the page colour (the header bar, the
+     sticky legends on /projects and /my-stack and their fades, the phone menu) matches it. Anywhere else without the
+     glows it's too dark, so it stays the sheet's navy above */
+  @variant handheld {
+    @variant max-wide {
+      --background: var(--backdrop-base);
+    }
+  }
+}
+
+/* the backdrop (--backdrop in globals.css), fixed to the window so its glows stay put while the page scrolls over
+   them: a layer of its own behind the page, not a fixed background, which made the browser repaint the whole window
+   on every step of a scroll, the page included. On /games, with a blur behind every card, that halved the frame rate
+   (measured in headless Chromium: about 30fps scrolling, 60 with this) */
+:global(body):has([data-backdrop])::before {
+  content: "";
+  @apply pointer-events-none fixed inset-0 -z-1;
+  background: var(--backdrop);
+
+  /* below the wide breakpoint, where the phone header takes over, no glows on any device: just the page's colour
+     (--background), the sheet's navy in a narrow window and the backdrop's deeper navy on a phone (above) */
+  @variant max-wide {
+    background: var(--background);
+  }
+}
+
+/* and no background of the body's own, which would paint over that layer: html has a background too, so the body's
+   isn't moved to the window's canvas as it otherwise would be, but painted as the body's box, in front of anything
+   behind it at z-index -1. html's background still fills the window under the backdrop */
+:global(body):has([data-backdrop]) {
+  background: transparent;
 }
 
 @media (width >= 56rem) {
-  /* the backdrop (--backdrop in globals.css), fixed to the window so its glows stay put while the page scrolls over
-     them: a layer of its own behind the page, not a fixed background, which made the browser repaint the whole window
-     on every step of a scroll, the page included. On /games, with a blur behind every card, that halved the frame rate
-     (measured in headless Chromium: about 30fps scrolling, 60 with this) */
-  :global(body):has([data-backdrop])::before {
-    content: "";
-    @apply pointer-events-none fixed inset-0 -z-1;
-    background: var(--backdrop);
-  }
-
   /* the page itself as a sheet on the backdrop, rounded, inset from the top of the window, and with room under it
      before the footer, which sits on the backdrop. Positioned and isolated to hold its surface: isolate keeps the
      surface's z-index -1 inside the sheet, which would otherwise put it under the body's own background, out of sight.
