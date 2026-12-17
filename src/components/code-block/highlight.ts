@@ -59,7 +59,8 @@ export function languageName(language: string): string {
 
 /**
  * The code as Shiki's highlighted <pre>, its lines marked as `marks` says (data-mark: highlight, add or remove, which
- * CodeBlockClient.module.css tints) and its numbering from `start`. A diff's pre carries data-diff, so its gutter shows
+ * CodeBlockClient.module.css tints), its numbering from `start`, and the digits of its last number (--digits), which
+ * widen the gutter for numbers past three digits. A diff's pre carries data-diff, so its gutter shows
  * the + and − markers. All of it rides on the pre itself, so every view of the block (tabs, the expanded copy) has it.
  */
 export async function highlight(
@@ -75,14 +76,19 @@ export async function highlight(
   }
 
   const sourceLines = code.split(/\r?\n/);
+  // the last line's number, without a diff's removed lines, which aren't numbered; its digits size the gutter
+  const last = start - 1 + sourceLines.length - marks.filter((mark) => mark === "remove").length;
+  const digits = String(Math.max(last, 1)).length;
   const hast = highlighter.codeToHast(code, {
     lang,
     theme: THEME,
     transformers: [
       {
-        // where the numbering starts, as the counter's value before the first line, and whether it's a diff
+        // where the numbering starts, as the counter's value before the first line, how many digits the last number
+        // has, and whether it's a diff
         pre(node) {
           if (start !== 1) node.properties.style = `${node.properties.style ?? ""};--line-start:${start - 1}`;
+          node.properties.style = `${node.properties.style ?? ""};--digits:${digits}`;
           if (diff) node.properties["data-diff"] = "";
         },
         // each line's indentation in columns, so wrapped rows can hang at it (see .line in CodeBlockClient.module.css),

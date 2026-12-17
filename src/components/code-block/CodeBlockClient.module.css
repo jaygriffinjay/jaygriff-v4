@@ -233,8 +233,6 @@
   @apply scrollbar-blue min-w-0 flex-1 overflow-x-auto overscroll-x-none;
   /* query container for the wrap indent cap */
   container-type: inline-size;
-  /* width of the line number gutter: w-8 + mr-5 */
-  --gutter: 3.25rem;
 
   & :global(pre) {
     @apply m-0 py-3 pr-4;
@@ -243,6 +241,14 @@
     /* as wide as its longest line, so the right padding sits after that line when scrolled to the end; padding on a box narrower than its content doesn't count as scrollable space */
     width: max-content;
     min-width: 100%;
+    /* the line numbers' column: 2rem, room for three digits with a little space on their left; wider for four or
+       more (--digits, the last number's, set on the pre by highlight.ts), keeping that space so a long number
+       doesn't touch the block's edge. Worked out here, on the pre, since that's where --digits is */
+    --number-width: max(2rem, calc(var(--digits, 1) * 1ch + 0.5rem));
+    /* the space between the numbers and the code */
+    --number-gap: 1.25rem;
+    /* the whole gutter: the numbers' column and the space after it */
+    --gutter: calc(var(--number-width) + var(--number-gap));
   }
 
   /* the numbering, from the fence's start: --line-start is the number before the first line, set on the pre
@@ -259,7 +265,9 @@
   }
 
   & :global(.line)::before {
-    @apply mr-5 inline-block w-8 text-right select-none;
+    @apply inline-block text-right select-none;
+    width: var(--number-width);
+    margin-right: var(--number-gap);
     counter-increment: line;
     content: counter(line);
     color: #6e7681;
@@ -300,10 +308,10 @@
    unchanged line or a + for an added one, so colour isn't the only cue; a removed line has no number in the new
    version, so it shows its − alone, in the marker column, and doesn't count */
 .code :global(pre[data-diff]) {
-  --gutter: 4.25rem;
+  /* 3rem, room for three digits and the marker, wider for more digits as above; --gutter follows from it */
+  --number-width: max(3rem, calc((var(--digits, 1) + 2) * 1ch + 0.5rem));
 
   & :global(.line)::before {
-    @apply w-12;
     content: counter(line) "  ";
   }
 
@@ -316,6 +324,25 @@
     counter-increment: none;
     content: "−";
     color: var(--color-destructive);
+  }
+}
+
+/* on a phone (handheld) under the wide breakpoint, where code blocks run edge to edge and every column counts: the
+   numbers' column is only as wide as its digits with a sliver of space before them, close to the screen's edge, and
+   the space after them shrinks. A tablet, a landscape phone past the breakpoint, or a narrowed desktop window keeps
+   the roomier gutter above */
+.code :global(pre) {
+  @variant handheld {
+    @variant max-wide {
+      /* the numbers' column: its digits and 0.375rem, and 0.75rem before the code */
+      --number-width: calc(var(--digits, 1) * 1ch + 0.375rem);
+      --number-gap: 0.75rem;
+
+      /* a diff's: the digits, a space and the marker */
+      &[data-diff] {
+        --number-width: calc((var(--digits, 1) + 2) * 1ch + 0.375rem);
+      }
+    }
   }
 }
 
@@ -336,10 +363,9 @@
 
 /* no line numbers: the gutter goes, and the code gets ordinary left padding instead */
 .block[data-line-numbers="false"] .code {
-  --gutter: 0rem;
-
   & :global(pre) {
     @apply pl-4;
+    --gutter: 0rem;
   }
 
   & :global(.line)::before {

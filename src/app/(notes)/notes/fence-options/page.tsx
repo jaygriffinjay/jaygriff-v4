@@ -90,6 +90,29 @@ ${fence}
 `,
   },
   {
+    title: "start past four digits",
+    check:
+      "Numbered from 9998 to 10002, plain and as a diff: the gutter widens for the longest number, keeping a little space between it and the block's left edge, and the code moves over with it. A block with numbers of three digits or fewer is as before.",
+    md: `
+${fence}ts start="9998" highlight="10000"
+// line 9998
+// line 9999
+// line 10000, highlighted
+// line 10001
+// line 10002
+${fence}
+
+${fence}ts start="9998" diff
+ // line 9998
+-// removed, so not numbered
++// line 9999, added
+ // line 10000
+ // line 10001
+ // line 10002
+${fence}
+`,
+  },
+  {
     title: "start and highlight together",
     check: "highlight counts by the numbers shown, so with start=\"40\", highlight=\"41\" marks the second line.",
     md: `
