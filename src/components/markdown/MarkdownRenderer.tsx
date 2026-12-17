@@ -9,20 +9,7 @@ import { CodeBlock } from "@/components/code-block/CodeBlock";
 import { ContentImage, type ImageAlign } from "@/components/site/content-image";
 import { Figure } from "@/components/site/figure";
 import { VideoPlayer } from "@/components/site/video-player";
-import {
-  Blockquote,
-  Bold,
-  H2,
-  H3,
-  H4,
-  H5,
-  H6,
-  InlineCode,
-  Italic,
-  List,
-  ListItem,
-  Paragraph,
-} from "@/components/typography";
+import { H2, H3, H4, H5, H6, List, ListItem } from "@/components/typography";
 import {
   type CellAlign,
   Table,
@@ -118,7 +105,8 @@ function createComponents(images: BodyImages): Components {
     h4: ({ node, children }) => <H4 id={headingId(node)}>{children}</H4>,
     h5: ({ node, children }) => <H5 id={headingId(node)}>{children}</H5>,
     h6: ({ node, children }) => <H6 id={headingId(node)}>{children}</H6>,
-    p: ({ children }) => <Paragraph>{children}</Paragraph>,
+    // p, strong, em, blockquote and inline code aren't mapped: rendered bare inside page content (PageBody's
+    // data-content), they get the same styles from content.css that their typography components would give them
     ul: ({ className, children }) => <List className={isTaskList(className) ? styles.taskList : undefined}>{children}</List>,
     // `start` keeps a list's own first number: "7. Seven" counts from 7
     ol: ({ className, start, children }) => (
@@ -139,10 +127,6 @@ function createComponents(images: BodyImages): Components {
       );
     },
     input: ({ checked, disabled }) => <input type="checkbox" checked={checked} disabled={disabled} className={styles.checkbox} />,
-    strong: ({ children }) => <Bold>{children}</Bold>,
-    em: ({ children }) => <Italic>{children}</Italic>,
-    blockquote: ({ children }) => <Blockquote>{children}</Blockquote>,
-    code: ({ children }) => <InlineCode>{children}</InlineCode>,
     pre: ({ node }) => {
       const fence = node && readFence(node);
       if (!fence) return null;
