@@ -9,7 +9,7 @@ import { CodeBlock } from "@/components/code-block/CodeBlock";
 import { ContentImage, type ImageAlign } from "@/components/site/content-image";
 import { Figure } from "@/components/site/figure";
 import { VideoPlayer } from "@/components/site/video-player";
-import { H2, H3, H4, H5, H6, List, ListItem } from "@/components/typography";
+import { H2, H3, H4, H5, H6, List } from "@/components/typography";
 import {
   type CellAlign,
   Table,
@@ -105,25 +105,32 @@ function createComponents(images: BodyImages): Components {
     h4: ({ node, children }) => <H4 id={headingId(node)}>{children}</H4>,
     h5: ({ node, children }) => <H5 id={headingId(node)}>{children}</H5>,
     h6: ({ node, children }) => <H6 id={headingId(node)}>{children}</H6>,
-    // p, strong, em, blockquote and inline code aren't mapped: rendered bare inside page content (PageBody's
-    // data-content), they get the same styles from content.css that their typography components would give them
-    ul: ({ className, children }) => <List className={isTaskList(className) ? styles.taskList : undefined}>{children}</List>,
+    // p, strong, em, blockquote and inline code aren't mapped, and plain lists render bare below: inside page content
+    // (PageBody's data-content), they get the same styles from content.css that their typography components would
+    // A plain list renders bare, styled by content.css like any list in page content. A task list keeps List: GFM
+    // gives it a class (contains-task-list), and a classed list gets no list styles in content, so it asks for them
+    // with List's data-prose, and its own class swaps the bullets for checkboxes
+    ul: ({ className, children }) =>
+      isTaskList(className) ? <List className={styles.taskList}>{children}</List> : <ul>{children}</ul>,
     // `start` keeps a list's own first number: "7. Seven" counts from 7
-    ol: ({ className, start, children }) => (
-      <List ordered start={start} className={isTaskList(className) ? styles.taskList : undefined}>
-        {children}
-      </List>
-    ),
+    ol: ({ className, start, children }) =>
+      isTaskList(className) ? (
+        <List ordered start={start} className={styles.taskList}>
+          {children}
+        </List>
+      ) : (
+        <ol start={start}>{children}</ol>
+      ),
     // A footnote is an item with an id, which its reference links to
     li: ({ className, id, children }) => {
-      if (!isTaskItem(className)) return <ListItem id={id}>{children}</ListItem>;
+      if (!isTaskItem(className)) return <li id={id}>{children}</li>;
       // The item's own text goes in a wrapper so a finished item's strikethrough stops short of its nested list
       const kids = Children.toArray(children);
       return (
-        <ListItem className={styles.task}>
+        <li className={styles.task}>
           <div className={styles.taskText}>{kids.filter((kid) => !isNestedList(kid))}</div>
           {kids.filter(isNestedList)}
-        </ListItem>
+        </li>
       );
     },
     input: ({ checked, disabled }) => <input type="checkbox" checked={checked} disabled={disabled} className={styles.checkbox} />,
