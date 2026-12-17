@@ -33,6 +33,33 @@
   @apply h-auto max-h-full w-auto max-w-full object-contain select-none;
 }
 
+/* a picture's place in its slide, where it's zoomed: the browser's own pinch and double-tap zoom are off here, the
+   picture handles them. The pointer is a magnifier, or a hand once it's zoomed in */
+.zoom {
+  @apply flex size-full cursor-zoom-in items-center justify-center;
+  touch-action: none;
+
+  &[data-zoomed] {
+    @apply cursor-grab;
+  }
+
+  &[data-zoomed][data-moving] {
+    @apply cursor-grabbing;
+  }
+}
+
+/* the picture, zoomed and moved (--scale, --x and --y, from ZoomableImage); easing to a click's or a tap's zoom, but
+   following a finger or the pointer directly */
+.zoomable {
+  transform: translate(var(--x, 0), var(--y, 0)) scale(var(--scale, 1));
+  transition: transform 200ms ease-out;
+  will-change: transform;
+
+  [data-moving] > & {
+    transition: none;
+  }
+}
+
 /* under the item: its place in the gallery and its caption, on one line when they fit */
 .bar {
   @apply flex min-h-14 items-baseline justify-center gap-3 px-4 py-3 text-center text-sm;
@@ -48,29 +75,49 @@
   @apply text-white/90;
 }
 
-/* the buttons over the viewer: square with rounded corners, light on the dark, brighter on hover */
+/* the buttons over the viewer, above the strip (Embla moves it with a transform, so it paints above anything
+   positioned before it): square with rounded corners, a faint light square behind them on hover */
 .close,
 .prev,
-.next {
-  @apply absolute flex size-10 items-center justify-center rounded-[10px] text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:focus-ring disabled:opacity-0;
+.next,
+.zoomButton {
+  @apply absolute z-10 flex size-10 items-center justify-center rounded-[10px] transition-colors hover:bg-white/10 focus-visible:focus-ring;
 
   & svg {
     @apply size-6;
   }
 }
 
-/* close, in the top right corner, clear of a phone's notch; over the strip, which Embla moves with a transform and
-   so paints above anything positioned before it */
+/* close and the magnifier: the site's blue, like the close × on its menu and panels */
+.close,
+.zoomButton {
+  @apply text-primary;
+}
+
+/* previous and next: light on the dark, brighter on hover */
+.prev,
+.next {
+  @apply text-white/80 hover:text-white;
+}
+
+/* the magnifier, to the left of close; on a touch screen you pinch, so it's hidden */
+.zoomButton {
+  @apply touch:hidden;
+  top: calc(env(safe-area-inset-top) + 0.5rem);
+  right: calc(env(safe-area-inset-right) + 3.25rem);
+}
+
+/* close, in the top right corner, clear of a phone's notch */
 .close {
-  @apply z-10;
   top: calc(env(safe-area-inset-top) + 0.5rem);
   right: calc(env(safe-area-inset-right) + 0.5rem);
 }
 
-/* previous and next, at the sides halfway down; on a touch screen you swipe, so they're hidden */
+/* previous and next, at the sides halfway down; gone at the first item and the last. On a touch screen you swipe, so
+   they're hidden */
 .prev,
 .next {
-  @apply top-1/2 -translate-y-1/2 touch:hidden;
+  @apply top-1/2 -translate-y-1/2 touch:hidden disabled:opacity-0;
 }
 
 .prev {
