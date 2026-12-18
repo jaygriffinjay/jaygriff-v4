@@ -1,17 +1,20 @@
 @reference "../../app/globals.css";
 
-/* previous at the left edge, next at the right, across the content width. Two columns, each as wide as its link's
-   title on one line when there's room. When there isn't, each starts at its longest word and the room left is shared
-   out evenly, a column taking no more than its one line, so a short title keeps its line and a long one wraps in what's
-   left. (As a flex row, a row too narrow for both took room from each in step with its full width, so a long title
-   beside a short one squeezed the short one to a letter or two a line) */
+/* below the wide breakpoint, previous over next, each with the row's width to wrap in. From it up, previous at the
+   left edge, next at the right, across the content width. Two columns, each as wide as its link's
+   title on one line up to 22rem, so a long title wraps into a few balanced lines rather than running across the page.
+   When the row is too narrow for both, each starts at its longest word and the room left is shared out evenly, so a
+   short title keeps its line and a long one wraps in what's left. (As a flex row, a row too narrow for both took room
+   from each in step with its full width, so a long title beside a short one squeezed the short one to a letter or two
+   a line) */
 .row {
-  @apply grid grid-cols-[auto_auto] items-center justify-between gap-x-8;
+  @apply grid grid-cols-1 gap-y-5 wide:grid-cols-[fit-content(22rem)_fit-content(22rem)] wide:items-center wide:justify-between wide:gap-x-8;
 }
 
-/* one neighbour: the whole thing is one standard link, so hover fills it all with the blue block */
+/* one neighbour: the whole thing is one standard link, so hover fills it all with the blue block. Never wider than
+   22rem, stacked as in a column, so a long title wraps into a few lines either way */
 .item {
-  @apply link inline-flex min-w-0 items-center gap-3;
+  @apply link inline-flex max-w-[22rem] min-w-0 items-center gap-3;
 }
 
 /* previous: arrow on the left, text reading away from it */
@@ -19,10 +22,10 @@
   @apply text-left;
 }
 
-/* next: arrow on the right, text right-aligned toward it; in the second column, so it stays at the right edge even on
-   its own */
+/* next: arrow on the right, text right-aligned toward it, at the right edge even on its own: under previous on a
+   phone, in the second column from the wide breakpoint up */
 .next {
-  @apply col-start-2 flex-row-reverse text-right;
+  @apply flex-row-reverse justify-self-end text-right wide:col-start-2;
 }
 
 /* bold chevron; takes the link's color, blue at rest and dark on hover */
