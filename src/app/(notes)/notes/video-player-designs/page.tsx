@@ -1,5 +1,6 @@
 // goatboat: 9c917d6c-a522-4823-b726-e12f0049deaf
 import { Fragment } from "react";
+import { Callout } from "@/components/site/callout";
 import { MediaPlayer } from "@/components/site/media-player";
 import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
@@ -33,6 +34,12 @@ export default function VideoPlayerDesignsPage() {
   return (
     <PageLayout>
       <PageHeader />
+      <Callout kind="note" title="TL;DR">
+        <Paragraph>
+          A design test from building this site: its own video player, in place of the browser's. The players below are
+          the finished design; try them.
+        </Paragraph>
+      </Callout>
       <Paragraph>
         Every video a reader plays gets the site's own controls instead of the browser's, drawn straight over the
         picture with a light shade under them, the played part and its handle in the site's blue. Until it first plays
