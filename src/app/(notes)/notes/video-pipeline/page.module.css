@@ -1,0 +1,43 @@
+@reference "../../../globals.css";
+
+/* the stages, one under another down a rail */
+.stages {
+  @apply flex list-none flex-col gap-10;
+}
+
+/* one stage: its number on the rail, and beside it what happens and what the video looks like after */
+.stage {
+  @apply relative grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 wide:grid-cols-[2rem_minmax(0,1fr)] wide:gap-x-5;
+
+  /* the rail from this stage's number down to the next one's, through the gap between them */
+  &:not(:last-child)::before {
+    content: "";
+    @apply bg-separator absolute top-9 -bottom-9 left-[calc(0.875rem-0.5px)] w-px wide:left-[calc(1rem-0.5px)];
+  }
+}
+
+/* the stage's number: a ring of the blue on a faint fill of it */
+.marker {
+  @apply text-primary bg-primary/10 ring-primary/40 grid size-7 place-items-center rounded-full text-sm font-semibold ring-1 tabular-nums wide:size-8;
+  font-family: var(--font-structural);
+}
+
+/* where it happens, its name, what happens and what it looks like after, close together */
+.body {
+  @apply flex min-w-0 flex-col gap-2;
+}
+
+/* where it happens and the file that does it, in a line over the name */
+.where {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+/* where it happens (goatboat, server, browser), in the violet so it reads as a label, not a link */
+.place {
+  @apply text-violet;
+}
+
+/* the stage's name, set close under where it happens */
+.name {
+  @apply mt-0 mb-1;
+}
