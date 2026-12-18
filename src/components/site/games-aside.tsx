@@ -12,13 +12,20 @@ const SHOWN = 3;
 // How many games the Random chip goes round, the shown ones included
 const POOL = 10;
 
+/** The list in a random order. Outside the component: it runs on the server, once per visit, where a new order each
+ * time is the point; React's rule against randomness while rendering is about client components drawing differently
+ * from one render to the next. */
+function shuffled<T>(list: T[]): T[] {
+  return [...list].sort(() => Math.random() - 0.5);
+}
+
 /** "Play a game?": three of my games picked at random on each visit. A screenshot plays its game fullscreen right here; a name goes to its page; Random, in the corner, plays one of a
  * bigger shuffled pool, a different one each time. The heading goes to every game. Nothing if goatboat fails. */
 export async function GamesAside() {
   const games = (await listContent({ type: "artifact", tag: TAG }).catch(() => [])).filter((g) => g.cover);
   if (!games.length) return null;
   // A shuffled pool: the first few shown, all of them in the Random chip's rotation
-  const pool = [...games].sort(() => Math.random() - 0.5).slice(0, POOL);
+  const pool = shuffled(games).slice(0, POOL);
   const picked = pool.slice(0, SHOWN);
   // The list doesn't carry each game's html file, so only the pool's games are asked for it
   const pages = await Promise.all(pool.map((g) => getContentByPath(g.path).catch(() => null)));

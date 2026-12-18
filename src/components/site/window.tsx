@@ -69,7 +69,10 @@ export function Window({
   // A window created already open (as a code block's is, fresh each time) starts closed for its first frame: the open
   // animation only plays when a dialog goes from closed to open
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   // The point it grows from and shrinks to, measured from its own top left wherever it is now, so it closes back into
   // the button even after being moved. Its layout position, not its box: the box is scaled while it animates

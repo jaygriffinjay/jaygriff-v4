@@ -88,6 +88,8 @@ function Tile({
       {picture && item.width && item.height ? (
         <Image className={styles.picture} src={picture} alt={item.alt} width={item.width} height={item.height} sizes={sizes} />
       ) : picture ? (
+        // with no size known, a plain img (next/image needs one), resized through the same loader
+        // eslint-disable-next-line @next/next/no-img-element
         <img className={styles.picture} src={cloudflareImageLoader({ src: picture, width: 1080 })} alt={item.alt} />
       ) : (
         // a video with no still frame shows its first frame

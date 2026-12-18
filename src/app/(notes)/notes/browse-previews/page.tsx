@@ -7,7 +7,7 @@ import { PageLayout } from "@/components/site/page-layout";
 import { Bold, H2, H3, InlineCode, Muted, Paragraph } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { getContentByPath, listNotes, listProjects, type ContentItem } from "@/lib/goatboat";
-import { excerpt, plainExcerpt, wordsIn } from "@/lib/excerpt";
+import { excerpt, plainExcerpt } from "@/lib/excerpt";
 import { noteTagHref } from "@/lib/page-href";
 import styles from "./page.module.css";
 

@@ -3,7 +3,7 @@
 import { InfoIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { TOOL_STATUS_META, type ToolStatus } from "./tool-status";
 import styles from "./page.module.css";
 

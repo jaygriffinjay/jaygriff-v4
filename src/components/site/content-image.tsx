@@ -71,6 +71,8 @@ export function ContentImage({
       {...shared}
     />
   ) : (
+    // with no size known, a plain img (next/image needs one), resized through the same loader
+    // eslint-disable-next-line @next/next/no-img-element
     <img src={src} alt={alt} width={drawn} {...resized(src, sizes)} {...shared} />
   );
 }

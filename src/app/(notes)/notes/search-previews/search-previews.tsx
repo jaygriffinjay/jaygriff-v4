@@ -67,12 +67,12 @@ export function SearchPreviews({
 
       <H3>Search result, desktop</H3>
       <div className={styles.searchPage}>
-        <SearchResult meta={meta} url={url} host={host} />
+        <SearchResult meta={meta} url={url} />
       </div>
 
       <H3>Search result, phone</H3>
       <div className={styles.searchPage} data-phone>
-        <SearchResult meta={meta} url={url} host={host} />
+        <SearchResult meta={meta} url={url} />
       </div>
 
       <H3>Link preview, large card</H3>
@@ -117,7 +117,7 @@ function Field({ label, value, limit, children }: { label: string; value: string
 }
 
 /** One search result: the site's icon, name and address, its title as a link, and the description under it */
-function SearchResult({ meta, url, host }: { meta: Meta; url: string; host: string }) {
+function SearchResult({ meta, url }: { meta: Meta; url: string }) {
   return (
     <div className={styles.result}>
       <div className={styles.site}>

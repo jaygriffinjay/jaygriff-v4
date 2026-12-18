@@ -108,6 +108,8 @@ export function Fullscreen({
 
   // With a poster, the content and dock exist only while expanded, so nothing loads until it's opened
   const live = !hasPoster || expanded;
+  // for the content to minimize itself, straight back with no morph
+  const minimize = useCallback(() => toggle(false, false), [toggle]);
 
   return (
     <div ref={root} className={styles.root} data-expanded={expanded ? "" : undefined} data-poster={hasPoster ? "" : undefined}>
@@ -117,7 +119,12 @@ export function Fullscreen({
         <div className={styles.stage} data-pull={pull.state ?? undefined} data-placement={pull.state ? placement.align : undefined}
           data-compact={pull.state && placement.compact ? "" : undefined}
         >
-          <div className={cn(styles.content, className)}>{children({ expanded, run, minimize: () => toggle(false, false) })}</div>
+          <div className={cn(styles.content, className)}>
+            {/* minimize reads the root's ref, but only when the content calls it, from a click, never while rendering;
+                the rule can't tell from a function handed to the content */}
+            {/* eslint-disable-next-line react-hooks/refs */}
+            {children({ expanded, run, minimize })}
+          </div>
           {pull.state && pull.state !== "open" && (
             // The strip along the top that pulls the dock down: over the content, so it costs no height, only taps
             // in it (the content is a frame whose touches the page never sees, so the page needs a strip of its own
