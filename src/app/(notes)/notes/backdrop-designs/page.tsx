@@ -1,5 +1,6 @@
 // goatboat: e2872253-cdef-4a91-94f4-782b98ce6813
 import NextLink from "next/link";
+import { Callout } from "@/components/site/callout";
 import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { H2, Paragraph } from "@/components/typography";
@@ -19,15 +20,15 @@ export default function BackdropDesignsPage() {
   return (
     <PageLayout>
       <PageHeader />
-      <Paragraph>
-        The corner glows that used to sit behind the site's pages came to look like a screen's backlight bleeding, the
-        longer you looked: violet haze from the top left and bottom right is just where an IPS panel glows. These are
-        the backdrops tried instead. Grain won: good looking, and it leaves the sheet flat, which what's drawn on it
-        relies on. A backdrop only shows at full size, behind a real page, so each is tried there, with the Backdrop tool
-        in the dev menu (the wrench in the bottom left, in development only). Switch it on, then step through them with
-        its arrows or [ and ], or follow the links here, which open a page with that one. The choice stays as you move
-        between pages. Backdrops show from the wide breakpoint up, so try them in a desktop window.
-      </Paragraph>
+      <Callout kind="note" title="TL;DR">
+        <Paragraph>
+          This is a design test from building this site. The dark background behind the pages used to have two faint
+          purple glows in the corners, and after a while they looked like a monitor's backlight leaking. So I tried 26
+          other backgrounds, listed below, by switching between them live on the real pages. A fine film-like grain won,
+          and it's what you see behind the pages now. The page is kept as a record of what was tried; the switching
+          tool only runs on my machine, so the links below just open the pages as they are.
+        </Paragraph>
+      </Callout>
       {BACKDROPS.map((backdrop, i) => (
         <section key={backdrop.id}>
           <H2>
