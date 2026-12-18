@@ -1,11 +1,15 @@
 @reference "../../app/globals.css";
 
-/* previous at the left edge, next at the right, across the content width */
+/* previous at the left edge, next at the right, across the content width. Two columns, each as wide as its link's
+   title on one line when there's room. When there isn't, each starts at its longest word and the room left is shared
+   out evenly, a column taking no more than its one line, so a short title keeps its line and a long one wraps in what's
+   left. (As a flex row, a row too narrow for both took room from each in step with its full width, so a long title
+   beside a short one squeezed the short one to a letter or two a line) */
 .row {
-  @apply flex items-center justify-between gap-8;
+  @apply grid grid-cols-[auto_auto] items-center justify-between gap-x-8;
 }
 
-/* one neighbour: the whole thing is one standard link, so hover fills it all with the blue block; shrinks and wraps only when both won't fit */
+/* one neighbour: the whole thing is one standard link, so hover fills it all with the blue block */
 .item {
   @apply link inline-flex min-w-0 items-center gap-3;
 }
@@ -15,9 +19,10 @@
   @apply text-left;
 }
 
-/* next: arrow on the right, text right-aligned toward it; stays at the right edge even on its own */
+/* next: arrow on the right, text right-aligned toward it; in the second column, so it stays at the right edge even on
+   its own */
 .next {
-  @apply ml-auto flex-row-reverse text-right;
+  @apply col-start-2 flex-row-reverse text-right;
 }
 
 /* bold chevron; takes the link's color, blue at rest and dark on hover */
