@@ -1,0 +1,47 @@
+@reference "../../app/globals.css";
+
+/* the card: an outlined tile as wide as the column, like an artifact's card in a list of notes, its picture over its
+   name. Never transformed or made a layer of its own: the artifact's fullscreen layer is inside it */
+.card {
+  @apply ring-border bg-card flex flex-col gap-3 rounded-lg p-3 ring-[1.25px] ring-inset sm:p-4;
+}
+
+/* the picture and its play mark: the play mark sits over its centre */
+.poster {
+  @apply relative;
+}
+
+/* the artifact's screenshot, whole at its own shape */
+.picture {
+  @apply bg-muted block h-auto w-full rounded-md;
+}
+
+/* the play mark, centred on the picture: a dark rounded square with a white triangle, like a video's in a gallery,
+   a size up for the bigger picture */
+.play {
+  @apply pointer-events-none absolute top-1/2 left-1/2 flex size-14 -translate-1/2 items-center justify-center rounded-[14px] text-white;
+  background: rgb(0 0 0 / 0.55);
+
+  & svg {
+    @apply size-7 fill-current;
+  }
+}
+
+/* the link round the name and what it is, to the artifact's page */
+.text {
+  @apply focus-visible:focus-ring flex flex-col gap-1 rounded-sm px-1 no-underline;
+}
+
+/* its name, in the accent like any link, underlined on hover */
+.title {
+  @apply text-primary leading-snug font-medium;
+
+  .text:hover & {
+    @apply underline underline-offset-4;
+  }
+}
+
+/* what it is */
+.description {
+  @apply text-muted-foreground text-sm;
+}

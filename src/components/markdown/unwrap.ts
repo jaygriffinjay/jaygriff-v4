@@ -34,6 +34,9 @@ function unwrap(parent: Root | Element) {
       if (only && STANDALONE.has(only.tagName)) {
         return only.tagName === "img" && only.properties.title ? figureFor(only) : only;
       }
+      // a link marked to embed (embeds.ts): the embed is a block of its own, and one that falls back to a link puts
+      // the paragraph back itself
+      if (only?.tagName === "a" && only.properties.dataEmbed !== undefined) return only;
     }
     // A caption written over several lines (to hold markdown) is one paragraph inside the figcaption: the caption is
     // its text, not a paragraph
@@ -51,6 +54,7 @@ function unwrap(parent: Root | Element) {
  *
  * - An image or a video alone in its paragraph stands on its own; an image with a title becomes a figure, its title the
  *   caption (markdown's way of captioning).
+ * - A bare URL marked to embed stands on its own too.
  * - A figcaption's single paragraph becomes the caption's own text.
  *
  * Paragraphs inside a details or a callout stay: those hold prose.

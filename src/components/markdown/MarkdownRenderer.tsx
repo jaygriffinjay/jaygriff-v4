@@ -8,6 +8,7 @@ import type { Element, ElementContent } from "hast";
 import { CodeBlock } from "@/components/code-block/CodeBlock";
 import { Callout } from "@/components/site/callout";
 import { ContentImage, type ImageAlign } from "@/components/site/content-image";
+import { Embed } from "@/components/site/embed";
 import { Figure } from "@/components/site/figure";
 import { type GalleryItem, MediaGallery } from "@/components/site/media-gallery";
 import { VideoPlayer } from "@/components/site/video-player";
@@ -25,6 +26,7 @@ import type { BodyImages } from "@/lib/goatboat";
 import { slugifyHeading } from "@/lib/slugify-heading";
 import { remarkAlerts } from "./alerts";
 import { bodyFormat } from "./allowlist";
+import { remarkEmbeds } from "./embeds";
 import { remarkFenceOptions } from "./fence-options";
 import { rehypeUnwrap } from "./unwrap";
 import styles from "./MarkdownRenderer.module.css";
@@ -217,6 +219,22 @@ function createComponents(images: BodyImages): Components {
     a: ({ node, href = "", children, ...attributes }) => {
       // A link the allowlist took the target from (a javascript: one, say) is just its text, not a link to this page
       if (!href) return <>{children}</>;
+      // A bare URL alone in its paragraph (embeds.ts marks it, and unwrapping takes its paragraph off): embedded by
+      // what it names, or else the link back in its paragraph (a bare URL has no attributes but its href to pass on)
+      if (node?.properties.dataEmbed !== undefined) {
+        return (
+          <Embed
+            href={href}
+            fallback={
+              <p>
+                <a href={href} className={styles.link}>
+                  {children}
+                </a>
+              </p>
+            }
+          />
+        );
+      }
       // A link that is only inline code looks like plain code, so it gets an underline; mixed text doesn't
       const only = node?.children.length === 1 ? node.children[0] : null;
       const codeOnly = only?.type === "element" && only.tagName === "code";
@@ -333,7 +351,7 @@ export async function MarkdownRenderer({ source, images = {} }: { source: string
   const { schema, fenceOptions, calloutKinds } = await bodyFormat();
   return (
     <ReactMarkdown
-      remarkPlugins={[remarkGfm, [remarkFenceOptions, fenceOptions], [remarkAlerts, calloutKinds]]}
+      remarkPlugins={[remarkGfm, [remarkFenceOptions, fenceOptions], [remarkAlerts, calloutKinds], remarkEmbeds]}
       rehypePlugins={[rehypeRaw, [rehypeSanitize, schema], rehypeUnwrap]}
       components={createComponents(images)}
     >
