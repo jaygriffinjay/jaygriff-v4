@@ -1,0 +1,412 @@
+@reference "../../app/globals.css";
+
+/* how dark the shade under the controls is: 1 while they show, 0 once they've faded; a registered number, so a change
+   of it is animated */
+@property --player-shade {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+/* the player: the video's own shape and width at most, never wider than the column, centred when narrower, rounded
+   like a body image, on the black the video's shade fades it toward */
+.player {
+  @apply relative isolate mx-auto block w-full overflow-hidden rounded-lg bg-black outline-none select-none;
+  @apply focus-visible:focus-ring;
+  @apply @container;
+  max-width: min(100%, var(--width, 100%));
+  aspect-ratio: var(--ratio, 16 / 9);
+
+  /* fullscreen: the whole screen, square, the video letterboxed in it */
+  &:fullscreen {
+    @apply max-w-none rounded-none;
+    aspect-ratio: auto;
+  }
+
+  /* while the controls are faded, so is the pointer */
+  &[data-hidden] {
+    @apply cursor-none;
+  }
+}
+
+/* a narrower player set to the column's left edge */
+.player[data-align="left"] {
+  @apply ml-0;
+}
+
+/* a narrower player set to the column's right edge */
+.player[data-align="right"] {
+  @apply mr-0;
+}
+
+/* the picture, filling the frame, letterboxed when its shape differs (in fullscreen).
+   The shade the controls sit on is the picture's own: a mask fades it toward the frame's black, a little at the edges
+   all round and more from the bottom up under the bar, so white icons read over the lightest frame. Not a layer laid
+   over it: a playing video is drawn on a layer of its own, which the frame's rounded corners clip a fraction
+   differently from anything drawn over it, so at some zooms a sliver of a light picture showed past an overlay's curve.
+   The two masks multiply; --player-shade takes the shade away as the controls fade */
+.video {
+  @apply absolute inset-0 size-full object-contain;
+  mask-image:
+    linear-gradient(
+      to top,
+      rgb(0 0 0 / calc(1 - 0.55 * var(--player-shade))),
+      rgb(0 0 0 / calc(1 - 0.2 * var(--player-shade))) 20%,
+      #000 40%
+    ),
+    radial-gradient(ellipse at center, #000 60%, rgb(0 0 0 / calc(1 - 0.18 * var(--player-shade))));
+  mask-composite: intersect;
+  transition: --player-shade 0.35s ease;
+}
+
+/* the controls fade, and the shade with them, unless a key has focus in them; before it first plays there are none,
+   only the play mark on the clear picture */
+.player[data-hidden]:not(:has(:focus-visible)),
+.player[data-unplayed] {
+  --player-shade: 0;
+}
+
+/* the controls, fading with the shade */
+.controls {
+  transition: opacity 0.35s ease;
+
+  .player[data-hidden]:not(:has(:focus-visible)) &,
+  .player[data-unplayed] & {
+    @apply pointer-events-none opacity-0;
+  }
+}
+
+/* the middle of the frame: the play mark, a spinner or a flash, letting clicks through to the video */
+.center {
+  @apply pointer-events-none absolute inset-0 grid place-items-center;
+}
+
+/* the play mark (and the pause a tap shows): a big blue triangle on a halo, a soft dark glow fading out to nothing
+   with no edge, turning white under the pointer, the halo a little darker and the whole a little larger. The play
+   mark itself drops the halo, below */
+.bigPlay {
+  @apply text-primary pointer-events-auto relative flex size-16 cursor-pointer items-center justify-center rounded-full;
+  @apply focus-visible:focus-ring;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.3) 60%, transparent);
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+
+  &:hover {
+    @apply text-white;
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.4) 60%, transparent);
+    transform: scale(1.06);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  /* the triangle (or pause), solid, with a soft shadow so it reads over a light frame */
+  & svg {
+    @apply size-8 fill-current;
+    filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.45));
+  }
+
+  /* the play mark a new video shows has no halo: the triangle alone, on the clear picture */
+  &[aria-label="Play"],
+  &[aria-label="Play"]:hover {
+    background: none;
+  }
+
+  /* the triangle's own stroke, the colour of its fill, rounds its corners a little */
+  & svg[data-mark-triangle] {
+    stroke: currentColor;
+  }
+
+  /* pause, which shows here while a tap brings the controls back, fades in */
+  &[aria-label="Pause"] {
+    animation: appear 0.2s ease;
+  }
+
+  /* bigger once the frame has room */
+  @container (min-width: 36rem) {
+    @apply size-20;
+
+    & svg {
+      @apply size-10;
+    }
+  }
+}
+
+/* the play or pause that just happened: the play mark's look and size, growing and fading out, so a paused frame is
+   left clear */
+.pulse {
+  @apply text-primary flex size-16 items-center justify-center rounded-full;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.3) 60%, transparent);
+  animation: bloom 0.6s ease-out forwards;
+
+  /* the triangle (or pause), solid and shadowed like the play mark's */
+  & svg {
+    @apply size-8 fill-current;
+    filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.45));
+  }
+
+  /* the triangle's own stroke rounds its corners, as on the play mark */
+  & svg[data-mark-triangle] {
+    stroke: currentColor;
+  }
+
+  /* bigger once the frame has room, as the play mark is */
+  @container (min-width: 36rem) {
+    @apply size-20;
+
+    & svg {
+      @apply size-10;
+    }
+  }
+}
+
+/* shown at once, growing quickly at first, held whole for a moment, then larger and gone (not named pulse: Tailwind has
+   its own pulse, which took its place) */
+@keyframes bloom {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  /* the fade, after the hold, at an even pace */
+  30% {
+    opacity: 1;
+    animation-timing-function: linear;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+/* while it waits for data */
+.spinner {
+  @apply size-9 animate-spin text-white;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.6));
+}
+
+/* what a key just did (+10s, 60%, 1.5×), for a moment, on the play mark's dark square */
+.flash {
+  @apply inline-flex items-center gap-2 rounded-[10px] px-3.5 py-2 text-sm font-medium text-white tabular-nums;
+  background: rgb(0 0 0 / 0.55);
+  animation: flash 0.9s ease forwards;
+
+  & svg {
+    @apply size-4;
+  }
+}
+
+/* in */
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* in, held, out */
+@keyframes flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* along the bottom, straight over the picture: the seek bar over the row of buttons */
+.controls {
+  @apply absolute inset-x-0 bottom-0 flex flex-col gap-1 px-3 pb-2;
+
+  @container (max-width: 28rem) {
+    @apply gap-0 px-1.5 pb-1;
+  }
+}
+
+/* the buttons in a line, the last few pushed to the end */
+.row {
+  @apply flex items-center gap-0.5;
+}
+
+/* speed, picture in picture and fullscreen, at the end of the row */
+.end {
+  @apply ml-auto flex items-center gap-0.5;
+}
+
+/* a control: a white icon, shadowed so it reads over the picture, on a faint square under the pointer */
+.button {
+  @apply grid size-9 shrink-0 cursor-pointer place-items-center rounded-[9px] text-white/90;
+  @apply focus-visible:focus-ring;
+  transition:
+    background 0.15s,
+    color 0.15s;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    @apply bg-white/15 text-white;
+  }
+
+  & svg {
+    @apply size-5;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5));
+  }
+
+  /* play and pause are solid */
+  & svg[data-filled] {
+    @apply fill-current;
+  }
+
+  /* the speed when it isn't normal, as text */
+  &[data-wide] {
+    @apply w-auto px-2.5 text-[13px] font-medium tabular-nums;
+  }
+
+  /* a small frame keeps play, volume, the time, speed and fullscreen: skipping goes */
+  @container (max-width: 28rem) {
+    @apply size-8 rounded-[8px];
+
+    &[data-skip] {
+      @apply hidden;
+    }
+  }
+}
+
+/* the time, played and of the whole, in figures that don't jump */
+.time {
+  @apply ml-1.5 text-[13px] whitespace-nowrap text-white tabular-nums;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+
+  /* the whole, quieter */
+  & span {
+    @apply text-white/65;
+  }
+}
+
+/* the seek bar: a tall hit area round a thin track */
+.scrubber {
+  @apply relative h-4 cursor-pointer touch-none;
+
+  /* a small frame's tighter edges: room for the handle to sit at either end clear of the rounded corner */
+  @container (max-width: 28rem) {
+    @apply mx-2;
+  }
+}
+
+/* the track, faint white, thicker under the pointer or while dragging */
+.track {
+  @apply absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 overflow-hidden rounded-full bg-white/25;
+  transition: height 0.15s ease;
+
+  .scrubber:hover &,
+  .player[data-scrubbing] & {
+    @apply h-[5px];
+  }
+}
+
+/* how much has loaded */
+.buffered {
+  @apply absolute inset-y-0 left-0 bg-white/30;
+  width: var(--amount);
+}
+
+/* up to the pointer, a little brighter */
+.ahead {
+  @apply absolute inset-y-0 left-0 bg-white/30;
+  width: var(--amount);
+}
+
+/* how far it's played, in the site's blue */
+.played {
+  @apply bg-primary absolute inset-y-0 left-0;
+  width: var(--progress, 0%);
+}
+
+/* the handle at the playhead, in the blue, there whenever the controls are, fading with them */
+.knob {
+  @apply bg-primary absolute top-1/2 size-3.5 -translate-1/2 rounded-full;
+  left: var(--progress, 0%);
+
+  /* smaller in a small frame, in step with its smaller buttons */
+  @container (max-width: 28rem) {
+    @apply size-3;
+  }
+}
+
+/* the time under the pointer, over the track */
+.tooltip {
+  @apply pointer-events-none absolute bottom-5 -translate-x-1/2 rounded-[6px] px-2 py-0.5 text-xs font-medium whitespace-nowrap text-white tabular-nums;
+  left: var(--at);
+  background: rgb(0 0 0 / 0.7);
+}
+
+/* mute, with the level beside it opening under the pointer */
+.volume {
+  @apply flex items-center;
+}
+
+/* the level: hidden until the pointer's over volume or it has focus; a phone sets volume with its buttons, so never */
+.volumeSlider {
+  @apply relative h-4 w-0 cursor-pointer touch-none opacity-0;
+  transition:
+    width 0.25s ease,
+    opacity 0.25s ease,
+    margin 0.25s ease;
+
+  .volume:hover &,
+  .volume:focus-within &,
+  &[data-dragging] {
+    @apply mr-1 ml-1 w-16 opacity-100;
+  }
+
+  @variant touch {
+    @apply hidden;
+  }
+}
+
+/* the level's track */
+.volumeTrack {
+  @apply absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 overflow-hidden rounded-full bg-white/25;
+}
+
+/* the level, white */
+.volumeFill {
+  @apply h-full bg-white;
+  width: var(--amount);
+}
+
+/* the speed button, which its menu opens over */
+.speed {
+  @apply relative;
+}
+
+/* the speeds, in a dark panel above the button */
+.menu {
+  @apply absolute right-0 bottom-[calc(100%+8px)] min-w-32 rounded-[10px] p-1 shadow-lg;
+  background: rgb(10 12 18 / 0.92);
+}
+
+/* one speed, ticked in the blue when it's the one playing */
+.menuItem {
+  @apply flex w-full cursor-pointer items-center justify-between gap-3 rounded-[6px] px-2.5 py-1.5 text-[13px] text-white/80;
+
+  &:hover {
+    @apply bg-white/10 text-white;
+  }
+
+  &[aria-checked="true"] {
+    @apply text-white;
+  }
+
+  & svg {
+    @apply text-primary size-3.5;
+  }
+}

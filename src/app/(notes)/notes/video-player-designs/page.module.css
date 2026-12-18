@@ -1,0 +1,6 @@
+@reference "../../../globals.css";
+
+/* a phone's column, to see the bar at that width on a desktop */
+.narrow {
+  @apply max-w-[22rem];
+}
