@@ -28,6 +28,7 @@ import { remarkAlerts } from "./alerts";
 import { bodyFormat } from "./allowlist";
 import { remarkEmbeds } from "./embeds";
 import { remarkFenceOptions } from "./fence-options";
+import { rehypeMediaLinks } from "./media-links";
 import { rehypeUnwrap } from "./unwrap";
 import styles from "./MarkdownRenderer.module.css";
 
@@ -78,7 +79,7 @@ function readFence(pre: Element) {
 
 /**
  * A gallery's items, read from its tree in order: each image (markdown's, alone in its paragraph or several in one,
- * or an <img>) with its title as the caption, a titled image as unwrapping made it (a figure holding it and its
+ * an <img>, or a bare link to a library image, which media-links.ts has made one) with its title as the caption, a titled image as unwrapping made it (a figure holding it and its
  * caption), and each <video>, with its size and still frame from the library. Anything else in it is left out, as
  * goatboat's check says.
  */
@@ -352,7 +353,7 @@ export async function MarkdownRenderer({ source, images = {} }: { source: string
   return (
     <ReactMarkdown
       remarkPlugins={[remarkGfm, [remarkFenceOptions, fenceOptions], [remarkAlerts, calloutKinds], remarkEmbeds]}
-      rehypePlugins={[rehypeRaw, [rehypeSanitize, schema], rehypeUnwrap]}
+      rehypePlugins={[rehypeRaw, [rehypeSanitize, schema], [rehypeMediaLinks, images], rehypeUnwrap]}
       components={createComponents(images)}
     >
       {source}

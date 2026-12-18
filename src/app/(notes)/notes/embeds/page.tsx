@@ -4,11 +4,74 @@ import { MarkdownExample } from "@/components/markdown/MarkdownExample";
 import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { H2, H3, InlineCode, Paragraph } from "@/components/typography";
+import type { BodyImages } from "@/lib/goatboat";
 
 const SITE = "https://jaygriff.com";
+const A = "https://assets.jaygriff.com/img";
+
+// Library files, as goatboat sends them with a page's body: a wide screenshot, a square and a video with its still
+const IMAGES: BodyImages = {
+  [`${A}/6a6108361d2255c6.png`]: {
+    kind: "image",
+    width: 3840,
+    height: 2160,
+    alt: "Three gameplay screenshots of Orbit Turret",
+    poster: null,
+  },
+  [`${A}/785b7b3d9e11138f.png`]: {
+    kind: "image",
+    width: 920,
+    height: 920,
+    alt: "Thin blue and violet streaks flowing in waves across a dark background",
+    poster: null,
+  },
+  [`${A}/c2b0d0aeaf1a756c.mp4`]: {
+    kind: "video",
+    width: 960,
+    height: 540,
+    alt: "Plasma Cosmos animating: blue particle streaks flowing across a square canvas",
+    poster: `${A}/82d877c8b1fd61e5.png`,
+  },
+};
 
 // Each way of writing a link alone on its line, and where it's written: which embed and which stay links
 const cases: { group: string; title: string; check: string; md: string }[] = [
+  {
+    group: "Embeds",
+    title: "A library image",
+    check: "An image's URL from the library: the image at its size, with the library's alt text.",
+    md: `${A}/6a6108361d2255c6.png`,
+  },
+  {
+    group: "Embeds",
+    title: "A library video",
+    check: "A video's URL from the library: the player, at its shape, showing its still frame.",
+    md: `${A}/c2b0d0aeaf1a756c.mp4`,
+  },
+  {
+    group: "Embeds",
+    title: "A library file in a figure",
+    check: "A figure's title over the image and its caption under it.",
+    md: `<figure title="A square">
+
+${A}/785b7b3d9e11138f.png
+
+<figcaption>Plasma waves, from the library</figcaption>
+
+</figure>`,
+  },
+  {
+    group: "Embeds",
+    title: "A gallery of links",
+    check: "Library files' URLs one to a line in a gallery: each is an item, opening in the lightbox.",
+    md: `<media-gallery>
+
+${A}/6a6108361d2255c6.png
+${A}/785b7b3d9e11138f.png
+${A}/c2b0d0aeaf1a756c.mp4
+
+</media-gallery>`,
+  },
   {
     group: "Embeds",
     title: "A bare URL",
@@ -105,6 +168,19 @@ ${SITE}/gems/gradient
   },
   {
     group: "Not embedded yet",
+    title: "A file that isn't in the library",
+    check: "An assets URL goatboat sends nothing for: a link, since there's no size or kind to draw it by.",
+    md: `${A}/0000000000000000.png`,
+  },
+  {
+    group: "Not embedded yet",
+    title: "Two URLs in one paragraph",
+    check: "Outside a gallery, two URLs on consecutive lines share a paragraph, so neither is alone: both stay links.",
+    md: `${A}/6a6108361d2255c6.png
+${A}/785b7b3d9e11138f.png`,
+  },
+  {
+    group: "Not embedded yet",
     title: "Another site",
     check: "Any other host: a link, until YouTube and preview cards arrive.",
     md: `https://github.com/remarkjs/remark-gfm`,
@@ -120,8 +196,9 @@ export default function EmbedsPage() {
       <PageHeader />
       <Paragraph>
         A full URL alone in its paragraph is an embed, chosen by what it names; any link written as{" "}
-        <InlineCode>[text](url)</InlineCode> stays a link. So far one kind embeds: one of the site's artifacts, as a
-        card that plays it.
+        <InlineCode>[text](url)</InlineCode> stays a link. So far two kinds embed: a library image or video, drawn as
+        the image or the video's player, and one of the site's artifacts, as a card that plays it. Anywhere but the
+        site, each is still a link.
       </Paragraph>
       {groups.map((group) => (
         <Fragment key={group}>
@@ -132,7 +209,7 @@ export default function EmbedsPage() {
               <Fragment key={title}>
                 <H3>{title}</H3>
                 <Paragraph>{check}</Paragraph>
-                <MarkdownExample source={md} />
+                <MarkdownExample source={md} images={IMAGES} />
               </Fragment>
             ))}
         </Fragment>

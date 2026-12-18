@@ -142,12 +142,19 @@ export type ContentItem = {
 };
 
 /**
- * What the site needs to draw an image or video from a page's body: its size, alt text for when the markdown has none,
- * and a video's still frame. `poster` is optional until every goatboat deploy sends it.
+ * What the site needs to draw an image or video from a page's body: what kind of file it is (a bare link to it is
+ * embedded by that), its size, alt text for when the markdown has none, and a video's still frame. `kind` and `poster`
+ * are optional until every goatboat deploy sends them.
  */
 export type BodyImages = Record<
   string,
-  { width: number | null; height: number | null; alt: string | null; poster?: string | null }
+  {
+    kind?: "image" | "video" | "svg" | "html";
+    width: number | null;
+    height: number | null;
+    alt: string | null;
+    poster?: string | null;
+  }
 >;
 
 export type PageLink = Pick<ContentItem, "path" | "type" | "title" | "description" | "publishedAt">;
