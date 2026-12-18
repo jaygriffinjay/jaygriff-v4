@@ -275,6 +275,7 @@ function createComponents(images: BodyImages): Components {
           poster={typeof poster === "string" ? poster : (file?.poster ?? undefined)}
           width={file?.width ?? undefined}
           height={file?.height ?? undefined}
+          label={file?.alt ?? undefined}
           controls={controls}
           autoPlay={autoPlay}
           loop={loop}

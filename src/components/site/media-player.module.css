@@ -9,12 +9,13 @@
 }
 
 /* the player: the video's own shape and width at most, never wider than the column, centred when narrower, rounded
-   like a body image, on the black the video's shade fades it toward */
+   like a body image, on the black the video's shade fades it toward. Where an ancestor sets --player-max-height (the
+   lightbox), also no wider than its shape (--aspect, width over height) allows at that height */
 .player {
   @apply relative isolate mx-auto block w-full overflow-hidden rounded-lg bg-black outline-none select-none;
   @apply focus-visible:focus-ring;
   @apply @container;
-  max-width: min(100%, var(--width, 100%));
+  max-width: min(100%, var(--width, 100%), calc(var(--player-max-height, 100000px) * var(--aspect, 1)));
   aspect-ratio: var(--ratio, 16 / 9);
 
   /* fullscreen: the whole screen, square, the video letterboxed in it */

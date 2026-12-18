@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ImageAlign } from "@/components/site/content-image";
+import { MediaPlayer } from "@/components/site/media-player";
 import { cn } from "@/lib/utils";
 import styles from "./video-player.module.css";
 
@@ -9,9 +10,10 @@ import styles from "./video-player.module.css";
 const BLEED_MIN_WIDTH = 640;
 
 /**
- * A video in a page: the browser's own player for now, styled to fit the column, and centred in it when narrower
- * unless `align` says left or right, as an image is. Its other attributes are HTML's: `controls`
- * for the reader's controls, and `autoPlay loop muted` for a GIF-like loop, which plays inline on iOS.
+ * A video in a page, styled to fit the column, and centred in it when narrower unless `align` says left or right, as an
+ * image is. Its other attributes are HTML's: `controls` for the reader's controls, and `autoPlay loop muted` for a
+ * GIF-like loop, which plays inline on iOS. One with controls that doesn't play by itself is the site's own player
+ * (MediaPlayer), `label` its alt text; anything else is the plain video element below.
  *
  * React leaves `muted` out of server-rendered HTML, and browsers only autoplay video that's muted, so an autoplaying
  * video mutes itself and starts once it's on the page.
@@ -31,9 +33,12 @@ export function VideoPlayer({
   loop,
   muted,
   align = "center",
+  label,
   className,
 }: {
   src: string;
+  /** What the video is, for a screen reader (the library's alt text); used by the site's player */
+  label?: string;
   /** A picture shown until it plays */
   poster?: string;
   width?: number;
@@ -67,6 +72,20 @@ export function VideoPlayer({
     // a browser that still refuses (data saver, say) leaves the first frame showing
     video.play().catch(() => {});
   }, [autoPlay]);
+
+  if (controls && !autoPlay)
+    return (
+      <MediaPlayer
+        src={src}
+        poster={poster}
+        width={width}
+        height={height}
+        loop={loop}
+        align={align}
+        label={label || undefined}
+        className={className}
+      />
+    );
 
   return (
     <video

@@ -26,9 +26,13 @@
 /* one item, centred in the window with room round it for the buttons on a wide screen */
 .slide {
   @apply flex h-full min-w-0 flex-[0_0_100%] items-center justify-center px-2 pt-14 wide:px-16 wide:pt-16;
+  /* a size container, so a video's player (MediaPlayer) can be held to the slide's height: --player-max-height is
+     substituted in the player, where 100cqh is this slide's height inside its padding */
+  container-type: size;
+  --player-max-height: 100cqh;
 }
 
-/* the picture or video, as large as fits, its own shape kept; a video's controls sit on it */
+/* the picture, as large as fits, its own shape kept */
 .media {
   @apply h-auto max-h-full w-auto max-w-full object-contain select-none;
 }

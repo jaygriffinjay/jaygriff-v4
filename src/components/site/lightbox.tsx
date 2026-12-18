@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import cloudflareImageLoader from "@/lib/cloudflare-image-loader";
 import { cn } from "@/lib/utils";
 import type { GalleryItem } from "./media-gallery";
+import { MediaPlayer } from "./media-player";
 import styles from "./lightbox.module.css";
 
 // The widths a picture is offered at full screen; the browser picks one for the screen it's on
@@ -79,12 +80,17 @@ function Slides({ items, start }: { items: GalleryItem[]; start: number }) {
   const zoomed = useRef(false);
   const [viewport, api] = useEmblaCarousel({
     startIndex: start,
-    // the strip doesn't move at all with one item, nor for a zoomed picture or two fingers (a pinch)
+    // the strip doesn't move at all with one item, nor for a zoomed picture, two fingers (a pinch) or a drag on a video's
+    // controls (its seek bar or volume, marked data-no-swipe)
     watchDrag: (_, event) =>
-      items.length > 1 && !zoomed.current && !("touches" in event && event.touches.length > 1),
+      items.length > 1 &&
+      !zoomed.current &&
+      !("touches" in event && event.touches.length > 1) &&
+      !(event.target instanceof Element && event.target.closest("[data-no-swipe]")),
   });
   const [current, setCurrent] = useState(start);
-  const videos = useRef<(HTMLVideoElement | null)[]>([]);
+  // each item's slide, to find a video in it
+  const slides = useRef<(HTMLDivElement | null)[]>([]);
   // the picture showing: whether it's at the most zoom, which turns the magnifier to −, and how to zoom it a step
   const [atMost, setAtMost] = useState(false);
   const zoom = useRef<ZoomControl | null>(null);
@@ -107,9 +113,11 @@ function Slides({ items, start }: { items: GalleryItem[]; start: number }) {
   }, [api]);
 
   // the arrow keys move between items, as the buttons do (Escape is the dialog's), and + and − zoom a picture. Caught
-  // on the way down, before the dialog or a focused control can use them
+  // on the way down, before the dialog or a focused control can use them; ← and → go no further, so a video with focus
+  // doesn't skip as well (j and l skip it)
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") event.stopPropagation();
       if (event.key === "ArrowLeft") api?.scrollPrev();
       if (event.key === "ArrowRight") api?.scrollNext();
       if (event.key === "+" || event.key === "=") zoom.current?.(1);
@@ -121,8 +129,8 @@ function Slides({ items, start }: { items: GalleryItem[]; start: number }) {
 
   // a video stops when you move off it
   useEffect(() => {
-    videos.current.forEach((video, i) => {
-      if (video && i !== current) video.pause();
+    slides.current.forEach((slide, i) => {
+      if (i !== current) slide?.querySelector("video")?.pause();
     });
   }, [current]);
 
@@ -133,26 +141,28 @@ function Slides({ items, start }: { items: GalleryItem[]; start: number }) {
       <div className={styles.viewport} ref={viewport} data-zoom-room="">
         <div className={styles.track}>
           {items.map((one, i) => (
-            <div key={one.src + i} className={styles.slide} aria-hidden={i !== current} inert={i !== current}>
+            <div
+              key={one.src + i}
+              ref={(el) => {
+                slides.current[i] = el;
+              }}
+              className={styles.slide}
+              aria-hidden={i !== current}
+              inert={i !== current}
+            >
               {one.kind === "video" ? (
-                <video
-                  ref={(el) => {
-                    videos.current[i] = el;
-                  }}
-                  className={styles.media}
+                <MediaPlayer
                   src={one.src}
                   poster={one.poster}
                   width={one.width}
                   height={one.height}
-                  controls
-                  playsInline
-                  preload="metadata"
+                  label={one.alt || undefined}
                 />
               ) : (
                 <ZoomableImage
                   item={one}
                   active={i === current}
-                  control={zoom}
+                  controlRef={zoom}
                   onZoom={(isZoomed, isAtMost) => {
                     zoomed.current = isZoomed;
                     setAtMost(isAtMost);
@@ -214,18 +224,18 @@ function Slides({ items, start }: { items: GalleryItem[]; start: number }) {
  * trackpad (or ctrl and scroll) to zoom, scroll to move it; or the viewer's magnifier, + and −. It can't be moved past
  * its edges, and goes back to fitting the screen when
  * you move to another item. While it's the one showing, `onZoom` tells the viewer whether it's zoomed in (so a drag can
- * move it instead of the strip) and all the way (for the magnifier), and `control` is how the viewer zooms it a step.
+ * move it instead of the strip) and all the way (for the magnifier), and `controlRef` is how the viewer zooms it a step.
  */
 function ZoomableImage({
   item,
   active,
   onZoom,
-  control,
+  controlRef,
 }: {
   item: GalleryItem;
   active: boolean;
   onZoom: (zoomedIn: boolean, atMost: boolean) => void;
-  control: React.RefObject<ZoomControl | null>;
+  controlRef: React.RefObject<ZoomControl | null>;
 }) {
   const picture = useRef<HTMLImageElement>(null);
   const [view, setView] = useState<View>(FIT);
@@ -351,18 +361,22 @@ function ZoomableImage({
     if (active) onZoom(zoomedIn, atMost);
   }, [active, onZoom, zoomedIn, atMost]);
   useEffect(() => {
-    if (active) control.current = step;
+    if (active) controlRef.current = step;
   });
+  // back to fitting once it's not the one showing: the view as it renders, and the copy handlers read after it
+  const [wasActive, setWasActive] = useState(active);
+  if (active !== wasActive) {
+    setWasActive(active);
+    if (!active) setView(FIT);
+  }
   useEffect(() => {
-    if (!active) show(FIT);
+    if (!active) now.current = FIT;
   }, [active]);
 
   // how much detail to fetch: the most it's been zoomed, rounded up, and only once it's settled, so the browser
   // doesn't swap in a larger copy in the middle of a pinch, nor a smaller one when it zooms back out
   const [detail, setDetail] = useState(1);
-  useEffect(() => {
-    if (!moving) setDetail((most) => Math.max(most, Math.ceil(view.scale)));
-  }, [moving, view.scale]);
+  if (!moving && Math.ceil(view.scale) > detail) setDetail(Math.ceil(view.scale));
 
   // a trackpad pinch (which browsers send as a scroll with ctrl) zooms; a scroll moves it while zoomed. Listened to by
   // hand so it can stop the page from zooming
@@ -487,6 +501,8 @@ function ZoomableImage({
       onPointerCancel={up}
       onClick={click}
     >
+      {/* a plain img: its sizes (fullScreen) grow with the zoom to fetch a sharper copy, which next/image can't do */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         ref={picture}
         className={cn(styles.media, styles.zoomable)}

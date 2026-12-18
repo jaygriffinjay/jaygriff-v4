@@ -25,8 +25,17 @@ function figureFor(img: Element): Element {
   };
 }
 
+/** Media written one after another with nothing else in their paragraph, a video among them; none otherwise. */
+function mediaRun(p: Element): Element[] | undefined {
+  const kids = p.children.filter((kid) => !isBlank(kid));
+  const media = kids.filter((kid): kid is Element => kid.type === "element" && STANDALONE.has(kid.tagName));
+  return media.length > 1 && media.length === kids.length && media.some((kid) => kid.tagName === "video")
+    ? media
+    : undefined;
+}
+
 function unwrap(parent: Root | Element) {
-  parent.children = parent.children.map((node) => {
+  parent.children = parent.children.flatMap((node) => {
     if (node.type !== "element") return node;
     unwrap(node);
     if (node.tagName === "p") {
@@ -34,6 +43,10 @@ function unwrap(parent: Root | Element) {
       if (only && STANDALONE.has(only.tagName)) {
         return only.tagName === "img" && only.properties.title ? figureFor(only) : only;
       }
+      // several, with a video among them: each its own block, as a video plays in the site's player, a block that
+      // can't sit in a paragraph
+      const run = mediaRun(node);
+      if (run) return run;
       // a link marked to embed (embeds.ts): the embed is a block of its own, and one that falls back to a link puts
       // the paragraph back itself
       if (only?.tagName === "a" && only.properties.dataEmbed !== undefined) return only;
@@ -54,6 +67,7 @@ function unwrap(parent: Root | Element) {
  *
  * - An image or a video alone in its paragraph stands on its own; an image with a title becomes a figure, its title the
  *   caption (markdown's way of captioning).
+ * - Media one after another in a paragraph with a video among them stand on their own too, each a block.
  * - A bare URL marked to embed stands on its own too.
  * - A figcaption's single paragraph becomes the caption's own text.
  *

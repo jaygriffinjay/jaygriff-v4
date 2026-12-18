@@ -67,13 +67,15 @@ function PlayMark() {
  *
  * Sized like an image: its own width at most, the column's at least, holding its shape from `width` and `height`
  * (a library file's) before it loads; on a phone, a large one runs edge to edge (data-bleed). `align` places a narrower
- * one.
+ * one. Somewhere it must fit a height too (the lightbox), an ancestor sets --player-max-height, and the player keeps
+ * narrow enough that its shape fits in it.
  */
 export function MediaPlayer({
   src,
   poster,
   width,
   height,
+  loop,
   align = "center",
   label = "Video",
   className,
@@ -83,6 +85,8 @@ export function MediaPlayer({
   poster?: string;
   width?: number;
   height?: number;
+  /** Starts again at the end */
+  loop?: boolean;
   /** Where one narrower than the column sits in it, as for an image */
   align?: ImageAlign;
   /** What the video is, for a screen reader: its alt text */
@@ -296,7 +300,13 @@ export function MediaPlayer({
       className={cn(styles.player, className)}
       // the video's shape and width, so it holds its space before it loads and is never drawn past its own size
       style={
-        size ? ({ "--ratio": `${size.width} / ${size.height}`, "--width": `${size.width}px` } as React.CSSProperties) : undefined
+        size
+          ? ({
+              "--ratio": `${size.width} / ${size.height}`,
+              "--aspect": size.width / size.height,
+              "--width": `${size.width}px`,
+            } as React.CSSProperties)
+          : undefined
       }
       data-align={align}
       data-bleed={large ? "" : undefined}
@@ -318,6 +328,7 @@ export function MediaPlayer({
         className={styles.video}
         src={hydrated ? src : undefined}
         poster={poster}
+        loop={loop}
         playsInline
         preload="metadata"
         // a click plays or pauses; with a finger, a tap on a playing video shows or hides the controls instead (pause is
@@ -401,7 +412,9 @@ export function MediaPlayer({
       </div>
 
       {/* until it first plays, the controls are out of reach of the keys too */}
-      <div className={styles.controls} inert={!played}>
+      {/* data-no-swipe: a drag on the controls (the seek bar, the volume) is theirs, never a swipe of a strip the player
+          sits in (the lightbox's) */}
+      <div className={styles.controls} inert={!played} data-no-swipe="">
         <div
           ref={scrubRef}
           className={styles.scrubber}
