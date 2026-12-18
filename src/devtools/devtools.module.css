@@ -1,0 +1,79 @@
+@reference "../app/globals.css";
+
+/* the dev menu: fixed in the bottom left, over everything, the menu above its wrench */
+.devtools {
+  @apply fixed bottom-4 left-4 z-60 flex flex-col items-start gap-2 text-sm;
+}
+
+/* the wrench that opens and closes the menu: a small dark glass square, the site's blue while any tool is on */
+.launcher {
+  @apply text-muted-foreground hover:text-foreground focus-visible:focus-ring flex size-9 items-center justify-center rounded-[9px] border shadow-lg backdrop-blur-md;
+  background: rgb(12 12 18 / 0.8);
+
+  &[data-active] {
+    @apply text-primary;
+  }
+
+  & svg {
+    @apply size-4;
+  }
+}
+
+/* the menu: the list of tools, or one tool's page, in a dark glass panel, scrolling when the window is short */
+.menu {
+  @apply flex max-h-[calc(100dvh-5rem)] w-72 flex-col gap-1 overflow-y-auto rounded-[12px] border p-2 shadow-lg backdrop-blur-md;
+  background: rgb(12 12 18 / 0.92);
+}
+
+/* the top row: the heading and close on the list; back, the tool's name and its switch on a tool's page */
+.head {
+  @apply flex min-h-8 items-center gap-1 px-1;
+}
+
+/* "Dev tools", over the list */
+.heading {
+  @apply text-muted-foreground flex-1 px-1 text-xs font-semibold tracking-wider uppercase;
+}
+
+/* the tool's name, on its page */
+.title {
+  @apply flex-1 px-1 font-medium;
+}
+
+/* close, and back to the list */
+.icon {
+  @apply text-muted-foreground hover:text-foreground focus-visible:focus-ring flex size-7 shrink-0 items-center justify-center rounded-[7px] hover:bg-white/10;
+
+  & svg {
+    @apply size-4;
+  }
+}
+
+/* the tools, one under another */
+.tools {
+  @apply flex flex-col;
+}
+
+/* one tool in the list: its name, which opens its page, and its switch */
+.row {
+  @apply flex items-center gap-2 pr-2;
+}
+
+/* a tool's name, with a chevron saying it opens */
+.open {
+  @apply hover:bg-foreground/10 focus-visible:focus-ring flex flex-1 items-center justify-between rounded-[7px] px-2 py-1.5 text-left font-medium;
+
+  & svg {
+    @apply text-muted-foreground size-4;
+  }
+}
+
+/* what the tool does, on its page */
+.description {
+  @apply text-muted-foreground px-2 pb-1 text-xs;
+}
+
+/* in place of a tool's controls while it's off */
+.off {
+  @apply text-muted-foreground px-2 py-1 text-xs italic;
+}

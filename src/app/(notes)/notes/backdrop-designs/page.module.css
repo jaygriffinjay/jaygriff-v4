@@ -1,0 +1,6 @@
+@reference "../../../globals.css";
+
+/* a link to a page with that backdrop: the site's inline text link */
+.link {
+  @apply link;
+}

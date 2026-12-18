@@ -16,11 +16,15 @@ export const viewport: Viewport = {
   themeColor: "#1a1a24",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // The dev menu and its tools (src/devtools), in development only: the check is fixed when the site is built, so a
+  // production build never imports them
+  const DevTools = process.env.NODE_ENV === "development" ? (await import("@/devtools/devtools")).DevTools : null;
+
   return (
     // font variables live on <html> so :root theme vars like --font-mono can resolve them. The script below may add
     // the notes layout's attributes to it before React loads, which isn't a mismatch to warn about
@@ -34,6 +38,7 @@ export default function RootLayout({
           <MobileMenuProvider>{children}</MobileMenuProvider>
         </TooltipProvider>
         <Analytics />
+        {DevTools && <DevTools />}
       </body>
     </html>
   );

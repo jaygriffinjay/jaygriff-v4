@@ -1,0 +1,285 @@
+@reference "../../app/globals.css";
+
+/* ─── the backdrops to try (options.ts), each replacing the site's --backdrop (globals.css) while the tool is on the
+   page and has picked it (data-backdrop-try on <html>). Like the site's own, each shows only from the wide breakpoint
+   up, sized by the window, with any glow fading on a bell-like curve so it has no edge ─── */
+
+/* what they share. Softer, stronger and coarser grains than the site's own (--grain, globals.css). The violet and a
+   bluer violet to light with. And the washes and the halo, to put grain over */
+:global(html):has(.tool) {
+  --grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.07 0 0 0 -0.03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-strong: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.18 0 0 0 -0.07'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-coarse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.12 0 0 0 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --try-violet: var(--violet);
+  --try-blue: oklch(0.68 0.16 268);
+  /* a vertical wash: a step lighter at the top, the deep navy by two thirds down, a touch deeper at the bottom */
+  --wash: linear-gradient(to bottom, #191a25, var(--backdrop-base) 65%, #0d0d13);
+  /* dusk: a violet navy at the top shifting into a near-black blue at the bottom, the same lightness most of the way */
+  --dusk: linear-gradient(to bottom, #17142a, #121220 45%, #0b0e17);
+  /* light from above: one wide violet glow from just above the top centre, fading down the window */
+  --light-above: radial-gradient(
+    150vw 110vh at 50% -15%,
+    color-mix(in oklch, var(--try-violet) 6.5%, transparent),
+    color-mix(in oklch, var(--try-violet) 5.4%, transparent) 15%,
+    color-mix(in oklch, var(--try-violet) 3.8%, transparent) 30%,
+    color-mix(in oklch, var(--try-violet) 2.3%, transparent) 45%,
+    color-mix(in oklch, var(--try-violet) 1.15%, transparent) 60%,
+    color-mix(in oklch, var(--try-violet) 0.45%, transparent) 75%,
+    color-mix(in oklch, var(--try-violet) 0.12%, transparent) 90%,
+    transparent
+  );
+  /* a halo: a faint violet glow centred behind the sheet, a little above the middle of the window */
+  --halo: radial-gradient(
+    90vw 85vh at 50% 40%,
+    color-mix(in oklch, var(--try-violet) 5.5%, transparent),
+    color-mix(in oklch, var(--try-violet) 4%, transparent) 25%,
+    color-mix(in oklch, var(--try-violet) 2%, transparent) 50%,
+    color-mix(in oklch, var(--try-violet) 0.6%, transparent) 75%,
+    transparent
+  );
+}
+
+/* flat: the deep navy alone */
+:global(html)[data-backdrop-try="flat"]:has(.tool) {
+  --backdrop: var(--backdrop-base);
+}
+
+/* light from above: one wide violet glow from just above the top centre, fading down the window (--light-above) */
+:global(html)[data-backdrop-try="top"]:has(.tool) {
+  --backdrop: var(--light-above), var(--backdrop-base);
+}
+
+/* the same with the grain over it */
+:global(html)[data-backdrop-try="top-grain"]:has(.tool) {
+  --backdrop: var(--grain), var(--light-above), var(--backdrop-base);
+}
+
+/* light from above, in the bluer violet */
+:global(html)[data-backdrop-try="top-blue"]:has(.tool) {
+  --backdrop:
+    radial-gradient(
+      150vw 110vh at 50% -15%,
+      color-mix(in oklch, var(--try-blue) 6.5%, transparent),
+      color-mix(in oklch, var(--try-blue) 5.4%, transparent) 15%,
+      color-mix(in oklch, var(--try-blue) 3.8%, transparent) 30%,
+      color-mix(in oklch, var(--try-blue) 2.3%, transparent) 45%,
+      color-mix(in oklch, var(--try-blue) 1.15%, transparent) 60%,
+      color-mix(in oklch, var(--try-blue) 0.45%, transparent) 75%,
+      color-mix(in oklch, var(--try-blue) 0.12%, transparent) 90%,
+      transparent
+    ),
+    var(--backdrop-base);
+}
+
+/* the grain on phones and narrow windows too: below the wide breakpoint the backdrop layer is the page's flat colour
+   (site-chrome.module.css), and this puts the grain over it */
+:global(html)[data-backdrop-try="grain-phones"]:has(.tool) :global(body)::before {
+  @variant max-wide {
+    background: var(--grain), var(--background);
+  }
+}
+
+/* the corner glows the site had before the grain: violet from the top left and the bottom right, sized by the window
+   and fading on a bell-like curve */
+:global(html)[data-backdrop-try="corners"]:has(.tool) {
+  --backdrop:
+    radial-gradient(
+      160vw 130vh at 0% 0%,
+      color-mix(in oklch, var(--violet) 4.7%, transparent),
+      color-mix(in oklch, var(--violet) 3.9%, transparent) 15%,
+      color-mix(in oklch, var(--violet) 2.75%, transparent) 30%,
+      color-mix(in oklch, var(--violet) 1.7%, transparent) 45%,
+      color-mix(in oklch, var(--violet) 0.85%, transparent) 60%,
+      color-mix(in oklch, var(--violet) 0.35%, transparent) 75%,
+      color-mix(in oklch, var(--violet) 0.1%, transparent) 90%,
+      transparent
+    ),
+    radial-gradient(
+      160vw 130vh at 100% 100%,
+      color-mix(in oklch, var(--violet) 4.7%, transparent),
+      color-mix(in oklch, var(--violet) 3.9%, transparent) 15%,
+      color-mix(in oklch, var(--violet) 2.75%, transparent) 30%,
+      color-mix(in oklch, var(--violet) 1.7%, transparent) 45%,
+      color-mix(in oklch, var(--violet) 0.85%, transparent) 60%,
+      color-mix(in oklch, var(--violet) 0.35%, transparent) 75%,
+      color-mix(in oklch, var(--violet) 0.1%, transparent) 90%,
+      transparent
+    ),
+    var(--backdrop-base);
+}
+
+/* the softer, stronger and coarser grains on the flat navy */
+:global(html)[data-backdrop-try="grain-soft"]:has(.tool) {
+  --backdrop: var(--grain-soft), var(--backdrop-base);
+}
+
+:global(html)[data-backdrop-try="grain-strong"]:has(.tool) {
+  --backdrop: var(--grain-strong), var(--backdrop-base);
+}
+
+:global(html)[data-backdrop-try="grain-coarse"]:has(.tool) {
+  --backdrop: var(--grain-coarse), var(--backdrop-base);
+}
+
+/* grain on the sheet: the sheet's surface (site-chrome.module.css) gets a grain over its flat navy, the same as the
+   backdrop's unless the option sets --sheet-grain */
+:global(html):is([data-backdrop-try="grain-sheet"], [data-backdrop-try^="sheet-"]):has(.tool)
+  :global([data-backdrop])::before {
+  background: var(--sheet-grain, var(--grain)), var(--background);
+}
+
+/* a violet grain: the same flecks, faintly violet, for the backdrop */
+:global(html)[data-backdrop-try="sheet-violet"]:has(.tool) {
+  --grain-violet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.72 0 0 0 0 0.6 0 0 0 0 1 0.15 0 0 0 -0.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --backdrop: var(--grain-violet), var(--backdrop-base);
+  --sheet-grain: var(--grain);
+}
+
+/* stronger grain round the page, softer on it */
+:global(html)[data-backdrop-try="sheet-calm"]:has(.tool) {
+  --backdrop: var(--grain-strong), var(--backdrop-base);
+  --sheet-grain: var(--grain-soft);
+}
+
+/* softer grain round the page, the usual on it */
+:global(html)[data-backdrop-try="sheet-paper"]:has(.tool) {
+  --backdrop: var(--grain-soft), var(--backdrop-base);
+  --sheet-grain: var(--grain);
+}
+
+/* coarse grain round the page, fine on it */
+:global(html)[data-backdrop-try="sheet-two"]:has(.tool) {
+  --backdrop: var(--grain-coarse), var(--backdrop-base);
+  --sheet-grain: var(--grain);
+}
+
+/* the light from above, dusk or the halo round the page with grain, and a soft grain on it */
+:global(html)[data-backdrop-try="sheet-light"]:has(.tool) {
+  --backdrop: var(--grain), var(--light-above), var(--backdrop-base);
+  --sheet-grain: var(--grain-soft);
+}
+
+:global(html)[data-backdrop-try="sheet-dusk"]:has(.tool) {
+  --backdrop: var(--grain), var(--dusk);
+  --sheet-grain: var(--grain-soft);
+}
+
+:global(html)[data-backdrop-try="sheet-halo"]:has(.tool) {
+  --backdrop: var(--grain), var(--halo), var(--backdrop-base);
+  --sheet-grain: var(--grain-soft);
+}
+
+/* the grain over the wash, dusk and the halo */
+:global(html)[data-backdrop-try="grain-wash"]:has(.tool) {
+  --backdrop: var(--grain), var(--wash);
+}
+
+:global(html)[data-backdrop-try="grain-dusk"]:has(.tool) {
+  --backdrop: var(--grain), var(--dusk);
+}
+
+:global(html)[data-backdrop-try="grain-halo"]:has(.tool) {
+  --backdrop: var(--grain), var(--halo), var(--backdrop-base);
+}
+
+/* the vertical wash and dusk alone */
+:global(html)[data-backdrop-try="wash"]:has(.tool) {
+  --backdrop: var(--wash);
+}
+
+:global(html)[data-backdrop-try="dusk"]:has(.tool) {
+  --backdrop: var(--dusk);
+}
+
+/* an off-screen source: a broad violet light far above and left of the window, only its soft outer edge reaching the
+   page, slanting across it */
+:global(html)[data-backdrop-try="offscreen"]:has(.tool) {
+  --backdrop:
+    radial-gradient(
+      200vw 160vh at 15% -60%,
+      color-mix(in oklch, var(--try-violet) 9%, transparent),
+      color-mix(in oklch, var(--try-violet) 7%, transparent) 25%,
+      color-mix(in oklch, var(--try-violet) 4.5%, transparent) 40%,
+      color-mix(in oklch, var(--try-violet) 2.2%, transparent) 55%,
+      color-mix(in oklch, var(--try-violet) 0.8%, transparent) 70%,
+      color-mix(in oklch, var(--try-violet) 0.2%, transparent) 85%,
+      transparent
+    ),
+    var(--backdrop-base);
+}
+
+/* aurora: violet from above the left third and blue from above the right, faint, overlapping in the middle */
+:global(html)[data-backdrop-try="aurora"]:has(.tool) {
+  --backdrop:
+    radial-gradient(
+      90vw 80vh at 25% -20%,
+      color-mix(in oklch, var(--try-violet) 6%, transparent),
+      color-mix(in oklch, var(--try-violet) 3.5%, transparent) 35%,
+      color-mix(in oklch, var(--try-violet) 1.2%, transparent) 65%,
+      transparent
+    ),
+    radial-gradient(
+      90vw 80vh at 75% -20%,
+      color-mix(in oklch, var(--primary) 4.5%, transparent),
+      color-mix(in oklch, var(--primary) 2.6%, transparent) 35%,
+      color-mix(in oklch, var(--primary) 0.9%, transparent) 65%,
+      transparent
+    ),
+    var(--backdrop-base);
+}
+
+/* the halo alone */
+:global(html)[data-backdrop-try="halo"]:has(.tool) {
+  --backdrop: var(--halo), var(--backdrop-base);
+}
+
+/* ─── the tool on the page, and its panel in the menu ─── */
+
+/* the tool's hook on the page (BackdropRun): a hidden element, there only while the tool is on, which the backdrops
+   above hang on */
+.tool {
+  @apply hidden;
+}
+
+/* the panel: the stepper over the list */
+.panel {
+  @apply flex flex-col gap-1;
+}
+
+/* previous, the backdrop showing, next */
+.stepper {
+  @apply flex items-center gap-1;
+}
+
+/* previous and next */
+.arrow {
+  @apply text-muted-foreground hover:text-foreground focus-visible:focus-ring flex size-8 shrink-0 items-center justify-center rounded-[7px] hover:bg-white/10;
+
+  & svg {
+    @apply size-4;
+  }
+}
+
+/* the backdrop showing, and its place in the list */
+.current {
+  @apply flex min-w-0 flex-1 items-center gap-2 px-1 font-medium;
+}
+
+/* its place in the list, 3/26 */
+.count {
+  @apply text-muted-foreground tabular-nums;
+}
+
+/* every backdrop, to jump to one; scrolls when the window is short */
+.list {
+  @apply flex max-h-[50vh] flex-col overflow-y-auto;
+}
+
+/* one backdrop in the list; the one showing in the site's blue */
+.option {
+  @apply hover:bg-foreground/10 focus-visible:focus-ring w-full rounded-[7px] px-2 py-1.5 text-left;
+
+  &[data-active] {
+    @apply text-primary;
+  }
+}
