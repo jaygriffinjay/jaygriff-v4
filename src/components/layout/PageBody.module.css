@@ -6,6 +6,29 @@
     @apply mt-flow;
   }
 
+  /* more room above and below a figure (a code block is one, as is a captioned or titled picture), so it stands apart
+     from the text round it. Before the headings' rules, so a heading over a figure still sits close over it and one
+     after it still has its own room */
+  & > figure:not(:first-child),
+  & > figure + * {
+    @apply mt-figure;
+  }
+
+  /* and the same room round a table or callout (their frames are data-bleed="padded"; Table, Callout), framed blocks
+     that stand out from the text as a code block does, and on a phone run edge to edge as it does */
+  & > [data-bleed="padded"]:not(:first-child),
+  & > [data-bleed="padded"] + * {
+    @apply mt-figure;
+  }
+
+  /* and under the wide breakpoint, round anything else that runs edge to edge there (a large picture or video on its
+     own, data-bleed in content.css), which stands out from the text in the same way. From wide up it keeps to the
+     column and the page's flow spacing */
+  & > [data-bleed]:not(:first-child),
+  & > [data-bleed] + * {
+    @apply max-wide:mt-figure;
+  }
+
   /* phones already offset jumps for the sticky header (scroll-padding on html), so this only adds a little there */
   & > :is(h2, h3, h4, h5, h6) {
     @apply mt-heading-above scroll-mt-4 wide:scroll-mt-24;

@@ -237,7 +237,11 @@
   & :global(pre) {
     @apply m-0 py-3 pr-4;
     @apply text-codeblock;
+    /* 1.6 lines, rounded to a whole pixel, so every line starts and ends on one and a marked line's tint (a
+       highlight's, a diff's) has clean edges. At 1.6 itself an 11px phone line was 17.6px, so tints met mid-pixel
+       and seamed or doubled up, most of all when pinch-zoomed */
     line-height: 1.6;
+    line-height: round(1.6em, 1px);
     /* as wide as its longest line, so the right padding sits after that line when scrolled to the end; padding on a box narrower than its content doesn't count as scrollable space */
     width: max-content;
     min-width: 100%;
@@ -288,10 +292,9 @@
   content: "";
 }
 
-/* a highlighted line: a faint blue tint and a bar down its left edge, the site's primary blue */
+/* a highlighted line: a faint tint of the site's primary blue, with no bar down its edge, like a diff's lines */
 .code :global(.line[data-mark="highlight"])::after {
   @apply bg-primary/12;
-  box-shadow: inset 2px 0 var(--color-primary);
 }
 
 /* a diff's added line: the green of an edit's added text (ins in content.css) */

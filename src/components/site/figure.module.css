@@ -33,9 +33,13 @@
   contain: inline-size;
 }
 
-/* the caption under the content: small, muted and centred under it. It doesn't widen the figure (inline-size
-   containment), so it wraps at the content's width */
+/* the caption under the content: small, a dimmer grey than the text (the site's muted grey is the text's own) and
+   centred under it, so it reads as a note on what's above rather than more of the page. Smaller again on a phone:
+   12px, under the 14px text and just over the 11px code. It doesn't widen the figure (inline-size containment), so it
+   wraps at the content's width. Under a wide figure (a code block) it's held to a narrower measure in the middle, with
+   its lines balanced, so it reads as a centred note rather than a line run edge to edge like the text */
 .caption {
-  @apply text-muted-foreground text-center text-sm leading-5;
+  @apply w-full max-w-[34rem] justify-self-center text-center text-sm leading-5 text-balance handheld:text-xs handheld:leading-4;
+  color: oklch(0.68 0.015 275);
   contain: inline-size;
 }
