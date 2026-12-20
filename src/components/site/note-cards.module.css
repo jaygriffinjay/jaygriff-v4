@@ -52,9 +52,12 @@
 :global(html):has([data-backdrop]) .card {
   background: rgb(135 165 240 / 0.038);
   --tw-inset-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
-  /* the colour that pane comes to over the page (--background, the deeper navy on a phone), for what inside it paints
-     in the card's colour to hide what's under it: the summary's ellipsis and its fade (clamped-summary.module.css) */
-  --card: color-mix(in srgb, rgb(135 165 240) 3.8%, var(--background));
+  /* that pane as a surface to paint again, for what inside it hides what's under it: the summary's ellipsis and its
+     fade (clamped-summary.module.css). The page colour (--background, the deeper navy on a phone) with the same faint
+     blue over it, blended by the browser as the card itself is. A colour mixed here instead rounded a step apart, and
+     a gradient carrying the blue was dithered, so both showed as a patch */
+  --card-base: var(--background);
+  --card-tint: rgb(135 165 240 / 0.038);
 
   &:not(:hover, :focus-visible) {
     --tw-ring-color: rgb(155 185 245 / 0.11);

@@ -209,9 +209,11 @@ body {
      where it's the backdrop pages' page colour (--background, site-chrome.module.css); anywhere else without the
      glows it's too dark */
   --backdrop-base: #111118;
-  /* a fine grain: white flecks a few percent strong at most, tiled. Fractal noise, its red channel as the alpha, pulled
-     down so the darker half of it is clear, so it textures without lightening. Used by --backdrop */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.12 0 0 0 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* a fine grain: white flecks several percent strong at most, tiled. Fractal noise, its red channel as the alpha, pulled
+     down so the darker half of it is clear, so it textures without lightening. Plainly a texture: the "Grain, stronger"
+     of /notes/backdrop-designs, half again the first grain's strength (0.12 and -0.05 in the alpha row). Used by
+     --backdrop */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.18 0 0 0 -0.07'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   /* the backdrop a sheet floats on: a darker navy than the page with a fine grain over it, a material like film or
      paper rather than light. It replaced two violet glows from the top left and bottom right, which the longer you
      looked read as a screen's backlight bleeding (/notes/backdrop-designs). The sheet itself stays flat, since what's

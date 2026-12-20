@@ -24,8 +24,8 @@ export default function BackdropDesignsPage() {
         <Paragraph>
           This is a design test from building this site. The dark background behind the pages used to have two faint
           purple glows in the corners, and after a while they looked like a monitor's backlight leaking. So I tried 26
-          other backgrounds, listed below, by switching between them live on the real pages. A fine film-like grain won,
-          and it's what you see behind the pages now. The page is kept as a record of what was tried; the switching
+          other backgrounds, listed below, by switching between them live on the real pages. A film-like grain won, at
+          the stronger of its strengths, and it's what you see behind the pages now. The page is kept as a record of what was tried; the switching
           tool only runs on my machine, so the links below just open the pages as they are.
         </Paragraph>
       </Callout>

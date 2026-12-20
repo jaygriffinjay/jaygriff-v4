@@ -3,15 +3,15 @@
  * look is in backdrop.module.css, by its id; "current" is the site's own (--backdrop in globals.css), the grain.
  */
 export const BACKDROPS = [
-  { id: "current", name: "Grain (now)", note: "The flat navy with a fine noise texture: a material, like film or paper, rather than light. Chosen: good looking, and it leaves the sheet flat." },
+  { id: "current", name: "Grain (now)", note: "The flat navy with a noise texture: a material, like film or paper, rather than light. Chosen: good looking, and it leaves the sheet flat. Now at the stronger strength below." },
   { id: "grain-phones", name: "Grain, phones too", note: "The grain below the wide breakpoint as well, where the page sits straight on the backdrop with no sheet: the header bar and sticky keys stay flat on it." },
   { id: "corners", name: "Corner glows (before)", note: "Violet from the top left and the bottom right: just where a screen's backlight bleeds, which is how it came to read." },
   { id: "flat", name: "Flat", note: "Just the deep navy; the sheet's own edge and fades give the depth. The one to judge the rest against." },
   { id: "top", name: "Light from above", note: "One wide, soft violet glow from above the top centre, fading down: lighting on the page, not a leak from the screen." },
   { id: "top-blue", name: "Light from above, bluer", note: "The same, in a hue between the site's blue and the violet." },
   { id: "top-grain", name: "Light from above, with grain", note: "The violet light from above with a fine grain over everything." },
-  { id: "grain-soft", name: "Grain, softer", note: "The same grain at about half the strength: there if you look for it." },
-  { id: "grain-strong", name: "Grain, stronger", note: "The grain at about half again the strength: plainly a texture." },
+  { id: "grain-soft", name: "Grain, softer", note: "The first grain at about half its strength: there if you look for it." },
+  { id: "grain-strong", name: "Grain, stronger", note: "The first grain at about half again its strength: plainly a texture. Chosen over it, and now the site's (the same as Grain (now))." },
   { id: "grain-coarse", name: "Grain, coarser", note: "Bigger flecks, like faster film." },
   { id: "grain-sheet", name: "Grain, on the sheet too", note: "The grain over the page's sheet as well as the backdrop, so the whole window is one material." },
   { id: "sheet-calm", name: "Sheet: stronger out, softer in", note: "A stronger grain on the backdrop and a softer one on the sheet, so the page reads calmer than what's round it and the text sits on the quietest part." },
