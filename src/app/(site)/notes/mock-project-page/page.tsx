@@ -109,7 +109,7 @@ export default async function MockProjectPage() {
   const tabs = candidates.filter((tab): tab is PageTab => !!tab);
 
   return (
-    <PageLayout hideRelated hideToc>
+    <PageLayout hideRelated hideToc siteFrame>
       <header className={styles.header}>
         <Title className={styles.title}>{project.title}</Title>
         {project.tagline && <Lead>{project.tagline}</Lead>}

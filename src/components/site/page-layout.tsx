@@ -32,6 +32,9 @@ interface PageLayoutProps {
   hideToc?: boolean;
   /** Instead of a side column, just the "On this page" button under the nav, at every width, listing these entries. */
   tocButton?: { title: string; entries: TocEntry[] };
+  /** A note laid out as a site page rather than in the notes' documentation layout: for a note that mocks a site page
+   * (/notes/mock-project-page), whose route sits in (site) for the site's header and footer. */
+  siteFrame?: boolean;
   className?: string;
 }
 
@@ -49,6 +52,7 @@ export async function PageLayout({
   hideRelated,
   hideToc,
   tocButton,
+  siteFrame,
   className,
 }: PageLayoutProps) {
   // The 404 page renders at the requested path, so it must not check that path again
@@ -57,7 +61,7 @@ export async function PageLayout({
   const autoToc = item?.toc && item.toc.length >= MIN_AUTO_TOC ? item : null;
   // Notes have a documentation layout of their own, where the contents fit beside the article only on a wider screen
   const path = await currentPath();
-  const docs = isDocsPath(path);
+  const docs = isDocsPath(path) && !siteFrame;
   const aside =
     ownAside ??
     (autoToc && <PageToc title={autoToc.title} entries={autoToc.toc!} collapseBelow={docs ? "rail" : "wide"} />);

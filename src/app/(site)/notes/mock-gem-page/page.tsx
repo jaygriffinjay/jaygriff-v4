@@ -86,7 +86,7 @@ export default async function MockGemPage() {
   const tabs = shown.filter((tab): tab is PageTab => !!tab);
 
   return (
-    <PageLayout>
+    <PageLayout siteFrame>
       <ArticleHeader title={item.title} titleId={slugifyHeading(item.title)} intro={item.description} byline={item} />
       {/* new: the projects it's part of */}
       <PartOf projects={GEM_PROJECTS} />

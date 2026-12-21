@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import styles from "./work-parts.module.css";
 
 // The parts a work's own page (a gem's, a note's, a project's) adds once posts and comments are real: the projects
-// it's part of, my words on it, and its notes as rows. Used by the mock work pages for now (/mocks/*).
+// it's part of, my words on it, and its notes as rows. Used by the mock work pages for now (/notes/mock-*-page).
 
 /** My words on a work: my face beside them. */
 export function OwnWords({ children, className }: { children: React.ReactNode; className?: string }) {

@@ -4,7 +4,7 @@ import { noAssets, type ContentItem } from "@/lib/goatboat";
 import { asPosted, day, file, mock } from "@/lib/mock-content";
 
 // Phosphene, the project and the gem, with posts and comments made up around them, for the mock work pages
-// (/mocks/project-page, /mocks/gem-page, /notes/mock-note-page). The gem, the project, the notes and the pictures
+// (/notes/mock-project-page, /notes/mock-gem-page, /notes/mock-note-page). The gem, the project, the notes and the pictures
 // are real; the posts, my words on them, the comments, the second release and the gem being part of two projects are
 // not.
 
@@ -145,7 +145,7 @@ export function phosphenePosts(items: ContentItem[]) {
         id: `phosphene-release-${release.version}`,
         type: "post",
         title: `Phosphene ${release.version}`,
-        path: "/mocks/project-page",
+        path: "/notes/mock-project-page",
         publishedAt: release.day,
         inMyOwnWords: release.words,
       }),
