@@ -1,0 +1,76 @@
+@reference "../../../../app/globals.css";
+
+/* one mocked page, in its tab: its blocks one under another, the page's space between them */
+.mock {
+  @apply gap-flow flex flex-col;
+}
+
+/* a project's picture, across the column, rounded */
+.hero {
+  @apply h-auto w-full rounded-lg;
+}
+
+/* the projects a work is part of: a small label, then a chip for each, on one line that wraps */
+.partOf {
+  @apply flex flex-wrap items-center gap-1.5 text-sm;
+}
+
+/* "Part of", muted */
+.partOfLabel {
+  @apply text-muted-foreground mr-1;
+}
+
+/* one project: a small chip leading to it */
+.chip {
+  @apply chip-small;
+}
+
+/* my words on a work: my face, then the words beside it */
+.ownWords {
+  @apply grid max-w-[40rem] grid-cols-[2.5rem_minmax(0,1fr)] items-start gap-3;
+}
+
+/* my face, round */
+.ownFace {
+  @apply size-10 rounded-full object-cover;
+}
+
+/* the words, in the body colour */
+.ownText {
+  @apply text-foreground m-0;
+}
+
+/* notes as rows, a faint line between each */
+.notes {
+  @apply divide-separator m-0 flex list-none flex-col divide-y p-0;
+}
+
+/* one note: its day, its title and line, and the section it's in at the right */
+.note {
+  @apply grid grid-cols-[6.5rem_minmax(0,1fr)_auto] items-baseline gap-3 py-2.5;
+}
+
+/* the day, small and muted, in figures that line up */
+.noteDay {
+  @apply text-muted-foreground text-sm tabular-nums;
+}
+
+/* the title over its line */
+.noteText {
+  @apply flex min-w-0 flex-col gap-0.5;
+}
+
+/* the title, a standard text link */
+.noteTitle {
+  @apply link;
+}
+
+/* its line, muted, one line cut short */
+.noteLine {
+  @apply text-muted-foreground truncate text-sm;
+}
+
+/* the section it's in (Issues, Hosting): a small chip */
+.noteSection {
+  @apply chip-small;
+}

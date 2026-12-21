@@ -25,6 +25,7 @@ export function Fullscreen({
   poster,
   onExpandedChange,
   onRestart,
+  fill,
   className,
   children,
 }: {
@@ -38,6 +39,8 @@ export function Fullscreen({
   poster?: React.ReactNode;
   onExpandedChange?: (expanded: boolean) => void;
   onRestart?: () => void;
+  /** Fills the height of what holds it, the content taking what the dock leaves, rather than the content's own height. */
+  fill?: boolean;
   className?: string;
   /** The content, told whether it's expanded and when it restarts (key on `run` to start it afresh). */
   children: (state: FullscreenState) => React.ReactNode;
@@ -95,15 +98,18 @@ export function Fullscreen({
   // The page behind doesn't scroll. Base UI's lock, the one its dialogs and drawers use: overflow on <html> alone doesn't stop a touch scroll on iOS
   useScrollLock(expanded);
 
-  // Escape minimizes, except when it's closing the ellipsis's card. Not heard while an artifact's frame has focus
+  // Escape minimizes, except when it's closing the ellipsis's card. Not heard while an artifact's frame has focus.
+  // Caught on the way down, before a dialog it's inside (a post's viewer) can take the key to close itself; marked as
+  // handled (defaultPrevented), so that dialog can tell and stay open
   useEffect(() => {
     if (!expanded) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || root.current?.querySelector('[aria-expanded="true"]')) return;
+      event.preventDefault();
       toggle(false);
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () => window.removeEventListener("keydown", onKey, { capture: true });
   }, [expanded, toggle]);
 
   // With a poster, the content and dock exist only while expanded, so nothing loads until it's opened
@@ -112,7 +118,13 @@ export function Fullscreen({
   const minimize = useCallback(() => toggle(false, false), [toggle]);
 
   return (
-    <div ref={root} className={styles.root} data-expanded={expanded ? "" : undefined} data-poster={hasPoster ? "" : undefined}>
+    <div
+      ref={root}
+      className={styles.root}
+      data-expanded={expanded ? "" : undefined}
+      data-poster={hasPoster ? "" : undefined}
+      data-fill={fill ? "" : undefined}
+    >
       {poster}
       {live && (
         // The content and its dock together: a column on the page; the whole screen when expanded

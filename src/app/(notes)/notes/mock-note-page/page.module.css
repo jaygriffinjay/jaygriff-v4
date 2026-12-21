@@ -1,0 +1,14 @@
+@reference "../../../../app/globals.css";
+
+/* The real note page (ContentPage) has no styles here; these rules are all this mock's own. */
+
+/* the tabs under the note, a little further from it than the flow; tall enough that switching to a short tab doesn't
+   pull the page up under you */
+.tabs {
+  @apply min-h-[70svh] pt-4;
+}
+
+/* the gem's card under "From Phosphene", a little apart from its heading (padding, as PageBody owns the margin) */
+.cards {
+  @apply pt-1;
+}

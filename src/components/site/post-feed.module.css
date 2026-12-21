@@ -1,0 +1,381 @@
+@reference "../../app/globals.css";
+
+/* the wall: posts one under another, at most a readable width, a line between each in the site's faded blue (the
+   separator between regions), so it reads as a divider and not as another card's grey edge */
+.wall {
+  @apply flex max-w-[36rem] flex-col;
+
+  & > .post + .post {
+    @apply border-separator border-t;
+  }
+}
+
+/* one post: my face in a column down the left, everything else beside it */
+.post {
+  @apply grid grid-cols-[2.5rem_minmax(0,1fr)] gap-3 py-5;
+
+  /* at the top of a viewer's side, the post's head alone, flush with the column */
+  &[data-place="viewer"] {
+    @apply py-0;
+  }
+
+  /* compact, on a work's own page: closer together */
+  .wall[data-compact] > & {
+    @apply py-3.5;
+  }
+}
+
+/* a compact post's things: a row of small pictures */
+.thumbs {
+  @apply flex flex-wrap gap-1.5;
+}
+
+/* one of them: 16:9, rounded, opening the post at it; a touch brighter on hover */
+.thumb {
+  @apply focus-visible:focus-ring bg-muted relative block h-14 cursor-pointer overflow-hidden rounded-md transition-[filter];
+  aspect-ratio: 16 / 9;
+
+  &:hover {
+    filter: brightness(1.12);
+  }
+}
+
+/* its picture, filling it */
+.thumbPicture {
+  @apply size-full object-cover;
+}
+
+/* on the last, where there are more than fit: how many more, over its picture dimmed */
+.thumbMore {
+  @apply absolute inset-0 grid place-items-center text-sm font-semibold text-white;
+  background: rgb(0 0 0 / 0.6);
+}
+
+/* my face, round */
+.avatar {
+  @apply size-10 rounded-full object-cover;
+}
+
+/* what's beside my face: the byline, my words, the thing, close together */
+.body {
+  @apply flex min-w-0 flex-col gap-2;
+}
+
+/* the byline: my name, what I did and the day, on one line that wraps; level with the middle of my face when it's
+   all there is above the thing (no words of mine) */
+.byline {
+  @apply flex min-h-10 flex-wrap items-center gap-x-1.5 text-sm;
+
+  .post[data-words] & {
+    @apply min-h-0;
+  }
+}
+
+/* my name, bold, in the heading colour */
+.name {
+  @apply text-heading font-semibold;
+}
+
+/* what I did, muted, with its icon */
+.action {
+  @apply text-muted-foreground inline-flex items-center gap-1;
+}
+
+/* the action's icon, small */
+.actionIcon {
+  @apply size-3.5;
+}
+
+/* the day, muted */
+.date {
+  @apply text-muted-foreground;
+}
+
+/* what I did and the day, as links (to everything of the kind, and to the post itself): muted as the rest of the
+   byline, the body colour and underlined on hover */
+.bylineLink {
+  @apply focus-visible:focus-ring rounded-sm no-underline decoration-1 underline-offset-2 hover:text-foreground hover:underline;
+}
+
+/* my words: the post's text, in the body colour, kept as I wrote them, line breaks and all */
+.words {
+  @apply text-foreground m-0 whitespace-pre-line;
+}
+
+/* a page attached to a post, as the cards on /gems are, its whole picture over its words and tags, lighting up when
+   hovered; but a raised surface rather than a flat outline: the card colour, a faint white edge brighter along the
+   top (catching the light), and a soft shadow under it */
+.card {
+  @apply bg-card hover:bg-muted relative flex flex-col overflow-hidden rounded-lg transition-colors;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 6px 16px -4px rgb(0 0 0 / 0.35);
+
+  /* the edge and the top's highlight, on a layer over everything in the card: drawn on the card itself, they'd sit
+     under its picture, which would hide them along the top and sides */
+  &::after {
+    content: "";
+    @apply pointer-events-none absolute inset-0 rounded-[inherit];
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.06),
+      inset 0 1px 0 rgb(255 255 255 / 0.08);
+  }
+}
+
+/* the button round the picture, which opens the post */
+.coverButton {
+  @apply block w-full cursor-pointer;
+}
+
+/* the picture, whole, 16:9 */
+.cover {
+  @apply bg-muted aspect-video h-auto w-full object-cover;
+}
+
+/* everything under the picture: the link round the title and line, then the tags */
+.cardBody {
+  @apply flex flex-col p-4;
+}
+
+/* the link around the title and line */
+.cardLink {
+  @apply focus-visible:focus-ring flex flex-col gap-1 rounded-sm no-underline;
+}
+
+/* the page's title, as a gem card's */
+.cardTitle {
+  @apply text-heading text-lg leading-snug font-semibold;
+}
+
+/* its line about itself, muted, under the title */
+.cardLine {
+  @apply text-muted-foreground text-sm;
+}
+
+/* the page's tags, under its words */
+.cardTags {
+  @apply mt-3 flex flex-wrap gap-1.5;
+}
+
+/* one tag, linking to its pages: a small chip, as on /gems */
+.cardTag {
+  @apply chip-small;
+}
+
+/* where a shared link goes: small and muted, over its title */
+.cardKind {
+  @apply text-muted-foreground text-xs;
+}
+
+/* a set of gems: their pictures in a rounded grid, three across (two for two or four), as several photos in one post */
+.tiles {
+  @apply grid grid-cols-3 gap-1 overflow-hidden rounded-lg;
+
+  &:has(> :nth-child(2):last-child),
+  &:has(> :nth-child(4):last-child) {
+    @apply grid-cols-2;
+  }
+}
+
+/* one gem: its picture with its title over the bottom of it, a button that opens the post at it; a touch brighter on
+   hover */
+.tile {
+  @apply focus-visible:focus-ring bg-muted relative block aspect-video cursor-pointer overflow-hidden transition-[filter];
+
+  &:hover {
+    filter: brightness(1.12);
+  }
+}
+
+/* its picture, filling the tile */
+.tilePicture {
+  @apply size-full object-cover;
+}
+
+/* a gem's title, small, on a dark fade at the bottom of its picture */
+.tileTitle {
+  @apply absolute inset-x-0 bottom-0 truncate px-2 pt-4 pb-1 text-left text-xs font-medium text-white;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.7), transparent);
+}
+
+/* on the last tile of a set too big to show whole: how many more, large, over its picture dimmed */
+.more {
+  @apply absolute inset-0 grid place-items-center text-2xl font-semibold text-white;
+  background: rgb(0 0 0 / 0.6);
+}
+
+/* a set of images and videos: the site's gallery, a mosaic of them, rounded with the cards */
+.gallery {
+  @apply overflow-hidden rounded-lg;
+}
+
+/* a shared link: a card of the linked page's picture, where it has one, over where it goes and its title, raised and
+   lit on hover as the page cards are */
+.linkCard {
+  @apply bg-card hover:bg-muted focus-visible:focus-ring relative flex flex-col overflow-hidden rounded-lg no-underline transition-colors;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 6px 16px -4px rgb(0 0 0 / 0.35);
+
+  /* the edge and the top's highlight, on a layer over the card, so its picture doesn't hide them, as on .card */
+  &::after {
+    content: "";
+    @apply pointer-events-none absolute inset-0 rounded-[inherit];
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.06),
+      inset 0 1px 0 rgb(255 255 255 / 0.08);
+  }
+}
+
+/* the linked page's picture, 16:9, cropped, across the top of its card */
+.linkPicture {
+  @apply bg-muted aspect-video h-auto w-full object-cover;
+}
+
+/* where the link goes and its title, close together, under the picture */
+.linkText {
+  @apply flex flex-col gap-1 p-4;
+}
+
+/* under the thing, where it has comments: how many, small and muted with a speech bubble, opening the post; the body colour
+   on hover. Pulled to the left edge of the column, so the bubble lines up with the card */
+.commentsLine {
+  @apply text-muted-foreground hover:text-foreground focus-visible:focus-ring -ml-1.5 inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-sm transition-colors;
+}
+
+/* a release's line under my words: how much changed, as a small outlined bar (28px tall, so 8px corners) that opens
+   its notes, its edge lit on hover */
+.releaseLine {
+  @apply font-structural border-border text-foreground hover:border-hover focus-visible:focus-ring inline-flex h-7 w-fit cursor-pointer items-center gap-1.5 rounded-[8px] border px-2.5 text-sm transition-colors;
+}
+
+/* its checklist icon, muted */
+.releaseIcon {
+  @apply text-muted-foreground size-4;
+}
+
+/* a threaded post's comments, under it: closer together than in a viewer */
+.commentList.thread {
+  @apply gap-3 pt-1;
+}
+
+/* a comment's replies, under it, the whole width of the comment from its face's column on, so each reply's arrow
+   sits under the face of the comment it answers */
+.replies {
+  @apply col-span-full m-0 flex list-none flex-col gap-3 p-0;
+}
+
+/* a reply: its arrow, in a column as wide as the face above it, then its own face and words */
+.replies > .comment {
+  @apply grid-cols-[2rem_2rem_minmax(0,1fr)];
+}
+
+/* a reply's own replies start under its face, not under its arrow */
+.replies > .comment > .replies {
+  @apply col-start-2;
+}
+
+/* the arrow branching a reply off the comment above it: the subprojects' arrow, in the faint blue of the separators,
+   centred under that comment's face and nudged down to point at the reply's */
+.commentBranch {
+  @apply text-separator relative top-1 size-4 justify-self-center;
+}
+
+/* its speech bubble */
+.commentsIcon {
+  @apply size-4;
+}
+
+/* a post's comments, in its viewer: the heading, the list, then where you'd write one */
+.comments {
+  @apply flex flex-col gap-4;
+}
+
+/* "Comments", with how many */
+.commentsHeading {
+  @apply text-heading m-0 flex items-center gap-2 text-sm font-semibold;
+}
+
+/* how many, muted */
+.commentsCount {
+  @apply text-muted-foreground font-normal tabular-nums;
+}
+
+/* the comments, oldest first, apart from each other */
+.commentList {
+  @apply m-0 flex list-none flex-col gap-4 p-0;
+}
+
+/* one comment: its writer's face, and beside it their name, the day and what they said */
+.comment {
+  @apply grid grid-cols-[2rem_minmax(0,1fr)] gap-2.5;
+}
+
+/* my face, small and round */
+.commentAvatar {
+  @apply size-8 rounded-full object-cover;
+}
+
+/* someone else's: the first letter of their name in a muted circle */
+.commentInitial {
+  @apply bg-muted text-muted-foreground grid size-8 place-items-center rounded-full text-sm font-semibold;
+}
+
+/* the name, the day and the words, close together */
+.commentBody {
+  @apply flex min-w-0 flex-col gap-0.5;
+}
+
+/* the name and the day, on one line that wraps */
+.commentByline {
+  @apply flex flex-wrap items-center gap-x-2 text-sm;
+}
+
+/* the writer's name, bold, in the heading colour */
+.commentName {
+  @apply text-heading font-semibold;
+}
+
+/* the day, muted */
+.commentDay {
+  @apply text-muted-foreground;
+}
+
+/* the work it's about, in a post of several: muted, after the day */
+.commentAbout {
+  @apply text-muted-foreground;
+
+  &::before {
+    content: "· ";
+  }
+}
+
+/* the post it was left on, on a work's page: a small muted link under the words, opening that post */
+.commentOn {
+  @apply text-muted-foreground hover:text-foreground focus-visible:focus-ring mt-0.5 w-fit rounded-sm text-xs no-underline decoration-1 underline-offset-2 hover:underline;
+}
+
+/* what the comment says, in the body colour, kept as written */
+.commentText {
+  @apply text-foreground m-0 text-sm whitespace-pre-line;
+}
+
+/* when there are none, a quiet line */
+.noComments {
+  @apply text-muted-foreground m-0 text-sm;
+}
+
+/* where you'd write one: a muted circle for your face, and the field beside it */
+.composer {
+  @apply mt-1 flex items-center gap-2.5;
+}
+
+/* the stand-in for your face */
+.composerAvatar {
+  @apply bg-muted size-8 shrink-0 rounded-full;
+}
+
+/* the field: rounded, the card colour, its edge brighter on focus */
+.composerInput {
+  @apply bg-card border-border text-foreground placeholder:text-muted-foreground focus-visible:focus-ring h-9 min-w-0 flex-1 rounded-lg border px-3 text-sm outline-none;
+}

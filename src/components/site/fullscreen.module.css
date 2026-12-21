@@ -19,6 +19,21 @@
   background: var(--background);
 }
 
+/* filling what holds it (fill, in a post's viewer): the box takes all its room, and the stage in it, until expanded,
+   when the stage leaves for the whole screen */
+.root[data-fill] {
+  @apply flex size-full flex-col;
+}
+
+.root[data-fill]:not([data-expanded]) .stage {
+  @apply min-h-0 flex-1;
+}
+
+/* filling, the content takes all the height the dock leaves, as when expanded */
+.root[data-fill] .content {
+  @apply flex min-h-0 flex-1 flex-col;
+}
+
 /* the content's box, named so the browser can morph it between inline and expanded */
 .content {
   view-transition-name: artifact-frame;

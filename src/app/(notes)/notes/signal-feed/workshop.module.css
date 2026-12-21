@@ -1,0 +1,95 @@
+@reference "../../../../app/globals.css";
+
+/* the workshop's box: a card of fixed height, its parts stacked, the list taking what's left */
+.box {
+  @apply bg-card ring-border flex h-[26rem] flex-col gap-3 rounded-lg p-4 ring-1 ring-inset;
+}
+
+/* its heading and what it is, on one line */
+.header {
+  @apply flex flex-wrap items-baseline gap-x-2;
+}
+
+/* "Workshop", in the caps label look */
+.heading {
+  @apply text-xs font-semibold tracking-wide uppercase;
+  font-family: var(--font-structural);
+}
+
+/* what it is, muted */
+.sub {
+  @apply text-muted-foreground text-xs;
+}
+
+/* the shelves' tabs, in a row that wraps in a narrow box */
+.tabs {
+  @apply flex flex-wrap gap-1;
+}
+
+/* one tab: a squared 24px bar (7px corners) in its kind's colour, faint until chosen; its count after its name */
+.tab {
+  @apply focus-visible:focus-ring inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-[7px] px-2 text-xs font-semibold whitespace-nowrap;
+  font-family: var(--font-structural);
+  color: color-mix(in oklch, var(--kind) 70%, var(--color-muted-foreground));
+  background: transparent;
+
+  &:hover {
+    background: color-mix(in oklch, var(--kind) 10%, transparent);
+  }
+
+  &[aria-selected="true"] {
+    color: var(--kind);
+    background: color-mix(in oklch, var(--kind) 16%, transparent);
+  }
+
+  /* the kinds' colours, as the feed's chips: notes the link blue, design tests pink, samples grey */
+  &[data-kind="record"] {
+    --kind: var(--primary);
+  }
+  &[data-kind="lab"] {
+    --kind: oklch(0.76 0.13 350);
+  }
+  &[data-kind="sample"] {
+    --kind: oklch(0.72 0.01 275);
+  }
+}
+
+/* a tab's count, a little dimmer */
+.count {
+  @apply font-normal opacity-70;
+}
+
+/* the line about the shelf, in my voice, small */
+.preface {
+  @apply text-muted-foreground m-0 text-sm;
+}
+
+/* the newest pages: the rest of the box, scrolling inside it */
+.list {
+  @apply scrollbar-blue m-0 flex min-h-0 flex-1 list-none flex-col gap-2.5 overflow-y-auto p-0 pr-1;
+}
+
+/* one page: its title over its date */
+.page {
+  @apply flex flex-col;
+}
+
+/* a page's title, as a link, small */
+.title {
+  @apply link text-sm leading-snug;
+}
+
+/* its date, small and muted */
+.date {
+  @apply text-muted-foreground text-xs;
+}
+
+/* the way to all of them, at the bottom */
+.all {
+  @apply link inline-flex items-center gap-1 text-sm;
+}
+
+/* the arrow after it */
+.arrow {
+  @apply size-3.5;
+}

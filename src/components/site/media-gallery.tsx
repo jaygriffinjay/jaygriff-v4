@@ -44,18 +44,22 @@ const custom = (name: string, value: number | string) => ({ [name]: value }) as 
 export function MediaGallery({
   items,
   slides = false,
+  onOpen,
   className,
 }: {
   items: GalleryItem[];
   slides?: boolean;
+  /** What a click on an item does instead of opening the lightbox (a post on the home feed opens its viewer). */
+  onOpen?: (index: number) => void;
   className?: string;
 }) {
   const [open, setOpen] = useState<number | null>(null);
+  const opens = onOpen ?? setOpen;
   return (
     // a mosaic runs edge to edge on a phone; slides stay in the column, where the first lines up with the text
     <div className={cn(styles.gallery, className)} data-bleed={slides ? undefined : ""}>
-      {slides ? <Slides items={items} onOpen={setOpen} /> : <Mosaic items={items} onOpen={setOpen} />}
-      <Lightbox items={items} index={open} onClose={() => setOpen(null)} />
+      {slides ? <Slides items={items} onOpen={opens} /> : <Mosaic items={items} onOpen={opens} />}
+      {!onOpen && <Lightbox items={items} index={open} onClose={() => setOpen(null)} />}
     </div>
   );
 }

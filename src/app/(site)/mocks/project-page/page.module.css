@@ -1,0 +1,108 @@
+@reference "../../../globals.css";
+
+/* Copied from the real project page (src/app/(site)/projects/[slug]/page.module.css), so this mock matches it; the
+   rules after "new" are this mock's own. */
+
+/* the title, tagline, where it stands and the ways in, stacked */
+.header {
+  @apply flex flex-col gap-3;
+}
+
+/* the title, with no space of its own; the header's gap spaces it */
+.title {
+  @apply m-0;
+}
+
+/* the stage and what it's part of, on one wrapping row */
+.facts {
+  @apply font-structural flex flex-wrap items-center gap-x-5 gap-y-1 text-sm;
+}
+
+/* "Part of" its parent */
+.partOf {
+  @apply text-muted-foreground;
+}
+
+/* the way to its parent */
+.link {
+  @apply link;
+}
+
+/* the picture and its caption, centred in the column */
+.figure {
+  @apply mx-auto mt-2 flex w-full max-w-xl flex-col gap-3;
+}
+
+/* the project's picture, widescreen, at most 36rem wide so it doesn't take over the page; cropped from the top so a
+   screenshot keeps its header */
+.hero {
+  @apply border-border bg-muted aspect-video w-full rounded-lg border object-cover object-top;
+
+  /* a logo stays centred, as on the projects page */
+  &[data-centered="true"] {
+    @apply object-center;
+  }
+}
+
+/* the description under the picture, as its caption: quiet, centred */
+.caption {
+  @apply text-muted-foreground text-center text-sm leading-relaxed;
+}
+
+/* the subprojects as cards, two across from sm up (no margin above: here it's first in its tab, which spaces it) */
+.subprojects {
+  @apply grid gap-4 sm:grid-cols-2;
+}
+
+/* one subproject: an outlined card, its ring the primary blue at 50% on hover (as a note card's), the whole of it a
+   link */
+.card {
+  @apply ring-border hover:ring-primary/50 focus-visible:focus-ring flex h-full flex-col gap-2 rounded-lg p-3 no-underline ring-[1.25px] transition-[box-shadow] ring-inset;
+}
+
+/* its picture, in the projects page's 16:10 shape; a muted tile when it has none */
+.cardImage {
+  @apply bg-muted border-border block aspect-[16/10] w-full rounded-md border object-cover object-top;
+
+  &[data-centered="true"] {
+    @apply object-center;
+  }
+}
+
+/* its stage dot, then its name */
+.cardName {
+  @apply font-structural text-heading flex items-center gap-2 font-semibold;
+}
+
+/* its tagline, quiet */
+.cardTagline {
+  @apply text-muted-foreground text-sm;
+}
+
+/* the date, quiet, in even-width figures so the column lines up, kept to its width */
+.noteDate {
+  @apply font-structural text-muted-foreground w-28 py-2.5 align-baseline text-sm tabular-nums;
+}
+
+/* the title's cell, wrapping a long title */
+.noteCell {
+  @apply py-2.5 align-baseline whitespace-normal;
+}
+
+/* the note's title */
+.noteTitle {
+  @apply link font-medium;
+}
+
+/* ─── new ─── */
+
+/* the tabs under the picture, a little further from it than the flow; tall enough that switching to a short tab
+   doesn't pull the page up under you */
+.tabs {
+  @apply min-h-[70svh] pt-4;
+}
+
+/* under the notes, the way to them in the notes home, quiet */
+.allNotes {
+  @apply link font-structural w-fit text-sm;
+}

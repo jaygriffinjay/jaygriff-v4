@@ -1,0 +1,111 @@
+@reference "../../app/globals.css";
+
+/* my words on a work: my face, then the words beside it, at a readable width */
+.ownWords {
+  @apply grid max-w-[40rem] grid-cols-[2.5rem_minmax(0,1fr)] items-start gap-3;
+}
+
+/* my face, round */
+.face {
+  @apply size-10 rounded-full object-cover;
+}
+
+/* the words, in the body colour */
+.words {
+  @apply text-foreground m-0;
+}
+
+/* the projects a work is part of: a small label, then a chip for each, on one line that wraps */
+.partOf {
+  @apply font-structural flex flex-wrap items-center gap-1.5 text-sm;
+}
+
+/* "Part of", muted */
+.label {
+  @apply text-muted-foreground mr-1;
+}
+
+/* one project: a small chip leading to it */
+.chip {
+  @apply chip-small;
+}
+
+/* releases, newest first, a faint line between each */
+.releases {
+  @apply divide-separator m-0 flex list-none flex-col divide-y p-0;
+}
+
+/* one release: its head, my words, then its changes */
+.release {
+  @apply flex flex-col gap-3 py-5 first:pt-0;
+}
+
+/* its version, then its day, on one line */
+.releaseHead {
+  @apply flex items-baseline gap-3;
+}
+
+/* "Phosphene 0.2", as a small heading */
+.version {
+  @apply text-heading font-semibold;
+}
+
+/* a release's notes: what's new, then what's fixed */
+.notesOf {
+  @apply flex flex-col gap-3;
+}
+
+/* the notes under my words in a list of releases, lined up with the words rather than my face */
+.underWords {
+  @apply pl-[3.25rem];
+}
+
+/* what's new or what's fixed: a small label over its list */
+.changes {
+  @apply flex flex-col gap-1;
+}
+
+/* "New", "Fixed": small caps-ish label, muted */
+.changesLabel {
+  @apply font-structural text-muted-foreground text-xs font-semibold tracking-wide uppercase;
+}
+
+/* the changes, as a plain bulleted list */
+.changeList {
+  @apply m-0 flex list-disc flex-col gap-1 pl-5 text-sm;
+}
+
+/* notes as rows, a faint line between each */
+.notes {
+  @apply divide-separator m-0 flex list-none flex-col divide-y p-0;
+}
+
+/* one note: its day, its title and line, and the section it's in at the right */
+.note {
+  @apply grid grid-cols-[7rem_minmax(0,1fr)_auto] items-baseline gap-3 py-2.5;
+}
+
+/* the day, quiet, in even-width figures so the column lines up */
+.day {
+  @apply font-structural text-muted-foreground text-sm tabular-nums;
+}
+
+/* the title over its line */
+.text {
+  @apply flex min-w-0 flex-col gap-0.5;
+}
+
+/* the title, a text link */
+.title {
+  @apply link font-medium;
+}
+
+/* its line, muted, one line cut short */
+.line {
+  @apply text-muted-foreground truncate text-sm;
+}
+
+/* the section it's in (Issues, Hosting): a small chip */
+.section {
+  @apply chip-small;
+}

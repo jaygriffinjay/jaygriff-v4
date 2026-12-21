@@ -1,0 +1,246 @@
+@reference "../../../../app/globals.css";
+
+/* one format's day, in a faint dashed frame */
+.frame {
+  @apply rounded-lg border border-dashed border-border p-4 sm:p-6;
+}
+
+/* ---------- shared pieces ---------- */
+
+/* the chip's row */
+.chipRow {
+  @apply flex items-center gap-2;
+}
+
+/* a kind's chip: a squared bar 20px tall (6px corners), its name in small bold caps in the kind's colour, on a faint
+   tint of it. Each kind has its own colour (--kind) */
+.chip {
+  @apply inline-flex h-5 items-center rounded-[6px] px-1.5 text-[0.6875rem] font-semibold tracking-wide whitespace-nowrap uppercase;
+  font-family: var(--font-structural);
+  color: var(--kind);
+  background: color-mix(in oklch, var(--kind) 16%, transparent);
+
+  /* the kinds' colours: writing the violet, projects amber, games green, notes the link blue, design tests pink,
+     samples a plain grey */
+  &[data-kind="writing"] {
+    --kind: var(--violet);
+  }
+  &[data-kind="project"] {
+    --kind: oklch(0.8 0.14 75);
+  }
+  &[data-kind="gem"] {
+    --kind: var(--inserted);
+  }
+  &[data-kind="record"] {
+    --kind: var(--primary);
+  }
+  &[data-kind="lab"] {
+    --kind: oklch(0.76 0.13 350);
+  }
+  &[data-kind="sample"] {
+    --kind: oklch(0.72 0.01 275);
+  }
+}
+
+/* in my own words: my face beside the words, which says whose they are without a label; the words in the text
+   colour, a little larger than notes, so it reads as me talking */
+.ownWords {
+  @apply grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-3;
+}
+
+/* my face, small and round */
+.avatar {
+  @apply size-8 rounded-full object-cover;
+}
+
+/* my words, their first line level with the middle of my face */
+.ownText {
+  @apply text-foreground m-0 mt-1;
+}
+
+/* my words in a compact row (the ledger): a smaller face and smaller text */
+.compactWords {
+  @apply grid-cols-[1.5rem_minmax(0,1fr)] gap-2 text-sm;
+
+  & .avatar {
+    @apply size-6;
+  }
+
+  & .ownText {
+    @apply mt-0.5;
+  }
+}
+
+/* writing's picture as a hero: the column's width */
+.hero {
+  @apply w-full;
+}
+
+/* a picture: rounded, its outline faint, cropped 16:9 */
+.picture {
+  @apply ring-border block overflow-hidden rounded-md ring-1;
+}
+
+/* the picture inside it */
+.image {
+  @apply aspect-video h-auto w-full object-cover;
+}
+
+/* a title as a link: the link blue, medium */
+.title {
+  @apply link font-medium;
+}
+
+/* the title of a lead entry (writing, a project): bigger */
+.bigTitle {
+  @apply text-h4 leading-snug;
+}
+
+/* writing's opening, a few lines */
+.excerpt {
+  @apply m-0 line-clamp-3;
+}
+
+/* a project's tagline, muted */
+.tagline {
+  @apply text-muted-foreground m-0;
+}
+
+/* a line before a pile, like my words but smaller */
+.preface {
+  @apply text-muted-foreground m-0 text-sm;
+}
+
+/* a made-up title: dimmer */
+.standIn {
+  @apply text-muted-foreground opacity-70;
+}
+
+/* ---------- A: Labelled stream ---------- */
+
+/* the day's entries, well apart */
+.stream {
+  @apply flex flex-col gap-10;
+}
+
+/* one entry: its chip, then its parts close under it */
+.item {
+  @apply flex flex-col gap-3;
+}
+
+/* words on the left, a picture on the right; stacked on a narrow column */
+.side {
+  @apply grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start;
+}
+
+/* the words beside the picture, close together */
+.sideText {
+  @apply flex min-w-0 flex-col gap-3;
+}
+
+/* a project's picture beside its words: 16rem at most */
+.sidePicture {
+  @apply w-full sm:w-64;
+}
+
+/* a group's pictures, small, in a wrapping row, each with its title under it */
+.thumbs {
+  @apply grid grid-cols-3 gap-3 sm:grid-cols-6;
+}
+
+/* one picture and its title */
+.thumb {
+  @apply flex min-w-0 flex-col gap-1;
+}
+
+/* a small title under a picture */
+.thumbTitle {
+  @apply truncate text-sm;
+}
+
+/* a group's titles, each over its description */
+.list {
+  @apply m-0 flex list-none flex-col gap-2 p-0;
+
+  & li {
+    @apply flex flex-col;
+  }
+}
+
+/* a description under a title, small and muted */
+.listDescription {
+  @apply text-muted-foreground line-clamp-2 text-sm;
+}
+
+/* ---------- B: Ledger ---------- */
+
+/* the rows, a line between each */
+.ledger {
+  @apply flex flex-col;
+
+  & > .row + .row {
+    @apply border-border border-t;
+  }
+}
+
+/* one row: the chip in a 9rem column, the thing beside it; the column on top of it on a narrow page */
+.row {
+  @apply grid gap-2 py-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4;
+}
+
+/* the left column: the chip, level with the row's first line */
+.rowSide {
+  @apply flex items-start pt-0.5;
+}
+
+/* the right: the thing's parts close together */
+.rowMain {
+  @apply flex min-w-0 flex-col gap-2;
+}
+
+/* a small picture beside the words: 10rem */
+.smallPicture {
+  @apply w-40;
+}
+
+/* a group's pictures, tiny, in a row */
+.miniThumbs {
+  @apply flex flex-wrap gap-2;
+}
+
+/* one tiny picture */
+.miniThumb {
+  @apply w-24;
+}
+
+/* titles in a run, split by dots */
+.inlineList {
+  @apply m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 text-sm;
+
+  & li + li::before {
+    content: "·";
+    @apply text-muted-foreground mr-3;
+  }
+}
+
+/* ---------- C: Words first ---------- */
+
+/* my words leading an entry: bigger */
+.leadWords .ownText {
+  @apply text-[1.0625rem] leading-relaxed;
+}
+
+/* the thing attached under my words: indented past my face, a quiet card, as a quoted link */
+.attached {
+  @apply bg-card ring-border ml-11 flex gap-3 rounded-lg p-3 ring-1;
+}
+
+/* the attached thing's picture: 12rem */
+.attachedPicture {
+  @apply w-48 shrink-0;
+}
+
+/* the attached thing's words, close together */
+.attachedText {
+  @apply flex min-w-0 flex-1 flex-col gap-1.5;
+}

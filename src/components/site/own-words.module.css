@@ -1,0 +1,30 @@
+@reference "../../app/globals.css";
+
+/* my words: a quiet rounded panel, my face, the words, a chevron. Closed, one line; open, all of it, the chevron
+   turned up. The whole panel is the button */
+.words {
+  @apply bg-muted/40 hover:bg-muted/70 focus-visible:focus-ring grid w-full cursor-pointer grid-cols-[1.5rem_minmax(0,1fr)_1rem] items-start gap-2.5 rounded-lg px-3 py-2 text-left transition-colors;
+}
+
+/* my face, small and round */
+.avatar {
+  @apply size-6 rounded-full object-cover;
+}
+
+/* the words, in the text colour; one line until opened */
+.text {
+  @apply text-foreground line-clamp-1 pt-px leading-6;
+
+  .words[data-open] & {
+    @apply line-clamp-none;
+  }
+}
+
+/* the chevron at the end of the line, turned up when open */
+.chevron {
+  @apply text-muted-foreground mt-1 size-4 transition-transform;
+
+  .words[data-open] & {
+    rotate: 180deg;
+  }
+}

@@ -1,0 +1,139 @@
+@reference "../../../../app/globals.css";
+
+/* the wall: posts one under another, a faint line between each, at most a readable width */
+.wall {
+  @apply mt-6 flex max-w-[36rem] flex-col;
+
+  & > .post + .post {
+    @apply border-border border-t;
+  }
+}
+
+/* one post: my face in a column down the left, everything else beside it */
+.post {
+  @apply grid grid-cols-[2.5rem_minmax(0,1fr)] gap-3 py-5;
+}
+
+/* my face, round */
+.avatar {
+  @apply size-10 rounded-full object-cover;
+}
+
+/* what's beside my face: the byline, my words, the thing, close together */
+.body {
+  @apply flex min-w-0 flex-col gap-2;
+}
+
+/* the byline: my name, what I did and the day, on one line that wraps */
+.byline {
+  @apply flex flex-wrap items-center gap-x-1.5 text-sm;
+}
+
+/* my name, bold, in the heading colour */
+.name {
+  @apply text-heading font-semibold;
+}
+
+/* what I did, muted, with its icon */
+.action {
+  @apply text-muted-foreground inline-flex items-center gap-1;
+}
+
+/* the action's icon, small */
+.actionIcon {
+  @apply size-3.5;
+}
+
+/* the day, muted */
+.date {
+  @apply text-muted-foreground;
+}
+
+/* my words: the post's text, in the body colour */
+.words {
+  @apply text-foreground m-0;
+}
+
+/* a picture: 16:9, cropped */
+.picture {
+  @apply aspect-video h-auto w-full object-cover;
+}
+
+/* a stand-in for a picture a post would have: a dashed 16:9 box */
+.placeholder {
+  @apply text-muted-foreground grid aspect-video w-full place-items-center border-b border-dashed text-xs;
+}
+
+/* a page attached to a post: a rounded card with an outline, its picture over its words, like a shared link's card;
+   its outline turns blue on hover */
+.card {
+  @apply ring-border hover:ring-primary/50 focus-visible:focus-ring mt-1 flex flex-col overflow-hidden rounded-xl no-underline ring-1 transition-[box-shadow] ring-inset;
+}
+
+/* the card's picture, held to a short strip so it never towers: at most 14rem tall */
+.cardPicture {
+  @apply max-h-56;
+}
+
+/* the card's words, close together */
+.cardText {
+  @apply flex flex-col gap-0.5 px-3 py-2.5;
+}
+
+/* what the page is, or where a link goes: small and muted */
+.cardKind {
+  @apply text-muted-foreground text-xs;
+}
+
+/* the page's title, in the heading colour */
+.cardTitle {
+  @apply text-heading leading-snug font-medium;
+}
+
+/* its line about itself, muted, two lines at most */
+.cardLine {
+  @apply text-muted-foreground line-clamp-2 text-sm;
+}
+
+/* a set of games: their pictures in a rounded grid of three across, as several photos in one post */
+.gallery {
+  @apply mt-1 grid grid-cols-3 gap-1 overflow-hidden rounded-xl;
+}
+
+/* one game: its picture with its title over the bottom of it */
+.tile {
+  @apply focus-visible:focus-ring relative block no-underline;
+}
+
+/* a game's title, small, on a dark fade at the bottom of its picture */
+.tileTitle {
+  @apply absolute inset-x-0 bottom-0 truncate px-2 pt-4 pb-1 text-xs font-medium text-white;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.7), transparent);
+}
+
+/* a photo: as wide as the post, at most 20rem tall, rounded with a faint outline */
+.photo {
+  @apply ring-border mt-1 h-auto max-h-80 w-full rounded-xl object-cover ring-1;
+}
+
+/* a shared link: a card of words only, where it goes over its title */
+.linkCard {
+  @apply ring-border hover:ring-primary/50 focus-visible:focus-ring mt-1 flex flex-col gap-0.5 rounded-xl px-3 py-2.5 no-underline ring-1 transition-[box-shadow] ring-inset;
+}
+
+/* a shared quote: in a card like a quoted post, who said it under it */
+.quote {
+  @apply ring-border m-0 mt-1 rounded-xl px-4 py-3 ring-1 ring-inset;
+
+  & p {
+    @apply text-heading m-0 text-[1.0625rem] leading-snug;
+  }
+
+  & footer {
+    @apply text-muted-foreground mt-1.5 text-sm;
+
+    &::before {
+      content: "— ";
+    }
+  }
+}

@@ -1,0 +1,223 @@
+@reference "../../../../app/globals.css";
+
+/* one design in place: a day heading over it, in a faint frame so each reads as a slice of the feed */
+.frame {
+  @apply rounded-lg border border-dashed border-border p-4 sm:p-5;
+}
+
+/* the day's heading, as the feed's (home-feed.module.css): the h2 size, room under it */
+.day {
+  @apply m-0 pb-3 text-h2;
+}
+
+/* a made-up title: plain text, not a link, and a little dimmer, so it doesn't pass for a real sample */
+.standIn {
+  @apply cursor-default;
+  opacity: 0.7;
+}
+
+/* A, Line: the label and the titles in one small wrapping line, the titles split by middle dots */
+.line {
+  @apply text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-sm;
+}
+
+/* the flask before the label, sized to the text */
+.lineIcon {
+  @apply size-3.5 shrink-0;
+}
+
+/* the label: small caps-like, bold, in the structural font as the feed's labels are */
+.lineLabel {
+  @apply text-xs font-semibold tracking-wide uppercase;
+  font-family: var(--font-structural);
+}
+
+/* each title: a quiet link, with a dot before it */
+.lineTitle {
+  @apply link;
+  --link-color: var(--color-muted-foreground);
+
+  &::before {
+    content: "·";
+    @apply text-muted-foreground mr-2 inline-block no-underline;
+  }
+}
+
+/* B, Tray: a dashed, faintly tinted box, so it reads as a side drawer of the day rather than an entry */
+.tray {
+  @apply rounded-lg border border-dashed px-4 py-3;
+  border-color: color-mix(in oklch, var(--color-primary) 25%, transparent);
+  background: color-mix(in oklch, var(--color-primary) 4%, transparent);
+}
+
+/* its head: the label, then what samples are */
+.trayHead {
+  @apply m-0 flex flex-wrap items-baseline gap-x-2 text-sm;
+}
+
+/* the label, in the caps label look */
+.trayLabel {
+  @apply text-xs font-semibold tracking-wide uppercase;
+  font-family: var(--font-structural);
+}
+
+/* what samples are, muted */
+.trayExplainer {
+  @apply text-muted-foreground;
+}
+
+/* the titles, one a line, close together */
+.trayList {
+  @apply mt-2 flex list-none flex-col gap-1 p-0 text-sm;
+}
+
+/* a title in the list: the standard link */
+.trayTitle {
+  @apply link;
+}
+
+/* C, Deck: the card and the stack behind it; room on the right and below for the cards peeking out */
+.deck {
+  @apply relative max-w-[22rem];
+  padding: 0 0.75rem 0.75rem 0;
+
+  /* opened, it drops the stack: the list stands under the card */
+  &[open] {
+    @apply max-w-none;
+  }
+}
+
+/* the cards behind: copies of the card's outline, each offset down and right, under it */
+.deck:not([open])[data-depth="1"],
+.deck:not([open])[data-depth="2"] {
+  &::before,
+  &::after {
+    content: "";
+    @apply bg-card ring-border pointer-events-none absolute rounded-lg ring-[1.25px] ring-inset;
+    inset: 0 0.75rem 0.75rem 0;
+  }
+
+  /* the nearer card behind, a little down and right */
+  &::before {
+    z-index: -1;
+    translate: 0.375rem 0.375rem;
+  }
+}
+
+/* the farther card behind, only with two or more behind the first */
+.deck:not([open])[data-depth="2"]::after {
+  z-index: -2;
+  translate: 0.75rem 0.75rem;
+}
+
+/* one behind: no farther card */
+.deck:not([open])[data-depth="1"]::after {
+  content: none;
+}
+
+/* the deck's own stacking, so the cards behind sit under the card but over the page */
+.deck {
+  isolation: isolate;
+}
+
+/* the top card: the feed card's look, smaller, a button that opens the list */
+.deckCard {
+  @apply bg-card ring-border hover:ring-primary/50 focus-visible:focus-ring flex cursor-pointer list-none flex-col gap-1 rounded-lg p-3 ring-[1.25px] ring-inset transition-[box-shadow];
+
+  /* no disclosure triangle: the "more" line says it opens */
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* the label over the title */
+.deckLabel {
+  @apply text-muted-foreground text-xs font-semibold tracking-wide uppercase;
+  font-family: var(--font-structural);
+}
+
+/* the first sample's title, in the link blue as a card title is */
+.deckTitle {
+  @apply text-primary leading-snug font-medium;
+}
+
+/* how many more, with a chevron that turns when open */
+.deckMore {
+  @apply text-muted-foreground inline-flex items-center gap-1 text-sm;
+}
+
+/* the chevron, turned down when the deck is open */
+.deckChevron {
+  @apply size-3.5 transition-transform;
+
+  .deck[open] & {
+    rotate: 90deg;
+  }
+}
+
+/* the opened list: each title over its description */
+.deckList {
+  @apply mt-3 flex list-none flex-col gap-3 p-0;
+
+  & li {
+    @apply flex flex-col;
+  }
+}
+
+/* a title in the list */
+.deckListTitle {
+  @apply link;
+}
+
+/* its description, small and muted */
+.deckListDescription {
+  @apply text-muted-foreground text-sm;
+}
+
+/* D, Fold: one row with a chevron and a count */
+.fold {
+  @apply text-sm;
+}
+
+/* the row: chevron, count and what they are, muted until hovered */
+.foldRow {
+  @apply text-muted-foreground hover:text-foreground focus-visible:focus-ring flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-sm;
+
+  /* no disclosure triangle: the chevron is ours */
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* what samples are, dimmer after the count */
+.foldExplainer {
+  @apply opacity-70;
+}
+
+/* the chevron, turned down when open */
+.foldChevron {
+  @apply size-4 shrink-0 transition-transform;
+
+  .fold[open] & {
+    rotate: 90deg;
+  }
+}
+
+/* the opened list, indented under the row past the chevron */
+.foldList {
+  @apply mt-2 ml-5.5 flex list-none flex-col gap-2 p-0;
+
+  & li {
+    @apply flex flex-col;
+  }
+}
+
+/* a title in the list */
+.foldTitle {
+  @apply link;
+}
+
+/* its description, small and muted */
+.foldDescription {
+  @apply text-muted-foreground;
+}

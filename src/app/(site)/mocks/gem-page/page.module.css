@@ -1,0 +1,14 @@
+@reference "../../../globals.css";
+
+/* The real gem page (ContentPage) has no module of its own; these rules are all this mock's own. */
+
+/* the tabs under the gem, a little further from it than the flow; tall enough that switching to a short tab doesn't
+   pull the page up under you */
+.tabs {
+  @apply min-h-[70svh] pt-4;
+}
+
+/* the Gems project's notes, under its gems, apart from the cards above them (padding, as PageBody owns the margin) */
+.moreNotes {
+  @apply pt-2;
+}

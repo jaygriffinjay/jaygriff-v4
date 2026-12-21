@@ -25,6 +25,7 @@ export function Artifact({
   poster,
   href,
   onExpandedChange,
+  fill,
   className,
 }: {
   /** The full URL of the artifact's HTML file, where it's hosted. */
@@ -41,6 +42,9 @@ export function Artifact({
   href?: string;
   /** Told when it expands and minimizes. */
   onExpandedChange?: (expanded: boolean) => void;
+  /** Fills the height of what holds it, its dock under it, rather than taking the height the artifact reports: in a
+   * post's viewer, where the stage has a set size. */
+  fill?: boolean;
   className?: string;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
@@ -73,6 +77,7 @@ export function Artifact({
         description={description}
         href={href}
         poster={poster}
+        fill={fill}
         onExpandedChange={(next) => {
           setExpanded(next);
           if (next) setLoaded(false);
@@ -95,6 +100,7 @@ export function Artifact({
             height={sized ? height : undefined}
             onLoad={() => setLoaded(true)}
             data-expanded={expanded ? "" : undefined}
+            data-fill={fill ? "" : undefined}
             className={cn(styles.frame, sizes[size], !sized && styles.pending, className)}
           />
         )}

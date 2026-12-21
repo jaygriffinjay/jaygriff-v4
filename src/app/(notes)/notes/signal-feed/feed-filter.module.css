@@ -1,0 +1,48 @@
+@reference "../../../../app/globals.css";
+
+/* the feed under its filters. With a filter chosen (data-filter), entries of other kinds are hidden, and so is a day
+   with none of its kind left */
+.feed {
+  @apply flex flex-col gap-6;
+
+  &:not([data-filter="all"]) [data-kind],
+  &:not([data-filter="all"]) [data-day] {
+    display: none;
+  }
+
+  /* the chosen kind's entries, shown again (later, so they win at the same specificity); the kinds are the page's,
+     one rule each */
+  &[data-filter="writing"] [data-kind="writing"],
+  &[data-filter="project"] [data-kind="project"],
+  &[data-filter="gem"] [data-kind="gem"],
+  &[data-filter="image"] [data-kind="image"],
+  &[data-filter="link"] [data-kind="link"],
+  &[data-filter="quote"] [data-kind="quote"] {
+    display: flex;
+  }
+
+  /* a day with an entry of the chosen kind */
+  &[data-filter="writing"] [data-day]:has([data-kind="writing"]),
+  &[data-filter="project"] [data-day]:has([data-kind="project"]),
+  &[data-filter="gem"] [data-day]:has([data-kind="gem"]),
+  &[data-filter="image"] [data-day]:has([data-kind="image"]),
+  &[data-filter="link"] [data-day]:has([data-kind="link"]),
+  &[data-filter="quote"] [data-day]:has([data-kind="quote"]) {
+    display: flex;
+  }
+}
+
+/* the filters: a wrapping row of small squared bars */
+.row {
+  @apply flex flex-wrap gap-1.5;
+}
+
+/* one filter: a 28px bar (8px corners), muted until hovered; the chosen one filled in the text colour */
+.filter {
+  @apply text-muted-foreground hover:text-foreground focus-visible:focus-ring h-7 cursor-pointer rounded-[8px] px-2.5 text-sm ring-1 ring-border transition-colors ring-inset;
+  font-family: var(--font-structural);
+
+  &[aria-pressed="true"] {
+    @apply bg-foreground text-background ring-foreground;
+  }
+}

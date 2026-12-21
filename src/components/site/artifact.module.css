@@ -36,6 +36,13 @@
   }
 }
 
+/* filling what holds it (fill, in a post's viewer): all the height Fullscreen's content has, at any size, whatever height
+   the artifact reports */
+.frame[data-fill] {
+  @apply min-h-0 flex-1;
+  height: auto;
+}
+
 /* the spinner over a poster's frame while the artifact loads: centred on the screen, above the frame */
 .spinner {
   @apply text-muted-foreground pointer-events-none fixed top-1/2 left-1/2 z-50 size-6 -translate-x-1/2 -translate-y-1/2;

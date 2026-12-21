@@ -1,0 +1,153 @@
+@reference "../../../../app/globals.css";
+
+/* the feed: its days, well apart */
+.feed {
+  @apply mt-8 flex flex-col gap-12;
+}
+
+/* one day: its heading over its entries, well apart */
+.day {
+  @apply flex flex-col gap-9;
+}
+
+/* the day's heading, as the feed's: the h2 size */
+.dayHeading {
+  @apply m-0 text-h2;
+}
+
+/* one entry: its chip, then its parts close under it */
+.entry {
+  @apply flex flex-col items-start gap-3;
+
+  & > * {
+    @apply max-w-full;
+  }
+}
+
+/* a kind's chip: a squared bar 20px tall (6px corners), its name in small bold caps in the kind's colour, on a faint
+   tint of it */
+.chip {
+  @apply inline-flex h-5 items-center rounded-[6px] px-1.5 text-[0.6875rem] font-semibold tracking-wide whitespace-nowrap uppercase;
+  font-family: var(--font-structural);
+  color: var(--kind);
+  background: color-mix(in oklch, var(--kind) 16%, transparent);
+
+  /* the kinds' colours: posts the violet, projects amber, games and gems green, images teal, links the link blue,
+     quotes a warm grey */
+  &[data-kind="post"] {
+    --kind: var(--violet);
+  }
+  &[data-kind="project"] {
+    --kind: oklch(0.8 0.14 75);
+  }
+  &[data-kind="game"],
+  &[data-kind="artifact"] {
+    --kind: var(--inserted);
+  }
+  &[data-kind="image"] {
+    --kind: oklch(0.78 0.11 200);
+  }
+  &[data-kind="link"] {
+    --kind: var(--primary);
+  }
+  &[data-kind="quote"] {
+    --kind: oklch(0.78 0.03 60);
+  }
+}
+
+/* words on the left, a picture on the right; stacked on a narrow column */
+.side {
+  @apply grid w-full gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start;
+}
+
+/* the words beside the picture */
+.sideText {
+  @apply flex min-w-0 flex-col gap-2;
+}
+
+/* a lead title: bigger, the link blue */
+.bigTitle {
+  @apply link text-h4 leading-snug font-medium;
+}
+
+/* a post's opening, a few lines */
+.excerpt {
+  @apply m-0 line-clamp-3;
+}
+
+/* a project's or gem's line about itself, muted */
+.tagline {
+  @apply text-muted-foreground m-0;
+}
+
+/* a picture: rounded, a faint outline, 16:9 */
+.picture {
+  @apply ring-border block overflow-hidden rounded-md ring-1;
+}
+
+/* the picture inside it */
+.image {
+  @apply aspect-video h-auto w-full object-cover;
+}
+
+/* a stand-in for a post's picture, which it would have: a dashed 16:9 box */
+.placeholder {
+  @apply text-muted-foreground grid aspect-video place-items-center rounded-md border border-dashed text-xs;
+}
+
+/* a picture beside words: 14rem, the column's width on a narrow page */
+.sidePicture {
+  @apply w-full sm:w-56;
+}
+
+/* a group's pictures, small, each with its title under it */
+.thumbs {
+  @apply grid w-full grid-cols-3 gap-3 sm:grid-cols-6;
+}
+
+/* one picture and its title */
+.thumb {
+  @apply flex min-w-0 flex-col gap-1;
+}
+
+/* a small title under a picture */
+.thumbTitle {
+  @apply link truncate text-sm;
+}
+
+/* an image post's image: the column's width, rounded */
+.bigImage {
+  @apply h-auto w-full rounded-md;
+}
+
+/* a link post's title: the link blue, an arrow out after it */
+.linkTitle {
+  @apply link inline-flex items-center gap-1.5 text-h4 font-medium;
+}
+
+/* the arrow out */
+.linkIcon {
+  @apply size-4 shrink-0;
+}
+
+/* where the link goes, small and muted, close under its title */
+.domain {
+  @apply text-muted-foreground -mt-2 text-sm;
+}
+
+/* a quote post's quote: large, with a bar down its left, who said it under it */
+.quote {
+  @apply m-0 border-l-2 border-border pl-4;
+
+  & p {
+    @apply m-0 text-h4 leading-snug;
+  }
+
+  & footer {
+    @apply text-muted-foreground mt-1 text-sm;
+
+    &::before {
+      content: "— ";
+    }
+  }
+}

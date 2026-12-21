@@ -1,0 +1,228 @@
+@reference "../../app/globals.css";
+
+/* the viewer: the whole window in the page's colour. On a phone or a narrow window, one column that scrolls, under a
+   strip along the top for the close button (so it doesn't sit on a game): the stage, the toolbar, then the post, the
+   item's details and the comments. Wide, the stage over the toolbar at the left, the rest in a column at the right,
+   the whole height. Fades in and out */
+.popup {
+  @apply bg-background fixed inset-0 z-50 flex flex-col overflow-y-auto pt-12 outline-none transition-opacity duration-150;
+  @apply wide:grid wide:grid-cols-[minmax(0,1fr)_25rem] wide:grid-rows-[minmax(0,1fr)_auto] wide:overflow-hidden wide:pt-0;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    @apply opacity-0;
+  }
+}
+
+/* where the thing shows: black, as large as the window leaves it, the thing centred in it; on a phone a picture's own
+   shape, up to most of the screen */
+.stage {
+  @apply relative flex max-h-[65svh] min-h-56 shrink-0 items-center justify-center overflow-hidden bg-black;
+  @apply wide:col-start-1 wide:row-start-1 wide:max-h-none;
+
+  /* a gem: its frame and dock on the page's colour, as when it's expanded, a little in from the edges, on a phone
+     most of the screen's height; not clipped, since the dock's ellipsis opens a card over it */
+  &[data-kind="gem"] {
+    @apply bg-background h-[70svh] max-h-none overflow-visible p-2 pb-1 wide:h-auto;
+  }
+
+  /* a release: its notes on the page's colour */
+  &[data-kind="release"] {
+    @apply bg-background;
+  }
+}
+
+/* a release's notes in the stage: a readable column in the middle, scrolling when they're long */
+.notes {
+  @apply flex max-h-full w-full max-w-[34rem] flex-col gap-4 overflow-y-auto px-8 py-10;
+}
+
+/* the release's name and version, over its notes */
+.notesTitle {
+  @apply text-heading text-2xl font-semibold;
+}
+
+/* a picture, which enlarges on a click: the button round it, the whole stage, with a magnifier for a pointer */
+.enlargeArea {
+  @apply focus-visible:focus-ring flex size-full cursor-zoom-in items-center justify-center;
+}
+
+/* a picture in the stage, as large as fits, its own shape kept */
+.picture {
+  @apply h-auto max-h-full w-auto max-w-full object-contain;
+}
+
+/* a video, as large as fits */
+.video {
+  @apply max-h-full w-full;
+  --player-max-height: 65svh;
+}
+
+/* for a page with no picture: its title, large, in the middle of the stage */
+.standIn {
+  @apply text-heading px-8 text-center text-2xl font-semibold text-balance;
+}
+
+/* a shared link: a card in the middle of the stage, its picture over where it goes and its title, lit on hover */
+.linkCard {
+  @apply bg-card hover:bg-muted focus-visible:focus-ring m-6 flex w-full max-w-lg flex-col overflow-hidden rounded-lg no-underline transition-colors;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 6px 16px -4px rgb(0 0 0 / 0.35);
+}
+
+/* its picture, 16:9 */
+.linkPicture {
+  @apply aspect-video h-auto w-full object-cover;
+}
+
+/* its words */
+.linkText {
+  @apply flex flex-col gap-1 p-5;
+}
+
+/* where it goes, small and muted */
+.linkHost {
+  @apply text-muted-foreground text-sm;
+}
+
+/* its title, large */
+.linkTitle {
+  @apply text-heading text-xl leading-snug font-semibold;
+}
+
+/* under the stage: the strip of the post's things with previous and next at its ends, then what takes the thing
+   further, at the right */
+.toolbar {
+  @apply flex min-h-14 shrink-0 items-center gap-1 px-1 py-2 wide:col-start-1 wide:row-start-2;
+}
+
+/* previous and next: square, rounded, the site's blue, a faint light square behind them on hover; gone at either end */
+.step {
+  @apply text-primary focus-visible:focus-ring flex size-10 shrink-0 items-center justify-center rounded-[10px] transition-colors hover:bg-white/10 disabled:invisible;
+
+  & svg {
+    @apply size-6;
+  }
+}
+
+/* every thing in the post, side by side, scrolling sideways when they don't fit; room round them for the current one's
+   outline */
+.strip {
+  @apply flex min-w-0 flex-1 gap-2 overflow-x-auto p-1;
+  scrollbar-width: none;
+}
+
+/* one thing in the strip: its picture, small and dimmed until it's the one showing, which is whole and outlined in blue */
+.thumb {
+  @apply focus-visible:focus-ring bg-muted relative h-14 shrink-0 cursor-pointer overflow-hidden rounded-md opacity-55 transition-opacity hover:opacity-90;
+  aspect-ratio: 16 / 9;
+
+  &[aria-current] {
+    @apply outline-primary opacity-100 outline-2 outline-offset-2;
+  }
+}
+
+/* its picture, filling it */
+.thumbPicture {
+  @apply size-full object-cover;
+}
+
+/* what takes the thing further (fullscreen, enlarge, on to the page, out to the link): a small bar with its icon, at
+   the right of the toolbar, a faint light behind it on hover */
+.action {
+  @apply text-foreground focus-visible:focus-ring mr-2 ml-auto flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium no-underline transition-colors hover:bg-white/10;
+
+  & svg {
+    @apply size-4;
+  }
+}
+
+/* the way on to a page or out to a link, the point of opening it: the site's blue, filled */
+.primary {
+  @apply bg-primary text-primary-foreground hover:bg-primary/85;
+}
+
+/* beside the stage, the whole height (under the toolbar on a phone): the post, the item's details, the comments;
+   scrolls on its own when it's taller than the window */
+.side {
+  @apply flex flex-col gap-5 p-5 wide:border-separator wide:col-start-2 wide:row-span-2 wide:row-start-1 wide:overflow-y-auto wide:border-l wide:pt-14;
+}
+
+/* a page's way on (Open the project), first in the side: a bar in the site's blue, filled, as wide as the column, its
+   arrow at the end; clear of the close button above it */
+.go {
+  @apply bg-primary text-primary-foreground hover:bg-primary/85 focus-visible:focus-ring flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium no-underline transition-colors;
+
+  & svg {
+    @apply size-4;
+  }
+}
+
+/* the post as it is on the wall: my face, what I did and when, my words */
+.about {
+  @apply border-separator border-b pb-5;
+}
+
+/* the item showing: where it is in the post, its name, its words, its tags, and links on */
+.details {
+  @apply flex flex-col gap-2;
+
+  &:empty {
+    @apply hidden;
+  }
+}
+
+/* 3 of 7, small and muted, in figures that don't shift */
+.count {
+  @apply text-muted-foreground text-xs tabular-nums;
+}
+
+/* the item's name, as a card's title */
+.title {
+  @apply text-heading m-0 text-lg leading-snug font-semibold;
+}
+
+/* what it is, muted */
+.description {
+  @apply text-muted-foreground m-0 text-sm;
+}
+
+/* its tags, a little apart from its words */
+.tags {
+  @apply mt-1 flex flex-wrap gap-1.5;
+}
+
+/* one tag, leading to the pages with it: a small chip, as on /gems */
+.tag {
+  @apply chip-small;
+}
+
+/* the links on: the gem's own page, and everything of its kind */
+.links {
+  @apply mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm;
+}
+
+/* one of them, a standard text link */
+.link {
+  @apply link;
+}
+
+/* the post's comments, under a line, to the bottom of the column */
+.comments {
+  @apply border-separator border-t pt-5;
+}
+
+/* close, in the top right corner: on a phone in the strip above the stage, wide in the corner of the side column */
+.close {
+  @apply text-primary focus-visible:focus-ring absolute top-1 right-1 z-10 flex size-10 items-center justify-center rounded-[10px] transition-colors hover:bg-white/10 wide:top-2 wide:right-2;
+  margin-top: env(safe-area-inset-top);
+  margin-right: env(safe-area-inset-right);
+
+  & svg {
+    @apply size-6;
+  }
+}

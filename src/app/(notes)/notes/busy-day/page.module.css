@@ -1,0 +1,12 @@
+@reference "../../../../app/globals.css";
+
+/* one version of the day, in a faint dashed frame so the two read as separate slices of the feed */
+.frame {
+  @apply rounded-lg border border-dashed border-border p-4 sm:p-5;
+}
+
+/* the piles under the day's entries: apart from each other and from the last entry as entries are (the feed's py-8),
+   and in from the day's heading as far as the entries are, so they line up with them */
+.piles {
+  @apply flex flex-col gap-10 pt-8 pl-6;
+}
