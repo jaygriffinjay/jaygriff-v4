@@ -86,7 +86,8 @@ export default async function MockGemPage() {
   const tabs = shown.filter((tab): tab is PageTab => !!tab);
 
   return (
-    <PageLayout siteFrame>
+    // no contents: the real gem page has none, as it has no body (its tabs' headings would make one here)
+    <PageLayout siteFrame hideToc>
       <ArticleHeader title={item.title} titleId={slugifyHeading(item.title)} intro={item.description} byline={item} />
       {/* new: the projects it's part of */}
       <PartOf projects={GEM_PROJECTS} />

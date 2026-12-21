@@ -16,7 +16,7 @@
   @apply grid-cols-1 items-start gap-6;
 }
 
-/* nav, aside and article become grid items of the layout */
+/* the notes chips, aside and article become grid items of the layout */
 .panelWithAside {
   display: contents;
 }
@@ -31,16 +31,12 @@
   .columnsWithAside {
     @apply grid-cols-[minmax(0,var(--container-content))_var(--container-aside)] gap-x-8 gap-y-0;
     position: relative;
-    grid-template-areas: "nav aside" "notes aside" "main aside";
+    grid-template-areas: "notes aside" "main aside";
   }
 
-  /* no notes leaves the middle row empty, which otherwise expands around the aside while main loads */
+  /* no notes leaves the first row empty, which otherwise expands around the aside while main loads */
   .columnsWithAside:not(.columnsWithNotes) {
-    grid-template-areas: "nav aside" "main aside";
-  }
-
-  .panelWithAside .navRow {
-    grid-area: nav;
+    grid-template-areas: "main aside";
   }
 
   .panelWithAside .notes {
@@ -60,7 +56,7 @@
   /* a page-specific aside may opt out of the pinned, independently scrolling rail */
   .aside[data-sticky="false"] {
     @apply static max-h-none overflow-visible;
-    grid-row: 2;
+    grid-row: 1;
     margin-top: 0;
     padding-top: 2rem;
   }
@@ -73,31 +69,22 @@
   }
 }
 
-/* content column: nav row on top, page content below; same width with or without an aside. No z-index: that would make the column its own layer and cap everything in it below the sticky phone header (z-40), so an expanded artifact (z-50) would end up under the header */
+/* content column: the notes chips on top, page content below; same width with or without an aside. No z-index: that would make the column its own layer and cap everything in it below the navbar (z-40), so an expanded artifact (z-50) would end up under the bar */
 .panel {
   @apply max-w-content min-w-0;
   position: relative;
 }
 
-/* nav row and breadcrumb strip, at every width */
-.navRow {
-  @apply block;
-}
-
-/* the notes and contents buttons under the nav row: chips, 8px apart like the byline's */
+/* the notes and contents buttons above the page: chips, 8px apart like the byline's */
 .notes {
   @apply flex min-w-0 flex-wrap items-center gap-2 pt-4;
 }
 
-/* a notes page with an aside on a phone: the notes button and the contents button share one row under the nav */
+/* a notes page with an aside on a phone: the notes button and the contents button share one row above the page */
 @media (width < 56rem) {
   .columnsWithNotes {
     @apply grid-cols-[auto_1fr] gap-x-2 gap-y-4;
-    grid-template-areas: "nav nav" "notes aside" "main main";
-  }
-
-  .columnsWithNotes .navRow {
-    grid-area: nav;
+    grid-template-areas: "notes aside" "main main";
   }
 
   /* the row gap spaces it here */
@@ -115,7 +102,7 @@
   }
 }
 
-/* page content under the nav row */
+/* page content, apart from the bar or the chips above it */
 .main {
   @apply pt-8;
 }
@@ -124,13 +111,6 @@
    until the aside moves beside it */
 .mainUnderAside {
   @apply pt-0 wide:pt-8;
-}
-
-/* on a backdrop page (site-chrome.tsx), where the window has room for the sheet: 1rem more under the nav, so the
-   sheet's top fade has room to finish before the first heading. On the nav row itself, so it's always right under
-   the links, whatever follows them (the notes and contents chips, an aside, the page) */
-:global([data-backdrop]) .navRow {
-  @apply wide:pb-4;
 }
 
 /* the notes aside: hidden until full desktop, where it replaces the notes button */
@@ -158,7 +138,7 @@
   /* with the contents column too: notes, article, contents */
   .columnsWithNotesAside.columnsWithAside {
     grid-template-columns: var(--container-notes) 2rem minmax(0, var(--container-content)) 4rem var(--container-aside);
-    grid-template-areas: "notes-aside . nav . aside" "notes-aside . notes . aside" "notes-aside . main . aside";
+    grid-template-areas: "notes-aside . notes . aside" "notes-aside . main . aside";
   }
 
   /* sticky like the contents column, scrolling on its own when long; the padding leaves room for a link's hover block, and the negative margin keeps the content where it was */

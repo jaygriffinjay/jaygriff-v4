@@ -1,17 +1,16 @@
-import NextLink from "next/link";
 import { cn } from "@/lib/utils";
 import { PageBody } from "@/components/layout/PageBody";
 import type { NotesNav } from "@/lib/goatboat";
 import { SiteFooter } from "./footer";
-import { MobileMenu, ReportNotes } from "./mobile-menu";
+import { ReportNotes } from "./mobile-menu";
 import { NotesBar } from "./notes-bar";
 import { NotesList } from "./notes-list";
-import { NotesSettings } from "./notes-settings";
-import { SiteNav } from "./nav";
+import { NotesLayoutKeys, NotesLayoutSwitches } from "./notes-settings";
 import { PageTocButton } from "./page-toc";
 import { PrevNext } from "./prev-next";
 import { ProjectSwitcher, type SwitcherOption } from "./project-switcher";
 import { RelatedPages } from "./related-pages";
+import { Navbar } from "./navbar";
 import type { TocEntry } from "@/lib/goatboat";
 import styles from "./docs-layout.module.css";
 
@@ -63,8 +62,7 @@ export function DocsLayout({
   hideRelated,
   className,
 }: DocsLayoutProps) {
-  const switcher = { label: home.label, current, projects, nav: notesButton };
-  const asideBlock = aside && (
+  const switcher = { label: home.label, current, projects, nav: notesButton };  const asideBlock = aside && (
     // data-run-out-stop: a gallery's slides, which run on past the column, stop short of the rail when it's beside them
     // (media-gallery.tsx)
     <div className={styles.rail} data-sticky={stickyAside ? undefined : "false"} data-run-out-stop="">
@@ -85,21 +83,12 @@ export function DocsLayout({
           <div className={styles.sidebarList}>
             <NotesList nav={nav} />
           </div>
-        )}
-      </aside>
+        )}      </aside>
 
       <div className={styles.body}>
-        <header className={styles.topbar}>
-          <div className={styles.topbarInner}>
-            <NextLink href="/" className={styles.name}>
-              Jay Griffin
-            </NextLink>
-            <SiteNav className={styles.nav} />
-            {/* the menu: the phone's full-screen one below the wide breakpoint, the layout's switches from there up */}
-            <MobileMenu footer={<SiteFooter />} className={styles.menu} />
-            <NotesSettings rail={Boolean(aside)} className={styles.menu} />
-          </div>
-        </header>
+        {/* the site's navbar, over the article and its rail; from the wide breakpoint up its menu has the layout's switches */}
+        <Navbar menu={<NotesLayoutSwitches rail={Boolean(aside)} />} />
+        <NotesLayoutKeys />
 
         <div
           className={cn(

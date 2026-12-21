@@ -1,0 +1,52 @@
+@reference "../../app/globals.css";
+
+/* the bar: the whole window wide, the navbar's height (--navbar in globals.css), on the page colour with a line
+   under it, so the page slides under a clear edge */
+.bar {
+  @apply bg-background border-border z-40 w-full border-b;
+  height: var(--navbar);
+
+  /* stuck to the top while the page scrolls */
+  &[data-stuck="always"] {
+    @apply sticky top-0;
+  }
+
+  /* stuck only below the wide breakpoint, where it's the phone's header; from there up it scrolls away */
+  &[data-stuck="phone"] {
+    @apply sticky top-0 wide:static;
+  }
+}
+
+/* name, then the links and the menu button (navbar-links.tsx), in a centred column that each layout lines up with the
+   page under it: --navbar-width is the column's width with its padding, --navbar-pad the padding from the wide
+   breakpoint up, and --navbar-pad-start the left padding where it differs (the site frame with a notes column). With
+   none set, it's the notes' article and rail (docs-layout.module.css --docs-content) */
+.inner {
+  @apply mx-auto flex h-full items-center gap-8 px-4;
+  max-width: var(--navbar-width, calc(var(--container-content) + 4rem + var(--container-aside) + 4rem));
+
+  @variant wide {
+    padding-right: var(--navbar-pad, 2rem);
+    padding-left: var(--navbar-pad-start, var(--navbar-pad, 2rem));
+  }
+}
+
+/* site name in Sekuya, white at rest, linking home with the standard link's hover block; 20px on a 28px line, so the
+   hover block fits inside the 44px bar */
+.name {
+  @apply link shrink-0 text-xl/7 font-normal;
+  font-family: var(--font-sekuya), var(--font-geist-sans), sans-serif;
+  color: #fff;
+}
+
+/* on touch screens the name sits under the thumb while scrolling, so it gets no hover block or tap flash */
+@variant touch {
+  .name {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .name:hover {
+    @apply bg-transparent shadow-none outline-transparent;
+    color: #fff;
+  }
+}

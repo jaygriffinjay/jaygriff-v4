@@ -10,9 +10,10 @@
   @apply flex items-center gap-2;
 }
 
-/* the info button and the statuses, centred, in a row that sticks just under the 44px phone header (header.module.css), and at the top on wider screens */
+/* the info button and the statuses, centred, in a row that sticks just under the navbar on a phone (--navbar), and
+   at the top from the wide breakpoint up, where the bar scrolls away */
 .key {
-  @apply bg-background sticky top-[2.75rem] z-30 flex w-full items-center justify-center gap-3 py-2 wide:top-0;
+  @apply bg-background sticky top-[var(--navbar)] z-30 wide:top-0 flex w-full items-center justify-center gap-3 py-2;
 }
 
 /* the statuses: a tidy 3×2 grid on a phone, so no lone label wraps onto its own line; one row from sm up */

@@ -3,7 +3,6 @@
 import { useEffect, useId, useSyncExternalStore } from "react";
 import { CapsLabel } from "@/components/typography";
 import { Kbd } from "@/components/ui/kbd";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
 import {
   applyNotesColumns,
@@ -11,8 +10,6 @@ import {
   type NotesColumn,
   type NotesColumns,
 } from "@/lib/notes-layout";
-import { cn } from "@/lib/utils";
-import { MenuDots } from "./menu-dots";
 import styles from "./notes-settings.module.css";
 
 const ALL_SHOWN: NotesColumns = { sidebar: true, rail: true };
@@ -47,13 +44,10 @@ function subscribe(listener: () => void) {
 const SHORTCUT: Record<string, NotesColumn> = { "[": "sidebar", "]": "rail" };
 
 /**
- * The notes layout's menu from the wide breakpoint up, where the phone's full-screen menu isn't shown: switches that
- * hide the sidebar and the right rail, for reading without them. Hidden, each turns into its button above the
- * article, as on a phone. `[` and `]` do the same from the keyboard.
+ * `[` and `]`, which hide and show the notes' sidebar and right rail from the keyboard. Rendered once by the notes
+ * layout, since the switches (NotesLayoutSwitches) only exist while the navbar's menu is open.
  */
-export function NotesSettings({ rail, className }: { rail: boolean; className?: string }) {
-  const shown = useSyncExternalStore(subscribe, readColumns, () => ALL_SHOWN);
-
+export function NotesLayoutKeys() {
   useEffect(() => {
     // The script in <head> set this on load; this covers a page reached from one that didn't load it
     applyNotesColumns(readColumns());
@@ -70,23 +64,26 @@ export function NotesSettings({ rail, className }: { rail: boolean; className?: 
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  return null;
+}
+
+/**
+ * The notes layout's part of the navbar's menu, from the wide breakpoint up: switches that hide the sidebar and the
+ * right rail, for reading without them. Hidden, each turns into its button above the article, as on a phone.
+ */
+export function NotesLayoutSwitches({ rail }: { rail: boolean }) {
+  const shown = useSyncExternalStore(subscribe, readColumns, () => ALL_SHOWN);
+
   return (
-    <Popover>
-      <PopoverTrigger className={cn(styles.trigger, className)} aria-label="Open menu">
-        <MenuDots />
-      </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} aria-label="Layout">
-        <section className={styles.group}>
-          <h2 className={styles.heading}>
-            <CapsLabel>Layout</CapsLabel>
-          </h2>
-          <SwitchRow label="Sidebar" shortcut="[" checked={shown.sidebar} onChange={(on) => setColumn("sidebar", on)} />
-          {rail && (
-            <SwitchRow label="On this page" shortcut="]" checked={shown.rail} onChange={(on) => setColumn("rail", on)} />
-          )}
-        </section>
-      </PopoverContent>
-    </Popover>
+    <section className={styles.group}>
+      <h2 className={styles.heading}>
+        <CapsLabel>Layout</CapsLabel>
+      </h2>
+      <SwitchRow label="Sidebar" shortcut="[" checked={shown.sidebar} onChange={(on) => setColumn("sidebar", on)} />
+      {rail && (
+        <SwitchRow label="On this page" shortcut="]" checked={shown.rail} onChange={(on) => setColumn("rail", on)} />
+      )}
+    </section>
   );
 }
 

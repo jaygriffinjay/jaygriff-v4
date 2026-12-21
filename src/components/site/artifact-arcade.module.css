@@ -176,7 +176,7 @@
   }
 }
 
-/* the rest of the card: the details, straight under the artifact in the same panel, closing the card just below the last line. Pulled up over the carousel's lower band so it starts a bezel under the artifact; roomy inside, with the text inset from the edge; scrolls if there's more than fits the screen (3.5rem is the site bar above the arcade, 1.5rem is left under the card) */
+/* the rest of the card: the details, straight under the artifact in the same panel, closing the card just below the last line. Pulled up over the carousel's lower band so it starts a bezel under the artifact; roomy inside, with the text inset from the edge; scrolls if there's more than fits the screen (3.5rem is the navbar above the arcade, 1.5rem is left under the card) */
 .card {
   @apply bg-card border-foreground/15 relative z-20 flex flex-col gap-3 overflow-y-auto rounded-b-[1.25rem] border border-t-0 pt-4 pb-6;
   max-height: max(6rem, calc(100dvh - 3.5rem - var(--top) - var(--band) - var(--hero-h) - var(--bezel) - 1.5rem));
@@ -457,7 +457,7 @@
   @apply text-muted-foreground line-clamp-2 text-sm leading-relaxed;
 }
 
-/* a card open: the arcade is raised above the dark behind it and takes no clicks itself, so the dark gets them; only the card and the artifact do. The artifact's top doesn't move, and its neighbors fade out. The page can't scroll, so everything has to fit the screen: the artifact is held smaller on a short screen (never under 16rem wide) to leave 18.5rem of height for the site bar, the room round the artifact and the details, which scroll inside their panel if there's more than fits. The glow is off, so the dark is the same over the site bar as under it */
+/* a card open: the arcade is raised above the dark behind it and takes no clicks itself, so the dark gets them; only the card and the artifact do. The artifact's top doesn't move, and its neighbors fade out. The page can't scroll, so everything has to fit the screen: the artifact is held smaller on a short screen (never under 16rem wide) to leave 18.5rem of height for the navbar, the room round the artifact and the details, which scroll inside their panel if there's more than fits. The glow is off, so the dark is the same over the navbar as under it */
 .arcade[data-card] {
   --hero-w: min(84cqw, max(16rem, calc((100dvh - 18.5rem) * 16 / 9)));
   @apply pointer-events-none z-50;

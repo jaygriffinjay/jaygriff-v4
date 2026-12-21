@@ -1,5 +1,21 @@
 @reference "../../app/globals.css";
 
+/* the navbar's contents line up with the page frame below (.shell): its width and its padding from the wide breakpoint
+   up (navbar.module.css reads these) */
+.navbar {
+  --navbar-width: calc(var(--container-page) + 3rem);
+  --navbar-pad: 1.5rem;
+}
+
+/* full desktop, on a page with the project notes column: the frame widens by that column and its gap (.shell below),
+   and the name moves in past it, to stay over the article */
+@media (width >= 80rem) {
+  :global(body):has([data-notes-aside]) .navbar {
+    --navbar-width: calc(var(--container-page) + var(--container-notes) + 2rem + 3rem);
+    --navbar-pad-start: calc(1.5rem + var(--container-notes) + 2rem);
+  }
+}
+
 /* centered page frame, padded in from the screen edges; max width is the page frame plus that padding; flex-1 pushes the footer to the bottom of short pages (body is a flex column) */
 .shell {
   @apply mx-auto w-full max-w-[calc(var(--container-page)+3rem)] flex-1 px-4 pb-16 wide:px-6;
@@ -70,9 +86,8 @@
     }
 
     /* its surface, behind the page's content: the page's own flat navy with a hairline of light round it, fading in
-       over its first 13rem (the header and the nav, which have no background of their own there) and out over its last
-       14rem, so the sheet rises out of the backdrop and dissolves back into it instead of reading as a card. A layer
-       of its own so the fade takes only the surface, never the text over it */
+       over its first 6rem and out over its last 14rem, so the sheet rises out of the backdrop and dissolves back into
+       it instead of reading as a card. A layer of its own so the fade takes only the surface, never the text over it */
     &::before {
       content: "";
       @apply pointer-events-none absolute inset-0 -z-1 rounded-[inherit];
@@ -80,19 +95,16 @@
       box-shadow:
         inset 0 0 0 1px rgb(255 255 255 / 0.07),
         inset 0 1px 0 rgb(255 255 255 / 0.06);
-      /* the top fade, placed round the header: none of the sheet at all behind the name and the nav (which end about
-         7.5rem down), so they sit on the backdrop with no edge showing even on a bright screen, then rising through the
-         room under the nav (page-layout.module.css gives backdrop pages an extra 1rem there) and past the first
-         heading to solid by 13rem. It eases in (the square of the way through: 6%, 25%, 56% at each quarter), so it
-         stays faint through the gap above the heading and firms up beside it, instead of showing much sheet above it.
-         The bottom fade is linear */
+      /* the top fade, from the sheet's top edge (the bar is above the sheet) to solid by 6rem, beside the page's title.
+         It eases in (the square of the way through: 6%, 25%, 56% at each quarter), so it stays faint above the title and
+         firms up beside it. The bottom fade is linear */
       mask-image: linear-gradient(
         to bottom,
-        transparent 7rem,
-        rgb(0 0 0 / 0.06) 8.5rem,
-        rgb(0 0 0 / 0.25) 10rem,
-        rgb(0 0 0 / 0.56) 11.5rem,
-        #000 13rem,
+        transparent,
+        rgb(0 0 0 / 0.06) 1.5rem,
+        rgb(0 0 0 / 0.25) 3rem,
+        rgb(0 0 0 / 0.56) 4.5rem,
+        #000 6rem,
         #000 calc(100% - 14rem),
         transparent
       );

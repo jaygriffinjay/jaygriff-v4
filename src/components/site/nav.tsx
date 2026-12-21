@@ -2,7 +2,8 @@ import NextLink from "next/link";
 import { cn } from "@/lib/utils";
 import styles from "./nav.module.css";
 
-const navRoutes = [
+// The site's pages, in order; the navbar (navbar-links.tsx) shows them too
+export const navRoutes = [
   { label: "Home", href: "/" },
   { label: "Projects", href: "/projects" },
   { label: "Posts", href: "/posts" },

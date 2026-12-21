@@ -21,9 +21,10 @@
   }
 }
 
-/* the info button and the stages, in a row that sticks just under the phone's 44px header (header.module.css), and at the top on wider screens */
+/* the info button and the stages, in a row that sticks just under the navbar on a phone (--navbar), and at the
+   top from the wide breakpoint up, where the bar scrolls away */
 .key {
-  @apply bg-background sticky top-[2.75rem] z-30 flex items-center justify-center gap-3 py-2 wide:top-0;
+  @apply bg-background sticky top-[var(--navbar)] z-30 wide:top-0 flex items-center justify-center gap-3 py-2;
 }
 
 /* the soft fade under the sticky key, matching the mobile header */

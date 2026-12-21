@@ -5,7 +5,6 @@ import { PageBody } from "@/components/layout/PageBody";
 import { DocsLayout } from "./docs-layout";
 import { NotesBar } from "./notes-bar";
 import { NotesAside, notesHome } from "./notes-aside";
-import { SiteNav } from "./nav";
 import { PageToc, PageTocButton } from "./page-toc";
 import { PrevNext } from "./prev-next";
 import { RelatedPages } from "./related-pages";
@@ -20,8 +19,6 @@ interface PageLayoutProps {
   aside?: React.ReactNode;
   /** Keep the page-specific aside in document flow instead of pinning it during scroll. */
   stickyAside?: boolean;
-  /** Hide the shared site navigation row on pages with their own primary controls. */
-  hideNav?: boolean;
   /** Where the aside goes when the page is one column: above the article (a table of contents) or below it. */
   asideOnMobile?: "top" | "bottom";
   /** For pages with no place in the tree (the 404): no related pages or prev/next. */
@@ -32,8 +29,9 @@ interface PageLayoutProps {
   hideToc?: boolean;
   /** Instead of a side column, just the "On this page" button under the nav, at every width, listing these entries. */
   tocButton?: { title: string; entries: TocEntry[] };
-  /** A note laid out as a site page rather than in the notes' documentation layout: for a note that mocks a site page
-   * (/notes/mock-project-page), whose route sits in (site) for the site's header and footer. */
+  /** A note laid out as a site page rather than in the notes' documentation layout, and without the notes' sidebar a
+   * filed page gets: for a note that mocks a site page (/notes/mock-project-page), whose route sits in (site) for the
+   * site's header and footer. */
   siteFrame?: boolean;
   className?: string;
 }
@@ -46,7 +44,6 @@ export async function PageLayout({
   background,
   aside: ownAside,
   stickyAside = true,
-  hideNav = false,
   asideOnMobile: ownAsideOnMobile = "bottom",
   outsideTree,
   hideRelated,
@@ -66,7 +63,8 @@ export async function PageLayout({
     ownAside ??
     (autoToc && <PageToc title={autoToc.title} entries={autoToc.toc!} collapseBelow={docs ? "rail" : "wide"} />);
   const asideOnMobile = ownAside ? ownAsideOnMobile : "top";
-  const notes = outsideTree ? null : await getCurrentNotes();
+  // a note in the site's frame is laid out as the site page it stands for, so without the notes' sidebar either
+  const notes = outsideTree || siteFrame ? null : await getCurrentNotes();
 
   if (docs) {
     // The index lists the projects; a note, or a project's notes home, that project's notes; anything else (the 404) leads back to every note
@@ -124,11 +122,6 @@ export async function PageLayout({
         </div>
       )}
       <div className={cn(styles.panel, aside && styles.panelWithAside)}>
-        {!hideNav && (
-          <div className={styles.navRow}>
-            <SiteNav />
-          </div>
-        )}
         {(notes || tocButton) && (
           <div className={cn(styles.notes, !tocButton && styles.notesOnlyButton)}>
             {notes && (

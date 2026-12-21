@@ -5,23 +5,22 @@
  * on top and the notes and contents behind buttons. From wide up: the sidebar down the left edge and the body
  * beside it. From 75rem up, the contents rail sits at the article's right edge.
  *
- * The menu in the bar (notes-settings.tsx) can hide the sidebar and the rail, marking <html> with
+ * The menu in the bar (its switches in notes-settings.tsx) can hide the sidebar and the rail, marking <html> with
  * data-notes-sidebar="hidden" and data-notes-rail="hidden". Hidden, each falls back to its narrow-screen form: the
  * notes button, or the "On this page" button above the article.
  *
- * --docs-topbar: the bar's height, which the pinned rail sits below
+ * --docs-topbar: the bar's height (the navbar's, --navbar), which the pinned rail sits below
  * --docs-content: the article and its rail with the gap between them; the bar's contents line up with it
  */
 .docs {
   --docs-sidebar: 17rem;
-  --docs-topbar: 2.75rem;
+  --docs-topbar: var(--navbar);
   --docs-content: calc(var(--container-content) + 4rem + var(--container-aside));
   @apply relative w-full flex-1;
 }
 
 @media (width >= 56rem) {
   .docs {
-    --docs-topbar: 3.5rem;
     display: grid;
     grid-template-columns: var(--docs-sidebar) minmax(0, 1fr);
   }
@@ -68,52 +67,6 @@
 /* the bar, the article and the footer, in a column; min-w-0 lets wide code blocks scroll instead of stretching the grid */
 .body {
   @apply flex min-w-0 flex-col;
-}
-
-/* the bar over the article: stuck to the top, opaque so the page slides under it. Its height counts its border, like .sidebarHead, so their bottom lines meet */
-.topbar {
-  @apply bg-background border-border sticky top-0 z-40 border-b;
-  height: var(--docs-topbar);
-}
-
-/* name, then nav (or the menu button on a phone), in a column the article's width */
-.topbarInner {
-  @apply mx-auto flex h-full items-center justify-between gap-8 px-4 wide:justify-start wide:px-8;
-  max-width: calc(var(--docs-content) + 4rem);
-}
-
-/* site name in Sekuya, white at rest, linking home with the standard link's hover block; the same size as the site header's (header.module.css .title) */
-.name {
-  @apply link shrink-0 text-xl/7 font-normal;
-  font-family: var(--font-sekuya), var(--font-geist-sans), sans-serif;
-  color: #fff;
-}
-
-/* the site nav sits in the bar from wide up; a phone has it in the menu */
-.nav {
-  @apply hidden wide:block;
-}
-
-/* the nav's own padding is for a row above an article; in the bar it centres on the bar's line instead */
-.nav li {
-  @apply py-0;
-}
-
-/* on touch screens the name sits under the thumb while scrolling, so it gets no hover block or tap flash */
-@variant touch {
-  .name {
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .name:hover {
-    @apply bg-transparent shadow-none outline-transparent;
-    color: #fff;
-  }
-}
-
-/* the menu button keeps to the bar's right edge, on a phone and from wide up */
-.menu {
-  @apply ml-auto;
 }
 
 /* ─── article and contents ────────────────────────────────────── */
@@ -283,6 +236,36 @@
   /* a page's own aside can stay in the flow instead */
   :global(html:not([data-notes-rail="hidden"])) .contentWithRail .rail[data-sticky="false"] {
     @apply static max-h-none overflow-visible;
+  }
+}
+
+/* no rail beside the article: the column narrows to the article alone, so the article sits centred in the room beside
+   the sidebar (or in the window, with the sidebar hidden) rather than at the left of a column kept wide for a rail */
+@media (width >= 56rem) {
+  .content {
+    max-width: calc(var(--container-content) + 4rem);
+  }
+}
+
+/* but from 75rem up, a page with a rail that isn't hidden keeps the wide column, the rail beside the article */
+@media (width >= 75rem) {
+  :global(html:not([data-notes-rail="hidden"])) .contentWithRail {
+    max-width: calc(var(--docs-content) + 4rem);
+  }
+}
+
+/* the navbar's name, links and menu line up with the column under them (navbar.module.css reads --navbar-width):
+   the article alone, centred, when no rail is beside it */
+@media (width >= 56rem) {
+  .body {
+    --navbar-width: calc(var(--container-content) + 4rem);
+  }
+}
+
+/* and the article with its rail, from 75rem up on a page with a rail that isn't hidden */
+@media (width >= 75rem) {
+  :global(html:not([data-notes-rail="hidden"])) .body:has(> .contentWithRail) {
+    --navbar-width: calc(var(--docs-content) + 4rem);
   }
 }
 

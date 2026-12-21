@@ -1,0 +1,75 @@
+@reference "../../app/globals.css";
+
+/* the links' row: takes the bar's room between the name and the menu button, and clips what runs past it. The padding
+   (taken back by the negative margin) leaves room for a link's hover block, which reaches a few pixels outside it */
+.nav {
+  @apply -mx-2 -my-2 min-w-0 flex-1 overflow-hidden px-2 py-2;
+}
+
+/* the links in one line, never wrapping */
+.list {
+  @apply flex flex-nowrap items-center gap-x-5;
+}
+
+/* one link's slot, never squeezed */
+.item {
+  @apply shrink-0;
+
+  /* a link that would run into the menu button: hidden, but keeping its place so it can be measured */
+  &[data-hidden] {
+    @apply invisible;
+  }
+}
+
+/* a link: the same blue text and hover block as every other link */
+.link {
+  @apply link font-structural text-sm font-medium;
+}
+
+/* the desktop menu's dots: the same 36px button as the phone's (mobile-menu.module.css .trigger), its negative margin
+   lining the dots up with the edge of what holds it */
+.trigger {
+  @apply text-primary hover:bg-muted focus-visible:focus-ring -mr-2 inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md;
+}
+
+/* the desktop menu in the navbar: not on a phone, which has its own menu, and from the wide breakpoint up on the
+   notes, for their layout switches, and elsewhere only when the links have had to be hidden */
+.barButton {
+  @apply hidden;
+
+  @variant wide {
+    &[data-show] {
+      @apply inline-flex;
+    }
+  }
+}
+
+/* a titled part of the dropdown */
+.group {
+  @apply font-structural flex flex-col;
+}
+
+/* the menu's popover: a compact 16rem panel, small rounded rows close together */
+.popover {
+  @apply w-64 gap-1 rounded-xl p-1.5;
+
+  /* a line between the menu's parts */
+  & > * + * {
+    @apply border-border border-t pt-1;
+  }
+}
+
+/* a part's title, inset like the rows under it */
+.heading {
+  @apply px-2 pt-1 pb-0.5;
+}
+
+/* the hidden links, one to a line */
+.menuList {
+  @apply flex flex-col;
+}
+
+/* a hidden link in the menu: a full-width 32px row that lights up on hover, as a menu item does */
+.menuLink {
+  @apply text-foreground hover:bg-accent focus-visible:focus-ring flex min-h-8 w-full items-center rounded-md px-2 text-sm;
+}

@@ -150,10 +150,21 @@ html {
   object-position: top;
 }
 
-/* the phone header is stuck to the top, so jumps to a heading stop below it */
+/* on a phone the navbar is stuck to the top, so jumps to a heading stop below it */
 @media (width < 56rem) {
   html {
     scroll-padding-top: 4rem;
+  }
+}
+
+/* the navbar's height (navbar.module.css), the same in every layout: 44px on a phone, 56px from the wide breakpoint up.
+   Rows that stick under it on a phone (the stage and status legends) sit this far down, and the notes' sidebar head
+   matches it */
+:root {
+  --navbar: 2.75rem;
+
+  @media (width >= 56rem) {
+    --navbar: 3.5rem;
   }
 }
 
