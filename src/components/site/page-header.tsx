@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 import type { BylineItem } from "./byline-chips";
 import { ReportHeader } from "./mobile-menu";
 import { PageByline } from "./page-byline";
-import { PagePanel } from "./page-panel";
 import { ParticleTitle } from "./particle-title";
+import { TitleDisclosure } from "./title-disclosure";
 import styles from "./page-header.module.css";
 
 /** The site's main sections, whose titles are drawn big in dots (ParticleTitle) rather than as plain text */
@@ -20,7 +20,7 @@ type ArticleHeaderProps = {
   /** The page's row, for the byline; without it there's no byline. */
   byline?: BylineItem | null;
   separator?: boolean;
-  /** Draw the title big in dots, for a main section's page, with its intro in a card that a chevron beside it opens (PagePanel) */
+  /** Draw the title big in dots, for a main section's page, with its intro folded away under it, opened by the title or the chevron beside it (TitleDisclosure) */
   particles?: boolean;
   /** With `particles`, the intro under the title as on any other page, and no chevron (the About page) */
   introBelow?: boolean;
@@ -38,15 +38,18 @@ function HeaderBody({
   separator = true,
   particles,
   introBelow,
-  action: ownAction,
+  action,
   className,
   titleClassName,
 }: ArticleHeaderProps) {
-  // A main section's intro is behind a chevron beside its title, as my bio is on the home page
-  const action = ownAction ?? (particles && intro && !introBelow ? <PagePanel title={title}>{intro}</PagePanel> : null);
+  // A main section's intro is folded away under its title
+  const folded = Boolean(particles && intro && !introBelow && !action);
   const heading = particles ? (
     // The heading keeps the title as text for screen readers; the dots are only its picture
-    <Title id={titleId} className={cn(styles.particleTitle, action && styles.titleBesideAction, titleClassName)}>
+    <Title
+      id={titleId}
+      className={cn(styles.particleTitle, (action || folded) && styles.titleBesideAction, titleClassName)}
+    >
       <span className={styles.srOnly}>{title}</span>
       <ParticleTitle text={title} grid={TITLE_DOTS} />
     </Title>
@@ -57,7 +60,11 @@ function HeaderBody({
   );
   return (
     <header className={cn(styles.header, className)}>
-      {action ? (
+      {folded ? (
+        <TitleDisclosure title={title} heading={heading} className={styles.titleRow}>
+          {intro}
+        </TitleDisclosure>
+      ) : action ? (
         <div className={styles.titleRow} data-title-row>
           {heading}
           {action}

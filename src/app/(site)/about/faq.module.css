@@ -1,16 +1,29 @@
 @reference "../../globals.css";
 
-/* one question section at the reading width, centred on the page; the top padding adds to the page's flow margin so each section starts with real separation, except the first, which starts level with the Story tab's text */
+/* the questions at the reading width, centred on the page; the top padding adds to the page's flow margin, so they stand
+   clear of the title above */
 .section {
-  @apply mx-auto flex w-full max-w-2xl flex-col gap-2 pt-10 first:pt-0;
+  @apply mx-auto flex w-full max-w-2xl flex-col gap-2 pt-4;
 }
 
-/* section heading on the left, the expand/collapse control on the right, sharing the heading's baseline; room below before the questions */
+/* the heading on the left, the expand/collapse control on the right, level with its foot; room below before the
+   questions */
 .headingRow {
-  @apply flex items-baseline justify-between gap-4 pb-3;
+  @apply flex items-end justify-between gap-4 pb-3;
 }
 
-/* section heading at h1 size, in the link blue to stand apart from the white questions */
+/* the heading in dots, in the page titles' blocky letters (HEADING_DOTS, lib/name-dots.ts), taking the row's room, which
+   the dots are sized to. Not selectable: it's a picture of the words */
 .heading {
-  @apply text-primary text-h1;
+  @apply m-0 min-w-0 flex-1 leading-none select-none;
+  -webkit-touch-callout: none;
+  --particle-title-size: 3.5rem;
+  --particle-title-font: var(--font-jersey-10);
+  --particle-title-weight: 400;
+  --particle-title-line: 30px;
+}
+
+/* the heading as text, for screen readers */
+.srOnly {
+  @apply sr-only;
 }

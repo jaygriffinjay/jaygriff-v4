@@ -1,0 +1,24 @@
+@reference "../../app/globals.css";
+
+/* what's folded under the title: a grid whose one row goes from nothing to its content's height, so it slides open to
+   whatever height the words need, pushing the page down */
+.fold {
+  @apply grid transition-[grid-template-rows] duration-250 ease-out motion-reduce:transition-none;
+  grid-template-rows: 0fr;
+
+  &[data-open] {
+    grid-template-rows: 1fr;
+  }
+}
+
+/* cuts the words off at the fold while it's closed or moving */
+.clip {
+  @apply min-h-0 overflow-hidden;
+}
+
+/* the words, in the dot matrix look's mono font and the dots' own blue. The gap under the title is padding, so it folds
+   away with them */
+.text {
+  @apply text-primary pt-heading-below m-0;
+  font-family: var(--font-mono);
+}

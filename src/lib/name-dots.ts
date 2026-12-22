@@ -17,3 +17,9 @@ export const NAME_DOTS: DotGrid = { gap: 3, dot: 0.42, alpha: 1, pixel: JERSEY_1
  * title is at the same height on every page.
  */
 export const TITLE_DOTS: DotGrid = { dot: 0.42, alpha: 1, pixel: { ...JERSEY_10, below: 2 } };
+
+/**
+ * A heading inside a page, in the same letters, smaller: one dot to each of the font's pixels rather than two, so its
+ * capitals are 30px tall and the dots still show.
+ */
+export const HEADING_DOTS: DotGrid = { gap: 3, dot: 0.42, alpha: 1, pixel: { ...JERSEY_10, dots: 1 } };

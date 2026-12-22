@@ -1,14 +1,14 @@
 "use client";
 
 import { Accordion } from "@base-ui/react/accordion";
-import { ChevronRightIcon } from "lucide-react";
 import { Lead } from "@/components/typography";
 import { cn } from "@/lib/utils";
+import { DotIcon } from "./dot-icon";
 import styles from "./question-list.module.css";
 
 export type Question = { question: string; answer: React.ReactNode };
 
-/** Questions as plain headings with a chevron; tapping one reveals its answer underneath. No cards or rules. */
+/** Questions as plain headings with a dotted chevron; tapping one reveals its answer underneath. No cards or rules. */
 export function QuestionList({
   items,
   open,
@@ -35,7 +35,7 @@ export function QuestionList({
           <Accordion.Header className={styles.header}>
             <Accordion.Trigger className={styles.trigger}>
               <span className={styles.question}>{question}</span>
-              <ChevronRightIcon aria-hidden="true" className={styles.chevron} />
+              <DotIcon name="chevron" className={styles.chevron} />
             </Accordion.Trigger>
           </Accordion.Header>
           <Accordion.Panel className={styles.panel}>

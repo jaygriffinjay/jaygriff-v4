@@ -93,7 +93,7 @@ export function PanelTrigger(props: Dialog.Trigger.Props) {
 }
 
 /** Tells the modal how far its button is from the middle of the window, as --from-x and --from-y, so it can grow out of
- * it (panel.module.css, the shapes). Run as the modal is added, before it's first drawn */
+ * it (panel.module.css, the paper shape). Run as the modal is added, before it's first drawn */
 function measureFrom(modal: HTMLElement | null, trigger: HTMLElement | null | undefined) {
   if (!modal || !trigger) return;
   const box = trigger.getBoundingClientRect();
@@ -116,8 +116,8 @@ export function PanelContent({
   children,
 }: {
   bare?: boolean;
-  /** For content with a frame of its own; the modal opens out of its button. `window`: the usual size. `paper`: a tall sheet, the proportions of a letter page, as big as the window lets it be, with --paper-type for the content to size everything from. A drawer has no use for it */
-  shape?: "window" | "paper";
+  /** For content with a frame of its own; the modal opens out of its button. `paper`: a tall sheet, the proportions of a letter page, as big as the window lets it be, with --paper-type for the content to size everything from. A drawer has no use for it */
+  shape?: "paper";
   /** The drawer's own colour (the page's by default), for bare content with its own background: the strip with the swipe handle, above the content, is the drawer's, and this makes it match. iOS Safari tints its toolbar from it while the drawer is open */
   surface?: string;
   className?: string;

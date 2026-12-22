@@ -33,12 +33,7 @@
   }
 }
 
-/* modal, as a window: the usual size, with the sheet's narrow margin, as what's inside draws its own frame (page-panel.module.css) */
-.modal[data-shape="window"] {
-  padding: 0.75rem;
-}
-
-/* either shape opens like a window on a computer: it grows out of the button that opened it, fast then settling, and shrinks back into it when closed. The modal is centred in the window, so the button's distance from the window's middle (--from-x and --from-y, set by panel.tsx) is also its distance from the modal's */
+/* the sheet opens like a window on a computer: it grows out of the button that opened it, fast then settling, and shrinks back into it when closed. The modal is centred in the window, so the button's distance from the window's middle (--from-x and --from-y, set by panel.tsx) is also its distance from the modal's */
 @media (prefers-reduced-motion: no-preference) {
   .modal[data-shape] {
     transform-origin: calc(50% + var(--from-x, 0px)) calc(50% + var(--from-y, 0px));

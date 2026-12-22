@@ -20,9 +20,10 @@
   @apply text-base font-semibold;
 }
 
-/* chevron at the end of the question */
+/* the dotted chevron at the end of the question, in the dotted headings' blue. Turned down it's a dot wider each way than
+   its box, which the margin makes room for */
 .chevron {
-  @apply text-muted-foreground size-4 shrink-0;
+  @apply text-primary mx-0.5;
 }
 
 /* the chevron points right while closed and turns down while the answer is open */

@@ -3,31 +3,31 @@
 import { useState } from "react";
 import { H2 } from "@/components/typography";
 import { ExpandAllToggle } from "@/components/site/expand-all-toggle";
+import { ParticleTitle } from "@/components/site/particle-title";
 import { QuestionList, type Question } from "@/components/site/question-list";
+import { HEADING_DOTS } from "@/lib/name-dots";
 import styles from "./faq.module.css";
 
-type Section = { heading: string; items: Question[] };
-
-/** The About page's question sections; a button beside the first heading opens every answer, or closes them all if any are open. */
-export function Faq({ sections }: { sections: Section[] }) {
+/** The About page's questions, under a heading in dots; a button beside it opens every answer, or closes them all if any are open. */
+export function Faq({ heading, items }: { heading: string; items: Question[] }) {
   const [open, setOpen] = useState<string[]>([]);
   const anyOpen = open.length > 0;
-  const all = sections.flatMap((s) => s.items.map((q) => q.question));
 
-  return sections.map(({ heading, items }, index) => {
-    const mine = new Set(items.map((q) => q.question));
-    return (
-      <section key={heading} className={styles.section}>
-        <div className={styles.headingRow}>
-          <H2 className={styles.heading}>{heading}</H2>
-          {index === 0 && <ExpandAllToggle anyOpen={anyOpen} onToggle={() => setOpen(anyOpen ? [] : all)} />}
-        </div>
-        <QuestionList
-          items={items}
-          open={open.filter((q) => mine.has(q))}
-          onOpenChange={(next) => setOpen([...open.filter((q) => !mine.has(q)), ...next])}
+  return (
+    <section className={styles.section}>
+      <div className={styles.headingRow}>
+        {/* the heading keeps its words as text for screen readers; the dots are only their picture */}
+        <H2 className={styles.heading}>
+          <span className={styles.srOnly}>{heading}</span>
+          <ParticleTitle text={heading} grid={HEADING_DOTS} />
+        </H2>
+        <ExpandAllToggle
+          dots
+          anyOpen={anyOpen}
+          onToggle={() => setOpen(anyOpen ? [] : items.map((item) => item.question))}
         />
-      </section>
-    );
-  });
+      </div>
+      <QuestionList items={items} open={open} onOpenChange={setOpen} />
+    </section>
+  );
 }
