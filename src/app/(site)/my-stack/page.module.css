@@ -5,10 +5,11 @@
   @apply flex w-full flex-col gap-4;
 }
 
-/* the info button and the statuses, centred, in a row that sticks just under the navbar on a phone (--navbar), and
-   at the top from the wide breakpoint up, where the bar scrolls away */
+/* the "Status" button and the statuses, centred, the button above them on a phone and beside them from sm up. They
+   stick just under the navbar on a phone (--navbar), and at the top from the wide breakpoint up, where the bar scrolls
+   away */
 .key {
-  @apply bg-background sticky top-[var(--navbar)] z-30 wide:top-0 flex w-full items-center justify-center gap-3 py-2;
+  @apply bg-background sticky top-[var(--navbar)] z-30 wide:top-0 flex w-full flex-col items-center justify-center gap-1.5 py-2 sm:flex-row sm:gap-3;
 }
 
 /* the statuses: a tidy 3×2 grid on a phone, so no lone label wraps onto its own line; one row from sm up */
@@ -34,9 +35,15 @@
   font-family: var(--font-mono);
 }
 
-/* the info button that opens the legend */
+/* the button that opens the legend: the info icon and the word "Status" */
 .keyButton {
-  @apply text-primary hover:text-heading focus-visible:focus-ring inline-flex shrink-0 cursor-pointer items-center rounded-full bg-transparent transition-colors [&>svg]:size-5;
+  @apply text-primary hover:text-heading focus-visible:focus-ring inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-sm bg-transparent transition-colors [&>svg]:size-5;
+}
+
+/* the word "Status", set as the status names are, in the button's colour so it brightens with the icon */
+.keyWord {
+  @apply text-xs sm:text-sm;
+  font-family: var(--font-mono);
 }
 
 /* the legend: wide enough for each status and its meaning on a line or two */
@@ -163,9 +170,11 @@
   @apply rotate-90;
 }
 
-/* the opened note, indented to line up under the tool's name (padding, logo and gap) */
+/* the opened note: ordinary body text, as the About page's answers are, so back out of the card's mono font; indented to
+   line up under the tool's name (padding, logo and gap) */
 .toolNote {
-  @apply m-0 pt-1 pr-3 pb-3 pl-[4.25rem] text-sm leading-relaxed;
+  @apply m-0 pt-1 pr-3 pb-3 pl-[4.25rem];
+  font-family: var(--font-geist-sans);
 }
 
 /* fixed-size box the logo sits in */

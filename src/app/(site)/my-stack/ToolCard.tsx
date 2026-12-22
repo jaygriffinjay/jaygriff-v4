@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { DotIcon } from "@/components/site/dot-icon";
+import { Lead } from "@/components/typography";
 import { cn } from "@/lib/utils";
 import { TOOL_STATUS_META } from "./tool-status";
 import type { Tool } from "./tools";
@@ -60,9 +61,9 @@ export function ToolCard({
         {body}
         <DotIcon name="chevron" className={cn(styles.toolChevron, open && styles.toolChevronOpen)} />
       </button>
-      <p hidden={!open} className={styles.toolNote}>
+      <Lead hidden={!open} className={styles.toolNote}>
         {note}
-      </p>
+      </Lead>
     </div>
   );
 }
