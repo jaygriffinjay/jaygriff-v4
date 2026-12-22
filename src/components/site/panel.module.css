@@ -10,6 +10,63 @@
   @apply scrollbar-blue bg-background border-border fixed inset-0 z-50 m-auto flex h-fit max-h-[85dvh] w-[min(36rem,calc(100vw-1.5rem))] flex-col gap-6 overflow-y-auto overscroll-none rounded-xl border p-5 shadow-2xl transition-[opacity,scale] duration-200 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none;
 }
 
+/* modal, as a sheet of paper: letter proportions (8.5 by 11), as tall as the window less a little room round it, up to 44rem wide. In a short window it's kept 40rem wide, so its lines stay long and what's on it fits without scrolling; what's longer still makes the sheet taller, up to the window, and only then scrolls. --paper-type is the size for its body text, by the sheet and the window's height, 14 to 18px, which what's inside is sized from (bio-panel.module.css). A narrow margin, as what's inside draws its own frame */
+.modal[data-shape="paper"] {
+  --paper-max-h: calc(100dvh - 1.5rem);
+  --paper-w: min(44rem, 100vw - 1.5rem, max(40rem, var(--paper-max-h) * 8.5 / 11));
+  --paper-type: clamp(0.875rem, min(var(--paper-w) * 0.026, 1.9dvh), 1.125rem);
+  width: var(--paper-w);
+  min-height: min(var(--paper-max-h), var(--paper-w) * 11 / 8.5);
+  max-height: var(--paper-max-h);
+  padding: 0.75rem;
+}
+
+/* modal, as a window: the usual size, with the sheet's narrow margin, as what's inside draws its own frame (page-panel.module.css) */
+.modal[data-shape="window"] {
+  padding: 0.75rem;
+}
+
+/* either shape opens like a window on a computer: it grows out of the button that opened it, fast then settling, and shrinks back into it when closed. The modal is centred in the window, so the button's distance from the window's middle (--from-x and --from-y, set by panel.tsx) is also its distance from the modal's */
+@media (prefers-reduced-motion: no-preference) {
+  .modal[data-shape] {
+    transform-origin: calc(50% + var(--from-x, 0px)) calc(50% + var(--from-y, 0px));
+    transition:
+      scale 450ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 150ms ease-out;
+  }
+
+  .modal[data-shape]:is([data-starting-style], [data-ending-style]) {
+    scale: 0.04;
+  }
+
+  /* closing is quicker, gathering speed into the button, and only fades as it gets there */
+  .modal[data-shape][data-ending-style] {
+    transition:
+      scale 260ms cubic-bezier(0.5, 0, 0.75, 0),
+      opacity 100ms ease-in 160ms;
+  }
+}
+
+/* with reduced motion it stays still and full size, and is uncovered from its middle line up and down, like a window being opened; closing covers it again. The open clip reaches past the sheet, for its shadow */
+@media (prefers-reduced-motion: reduce) {
+  .modal[data-shape] {
+    clip-path: inset(-4rem);
+    transition:
+      clip-path 400ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 150ms ease-out;
+  }
+
+  .modal[data-shape]:is([data-starting-style], [data-ending-style]) {
+    clip-path: inset(50% 0);
+    scale: 1;
+  }
+
+  /* closing is quicker */
+  .modal[data-shape][data-ending-style] {
+    transition-duration: 220ms;
+  }
+}
+
 /* bare modal: no surface of its own, just centred and as big as its content, up to nearly the whole window. inset-0 with auto margins centres it both ways while letting it size to its content (a box offset by left-1/2 could only grow to half the window) */
 .modalBare {
   @apply fixed inset-0 z-50 m-auto h-fit max-h-[92dvh] w-fit max-w-[94vw] outline-none transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none;

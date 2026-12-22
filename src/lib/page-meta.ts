@@ -32,8 +32,8 @@ export async function currentPath() {
 /** The slug a /notes/<one segment> path would be a project's notes home for, or undefined for any other path. Whether it is one, goatboat says. */
 export const projectNotesSlug = (path: string) => path.match(/^\/notes\/([^/]+)$/)?.[1];
 
-/** The /notes index, every note under it, and each project's notes home get the documentation layout. */
-export const isDocsPath = (path: string) => path === "/notes" || path.startsWith("/notes/");
+/** Every note under /notes, and each project's notes home, gets the documentation layout; the /notes index is a site page. */
+export const isDocsPath = (path: string) => path.startsWith("/notes/");
 
 /**
  * The goatboat row for the current path, in any status, or null.

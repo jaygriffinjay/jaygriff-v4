@@ -1,0 +1,29 @@
+@reference "../../app/globals.css";
+
+/* the dotted title: big and heavy in the heading face, which the script reads to draw the letters, in the link blue;
+   sized by the script to the title (--w, --h), a line's height until then so the page doesn't jump. The canvas runs
+   --pad past the letters all round, for dots pushed off them, and the negative margin takes that back, so the letters
+   sit where a title would. A page can set the letters' size (--particle-title-size), their font and weight
+   (--particle-title-font, --particle-title-weight), the height held for them until they're drawn
+   (--particle-title-line), and centre them (--particle-title-inline: auto) from its title's
+   class */
+.canvas {
+  @apply text-primary block;
+  font-family: var(--particle-title-font, var(--font-geist-sans)), sans-serif;
+  font-weight: var(--particle-title-weight, 800);
+  font-size: var(--particle-title-size, clamp(4rem, 2rem + 8vw, 8.5rem));
+  width: var(--w, 100%);
+  height: var(--h, var(--particle-title-line, 1.05em));
+  margin-block: calc(var(--pad, 0px) * -1);
+  margin-inline: var(--particle-title-inline, calc(var(--pad, 0px) * -1));
+
+  /* only a picture: the pointer and touches go to what's behind it, so its dots never move and a finger scrolls */
+  pointer-events: none;
+
+  /* a pointer or a finger on it moves the dots: no scrolling, zooming or tap flash from a touch that starts here */
+  &[data-push] {
+    pointer-events: auto;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}

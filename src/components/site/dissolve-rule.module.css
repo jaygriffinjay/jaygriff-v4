@@ -1,0 +1,13 @@
+@reference "../../app/globals.css";
+
+/* the rule: the full width, 24px tall with the line through its middle, the particles in the link blue */
+.rule {
+  @apply text-primary block h-6 w-full shrink-0 fill-current;
+}
+
+/* the rule's solid start, in the link blue */
+.line {
+  @apply stroke-current;
+  stroke-width: 1.2;
+  opacity: 0.8;
+}

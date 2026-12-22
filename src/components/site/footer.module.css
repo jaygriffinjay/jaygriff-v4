@@ -82,12 +82,24 @@
   @apply flex shrink-0 flex-col gap-3;
 }
 
-/* footer column heading; kept on one line */
+/* footer column heading, a step bigger than the links, over a dotted rule as wide as the column; kept on one line */
 .columnTitle {
-  @apply whitespace-nowrap;
+  @apply text-primary border-primary/70 border-b-2 border-dotted pb-2 text-base tracking-[0.12em] whitespace-nowrap;
+  font-family: var(--font-mono);
 }
 
-/* footer links use the shared site link treatment at compact navigation size */
+/* footer links: the shared site link treatment in the dot matrix look's words, after a chevron */
 .link {
-  @apply link font-structural text-sm font-medium;
+  @apply link flex w-fit items-center gap-3 text-sm;
+  --link-color: var(--display);
+  font-family: var(--font-mono);
+}
+
+/* the dotted chevron before a link, in the dots' blue; dark with the words on the link's hover block */
+.chevron {
+  @apply text-primary;
+
+  .link:is(:hover, :focus-visible) & {
+    color: inherit;
+  }
 }

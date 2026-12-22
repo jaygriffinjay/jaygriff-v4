@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { BIO, HOME_TITLE, HomeProfile } from "@/components/site/home-profile";
+import { BIO, HOME_TITLE, HomeHeader } from "@/components/site/home-profile";
 import { HomeFeed } from "@/components/site/home-feed";
 import { loadFeedBatch } from "@/components/site/home-feed-batch";
 import { HomeFeedMore } from "@/components/site/home-feed-more";
@@ -56,26 +56,29 @@ async function LatestFeed() {
 
 export default function Home() {
   return (
-    <PageLayout
-      hideRelated
-      hideToc
-      aside={
-        <div className={styles.asides}>
-          <HomeProfile />
-          <NowAside />
-          <GamesAside />
-        </div>
-      }
-      asideOnMobile="top"
-      stickyAside={false}
-      className={styles.pageLayout}
-    >
-      <section aria-label="Home feed">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
-        <Suspense fallback={null}>
-          <LatestFeed />
-        </Suspense>
-      </section>
-    </PageLayout>
+    <>
+      {/* my name over both columns, so on a phone it heads the page above the asides */}
+      <HomeHeader />
+      <PageLayout
+        hideRelated
+        hideToc
+        aside={
+          <div className={styles.asides}>
+            <NowAside />
+            <GamesAside />
+          </div>
+        }
+        asideOnMobile="top"
+        stickyAside={false}
+        className={styles.pageLayout}
+      >
+        <section aria-label="Home feed">
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
+          <Suspense fallback={null}>
+            <LatestFeed />
+          </Suspense>
+        </section>
+      </PageLayout>
+    </>
   );
 }

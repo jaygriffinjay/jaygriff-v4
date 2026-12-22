@@ -1,4 +1,5 @@
 import { SiteFooter } from "./footer";
+import { SiteNav } from "./nav";
 import { Navbar } from "./navbar";
 import styles from "./site-chrome.module.css";
 
@@ -13,6 +14,9 @@ export function SiteChrome({ backdrop = false, children }: { backdrop?: boolean;
     <>
       <Navbar stuck="phone" className={styles.navbar} />
       <div className={styles.shell} data-backdrop={backdrop || undefined}>
+        {/* on a phone, where the navbar has no room for its links, they run in a row at the top of the page instead,
+            scrolling away with it */}
+        <SiteNav className={styles.phoneNav} />
         {children}
       </div>
       <SiteFooter backdrop={backdrop} />

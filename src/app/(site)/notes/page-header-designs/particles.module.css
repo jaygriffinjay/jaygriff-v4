@@ -1,0 +1,55 @@
+@reference "../../../globals.css";
+
+/* a still field: fills the heading behind its text, in the link blue, its left third faded out so the title and
+   intro stay clear */
+.field {
+  @apply text-primary pointer-events-none absolute inset-0 h-full w-full fill-current;
+  mask-image: linear-gradient(to right, transparent 15%, #000 60%);
+
+  /* the halftone does its own fading, by dot size */
+  &[data-kind="halftone"] {
+    mask-image: none;
+  }
+}
+
+/* a constellation's line between two near points */
+.link {
+  @apply stroke-current;
+  stroke-width: 0.75;
+}
+
+/* a star that flickers, each from its own moment (--delay); with reduced motion too, as this is a test page */
+.twinkle {
+  animation: star-twinkle 3.2s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+/* the flicker: dimming to almost nothing and back */
+@keyframes star-twinkle {
+  50% {
+    opacity: 0.1;
+  }
+}
+
+/* the trail after the title: as tall as the title's line, in the link blue, sitting on its middle */
+.trail {
+  @apply text-primary ml-2 inline-block h-[0.9em] w-[5.4em] fill-current align-middle;
+}
+
+/* the dissolving rule: full width, 24px tall, in the link blue */
+.rule {
+  @apply text-primary mt-4 block h-6 w-full fill-current;
+}
+
+/* the rule's solid part, in the link blue */
+.ruleLine {
+  @apply stroke-current;
+  stroke-width: 1.2;
+  opacity: 0.8;
+}
+
+/* or in the border grey, as the rule is now, the particles staying blue */
+.rule[data-solid="grey"] .ruleLine {
+  @apply stroke-border;
+  opacity: 1;
+}

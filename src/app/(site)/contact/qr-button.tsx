@@ -1,6 +1,7 @@
 "use client";
 
-import { QrCodeIcon, XIcon } from "lucide-react";
+import { QrCodeIcon } from "lucide-react";
+import { DotIcon } from "@/components/site/dot-icon";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import styles from "./qr-button.module.css";
 
@@ -12,10 +13,12 @@ export function QrButton({ label, children }: { label: string; children: React.R
         <QrCodeIcon aria-hidden="true" />
       </DialogTrigger>
       <DialogContent className={styles.dialog} showCloseButton={false}>
-        {children}
-        <DialogClose render={<button type="button" className={styles.close} aria-label="Close" />}>
-          <XIcon aria-hidden="true" />
-        </DialogClose>
+        <div className={styles.frame}>
+          {children}
+          <DialogClose render={<button type="button" className={styles.close} aria-label="Close" />}>
+            <DotIcon name="close" />
+          </DialogClose>
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -69,6 +69,12 @@
   @apply flex min-w-0 flex-col;
 }
 
+/* the site's links in a row under the navbar, on a phone only, padded in like the article: from the wide breakpoint up
+   they're in the navbar */
+.phoneNav {
+  @apply px-4 wide:hidden;
+}
+
 /* ─── article and contents ────────────────────────────────────── */
 
 /* the article column, centred in the body; relative for a page's background. On a phone, 22px above the buttons, the same as under them, so the row sits centred (/notes/header-controls) */

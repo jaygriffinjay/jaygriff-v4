@@ -1,0 +1,128 @@
+@reference "../../../globals.css";
+
+/* a group of designs */
+.groupName {
+  @apply mt-16;
+}
+
+/* one design: its name, what it is, then the heading */
+.option {
+  @apply border-separator mt-10 flex flex-col gap-2 border-b pb-10;
+}
+
+/* the design's name */
+.optionName {
+  @apply m-0;
+}
+
+/* the heading as on the home page (home-profile.tsx): its width sizes the name, as big as the main sections' titles
+   but never too wide for its row beside the mark ("Jay Griffin" is about 5.3 times its size across, and the mark and
+   its gap take 48px) */
+.heading {
+  @apply mt-6 flex flex-col select-none;
+  container-type: inline-size;
+  --size: min(clamp(4rem, 2rem + 8vw, 8.5rem), calc((100cqi - 48px) / 5.3));
+  --particle-title-size: var(--size);
+  -webkit-touch-callout: none;
+}
+
+/* the name and the mark side by side, the mark centred on the name */
+.row {
+  @apply flex items-center gap-4;
+}
+
+/* top right: the mark level with the tops of the capitals, a little under the canvas's top */
+.row[data-place="top-right"] {
+  @apply items-start;
+
+  & > .mark {
+    margin-top: calc(var(--size) * 0.12);
+  }
+}
+
+/* after the name: the mark on the name's line, by its foot */
+.row[data-place="after-name"] {
+  @apply items-end gap-2;
+
+  & > .mark {
+    margin-bottom: calc(var(--size) * 0.12);
+  }
+
+  /* a big mark stands on the name's baseline, above the room the line leaves for descenders */
+  & > .markBig {
+    margin-bottom: calc(var(--size) * 0.22);
+  }
+
+  /* halfway up the capitals, whose middle is a little above the line's */
+  &[data-align="middle"] > .markBig {
+    align-self: center;
+    margin-bottom: calc(var(--size) * 0.13);
+  }
+
+  /* level with the tops of the capitals */
+  &[data-align="top"] > .markBig {
+    align-self: flex-start;
+    margin-top: calc(var(--size) * 0.09);
+    margin-bottom: 0;
+  }
+}
+
+/* the name taking the rest of the row (the dots measure their room from it) */
+.nameFill {
+  @apply min-w-0 flex-1;
+}
+
+/* the name only as wide as its letters (5.2 times its size), so the mark can follow straight after */
+.nameFit {
+  @apply flex-none;
+  font-size: var(--size);
+  width: 5.2em;
+}
+
+/* the rule under the name, as on every page header */
+.rule {
+  @apply mt-3;
+}
+
+/* the rule with the mark at its end, the mark centred on the rule's line */
+.ruleRow {
+  @apply mt-3 flex items-center gap-3;
+}
+
+/* the rule beside the mark, taking the rest of the row */
+.ruleBeside {
+  @apply min-w-0 flex-1;
+}
+
+/* the mark: a dimmed blue on nothing, full blue on hover, as on the home page */
+.mark {
+  @apply text-primary/55 hover:text-primary flex size-7 shrink-0 items-center justify-center transition-colors;
+}
+
+/* the mark's dots */
+.glyph {
+  @apply size-6 fill-current;
+}
+
+/* a big mark: dimmed as the small ones, sized by its glyph */
+.markBig {
+  @apply text-primary/55 hover:text-primary flex shrink-0 items-center justify-center transition-colors;
+}
+
+/* a mark as bright as the name */
+.markBright {
+  @apply text-primary;
+}
+
+/* a big mark's dots: its box (--box, in px at the name's full size of 134px) scaled with the name, so its dots stay
+   spaced as the name's */
+.glyphBig {
+  @apply fill-current;
+  width: calc(var(--size) * var(--box) / 134);
+  height: calc(var(--size) * var(--box) / 134);
+}
+
+/* the mark with a word before it saying what it opens */
+.labelled {
+  @apply font-structural text-primary/70 flex shrink-0 items-center gap-1 text-sm font-medium;
+}

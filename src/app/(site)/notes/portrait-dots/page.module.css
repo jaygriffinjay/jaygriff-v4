@@ -1,0 +1,31 @@
+@reference "../../../globals.css";
+
+/* a standard text link */
+.link {
+  @apply link;
+}
+
+/* a group of designs */
+.groupName {
+  @apply mt-16;
+}
+
+/* one design: its name, what it is, then the portrait */
+.option {
+  @apply border-separator mt-10 flex flex-col gap-2 border-b pb-10;
+}
+
+/* the design's name */
+.optionName {
+  @apply m-0;
+}
+
+/* the photo as it is, round as on the home page */
+.photo {
+  @apply border-border mt-4 size-60 rounded-full border-2 object-cover;
+}
+
+/* the portrait at two sizes, side by side, with room for pushed dots between */
+.sizes {
+  @apply mt-6 flex flex-wrap items-end gap-16;
+}

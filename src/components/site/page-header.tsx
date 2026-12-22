@@ -1,11 +1,17 @@
 import { Lead, Title } from "@/components/typography";
-import { Separator } from "@/components/ui/separator";
+import { TITLE_DOTS } from "@/lib/name-dots";
 import { currentPath, getCurrentPage, titleFromPath } from "@/lib/page-meta";
 import { cn } from "@/lib/utils";
 import type { BylineItem } from "./byline-chips";
+import { DissolveRule } from "./dissolve-rule";
 import { ReportHeader } from "./mobile-menu";
 import { PageByline } from "./page-byline";
+import { PagePanel } from "./page-panel";
+import { ParticleTitle } from "./particle-title";
 import styles from "./page-header.module.css";
+
+/** The site's main sections, whose titles are drawn big in dots (ParticleTitle) rather than as plain text */
+export const PARTICLE_TITLE_PATHS = new Set(["/posts", "/projects", "/notes", "/gems", "/games", "/about"]);
 
 type ArticleHeaderProps = {
   title: string;
@@ -15,19 +21,56 @@ type ArticleHeaderProps = {
   /** The page's row, for the byline; without it there's no byline. */
   byline?: BylineItem | null;
   separator?: boolean;
+  /** Draw the title big in dots, for a main section's page, with its intro in a card that a plus beside it opens (PagePanel) */
+  particles?: boolean;
+  /** With `particles`, the intro under the title as on any other page, and no plus (the About page) */
+  introBelow?: boolean;
+  /** Something at the end of the title's row, level with it: the home page's plus that opens my bio */
+  action?: React.ReactNode;
   className?: string;
   titleClassName?: string;
 };
 
-function HeaderBody({ title, titleId, intro, byline, separator = true, className, titleClassName }: ArticleHeaderProps) {
+function HeaderBody({
+  title,
+  titleId,
+  intro,
+  byline,
+  separator = true,
+  particles,
+  introBelow,
+  action: ownAction,
+  className,
+  titleClassName,
+}: ArticleHeaderProps) {
+  // A main section's intro is behind a plus beside its title, as my bio is on the home page
+  const action = ownAction ?? (particles && intro && !introBelow ? <PagePanel title={title}>{intro}</PagePanel> : null);
+  const heading = particles ? (
+    // The heading keeps the title as text for screen readers; the dots are only its picture
+    <Title id={titleId} className={cn(styles.particleTitle, action && styles.titleBesideAction, titleClassName)}>
+      <span className={styles.srOnly}>{title}</span>
+      <ParticleTitle text={title} grid={TITLE_DOTS} />
+    </Title>
+  ) : (
+    <Title id={titleId} className={cn(action && styles.titleBesideAction, titleClassName)}>
+      {title}
+    </Title>
+  );
   return (
     <header className={cn(styles.header, className)}>
-      <Title id={titleId} className={titleClassName}>
-        {title}
-      </Title>
-      {intro && <Lead className={styles.intro}>{intro}</Lead>}
+      {action ? (
+        <div className={styles.titleRow}>
+          {heading}
+          {action}
+        </div>
+      ) : (
+        heading
+      )}
+      {intro && (!particles || introBelow) && (
+        <Lead className={cn(styles.intro, particles && styles.introDisplay)}>{intro}</Lead>
+      )}
       {byline && <PageByline item={byline} />}
-      {separator && <Separator className={cn(styles.separator, byline && styles.separatorAfterByline)} />}
+      {separator && <DissolveRule className={cn(styles.separator, byline && styles.separatorAfterByline)} />}
     </header>
   );
 }
@@ -59,6 +102,7 @@ export async function PageHeader({
   titleClassName,
   intro: fallbackIntro,
   showIntro = true,
+  introBelow,
   separator = true,
   meta,
 }: {
@@ -68,6 +112,8 @@ export async function PageHeader({
   titleClassName?: string;
   intro?: string;
   showIntro?: boolean;
+  /** On a main section, the intro under the title instead of behind the plus */
+  introBelow?: boolean;
   separator?: boolean;
   meta?: boolean;
 }) {
@@ -81,6 +127,8 @@ export async function PageHeader({
       intro={showIntro ? (page?.item.intro ?? page?.item.description ?? fallbackIntro) : null}
       byline={showMeta ? page.item : null}
       separator={separator}
+      particles={PARTICLE_TITLE_PATHS.has(path)}
+      introBelow={introBelow}
       className={className}
       titleClassName={titleClassName}
     />

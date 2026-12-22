@@ -32,6 +32,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
   --color-violet: var(--violet);
+  --color-display: var(--display);
   --color-code: var(--code);
   --color-heading: var(--heading);
   --color-popover-foreground: var(--popover-foreground);
@@ -198,6 +199,9 @@ body {
   --heading: #d6d6dc;
   /* second theme color, alongside the blue primary: goatboat's dark-mode primary, a different hue from the link blue so accent headings can't be mistaken for links */
   --violet: oklch(0.68 0.19 293);
+  /* the dot matrix look's words, set in the mono font: the link blue leaning to violet, a shade off the dots and dotted
+     outlines beside them. The bio card, the contact page and its QR cards, and the footer's links */
+  --display: color-mix(in oklab, var(--primary) 70%, var(--violet));
   /* inline code blue; same as primary for now, kept separate so they can diverge */
   --code: #58a6ff;
   /* "Graphite": neutral gray for secondary buttons and badges */

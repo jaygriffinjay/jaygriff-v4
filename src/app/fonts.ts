@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Jersey_10 } from "next/font/google";
 import localFont from "next/font/local";
 
 export const geistSans = Geist({
@@ -51,6 +51,15 @@ export const seti = localFont({
   adjustFontFallback: false,
 });
 
-export const fontVariables = [geistSans, geistMono, jetbrainsMono, sekuya, inter, seti]
+// blocky pixel letters for the main sections' titles and my name in dots (lib/name-dots.ts); the dots are drawn from
+// it, so it's never text on the page. Preloaded, as a title isn't drawn until its font is there
+export const jersey10 = Jersey_10({
+  variable: "--font-jersey-10",
+  subsets: ["latin"],
+  weight: "400",
+  adjustFontFallback: false,
+});
+
+export const fontVariables = [geistSans, geistMono, jetbrainsMono, sekuya, inter, seti, jersey10]
   .map((f) => f.variable)
   .join(" ");

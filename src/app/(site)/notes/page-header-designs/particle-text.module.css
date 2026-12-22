@@ -1,0 +1,20 @@
+@reference "../../../globals.css";
+
+/* the particle title: big and heavy in the heading face, which the script reads to draw the letters, in the link
+   blue; sized by the script to the title (--w, --h), a short placeholder height until then. The canvas runs --pad past
+   the letters all round, for dots pushed off them, and the negative margin takes that back, so the letters sit where
+   a title would */
+.canvas {
+  @apply text-primary block font-extrabold;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: clamp(4rem, 2rem + 8vw, 8.5rem);
+  letter-spacing: -0.03em;
+  width: var(--w, 100%);
+  height: var(--h, 1.05em);
+  margin: calc(var(--pad, 0px) * -1);
+
+  /* settle replays on a click */
+  &[data-mode="settle"] {
+    @apply cursor-pointer;
+  }
+}

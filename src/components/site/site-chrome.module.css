@@ -16,6 +16,12 @@
   }
 }
 
+/* the site's links in a row at the top of the page, on a phone only: from the wide breakpoint up they're in the
+   navbar */
+.phoneNav {
+  @apply wide:hidden;
+}
+
 /* centered page frame, padded in from the screen edges; max width is the page frame plus that padding; flex-1 pushes the footer to the bottom of short pages (body is a flex column) */
 .shell {
   @apply mx-auto w-full max-w-[calc(var(--container-page)+3rem)] flex-1 px-4 pb-16 wide:px-6;

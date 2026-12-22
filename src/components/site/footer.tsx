@@ -1,6 +1,7 @@
 import NextLink from "next/link";
 import { CapsLabel } from "@/components/typography";
 import { cn } from "@/lib/utils";
+import { DotIcon } from "./dot-icon";
 import { Logo } from "./logo";
 import styles from "./footer.module.css";
 
@@ -48,6 +49,7 @@ interface SiteFooterProps {
   className?: string;
 }
 
+/** The site's footer: the mark, then its links in columns, in the dot matrix look (dotted chevrons and rules, and the mono font). */
 export function SiteFooter({ backdrop = false, className }: SiteFooterProps) {
   return (
     <footer className={cn(styles.footer, className)} data-backdrop={backdrop || undefined}>
@@ -65,6 +67,7 @@ export function SiteFooter({ backdrop = false, className }: SiteFooterProps) {
               {column.links.map(({ label, href }) =>
                 href.startsWith("/") ? (
                   <NextLink key={href} href={href} className={styles.link}>
+                    <DotIcon name="chevron" className={styles.chevron} />
                     {label}
                   </NextLink>
                 ) : (
@@ -75,6 +78,7 @@ export function SiteFooter({ backdrop = false, className }: SiteFooterProps) {
                     target="_blank"
                     rel="noopener noreferrer me"
                   >
+                    <DotIcon name="chevron" className={styles.chevron} />
                     {label}
                   </a>
                 ),

@@ -67,7 +67,7 @@ export const getNotesSwitcher = cache(async (): Promise<SwitcherOption[]> => {
 });
 
 /**
- * The /notes index's sidebar: every top-level project with live notes, its own or its
+ * The /notes index's projects, for the phone menu's button there: every top-level project with live notes, its own or its
  * subprojects', by title, each leading to its notes front page (which holds its subprojects' notes too), with its
  * subprojects indented under it, each leading to that front page filtered to it (as the switcher's do). Shaped like a
  * project's notes nav so the same list draws it. Unfiled notes have no project to list; the index table shows them.

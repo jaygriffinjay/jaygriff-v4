@@ -1,0 +1,39 @@
+@reference "../../../globals.css";
+
+/* a group of designs */
+.groupName {
+  @apply mt-16;
+}
+
+/* one design: its name, what it is, then my name in it. It reaches into the page's side margins and cuts off there, so
+   the empty room round a name as wide as a phone doesn't make the page scroll sideways */
+.option {
+  @apply border-separator -mx-4 mt-10 flex flex-col gap-2 overflow-x-clip border-b px-4 pb-10;
+}
+
+/* the design's name */
+.optionName {
+  @apply m-0;
+}
+
+/* my name at the home page's size: as big as the main sections' titles, never too wide for the column. The font is
+   set on it (--particle-title-font, --particle-title-weight) */
+.big {
+  @apply mt-6 select-none;
+  container-type: inline-size;
+  --particle-title-size: min(clamp(4rem, 2rem + 8vw, 8.5rem), calc(100cqi / 5.5));
+  -webkit-touch-callout: none;
+}
+
+/* my name at the bio card's size, in a piece of its dotted frame */
+.sheet {
+  @apply border-primary/70 mt-6 rounded-lg border-2 border-dotted p-6 select-none;
+  --particle-title-size: 3.825rem;
+  -webkit-touch-callout: none;
+}
+
+/* the line under the name on the card */
+.subtitle {
+  @apply text-primary m-0 mt-2 text-lg tracking-widest uppercase;
+  font-family: var(--font-mono);
+}

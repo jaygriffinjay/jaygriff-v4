@@ -1,0 +1,54 @@
+@reference "../../../globals.css";
+
+/* the home page's columns (src/app/(site)/page.module.css .pageLayout): the feed and the aside track */
+@media (width >= 56rem) {
+  .pageLayout {
+    grid-template-columns: minmax(0, var(--container-content)) var(--container-aside);
+    column-gap: 2rem;
+  }
+}
+
+/* the wider gap on large screens, as the home page's */
+@media (width >= 80rem) {
+  .pageLayout {
+    column-gap: 4rem;
+  }
+}
+
+/* the profile, Working on now and the games, stacked in the aside, as the home page's */
+.asides {
+  @apply flex flex-col gap-10 wide:gap-6;
+
+  /* above the feed on a phone, with room before it */
+  @media (width < 56rem) {
+    @apply mt-2 mb-6;
+  }
+}
+
+/* the profile: a glass pane beside the feed as the home page's, the dotted portrait centred over the line */
+.profile {
+  @apply wide:glass-box font-structural flex flex-col items-center gap-4 wide:p-4;
+}
+
+/* room round the portrait for its pushed dots, which reach past it */
+.portrait {
+  @apply flex justify-center py-2;
+}
+
+/* the line about the site */
+.tagline {
+  @apply text-muted-foreground m-0 text-base wide:text-sm;
+}
+
+/* my name in dots over the feed, as the page's heading: smaller than the sections' titles, as it's longer, and not
+   selectable, so pressing and swiping only moves the dots */
+.name {
+  @apply mb-8 leading-none select-none;
+  -webkit-touch-callout: none;
+  --particle-title-size: clamp(3rem, 1.25rem + 6vw, 6rem);
+}
+
+/* the name as text inside the dotted heading, for screen readers */
+.srOnly {
+  @apply sr-only;
+}

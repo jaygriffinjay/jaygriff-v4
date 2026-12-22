@@ -65,7 +65,7 @@ export function ReportHeader({ header }: { header: React.ReactNode }) {
   return null;
 }
 
-/** Rendered by the notes layout so the menu has the project's notes button. */
+/** Rendered by the notes layout, and the notes homepage, so the menu has their notes button. */
 export function ReportNotes({ nav, switcher }: PageNotes) {
   const { setNotes } = useContext(MenuContext);
   useEffect(() => {

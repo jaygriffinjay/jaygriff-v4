@@ -1,0 +1,162 @@
+@reference "../../globals.css";
+
+/* the whole page as a dot matrix display, the bio card's look (bio-panel.module.css) with no outline round it all:
+   everything blue and in the mono font, the words leaning to violet, a shade off the dots. Its own width decides the
+   layout inside */
+.sheet {
+  @apply mx-auto w-full max-w-3xl;
+  font-family: var(--font-mono);
+  color: var(--display);
+  container-type: inline-size;
+}
+
+/* my portrait, my name and the page's name, one under another, centred */
+.top {
+  @apply flex flex-col items-center gap-4;
+}
+
+/* my name in dots, in a pixel font's blocky letters (lib/name-dots.ts), centred in the page's width, which the dots
+   measure their room from. Not selectable: it's a picture of the name */
+.name {
+  @apply m-0 flex w-full justify-center leading-none select-none;
+  -webkit-touch-callout: none;
+  --particle-title-size: 3.825rem;
+  --particle-title-font: var(--font-jersey-10);
+  --particle-title-weight: 400;
+  --particle-title-line: 48px;
+
+  @container (width >= 38rem) {
+    --particle-title-line: 72px;
+  }
+}
+
+/* my name as text beside the dotted one, for screen readers */
+.srOnly {
+  @apply sr-only;
+}
+
+/* the page's name under mine, in spaced capitals */
+.subtitle {
+  @apply text-primary m-0 text-lg leading-tight tracking-[0.12em] uppercase;
+}
+
+/* the contact rows */
+.links {
+  @apply flex flex-col gap-3 pt-6;
+}
+
+/* a row and its QR button side by side, the same height */
+.item {
+  @apply flex items-stretch gap-2;
+}
+
+/* one destination, the whole row the link: its icon, its name over its address, and an arrow at the end, in a dotted
+   outline, tinted on hover */
+.row {
+  @apply border-primary/70 hover:border-primary hover:bg-primary/10 focus-visible:focus-ring flex min-h-19 min-w-0 flex-1 items-center gap-3 rounded-md border-2 border-dotted px-3 py-2 no-underline transition-colors;
+  color: var(--display);
+
+  @container (width >= 38rem) {
+    @apply gap-5 px-5;
+  }
+}
+
+/* the icon at the start of the row, centred in the widest one's width so the names line up; its dots a step bigger
+   where there's room */
+.iconSlot {
+  --dot-pitch: 2px;
+  @apply text-primary flex shrink-0 justify-center;
+  width: calc(13 * var(--dot-pitch));
+
+  @container (width >= 38rem) {
+    --dot-pitch: 3px;
+  }
+}
+
+/* the row's words, taking the room between the icon and the arrow */
+.words {
+  @apply flex min-w-0 flex-1 flex-col;
+}
+
+/* the destination's name */
+.label {
+  @apply text-primary text-lg leading-snug;
+}
+
+/* its address, small under the name, going on to a second line when it won't fit */
+.address {
+  @apply text-xs leading-snug wrap-anywhere;
+
+  @container (width >= 38rem) {
+    @apply text-sm;
+  }
+}
+
+/* the address's https:// or mailto:, left out where the sheet is narrow */
+.scheme {
+  @apply hidden;
+
+  @container (width >= 38rem) {
+    @apply inline;
+  }
+}
+
+/* the arrow at the end of the row, nudging up and right on hover; left out where the sheet is narrow, for the
+   address's sake */
+.arrow {
+  --dot-pitch: 3px;
+  @apply text-primary hidden transition-transform;
+
+  @container (width >= 38rem) {
+    @apply block;
+  }
+
+  .row:hover & {
+    @apply translate-x-0.5 -translate-y-0.5;
+  }
+}
+
+/* my name in the QR card, in the page's dots, centred even where the empty room round them is wider than the card */
+.cardName {
+  @apply flex w-full justify-center leading-none select-none;
+  -webkit-touch-callout: none;
+  --particle-title-size: 3.825rem;
+  --particle-title-font: var(--font-jersey-10);
+  --particle-title-weight: 400;
+  --particle-title-line: 48px;
+}
+
+/* what's being shared, laid out as a contact row is and in the same dotted outline, as wide as the code at its biggest:
+   its icon, then its name over its address */
+.cardHeading {
+  @apply border-primary/70 flex min-h-19 w-full max-w-md items-center gap-4 rounded-md border-2 border-dotted px-4 py-2 text-left;
+}
+
+/* the icon at the start, as big as a row's */
+.cardIcon {
+  --dot-pitch: 3px;
+  @apply text-primary;
+}
+
+/* the name and address, one over the other */
+.cardWords {
+  @apply min-w-0;
+}
+
+/* what's being shared */
+.cardKind {
+  @apply text-primary text-xl leading-snug font-normal;
+  font-family: var(--font-mono);
+}
+
+/* its address, going on to a second line when it won't fit */
+.cardAddress {
+  @apply text-sm leading-snug wrap-anywhere;
+}
+
+/* the code: black on white whatever the theme, so every camera reads it. As wide as the card, but on a short window only
+   as big as leaves room for what's above it (20rem, with the card's edges), so the card fits without scrolling */
+.cardCode {
+  @apply block w-full rounded-md;
+  max-width: clamp(12rem, 100dvh - 20rem, 28rem);
+}

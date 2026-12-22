@@ -1,0 +1,8 @@
+@reference "../../app/globals.css";
+
+/* an icon in dots: as big as its grid (--cols by --rows, set by the component) at --dot-pitch a dot */
+.icon {
+  @apply block shrink-0 fill-current;
+  width: calc(var(--cols) * var(--dot-pitch, 2px));
+  height: calc(var(--rows) * var(--dot-pitch, 2px));
+}

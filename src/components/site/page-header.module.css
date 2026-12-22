@@ -5,17 +5,61 @@
   @apply flex flex-col;
 }
 
+/* the title with an action at the end of its row, centred on it */
+.titleRow {
+  @apply flex items-center gap-4;
+}
+
+/* the title beside an action takes the rest of the row (a dotted title measures its room from it) */
+.titleBesideAction {
+  @apply min-w-0 flex-1;
+}
+
 /* gap between the heading and the intro */
 .intro {
   @apply mt-heading-below;
 }
 
-/* rule closing off the header from the page body: the neutral border color, not the kit Separator's blue */
-.separator {
-  @apply bg-border mt-6;
+/* the intro under a title in dots: the dot matrix look's mono font, in the dots' own blue */
+.introDisplay {
+  @apply text-primary;
+  font-family: var(--font-mono);
 }
 
-/* under a byline: 22px, the same as above the byline (byline-chips.module.css .chips), so the byline sits centred */
+/* the rule closing off the header from the page body (dissolve-rule.tsx): its line runs through the middle of its 24px,
+   so 12px of margin puts the line 24px under the intro */
+.separator {
+  @apply mt-3;
+}
+
+/* under a byline: the line 22px down, the same as above the byline (byline-chips.module.css .chips), so the byline
+   sits centred */
 .separatorAfterByline {
-  @apply mt-5.5;
+  @apply mt-2.5;
+}
+
+/* a main section's title drawn in dots (particle-title.tsx), in a pixel font's blocky letters (lib/name-dots.ts): the
+   canvas sets the size, so no line height of its own adds room. Not selectable, and no long-press menu or magnifier:
+   it's a picture of the title. Its three sizes give capitals 40, 60 and 80px tall, their dots 2, 3 and 4px apart; each
+   is one that the longest title (my name, with its plus) fits at, so every page's title is the same size */
+.particleTitle {
+  @apply leading-none select-none;
+  -webkit-touch-callout: none;
+  --particle-title-font: var(--font-jersey-10);
+  --particle-title-weight: 400;
+  --particle-title-size: 3.5rem;
+  --particle-title-line: calc(6em / 7);
+
+  @media (width >= 30rem) {
+    --particle-title-size: 5.25rem;
+  }
+
+  @variant wide {
+    --particle-title-size: 7rem;
+  }
+}
+
+/* the title as text inside the dotted heading, for screen readers */
+.srOnly {
+  @apply sr-only;
 }

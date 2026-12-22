@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Drawer } from "@base-ui/react/drawer";
 import { Drawer as DrawerRoot, DrawerContent } from "@/components/ui/drawer";
@@ -27,6 +27,9 @@ type Kind = "drawer" | "modal";
 
 const PanelKind = createContext<Kind>("modal");
 
+/** The button that opens the panel, for a modal that grows out of it */
+const PanelTriggerRef = createContext<React.RefObject<HTMLButtonElement | null> | null>(null);
+
 /** Which kind of panel this is, for parts that need to differ beyond what the panel does for them. */
 export const usePanelKind = () => useContext(PanelKind);
 
@@ -44,6 +47,7 @@ export function Panel({
   onOpenChangeComplete?: (open: boolean) => void;
   children: React.ReactNode;
 }) {
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [openState, setOpenState] = useState(defaultOpen);
   const open = openProp ?? openState;
   const setOpen = (next: boolean) => {
@@ -67,12 +71,30 @@ export function Panel({
       </Dialog.Root>
     );
 
-  return <PanelKind.Provider value={kind}>{root}</PanelKind.Provider>;
+  return (
+    <PanelKind.Provider value={kind}>
+      <PanelTriggerRef.Provider value={triggerRef}>{root}</PanelTriggerRef.Provider>
+    </PanelKind.Provider>
+  );
 }
 
 /** The button that opens the panel. */
 export function PanelTrigger(props: Dialog.Trigger.Props) {
-  return usePanelKind() === "drawer" ? <Drawer.Trigger {...(props as Drawer.Trigger.Props)} /> : <Dialog.Trigger {...props} />;
+  const ref = useContext(PanelTriggerRef);
+  return usePanelKind() === "drawer" ? (
+    <Drawer.Trigger {...(props as Drawer.Trigger.Props)} />
+  ) : (
+    <Dialog.Trigger ref={ref} {...props} />
+  );
+}
+
+/** Tells the modal how far its button is from the middle of the window, as --from-x and --from-y, so it can grow out of
+ * it (panel.module.css, the shapes). Run as the modal is added, before it's first drawn */
+function measureFrom(modal: HTMLElement | null, trigger: HTMLElement | null | undefined) {
+  if (!modal || !trigger) return;
+  const box = trigger.getBoundingClientRect();
+  modal.style.setProperty("--from-x", `${box.x + box.width / 2 - document.documentElement.clientWidth / 2}px`);
+  modal.style.setProperty("--from-y", `${box.y + box.height / 2 - window.innerHeight / 2}px`);
 }
 
 /**
@@ -84,16 +106,20 @@ export function PanelTrigger(props: Dialog.Trigger.Props) {
  */
 export function PanelContent({
   bare = false,
+  shape,
   surface,
   className,
   children,
 }: {
   bare?: boolean;
+  /** For content with a frame of its own; the modal opens out of its button. `window`: the usual size. `paper`: a tall sheet, the proportions of a letter page, as big as the window lets it be, its width in --paper-w for the content to size its type from. A drawer has no use for it */
+  shape?: "window" | "paper";
   /** The drawer's own colour (the page's by default), for bare content with its own background: the strip with the swipe handle, above the content, is the drawer's, and this makes it match. iOS Safari tints its toolbar from it while the drawer is open */
   surface?: string;
   className?: string;
   children: React.ReactNode;
 }) {
+  const triggerRef = useContext(PanelTriggerRef);
   if (usePanelKind() === "drawer") {
     return (
       <DrawerContent style={surface ? ({ "--drawer-surface": surface } as React.CSSProperties) : undefined}>
@@ -105,7 +131,13 @@ export function PanelContent({
     <Dialog.Portal>
       {/* forceRender: Base UI leaves out a nested dialog's backdrop, so a panel opened from the phone menu wouldn't dim it */}
       <Dialog.Backdrop forceRender className={styles.backdrop} />
-      <Dialog.Popup className={cn(bare ? styles.modalBare : styles.modal, className)}>{children}</Dialog.Popup>
+      <Dialog.Popup
+        ref={(modal: HTMLDivElement | null) => measureFrom(modal, triggerRef?.current)}
+        data-shape={shape}
+        className={cn(bare ? styles.modalBare : styles.modal, className)}
+      >
+        {children}
+      </Dialog.Popup>
     </Dialog.Portal>
   );
 }

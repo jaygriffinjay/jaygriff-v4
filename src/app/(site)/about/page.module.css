@@ -5,17 +5,12 @@
   @apply gap-flow mx-auto flex w-full max-w-2xl flex-col items-center text-center;
 }
 
-/* the page title at the size of the section headings below it, in the link blue, so the page reads title, then sections, then questions */
+/* the page title: its dotted letters centred, as the rest of the top is */
 .title {
-  @apply text-primary text-h1;
+  @apply flex justify-center;
 }
 
-/* portrait above the page title */
-.portrait {
-  @apply border-border block aspect-square size-40 rounded-full border-4 object-cover shadow-lg sm:size-48;
-}
-
-/* the header fills the block, so its separator spans the content width instead of shrinking to the text */
+/* the header fills the block, so the title has its whole width to be centred in */
 .header {
   @apply w-full;
 }

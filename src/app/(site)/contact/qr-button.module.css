@@ -1,0 +1,32 @@
+@reference "../../globals.css";
+
+/* square button beside a contact row, as tall as it, in the same dotted outline; opens that row's QR card */
+.button {
+  @apply border-primary/70 text-primary hover:border-primary hover:bg-primary/10 focus-visible:focus-ring flex w-19 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 border-dotted transition-colors [&>svg]:size-8;
+}
+
+/* the open QR card, bigger than the usual dialog; scrolls on a screen too short for it, and a drag past its end doesn't carry on to the page behind */
+.dialog {
+  @apply max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain p-3;
+  max-width: min(36rem, 100% - 2rem);
+  container-type: inline-size;
+}
+
+/* the dotted outline a little in from the card's edge, holding everything in a centred column. It cuts off the empty
+   room round my name's dots, which is wider than a narrow card. On a narrow card my name starts below the close
+   button, which there's no room for beside it */
+.frame {
+  @apply border-primary/80 relative flex min-w-0 flex-col items-center gap-5 overflow-x-clip rounded-lg border-2 border-dotted px-5 pt-14 pb-5;
+  font-family: var(--font-mono);
+  color: var(--display);
+
+  @container (width >= 32rem) {
+    @apply pt-6 pb-6;
+  }
+}
+
+/* the close button, in the frame's corner, as the bio card's */
+.close {
+  --dot-pitch: 3px;
+  @apply text-primary hover:bg-primary/15 focus-visible:focus-ring absolute top-2 right-2 z-10 flex size-10 cursor-pointer items-center justify-center rounded-md transition-colors;
+}

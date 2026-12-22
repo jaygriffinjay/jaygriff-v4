@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { getCurrentNotes, getNotesIndexNav, getNotesSwitcher, getProjectNotesNav } from "@/lib/notes";
+import { getCurrentNotes, getNotesSwitcher, getProjectNotesNav } from "@/lib/notes";
 import { currentPath, getCurrentPage, isDocsPath, projectNotesSlug, requireVisible } from "@/lib/page-meta";
 import { PageBody } from "@/components/layout/PageBody";
 import { DocsLayout } from "./docs-layout";
@@ -67,22 +67,18 @@ export async function PageLayout({
   const notes = outsideTree || siteFrame ? null : await getCurrentNotes();
 
   if (docs) {
-    // The index lists the projects; a note, or a project's notes home, that project's notes; anything else (the 404) leads back to every note
-    const index = path === "/notes";
+    // A note, or a project's notes home, lists that project's notes; anything else (the 404) leads back to every note
     const slug = projectNotesSlug(path);
     const projectNav = notes?.nav ?? (slug ? await getProjectNotesNav(slug) : null);
-    const indexNav = await getNotesIndexNav();
-    const nav = index ? indexNav : projectNav;
-    const home = projectNav ? notesHome(projectNav) : { label: index ? "All notes" : "Notes", href: "/notes" };
-    // The switcher checks the collection you're in: every note on the index, else your project, unless it's the unfiled catch-all
-    const current = index ? "/notes" : projectNav && !projectNav.project.unfiled ? home.href : null;
+    const home = projectNav ? notesHome(projectNav) : { label: "Notes", href: "/notes" };
+    // The switcher checks the project you're in, unless it's the unfiled catch-all
+    const current = projectNav && !projectNav.project.unfiled ? home.href : null;
     return (
       <DocsLayout
-        nav={nav}
+        nav={projectNav}
         home={home}
         projects={await getNotesSwitcher()}
         current={current}
-        notesButton={index ? indexNav : projectNav}
         aside={aside}
         asideOnMobile={asideOnMobile}
         stickyAside={stickyAside}

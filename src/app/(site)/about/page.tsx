@@ -5,8 +5,10 @@ import { Paragraph, Small } from "@/components/typography";
 import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { PageTabs } from "@/components/site/page-tabs";
+import { ParticleImage } from "@/components/site/particle-image";
 import { type Question } from "@/components/site/question-list";
-import { PAINTING, PORTRAIT } from "@/lib/site-images";
+import { PORTRAIT_DOTS } from "@/lib/portrait-dots";
+import { PAINTING } from "@/lib/site-images";
 import { Faq } from "./faq";
 import styles from "./page.module.css";
 
@@ -272,16 +274,9 @@ export default function AboutPage() {
   return (
     <PageLayout hideRelated hideToc>
       <div className={styles.top}>
-        <Image
-          src={PORTRAIT}
-          alt="Jay Griffin"
-          width={200}
-          height={200}
-          quality={100}
-          priority
-          className={styles.portrait}
-        />
-        <PageHeader title="Hi, I'm Jay" className={styles.header} titleClassName={styles.title} intro="A bit about how I got here, plus a Q&A for fun." separator={false} />
+        {/* my portrait in live dots, as on the home page: the picture of them (PORTRAIT) is for small sizes */}
+        <ParticleImage dots={PORTRAIT_DOTS} width={192} style={{ round: true, gap: 3 }} label="Jay Griffin" />
+        <PageHeader title="Hi, I'm Jay" className={styles.header} titleClassName={styles.title} intro="A bit about how I got here, plus a Q&A for fun." introBelow separator={false} />
       </div>
 
       <PageTabs

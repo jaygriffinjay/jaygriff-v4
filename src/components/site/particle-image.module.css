@@ -1,0 +1,15 @@
+@reference "../../app/globals.css";
+
+/* the dotted picture, in the link blue, --size square (set by the component): the canvas runs --pad past the picture
+   all round, for dots pushed off it, and
+   the negative margin takes that back, so the picture sits where an image would. A finger on it moves the dots, with
+   no scrolling, zooming, selecting or tap flash */
+.canvas {
+  @apply text-primary block shrink-0 select-none;
+  width: var(--size, 0);
+  height: var(--size, 0);
+  margin: calc(var(--pad, 0px) * -1);
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
