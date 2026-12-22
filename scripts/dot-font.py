@@ -18,8 +18,9 @@ PIXEL = 100  # a pixel in the new fonts
 EM = 16  # pixels to the em, so at 32px a pixel is 2px, at 48px 3px, at 64px 4px
 ASCENT, DESCENT = 12, 4  # in pixels; capitals are 10 tall, and y and g reach 2 below the line
 # Each font: its name, how many dots across one of its pixels, and a dot's radius as a share of the dots' spacing. The
-# headings' dots just overlap, as small dots look dimmer; the titles' are big enough to stand apart
-FONTS = [("Jersey 10 Dots", 1, 0.52), ("Jersey 10 Fine Dots", 2, 0.42)]
+# titles' dots just touch, and the headings' just overlap, as small dots look dimmer: close enough to match on a page
+# with both
+FONTS = [("Jersey 10 Dots", 1, 0.52), ("Jersey 10 Fine Dots", 2, 0.5)]
 
 
 def wanted(code):

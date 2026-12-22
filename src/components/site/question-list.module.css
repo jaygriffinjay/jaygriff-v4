@@ -1,8 +1,13 @@
 @reference "../../app/globals.css";
 
-/* the questions, one under another */
+/* the questions, one under another in a single dotted outline */
 .list {
-  @apply flex flex-col;
+  @apply border-primary/80 flex flex-col rounded-md border-2 border-dotted;
+}
+
+/* a question and its answer, with a dotted line between it and the one above */
+.item {
+  @apply border-primary/80 border-dotted not-first:border-t-2;
 }
 
 /* the question's heading wrapper, which Base UI renders as an h3 */
@@ -10,14 +15,15 @@
   @apply m-0;
 }
 
-/* the whole question row is the button: text, then the chevron at the end. The padding and negative margin put a muted highlight 0.75rem past the text on hover without moving the text; it appears instantly */
+/* the whole question row is the button: text, then the chevron at the end, tinted on hover */
 .trigger {
-  @apply text-heading hover:text-primary hover:bg-muted focus-visible:focus-ring -mx-3 flex w-[calc(100%+1.5rem)] cursor-pointer items-center justify-between gap-4 rounded-md px-3 py-2.5 text-left;
+  @apply focus-visible:focus-ring hover:bg-primary/10 flex w-full cursor-pointer items-center justify-between gap-4 rounded-sm bg-transparent px-3 py-3 text-left transition-colors sm:px-4;
 }
 
-/* the question text */
+/* the question text, in the mono font and the link blue, as My stack's tool names are */
 .question {
-  @apply text-base font-semibold;
+  @apply text-primary text-base leading-snug font-semibold;
+  font-family: var(--font-mono);
 }
 
 /* the dotted chevron at the end of the question, in the dotted headings' blue. Turned down it's a dot wider each way than
@@ -31,12 +37,13 @@
   @apply rotate-90;
 }
 
-/* the answer's sliding box. A link's hover block and ring reach about 7px past the text, so 8px of padding on the sides and top (cancelled by negative margins) keeps the clipping clear of them; the top strip overlaps the question, so it lets taps through */
+/* the answer's sliding box. A link's hover block and ring reach about 7px past the text, so 8px of padding at the top (cancelled by a negative margin) keeps the clipping clear of them, as the answer's own does at the sides; the top strip overlaps the question, so it lets taps through */
 .panel {
-  @apply pointer-events-none -mx-2 -mt-2 h-(--accordion-panel-height) overflow-hidden px-2 pt-2 transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none;
+  @apply pointer-events-none -mt-2 h-(--accordion-panel-height) overflow-hidden pt-2 transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none;
 }
 
-/* the answer, with room under it before the next question; takes taps again inside the panel */
+/* the answer, ordinary body text in line with its question, with room under it before the next; takes taps again inside
+   the panel */
 .answer {
-  @apply pointer-events-auto pb-4;
+  @apply pointer-events-auto m-0 px-3 pb-4 sm:px-4;
 }

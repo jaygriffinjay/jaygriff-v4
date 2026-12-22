@@ -8,7 +8,8 @@ import styles from "./question-list.module.css";
 
 export type Question = { question: string; answer: React.ReactNode };
 
-/** Questions as plain headings with a dotted chevron; tapping one reveals its answer underneath. No cards or rules. */
+/** Questions as rows in one dotted box, the dot matrix look, as My stack's tools are; tapping one reveals its answer
+ * underneath. */
 export function QuestionList({
   items,
   open,
@@ -31,7 +32,7 @@ export function QuestionList({
       className={cn(styles.list, className)}
     >
       {items.map(({ question, answer }) => (
-        <Accordion.Item key={question} value={question}>
+        <Accordion.Item key={question} value={question} className={styles.item}>
           <Accordion.Header className={styles.header}>
             <Accordion.Trigger className={styles.trigger}>
               <span className={styles.question}>{question}</span>

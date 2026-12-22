@@ -186,7 +186,7 @@ export default async function AboutPage() {
       <div className={styles.top}>
         {/* my portrait in live dots, as on the home page: the picture of them (PORTRAIT) is for small sizes */}
         <ParticleImage dots={PORTRAIT_DOTS} width={192} style={{ round: true, gap: 3 }} label="Jay Griffin" />
-        <PageHeader title="Hi, I'm Jay" className={styles.header} titleClassName={styles.title} showIntro={false} separator={false} />
+        <PageHeader title="Hi, I'm Jay" className={styles.header} titleClassName={styles.title} showIntro={false} />
       </div>
 
       <Faq heading="About me" items={questions(siteArticle)} />

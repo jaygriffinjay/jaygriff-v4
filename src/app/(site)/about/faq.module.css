@@ -1,19 +1,23 @@
 @reference "../../globals.css";
 
-/* the questions at the reading width, centred on the page; the top padding adds to the page's flow margin, so they stand
-   clear of the title above */
+/* the questions at the reading width, centred on the page, under the title's rule */
 .section {
-  @apply mx-auto flex w-full max-w-2xl flex-col gap-2 pt-4;
+  @apply mx-auto flex w-full max-w-2xl flex-col;
 }
 
-/* the heading on the left, the expand/collapse control on the right, level with its foot; room below before the
-   questions */
+/* the heading on the left, the expand/collapse control on the right, level with the middle of its letters; room below
+   before the questions */
 .headingRow {
-  @apply flex items-end justify-between gap-4 pb-3;
+  @apply flex items-center justify-between gap-4 pb-4;
 }
 
-/* the heading in dots, a step bigger than the utility's own size, as it's the page's only one */
+/* the heading in dots, spaced as the page title's are on a phone (2px) and up to the wide breakpoint (3px). Its line is
+   only as tall as its letters, so what's centred beside it is level with them */
 .heading {
   @apply dot-heading m-0;
-  font-size: 3rem;
+  line-height: 0.75;
+
+  @media (width >= 30rem) {
+    font-size: 3rem;
+  }
 }
