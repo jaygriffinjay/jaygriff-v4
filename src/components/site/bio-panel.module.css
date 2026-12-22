@@ -1,17 +1,25 @@
 @reference "../../app/globals.css";
 
 /* the whole bio, inside a dotted outline a little in from the sheet's edge, filling the sheet. Everything's in the mono
-   font and sized from the sheet's type (--paper-type, panel.module.css), and in
-   the link blue, words, dots and outlines alike */
+   font and in the link blue, words, dots and outlines alike. It's all sized in em, from the sheet's type (--paper-type,
+   panel.module.css), so the card scales as one. There are two layouts, this one and a phone's, and every rule below
+   that differs on a phone switches at the sheet's own 34rem */
 .frame {
   @apply text-primary border-primary/80 relative flex flex-1 flex-col gap-[1em] rounded-lg border-2 border-dotted p-[1.25em];
   font-family: var(--font-mono);
   font-size: var(--paper-type, 0.9375rem);
-  container-type: inline-size;
 
-  /* tighter on a phone, where the sheet is narrow (panel.module.css, the paper shape) */
-  @media (width < 32rem) {
+  @media (width < 34rem) {
     @apply gap-[0.8em] p-[1em];
+  }
+}
+
+/* my name and the line under it, kept clear of the close button: the name's dots are sized to the room this leaves */
+.heading {
+  @apply pr-9;
+
+  @media (width < 34rem) {
+    @apply pr-5;
   }
 }
 
@@ -37,30 +45,25 @@
   font-size: 1.1em;
 }
 
-/* the close button, in the frame's corner, over the room my name's dots have round them; its dots a step bigger than
-   the other icons' */
+/* the close button, in the frame's corner; its dots a step bigger than the other icons'. On a phone it's smaller and
+   nearer the corner, clear of my name, with a tap reaching a little past it */
 .close {
   --dot-pitch: 3px;
   @apply text-primary hover:bg-muted focus-visible:focus-ring absolute top-2 right-2 z-10 flex size-10 cursor-pointer items-center justify-center rounded-md transition-colors;
 
-  /* on the narrowest phones, smaller and right in the corner, clear of my name */
-  @container (width < 19rem) {
+  @media (width < 34rem) {
     --dot-pitch: 2px;
-    @apply top-0 right-0;
+    @apply top-0.5 right-0.5 size-8 after:absolute after:-inset-1.5 after:content-[''];
   }
 }
 
-/* the room for my portrait in live dots, centred: the About page's size, 192px. On a narrow sheet (a phone) it's the
-   part that gives: it takes the height the words leave, from 192px down to 72px, so the sheet fits without scrolling,
-   and the portrait is drawn as big as that (bio-panel.tsx). It's pulled up a little, into the empty top of its round
-   crop */
+/* the room for my portrait in live dots, centred: twelve times the type, so it scales with the card, up to the About
+   page's 192px; the portrait is drawn as big as this (bio-panel.tsx). It's pulled up a little, into the empty top of
+   its round crop. In a window too short for the card at its smallest type (under about 40rem), it gives up some height,
+   so the card needn't scroll */
 .portrait {
-  @apply -mt-[0.75em] flex h-48 shrink-0 items-center justify-center;
-
-  @container (width < 30rem) {
-    @apply h-auto max-h-48 min-h-18;
-    flex: 1000 0 4.5rem;
-  }
+  @apply -mt-[0.75em] flex max-h-48 shrink-0 items-center justify-center;
+  height: clamp(4.375rem, 100dvh - 30.25rem, 12em);
 }
 
 /* the line about the site, centred under the portrait, its lines evened out: a step bigger than the rest, as the
@@ -70,7 +73,7 @@
   font-size: 1.15em;
   color: inherit;
 
-  @container (width < 30rem) {
+  @media (width < 34rem) {
     font-size: 1em;
   }
 }
@@ -86,7 +89,7 @@
   @apply relative m-0 pl-[2em] leading-[1.45];
   font-size: 1em;
 
-  @container (width < 30rem) {
+  @media (width < 34rem) {
     @apply pl-[1.5em] leading-[1.35];
   }
 }
@@ -97,12 +100,12 @@
   top: calc((1lh - var(--rows) * 2px) / 2);
 }
 
-/* where to reach me: a row of four at the foot of the sheet, two by two where the sheet is narrow (a phone) */
+/* where to reach me: a row of four at the foot of the sheet, two by two on a phone */
 .contact {
-  @apply m-0 mt-auto grid list-none grid-cols-2 gap-[0.6em] p-0;
+  @apply m-0 mt-auto grid list-none grid-cols-4 gap-[0.6em] p-0;
 
-  @container (width >= 30rem) {
-    @apply grid-cols-4;
+  @media (width < 34rem) {
+    @apply grid-cols-2;
   }
 }
 
@@ -117,7 +120,7 @@
   @apply border-primary/70 hover:border-primary hover:bg-primary/10 focus-visible:focus-ring text-primary relative flex min-h-[3em] items-center justify-center rounded-md border-2 border-dotted px-[3em] py-[0.4em] no-underline transition-colors;
 
   /* narrow: room for the arrow only at its own end, so the words stay on one line */
-  @container (width < 30rem) {
+  @media (width < 34rem) {
     @apply justify-start pr-[2em] pl-[0.75em];
   }
 }
@@ -131,7 +134,7 @@
 .arrow {
   @apply absolute top-1/2 right-[1em] -translate-y-1/2;
 
-  @container (width < 30rem) {
+  @media (width < 34rem) {
     @apply right-[0.5em];
   }
 }

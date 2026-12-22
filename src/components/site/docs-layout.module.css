@@ -69,10 +69,10 @@
   @apply flex min-w-0 flex-col;
 }
 
-/* the site's links in a row under the navbar, on a phone only, padded in like the article: from the wide breakpoint up
-   they're in the navbar */
+/* the site's links in a row under the navbar, on a phone or a window as narrow, padded in like the article: from the
+   navlinks breakpoint up they're in the navbar */
 .phoneNav {
-  @apply px-4 wide:hidden;
+  @apply px-4 navlinks:hidden;
 }
 
 /* ─── article and contents ────────────────────────────────────── */

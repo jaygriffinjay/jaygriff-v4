@@ -15,7 +15,7 @@ export const TAGLINE =
   "Welcome to my website where I document my work, share my thoughts, and maybe even post some personal stuff!";
 
 /**
- * The homepage's heading, as the main sections' (ArticleHeader): my name big in dots, at the end of its row a
+ * The homepage's heading, as the main sections' (ArticleHeader): my name big in dots, right after it a
  * chevron, in dots too, that opens my bio (BioPanel), then the dotted rule. Over both columns, so on a narrow screen
  * it heads the page above the asides.
  */

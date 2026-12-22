@@ -1,33 +1,22 @@
 @reference "../../app/globals.css";
 
-/* a thick chevron in dots, in the title's own blue, so it's as clear as the title beside it; a pale block behind it on
-   hover, the cards' close buttons'.
-   Its dots are 2px apart beside a title at its phone size, as the title's are, and 3px beside a bigger one. Its tap
-   area reaches past it (/notes/home-header-designs compares the marks and places) */
+/* the button: its box is the thick dotted chevron, in the title's own blue, but it's clicked from anywhere on the
+   title's row, which its ::after covers; the row brightens on hover. It isn't positioned itself, so that reaches to the
+   row (page-header.module.css .titleRow, which is). The chevron's dots are 2px apart beside a title at its phone size,
+   as the title's are, and 3px beside a bigger one (/notes/home-header-designs compares the marks and places). The
+   row's middle, where it sits, is the middle of the small letters beside it */
 .trigger {
   --dot-pitch: 2px;
-  @apply text-primary focus-visible:focus-ring relative isolate block shrink-0 cursor-pointer rounded-md bg-transparent p-0;
+  @apply text-primary focus-visible:focus-ring block shrink-0 cursor-pointer rounded-md bg-transparent p-0;
 
   @media (width >= 30rem) {
     --dot-pitch: 3px;
   }
 
-  /* the block, a square round the chevron, behind it */
-  &::before {
-    content: "";
-    @apply absolute top-1/2 left-1/2 -z-1 size-10 -translate-1/2 rounded-md transition-colors;
-  }
-
-  @variant hover {
-    &::before {
-      @apply bg-muted;
-    }
-  }
-
-  /* the bigger tap area */
+  /* the whole row as the target, and a little past the chevron at its end */
   &::after {
     content: "";
-    @apply absolute -inset-3.5;
+    @apply absolute inset-y-0 -right-3.5 left-0;
   }
 }
 

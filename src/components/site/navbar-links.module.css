@@ -11,9 +11,9 @@
   @apply flex flex-nowrap items-center gap-x-5;
 }
 
-/* one link's slot, never squeezed */
+/* one link's slot, never squeezed. Hidden below the navlinks breakpoint, where the links are in the row under the bar */
 .item {
-  @apply shrink-0;
+  @apply max-navlinks:invisible shrink-0;
 
   /* a link that would run into the menu button: hidden, but keeping its place so it can be measured */
   &[data-hidden] {

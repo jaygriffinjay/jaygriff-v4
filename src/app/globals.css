@@ -95,6 +95,8 @@
 /* The one width where the site switches between its narrow and wide layouts: the sticky header and menu, the contents above or beside the article. Use the `wide:` variant, and keep this in step with the matching width in mobile-menu.tsx. This is about room on the screen, not the device: a narrow desktop window is still a desktop (see below) */
 @theme {
   --breakpoint-wide: 56rem;
+  /* Only for the site's links: from here up they fit in the navbar, and below it they run in the row under it, never both (navbar-links.module.css, and .phoneNav in site-chrome and docs-layout). Raise it if the links get longer */
+  --breakpoint-navlinks: 45rem;
 }
 
 /* The device, never the window's width alone; keep both queries in step with src/lib/device.ts.

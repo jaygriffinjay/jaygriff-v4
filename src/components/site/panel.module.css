@@ -10,20 +10,26 @@
   @apply scrollbar-blue bg-background border-border fixed inset-0 z-50 m-auto flex h-fit max-h-[85dvh] w-[min(36rem,calc(100vw-1.5rem))] flex-col gap-6 overflow-y-auto overscroll-none rounded-xl border p-5 shadow-2xl transition-[opacity,scale] duration-200 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none;
 }
 
-/* modal, as a sheet of paper: letter proportions (8.5 by 11), as tall as the window less a little room round it, up to 44rem wide. In a short window it's kept 40rem wide, so its lines stay long and what's on it fits without scrolling; what's longer still makes the sheet taller, up to the window, and only then scrolls. --paper-type is the size for its body text, by the sheet and the window's height, 14 to 18px, which what's inside is sized from (bio-panel.module.css). A narrow margin, as what's inside draws its own frame */
+/* modal, as a sheet of paper that scales like a picture: one size, --paper-type, is worked out from the window, and the sheet's width and everything on it (bio-panel.module.css) are multiples of it, so its lines break in the same places at every size. The type is the biggest at which the sheet fits the window both ways: --paper-measure is how many times the type its lines are long, --paper-lines how many times it what's on it is tall, and --paper-edge its fixed margins and outlines. Letter proportions (8.5 by 11) where there's the height for them; it scrolls only where the type is at its smallest and still too tall. The margin's narrow, as what's inside draws its own frame */
 .modal[data-shape="paper"] {
+  --paper-edge: 1.875rem;
+  --paper-max-w: calc(100vw - 1.5rem);
   --paper-max-h: calc(100dvh - 1.5rem);
-  --paper-w: min(44rem, 100vw - 1.5rem, max(40rem, var(--paper-max-h) * 8.5 / 11));
-  --paper-type: clamp(0.875rem, min(var(--paper-w) * 0.026, 1.9dvh), 1.125rem);
+  --paper-measure: 38;
+  --paper-lines: 47.5;
+  --paper-type: clamp(0.75rem, min((var(--paper-max-w) - var(--paper-edge)) / var(--paper-measure), (var(--paper-max-h) - var(--paper-edge)) / var(--paper-lines)), 1.125rem);
+  --paper-w: min(var(--paper-max-w), var(--paper-type) * var(--paper-measure) + var(--paper-edge));
   width: var(--paper-w);
   min-height: min(var(--paper-max-h), var(--paper-w) * 11 / 8.5);
   max-height: var(--paper-max-h);
   padding: 0.75rem;
 
-  /* on a phone the sheet is as tall as the window allows, up to twice its width, whatever's on it, so what's inside can share out that height and fit; its type goes by the sheet's width, so lines break the same on every phone, and by the window's height, 12 to 15px */
-  @media (width < 32rem) {
-    --paper-type: clamp(0.75rem, min(var(--paper-w) * 0.0355, 1.95dvh), 0.9375rem);
-    height: min(var(--paper-max-h), var(--paper-w) * 2);
+  /* the one other layout, for a phone: shorter lines, so the type isn't tiny, on a taller sheet. bio-panel.module.css switches at the same width */
+  @media (width < 34rem) {
+    --paper-measure: 25.5;
+    --paper-lines: 48;
+    --paper-type: clamp(0.75rem, min((var(--paper-max-w) - var(--paper-edge)) / var(--paper-measure), (var(--paper-max-h) - var(--paper-edge)) / var(--paper-lines)), 1rem);
+    min-height: min(var(--paper-max-h), var(--paper-w) * 1.8);
   }
 }
 

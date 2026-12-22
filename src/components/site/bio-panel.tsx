@@ -48,8 +48,8 @@ export function BioPanel({
   );
 }
 
-/** My portrait in live dots, as big as the room the sheet has for it: its usual 192px, or on a phone the height the words
- * leave. A whole number of dots across, 3px apart */
+/** My portrait in live dots, as big as the room the card gives it, which scales with the card, up to 192px. A whole number
+ * of dots across, 3px apart */
 function Portrait() {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -76,7 +76,7 @@ function Bio({ tagline }: { tagline: string }) {
       <PanelClose className={styles.close} aria-label="Close">
         <DotIcon name="close" />
       </PanelClose>
-      <div>
+      <div className={styles.heading}>
         <PanelTitle render={<H2 className={styles.name} />}>
           <span className={styles.srOnly}>Jay Griffin</span>
           <ParticleTitle text="Jay Griffin" grid={NAME_DOTS} />

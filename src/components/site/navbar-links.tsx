@@ -36,7 +36,8 @@ function useFitting() {
 
 /**
  * The navbar's links and its menu buttons. The links run along the bar while they all fit; once one would run into
- * the bar's end, they're all hidden and the menu lists them. On a phone the menu button opens the full-screen menu
+ * the bar's end, they're all hidden and the menu lists them. Below the navlinks breakpoint (globals.css) they're
+ * always hidden, as the layouts show them in a row under the bar there. On a phone the menu button opens the full-screen menu
  * (mobile-menu.tsx), which lists every link. From the wide breakpoint up the menu button is a popover (MenuButton):
  * always on the notes, for `menu`, their layout switches; elsewhere only once the links have had to be hidden.
  */

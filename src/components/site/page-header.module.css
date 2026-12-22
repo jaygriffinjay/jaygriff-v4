@@ -5,14 +5,27 @@
   @apply flex flex-col;
 }
 
-/* the title with an action at the end of its row, centred on it */
+/* the title with an action right after it, the row only as wide as the two; relative, as the chevron's button covers the
+   whole row (title-trigger.module.css). Hovering anywhere on it brightens the title and the chevron together: a filter, as the
+   title's dots are drawn on a canvas, with less saturation so it comes out as the link blue mixed with a third of
+   white, not cyan */
 .titleRow {
-  @apply flex items-center gap-4;
+  @apply wide:gap-6 relative flex w-fit max-w-full items-center gap-4 transition-[filter];
+
+  @variant hover {
+    filter: saturate(0.6) brightness(1.2);
+  }
+
+  /* until a dotted title is drawn it has no width, so the chevron waits for it rather than jumping along the row */
+  &:has(canvas:not([style*="--w"])) {
+    @apply invisible;
+  }
 }
 
-/* the title beside an action takes the rest of the row (a dotted title measures its room from it) */
+/* the title beside an action, as wide as its words, wrapping where they don't fit; a dotted title sizes its dots to the
+   room there is (particle-title.tsx, by the row's data-title-row) */
 .titleBesideAction {
-  @apply min-w-0 flex-1;
+  @apply min-w-0;
 }
 
 /* gap between the heading and the intro */

@@ -74,6 +74,22 @@ function placeLetters(context: CanvasRenderingContext2D, text: string, gap: numb
  * the test pages still compare these */
 export const SITE_DOTS: DotGrid = { threshold: 0.12, sizeByCover: true, alpha: 1 };
 
+/** The box a title's room is measured from: its parent, or, in a row that hugs it (`data-title-row`, a title with a
+ * chevron beside it), what that row is in, as the row is only as wide as the title makes it */
+function roomOf(canvas: HTMLCanvasElement) {
+  return canvas.closest("[data-title-row]")?.parentElement ?? canvas.parentElement;
+}
+
+/** How wide a title can be: its room, less what's beside it in its row */
+function roomFor(canvas: HTMLCanvasElement) {
+  const room = roomOf(canvas)?.clientWidth;
+  const row = canvas.closest<HTMLElement>("[data-title-row]");
+  if (room === undefined || !row) return room;
+  const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+  const beside = [...row.children].filter((child) => !child.contains(canvas));
+  return beside.reduce((left, child) => left - gap - child.getBoundingClientRect().width, room);
+}
+
 /** A number from 0 to 1 that's the same for the same two inputs, for a dot's fixed nudge */
 function hash(a: number, b: number) {
   const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
@@ -139,7 +155,7 @@ export function ParticleTitle({ text, grid, push = false }: { text: string; grid
       context.font = font;
       const box = context.measureText(text);
       const ink = Math.max(box.width, box.actualBoundingBoxRight || 0);
-      const column = canvas.parentElement?.clientWidth ?? ink;
+      const column = roomFor(canvas) ?? ink;
       let w = Math.min(column, Math.ceil(ink + size * 0.06)) + PAD * 2;
       let h = Math.ceil(size * 1.05) + PAD * 2;
 
@@ -294,7 +310,8 @@ export function ParticleTitle({ text, grid, push = false }: { text: string; grid
         setup();
       });
     const resizer = new ResizeObserver(setup);
-    if (canvas.parentElement) resizer.observe(canvas.parentElement);
+    const room = roomOf(canvas);
+    if (room) resizer.observe(room);
 
     const move = (event: PointerEvent) => {
       const box = canvas.getBoundingClientRect();

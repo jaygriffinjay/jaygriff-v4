@@ -24,7 +24,7 @@ type ArticleHeaderProps = {
   particles?: boolean;
   /** With `particles`, the intro under the title as on any other page, and no chevron (the About page) */
   introBelow?: boolean;
-  /** Something at the end of the title's row, level with it: the home page's chevron that opens my bio */
+  /** Something right after the title, level with it: the home page's chevron that opens my bio */
   action?: React.ReactNode;
   className?: string;
   titleClassName?: string;
@@ -58,7 +58,7 @@ function HeaderBody({
   return (
     <header className={cn(styles.header, className)}>
       {action ? (
-        <div className={styles.titleRow}>
+        <div className={styles.titleRow} data-title-row>
           {heading}
           {action}
         </div>
