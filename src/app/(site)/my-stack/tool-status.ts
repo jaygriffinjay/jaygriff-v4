@@ -2,9 +2,9 @@ import styles from "./page.module.css";
 
 export type ToolStatus = "active" | "occasional" | "benched" | "shelved" | "dabbled" | "wishlist";
 
-// Active gets no marker; everything below it gets a colour from the same ramp the legend shows
+// Each status's name, what it means, and the class that colours its dot
 export const TOOL_STATUS_META: Record<ToolStatus, { label: string; hint: string; markClass: string }> = {
-  active: { label: "Active", hint: "In regular use", markClass: "" },
+  active: { label: "Active", hint: "In regular use", markClass: styles.markActive },
   occasional: { label: "Occasional", hint: "Reach for it now and then", markClass: styles.markOccasional },
   benched: { label: "Benched", hint: "Still know it, but rarely need it", markClass: styles.markBenched },
   shelved: { label: "Shelved", hint: "Have experience, but no longer use it", markClass: styles.markShelved },

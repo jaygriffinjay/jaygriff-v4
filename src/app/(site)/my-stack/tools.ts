@@ -18,8 +18,8 @@ export interface Section {
 
 export const SECTIONS: Section[] = [
   {
-    id: "languages",
-    label: "Languages",
+    id: "main-languages",
+    label: "Main Languages",
     tools: [
       { logo: "/tool-logos/typescript.svg", title: "TypeScript", description: "All in, full steam ahead", note: "First-class support across modern web tooling, and my interfaces double as AI food and guardrails." },
       { logo: "/tool-logos/javascript.svg", title: "JavaScript", description: "The foundation" },
@@ -27,7 +27,6 @@ export const SECTIONS: Section[] = [
       { logo: "/tool-logos/html.svg", title: "HTML", description: "Tim Berners is a real one", note: "Still write it by hand more than you'd think — elements find their way into React components and Markdown pages constantly." },
       { logo: "/tool-logos/css.svg", title: "CSS", description: "Cascading good times" },
       { logo: "/tool-logos/shell.svg", title: "Shell", description: "Programming vegetables", note: "Daily plumbing: installing packages, file operations, git, CLI tools, and every shell script the agents write and run." },
-      { logo: "/tool-logos/lua.svg", title: "Lua", description: "Hammerspoon scripting", status: "occasional" },
     ],
   },
   {
@@ -42,9 +41,19 @@ export const SECTIONS: Section[] = [
       { logo: "/tool-logos/git.svg", title: "Git", description: "Version control" },
       { logo: "/tool-logos/github.svg", title: "GitHub", description: "Some cool code on here", invert: true },
       { logo: "/tool-logos/githubcopilot.svg", title: "GitHub Copilot", description: "How the sausage is made", note: "My AI coding assistant of choice. The tool and the models behind it keep getting more capable, and I reach for the strongest one available." },
+      { logo: "/tool-logos/claudecode.svg", title: "Claude Code", description: "Absolutely epic" },
       { logo: "/tool-logos/vscode.svg", title: "VS Code", description: "My IDE", note: "Where I live." },
       { logo: "/tool-logos/chromedevtools.svg", title: "Chrome DevTools", description: "My CSS broke again", note: "Where I fix and optimize my sites — layout bugs, network waterfalls, and everything that only breaks in the browser." },
+      { logo: "/tool-logos/terraform.svg", title: "Terraform", description: "Infrastructure as code" },
+    ],
+  },
+  {
+    id: "my-apps",
+    label: "My Apps",
+    tools: [
       { logo: "/tool-logos/logo.svg", title: "jaygriff.com", description: "Pretty good imo", note: "Pretty helpful too. Highly recommend." },
+      { logo: "/tool-logos/goatboat.svg", title: "GoatBoat", description: "A CMS for agents", note: "The content boat, captained by a goat." },
+      { logo: "/tool-logos/locus.svg", title: "Locus", description: "My Chrome extension", note: "A custom Chrome extension I built for bookmark launching. I use it daily." },
     ],
   },
   {
@@ -109,10 +118,9 @@ export const SECTIONS: Section[] = [
     tools: [
       { logo: "/tool-logos/notion.svg", title: "Notion", description: "Main hub for writing", note: "Fast for capturing lots of content and syncs across all devices." },
       { logo: "/tool-logos/obsidian.svg", title: "Obsidian", description: "Admire from afar", status: "benched", note: "The hotkeys, settings, and aesthetic are amazing. I still don't actively use it." },
-      { logo: "/tool-logos/excel.svg", title: "Excel", description: "Do not cite the deep magic to me, witch", note: "Former accountant, and yet: surprisingly little use for spreadsheets now that Notion and custom tools cover it." },
-      { logo: "/tool-logos/sheets.svg", title: "Google Sheets", description: "Apps Script pretty cool", note: "Current use case: splitting expenses with my roommate." },
-      { logo: "/tool-logos/office365.svg", title: "Office Suite", description: "For work if need be", note: "Used for work when required." },
-      { logo: "/tool-logos/locus.svg", title: "Locus", description: "My Chrome extension", note: "A custom Chrome extension I built for bookmark launching. I use it daily." },
+      { logo: "/tool-logos/excel.svg", title: "Excel", description: "Do not cite the deep magic to me, witch", status: "occasional", note: "Former accountant, and yet: surprisingly little use for spreadsheets now that Notion and custom tools cover it." },
+      { logo: "/tool-logos/sheets.svg", title: "Google Sheets", description: "Apps Script pretty cool", status: "occasional", note: "Current use case: splitting expenses with my roommate." },
+      { logo: "/tool-logos/office365.svg", title: "Office Suite", description: "For work if need be", status: "occasional", note: "Used for work when required." },
     ],
   },
   {
@@ -148,6 +156,7 @@ export const SECTIONS: Section[] = [
     label: "OS Automation",
     tools: [
       { logo: "/tool-logos/hammerspoon.svg", title: "Hammerspoon", description: "MacOS automation", status: "occasional", note: "Automates macOS with Lua scripts — custom keyboard shortcuts and window management." },
+      { logo: "/tool-logos/lua.svg", title: "Lua", description: "Hammerspoon scripting", status: "occasional" },
       { logo: "/tool-logos/autohotkey.svg", title: "AutoHotKey", description: "Windows automation", status: "occasional", note: "Text expansion, window control, tool launching. AI now does most of the text work I used it for." },
     ],
   },
@@ -156,12 +165,10 @@ export const SECTIONS: Section[] = [
     label: "Following",
     tools: [
       { logo: "/tool-logos/cursor.svg", title: "Cursor", description: "Very cool", invert: true, status: "shelved" },
-      { logo: "/tool-logos/claudecode.svg", title: "Claude Code", description: "Absolutely epic" },
       { logo: "/tool-logos/codex.svg", title: "Codex", description: "OpenAI scrambling", status: "wishlist" },
       { logo: "/tool-logos/exo.svg", title: "Exo", description: "Cluster devices for distributed AI", status: "wishlist" },
       { logo: "/tool-logos/langchain.svg", title: "LangChain", description: "AI chains", invert: true, status: "wishlist", note: "Looks powerful for building AI applications and agent workflows. Haven't carved out the time." },
       { logo: "/tool-logos/langsmith.svg", title: "LangSmith", description: "Monitoring and debugging chains", invert: true, status: "wishlist" },
-      { logo: "/tool-logos/terraform.svg", title: "Terraform", description: "Infrastructure as code" },
     ],
   },
   {

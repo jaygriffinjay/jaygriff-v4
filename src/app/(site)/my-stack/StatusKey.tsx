@@ -24,13 +24,11 @@ function StatusLegend() {
                   <TableRow key={status}>
                     <TableCell className={styles.legendLabel}>
                       <span className={styles.dotLabel}>
-                        <span className={cn(styles.statusMark, markClass || styles.noDot)} />
+                        <span className={cn(styles.statusMark, markClass)} />
                         <span className={styles.statusLabel}>{label}</span>
                       </span>
                     </TableCell>
-                    <TableCell className={styles.legendMeaning}>
-                      {hint}.{!markClass && " No dot."}
-                    </TableCell>
+                    <TableCell className={styles.legendMeaning}>{hint}.</TableCell>
                   </TableRow>
                 );
               })}
@@ -52,7 +50,7 @@ export function StatusKey() {
           const { label, markClass } = TOOL_STATUS_META[status];
           return (
             <li key={status} className={styles.dotLabel}>
-              <span className={cn(styles.statusMark, markClass || styles.noDot)} />
+              <span className={cn(styles.statusMark, markClass)} />
               <span className={styles.statusLabel}>{label}</span>
             </li>
           );

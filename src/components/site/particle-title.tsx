@@ -70,25 +70,8 @@ function placeLetters(context: CanvasRenderingContext2D, text: string, gap: numb
 }
 
 /** The dots for smooth letters (/notes/page-header-designs, "Brighter soft edges"): soft edges, cells the letters only
- * partly cover getting smaller dots, at full strength. The site's own titles are in blocky letters (lib/name-dots.ts);
- * the test pages still compare these */
+ * partly cover getting smaller dots, at full strength */
 export const SITE_DOTS: DotGrid = { threshold: 0.12, sizeByCover: true, alpha: 1 };
-
-/** The box a title's room is measured from: its parent, or, in a row that hugs it (`data-title-row`, a title with a
- * chevron beside it), what that row is in, as the row is only as wide as the title makes it */
-function roomOf(canvas: HTMLCanvasElement) {
-  return canvas.closest("[data-title-row]")?.parentElement ?? canvas.parentElement;
-}
-
-/** How wide a title can be: its room, less what's beside it in its row */
-function roomFor(canvas: HTMLCanvasElement) {
-  const room = roomOf(canvas)?.clientWidth;
-  const row = canvas.closest<HTMLElement>("[data-title-row]");
-  if (room === undefined || !row) return room;
-  const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
-  const beside = [...row.children].filter((child) => !child.contains(canvas));
-  return beside.reduce((left, child) => left - gap - child.getBoundingClientRect().width, room);
-}
 
 /** A number from 0 to 1 that's the same for the same two inputs, for a dot's fixed nudge */
 function hash(a: number, b: number) {
@@ -97,7 +80,8 @@ function hash(a: number, b: number) {
 }
 
 /**
- * A page title drawn as dots: the letters are drawn once off screen in the title's own font, and a dot sits in each
+ * A page title drawn as dots on a canvas, for the test pages that compare them; the site's own titles are real text in
+ * a dotted font (styles/dot-title.css). The letters are drawn once off screen in the title's own font, and a dot sits in each
  * cell of a grid that they mostly cover (`grid` changes how, for comparing). The dots stay put: moving them is kept for
  * my portrait (ParticleImage), to be found. With `push`, for the test pages that compare it, the pointer pushes them
  * straight out of a circle round it, and they settle back home when it moves on, with no bounce
@@ -155,7 +139,7 @@ export function ParticleTitle({ text, grid, push = false }: { text: string; grid
       context.font = font;
       const box = context.measureText(text);
       const ink = Math.max(box.width, box.actualBoundingBoxRight || 0);
-      const column = roomFor(canvas) ?? ink;
+      const column = canvas.parentElement?.clientWidth ?? ink;
       let w = Math.min(column, Math.ceil(ink + size * 0.06)) + PAD * 2;
       let h = Math.ceil(size * 1.05) + PAD * 2;
 
@@ -310,8 +294,7 @@ export function ParticleTitle({ text, grid, push = false }: { text: string; grid
         setup();
       });
     const resizer = new ResizeObserver(setup);
-    const room = roomOf(canvas);
-    if (room) resizer.observe(room);
+    if (canvas.parentElement) resizer.observe(canvas.parentElement);
 
     const move = (event: PointerEvent) => {
       const box = canvas.getBoundingClientRect();

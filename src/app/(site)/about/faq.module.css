@@ -12,18 +12,8 @@
   @apply flex items-end justify-between gap-4 pb-3;
 }
 
-/* the heading in dots, in the page titles' blocky letters (HEADING_DOTS, lib/name-dots.ts), taking the row's room, which
-   the dots are sized to. Not selectable: it's a picture of the words */
+/* the heading in dots, a step bigger than the utility's own size, as it's the page's only one */
 .heading {
-  @apply m-0 min-w-0 flex-1 leading-none select-none;
-  -webkit-touch-callout: none;
-  --particle-title-size: 3.5rem;
-  --particle-title-font: var(--font-jersey-10);
-  --particle-title-weight: 400;
-  --particle-title-line: 30px;
-}
-
-/* the heading as text, for screen readers */
-.srOnly {
-  @apply sr-only;
+  @apply dot-heading m-0;
+  font-size: 3rem;
 }

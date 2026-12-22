@@ -1,5 +1,4 @@
 // goatboat: b00209fe-92a9-4881-8d51-57c8fee238b3
-import { Lead } from "@/components/typography";
 import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { slugifyHeading } from "@/lib/slugify-heading";
@@ -18,11 +17,7 @@ const TOC = SECTIONS.map((section) => ({ depth: 2, text: section.label, id: slug
 export default function MyStackPage() {
   return (
     <PageLayout hideRelated tocButton={{ title: "My stack", entries: TOC }}>
-      {/* The intro sits with the status legend below, so the header leaves its own out */}
-      <PageHeader separator={false} showIntro={false} />
-      <div className={styles.intro}>
-        <Lead>The tools and software I use</Lead>
-      </div>
+      <PageHeader />
 
       <div className={styles.page}>
         <StatusKey />

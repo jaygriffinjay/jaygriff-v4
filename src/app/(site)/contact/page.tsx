@@ -5,9 +5,7 @@ import { Paragraph, Title } from "@/components/typography";
 import { DotIcon, type DotIconName } from "@/components/site/dot-icon";
 import { PageLayout } from "@/components/site/page-layout";
 import { ParticleImage } from "@/components/site/particle-image";
-import { ParticleTitle } from "@/components/site/particle-title";
 import { DialogTitle } from "@/components/ui/dialog";
-import { NAME_DOTS } from "@/lib/name-dots";
 import { PORTRAIT_DOTS } from "@/lib/portrait-dots";
 import { QrButton } from "./qr-button";
 import styles from "./page.module.css";
@@ -34,10 +32,7 @@ export default function ContactPage() {
       <div className={styles.sheet}>
         <div className={styles.top}>
           <ParticleImage dots={PORTRAIT_DOTS} width={192} style={{ round: true, gap: 3 }} label="Jay Griffin" />
-          <Title className={styles.name}>
-            <span className={styles.srOnly}>Jay Griffin</span>
-            <ParticleTitle text="Jay Griffin" grid={NAME_DOTS} />
-          </Title>
+          <Title className={styles.name}>Jay Griffin</Title>
           <Paragraph className={styles.subtitle}>Contact</Paragraph>
         </div>
 
@@ -78,9 +73,8 @@ export default function ContactPage() {
                   </NextLink>
                 )}
                 <QrButton label={label}>
-                  <div className={styles.cardName}>
-                    <span className={styles.srOnly}>Jay Griffin</span>
-                    <ParticleTitle text="Jay Griffin" grid={NAME_DOTS} />
+                  <div className={styles.cardTop}>
+                    <div className={styles.cardName}>Jay Griffin</div>
                   </div>
                   <div className={styles.cardHeading}>
                     <DotIcon name={icon} className={styles.cardIcon} />

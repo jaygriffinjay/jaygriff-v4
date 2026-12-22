@@ -31,12 +31,11 @@
   }
 }
 
-/* site name in Sekuya, white at rest, linking home with the standard link's hover block; 20px on a 28px line, so the
-   hover block fits inside the 44px bar */
+/* site name in dots, in the link blue, linking home with the standard link's hover block; its capitals 20px tall on a
+   24px line, so the hover block fits inside the 44px bar */
 .name {
-  @apply link shrink-0 text-xl/7 font-normal;
-  font-family: var(--font-sekuya), var(--font-geist-sans), sans-serif;
-  color: #fff;
+  @apply link dot-heading shrink-0;
+  line-height: 1.5rem;
 }
 
 /* on touch screens the name sits under the thumb while scrolling, so it gets no hover block or tap flash */
@@ -46,7 +45,6 @@
   }
 
   .name:hover {
-    @apply bg-transparent shadow-none outline-transparent;
-    color: #fff;
+    @apply text-primary bg-transparent shadow-none outline-transparent;
   }
 }

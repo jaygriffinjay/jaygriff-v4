@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono, Jersey_10 } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 
 export const geistSans = Geist({
@@ -31,13 +31,14 @@ export const inter = localFont({
   preload: false,
 });
 
-// display face for the site name, carried over from jaygriff v2; self-hosted because
-// next/font/google has no fallback metrics for it and warns on every build
+// display face for my name on the resume, and once the site name's, carried over from jaygriff v2; self-hosted because
+// next/font/google has no fallback metrics for it and warns on every build. Only loaded where it's used
 export const sekuya = localFont({
   variable: "--font-sekuya",
   src: "./fonts/Sekuya-Regular.ttf",
   weight: "400",
   display: "swap",
+  preload: false,
 });
 
 // file icons for code blocks, VS Code's own Seti theme (license in fonts/Seti-LICENSE.txt); glyphs, not text, so no
@@ -51,15 +52,27 @@ export const seti = localFont({
   adjustFontFallback: false,
 });
 
-// blocky pixel letters for the main sections' titles and my name in dots (lib/name-dots.ts); the dots are drawn from
-// it, so it's never text on the page. Preloaded, as a title isn't drawn until its font is there
-export const jersey10 = Jersey_10({
-  variable: "--font-jersey-10",
-  subsets: ["latin"],
+// blocky pixel letters drawn in dots, for the main sections' titles and my name (styles/dot-title.css). Made from Jersey
+// 10 by scripts/dot-font.py, under its license (fonts/Jersey10-OFL.txt). Preloaded, and a title waits for it rather than
+// showing in another font first
+export const jersey10FineDots = localFont({
+  variable: "--font-jersey-10-fine-dots",
+  src: "./fonts/Jersey10FineDots-Regular.woff2",
   weight: "400",
+  display: "block",
   adjustFontFallback: false,
 });
 
-export const fontVariables = [geistSans, geistMono, jetbrainsMono, sekuya, inter, seti, jersey10]
+// the same letters in fewer dots, one to a pixel, for the site name in the navbar and smaller headings
+// (styles/dot-heading.css)
+export const jersey10Dots = localFont({
+  variable: "--font-jersey-10-dots",
+  src: "./fonts/Jersey10Dots-Regular.woff2",
+  weight: "400",
+  display: "block",
+  adjustFontFallback: false,
+});
+
+export const fontVariables = [geistSans, geistMono, jetbrainsMono, sekuya, inter, seti, jersey10FineDots, jersey10Dots]
   .map((f) => f.variable)
   .join(" ");

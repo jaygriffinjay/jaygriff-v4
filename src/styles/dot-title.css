@@ -1,0 +1,14 @@
+/* a big title in dots, as real text: Jersey 10 Fine Dots, a pixel font with each pixel two dots by two
+   (scripts/dot-font.py), in the link blue. Use as `@apply dot-title` on the title's own class. Its font-size is 4rem, dots
+   2px apart and capitals 40px tall; set another after it in steps of 2rem, which are whole pixels a dot (6rem is 3px, 8rem
+   4px), or the dots blur unevenly. No letter spacing, for the same reason. A line is exactly as tall as the capitals and
+   the tails of letters like y, so a title takes the same room whatever its letters. Section headings, smaller, are in
+   dot-heading.css */
+@utility dot-title {
+  color: var(--primary);
+  font-family: var(--font-jersey-10-fine-dots), var(--font-mono), monospace;
+  font-size: 4rem;
+  font-weight: 400;
+  line-height: 0.75;
+  letter-spacing: 0;
+}

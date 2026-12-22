@@ -45,11 +45,10 @@
   @apply mt-6;
 }
 
-/* site name, matching the header's (header.module.css .title): Sekuya, 20px on a 28px line, white at rest, links home */
+/* site name, matching the navbar's (navbar.module.css .name): in dots, in the link blue, links home */
 .name {
-  @apply link text-xl/7 font-normal;
-  font-family: var(--font-sekuya), var(--font-geist-sans), sans-serif;
-  color: #fff;
+  @apply link dot-heading;
+  line-height: 1.5rem;
 }
 
 /* close (×) button; same size and spot as the hamburger it replaces */

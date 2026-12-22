@@ -1,16 +1,23 @@
 import { Lead, Title } from "@/components/typography";
-import { TITLE_DOTS } from "@/lib/name-dots";
 import { currentPath, getCurrentPage, titleFromPath } from "@/lib/page-meta";
 import { cn } from "@/lib/utils";
 import type { BylineItem } from "./byline-chips";
 import { ReportHeader } from "./mobile-menu";
 import { PageByline } from "./page-byline";
-import { ParticleTitle } from "./particle-title";
 import { TitleDisclosure } from "./title-disclosure";
 import styles from "./page-header.module.css";
 
-/** The site's main sections, whose titles are drawn big in dots (ParticleTitle) rather than as plain text */
-export const PARTICLE_TITLE_PATHS = new Set(["/posts", "/projects", "/notes", "/gems", "/games", "/about"]);
+/** The site's main sections, whose titles are big and in dots (styles/dot-title.css). My stack is one too, though it's
+ * only linked from the footer */
+export const DOT_TITLE_PATHS = new Set([
+  "/posts",
+  "/projects",
+  "/notes",
+  "/gems",
+  "/games",
+  "/about",
+  "/my-stack",
+]);
 
 type ArticleHeaderProps = {
   title: string;
@@ -20,9 +27,9 @@ type ArticleHeaderProps = {
   /** The page's row, for the byline; without it there's no byline. */
   byline?: BylineItem | null;
   separator?: boolean;
-  /** Draw the title big in dots, for a main section's page, with its intro folded away under it, opened by the title or the chevron beside it (TitleDisclosure) */
-  particles?: boolean;
-  /** With `particles`, the intro under the title as on any other page, and no chevron (the About page) */
+  /** The title big and in dots, for a main section's page, with its intro folded away under it, opened by the title or the chevron beside it (TitleDisclosure) */
+  dots?: boolean;
+  /** With `dots`, the intro under the title as on any other page, and no chevron (the About page) */
   introBelow?: boolean;
   /** Something right after the title, level with it: the home page's chevron that opens my bio */
   action?: React.ReactNode;
@@ -36,22 +43,20 @@ function HeaderBody({
   intro,
   byline,
   separator = true,
-  particles,
+  dots,
   introBelow,
   action,
   className,
   titleClassName,
 }: ArticleHeaderProps) {
   // A main section's intro is folded away under its title
-  const folded = Boolean(particles && intro && !introBelow && !action);
-  const heading = particles ? (
-    // The heading keeps the title as text for screen readers; the dots are only its picture
+  const folded = Boolean(dots && intro && !introBelow && !action);
+  const heading = dots ? (
     <Title
       id={titleId}
-      className={cn(styles.particleTitle, (action || folded) && styles.titleBesideAction, titleClassName)}
+      className={cn(styles.dotTitle, (action || folded) && styles.titleBesideAction, titleClassName)}
     >
-      <span className={styles.srOnly}>{title}</span>
-      <ParticleTitle text={title} grid={TITLE_DOTS} />
+      {title}
     </Title>
   ) : (
     <Title id={titleId} className={cn(action && styles.titleBesideAction, titleClassName)}>
@@ -65,15 +70,15 @@ function HeaderBody({
           {intro}
         </TitleDisclosure>
       ) : action ? (
-        <div className={styles.titleRow} data-title-row>
+        <div className={styles.titleRow}>
           {heading}
           {action}
         </div>
       ) : (
         heading
       )}
-      {intro && (!particles || introBelow) && (
-        <Lead className={cn(styles.intro, particles && styles.introDisplay)}>{intro}</Lead>
+      {intro && (!dots || introBelow) && (
+        <Lead className={cn(styles.intro, dots && styles.introDisplay)}>{intro}</Lead>
       )}
       {byline && <PageByline item={byline} />}
       {separator && <div className={cn(styles.separator, byline && styles.separatorAfterByline)} />}
@@ -133,7 +138,7 @@ export async function PageHeader({
       intro={showIntro ? (page?.item.intro ?? page?.item.description ?? fallbackIntro) : null}
       byline={showMeta ? page.item : null}
       separator={separator}
-      particles={PARTICLE_TITLE_PATHS.has(path)}
+      dots={DOT_TITLE_PATHS.has(path)}
       introBelow={introBelow}
       className={className}
       titleClassName={titleClassName}

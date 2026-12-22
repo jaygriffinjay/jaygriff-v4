@@ -6,26 +6,21 @@
 }
 
 /* the title with an action right after it, the row only as wide as the two; relative, as the chevron's button covers the
-   whole row (title-trigger.module.css). Hovering anywhere on it brightens the title and the chevron together: a filter, as the
-   title's dots are drawn on a canvas, with less saturation so it comes out as the link blue mixed with a third of
-   white, not cyan */
+   whole row (title-trigger.module.css). Hovering anywhere on it brightens the title and the chevron together: one filter
+   over both, with less saturation so it comes out as the link blue mixed with a third of white, not cyan */
 .titleRow {
   @apply wide:gap-6 relative flex w-fit max-w-full items-center gap-4 transition-[filter];
 
   @variant hover {
     filter: saturate(0.6) brightness(1.2);
   }
-
-  /* until a dotted title is drawn it has no width, so the chevron waits for it rather than jumping along the row */
-  &:has(canvas:not([style*="--w"])) {
-    @apply invisible;
-  }
 }
 
-/* the title beside an action, as wide as its words, wrapping where they don't fit; a dotted title sizes its dots to the
-   room there is (particle-title.tsx, by the row's data-title-row) */
+/* the title beside an action, as wide as its words, wrapping where they don't fit. The dotted font ends each letter with
+   an empty pixel, a sixteenth of its size, which is taken back so the gap to the action is the row's own */
 .titleBesideAction {
   @apply min-w-0;
+  margin-right: -0.0625em;
 }
 
 /* gap between the heading and the intro */
@@ -51,28 +46,21 @@
   @apply mt-5.25;
 }
 
-/* a main section's title drawn in dots (particle-title.tsx), in a pixel font's blocky letters (lib/name-dots.ts): the
-   canvas sets the size, so no line height of its own adds room. Not selectable, and no long-press menu or magnifier:
-   it's a picture of the title. Its three sizes give capitals 40, 60 and 80px tall, their dots 2, 3 and 4px apart; each
-   is one that the longest title (my name, with its chevron) fits at, so every page's title is the same size */
-.particleTitle {
-  @apply leading-none select-none;
-  -webkit-touch-callout: none;
-  --particle-title-font: var(--font-jersey-10);
-  --particle-title-weight: 400;
-  --particle-title-size: 3.5rem;
-  --particle-title-line: calc(6em / 7);
+/* a main section's title, big and in dots (styles/dot-title.css). Its three sizes give capitals 40, 60 and
+   80px tall, their dots 2, 3 and 4px apart; each is one that the longest title (my name, with its chevron) fits at, so
+   every page's title is the same size. On the narrowest phones it's a little smaller, so that name stays on one line */
+.dotTitle {
+  @apply dot-title;
+
+  @media (width < 22rem) {
+    font-size: 3.5rem;
+  }
 
   @media (width >= 30rem) {
-    --particle-title-size: 5.25rem;
+    font-size: 6rem;
   }
 
   @variant wide {
-    --particle-title-size: 7rem;
+    font-size: 8rem;
   }
-}
-
-/* the title as text inside the dotted heading, for screen readers */
-.srOnly {
-  @apply sr-only;
 }

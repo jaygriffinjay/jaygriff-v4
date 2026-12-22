@@ -1,13 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { ChevronRightIcon } from "lucide-react";
+import { DotIcon } from "@/components/site/dot-icon";
 import { cn } from "@/lib/utils";
 import { TOOL_STATUS_META } from "./tool-status";
 import type { Tool } from "./tools";
 import styles from "./page.module.css";
 
-/** One tool: logo, name and a short line. A tool with a note opens to show it; the list owns which are open. */
+/** One tool: logo, name and a short line, then its status dot. A tool with a note opens to show it; the list owns which are open. */
 export function ToolCard({
   logo,
   title,
@@ -22,13 +22,6 @@ export function ToolCard({
 
   const body = (
     <>
-      <span className={styles.gutter}>
-        {markClass && (
-          <span className={cn(styles.statusMark, markClass)} title={`${title}: ${label}`}>
-            <span className={styles.srOnly}>{label}</span>
-          </span>
-        )}
-      </span>
       <div className={styles.toolLogo}>
         <Image
           src={logo}
@@ -42,6 +35,9 @@ export function ToolCard({
         <strong className={styles.toolTitle}>{title}</strong>
         <p className={styles.toolDescription}>{description}</p>
       </div>
+      <span className={cn(styles.statusMark, markClass)} title={`${title}: ${label}`}>
+        <span className={styles.srOnly}>{label}</span>
+      </span>
     </>
   );
 
@@ -62,7 +58,7 @@ export function ToolCard({
         className={styles.toolTrigger}
       >
         {body}
-        <ChevronRightIcon aria-hidden="true" className={cn(styles.toolChevron, open && styles.toolChevronOpen)} />
+        <DotIcon name="chevron" className={cn(styles.toolChevron, open && styles.toolChevronOpen)} />
       </button>
       <p hidden={!open} className={styles.toolNote}>
         {note}

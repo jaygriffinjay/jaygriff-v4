@@ -14,29 +14,27 @@
   }
 }
 
-/* my name and the line under it, kept clear of the close button: the name's dots are sized to the room this leaves */
+/* my name and the line under it, kept clear of the close button: the name is sized to the room this leaves */
 .heading {
   @apply pr-9;
+  container-type: inline-size;
 
   @media (width < 34rem) {
     @apply pr-5;
   }
 }
 
-/* my name in dots, in a pixel font's blocky letters (lib/name-dots.ts). Not selectable: it's a picture of
-   the name */
+/* my name in dots, at the biggest of three sizes that fits on one line */
 .name {
-  @apply m-0 leading-none select-none;
-  -webkit-touch-callout: none;
-  --particle-title-size: calc(var(--paper-type, 0.9375rem) * 3.4);
-  --particle-title-font: var(--font-jersey-10);
-  --particle-title-weight: 400;
-  --particle-title-line: 1.18em;
-}
+  @apply dot-title m-0;
 
-/* my name as text inside the dotted heading, for screen readers */
-.srOnly {
-  @apply sr-only;
+  @container (width < 16.5rem) {
+    font-size: 3rem;
+  }
+
+  @container (width >= 24.5rem) {
+    font-size: 6rem;
+  }
 }
 
 /* the line under my name, in spaced capitals */

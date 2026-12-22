@@ -1,13 +1,8 @@
 @reference "../../globals.css";
 
-/* everything below the header, at a reading width centred in the content column, like the About page */
+/* everything below the header, as wide as the page: the dot matrix look, as the contact page's */
 .page {
-  @apply mx-auto flex w-full max-w-2xl flex-col gap-8;
-}
-
-/* the intro line */
-.intro {
-  @apply flex items-center gap-2;
+  @apply flex w-full flex-col gap-4;
 }
 
 /* the info button and the statuses, centred, in a row that sticks just under the navbar on a phone (--navbar), and
@@ -33,14 +28,15 @@
   @apply inline-flex items-center gap-1.5;
 }
 
-/* a status name: small heading-white text, in the row and the legend alike */
+/* a status name: small, in the tools' mono font and blue, in the row and the legend alike */
 .statusLabel {
-  @apply text-heading text-sm font-medium;
+  @apply text-primary text-xs sm:text-sm;
+  font-family: var(--font-mono);
 }
 
 /* the info button that opens the legend */
 .keyButton {
-  @apply text-foreground hover:text-primary focus-visible:focus-ring inline-flex shrink-0 cursor-pointer items-center rounded-full bg-transparent transition-colors [&>svg]:size-5;
+  @apply text-primary hover:text-heading focus-visible:focus-ring inline-flex shrink-0 cursor-pointer items-center rounded-full bg-transparent transition-colors [&>svg]:size-5;
 }
 
 /* the legend: wide enough for each status and its meaning on a line or two */
@@ -63,79 +59,87 @@
   @apply align-top whitespace-normal;
 }
 
-/* status dot; its colour is the status (bg-current takes the mark class's text colour), on the same scale as the projects page's stages */
+/* status dot; its colour is the status (bg-current takes the mark class's text colour) */
 .statusMark {
   @apply block size-2.5 shrink-0 cursor-default rounded-full bg-current;
 }
 
-/* Active has no dot; it keeps the dot's space so its name lines up with the others, and the gap shows the missing dot */
-.noDot {
-  @apply invisible;
-}
-
-/* the slot before a tool's logo where its status dot sits, empty for Active, so the dots line up down the list */
-.gutter {
-  @apply mr-1.5 flex w-2.5 shrink-0 justify-center;
-}
-
-/* empty space the size of a chevron on rows with no note, so their dots line up with the rows that have one */
+/* empty space the width of a chevron and its margins on rows with no note, so the status dots line up down the list */
 .chevronSpace {
-  @apply size-4 shrink-0;
+  @apply w-3.5 shrink-0;
 }
 
-/* occasional: light green, a shade lighter than the projects page's Active */
-.markOccasional {
+/* active: green */
+.markActive {
   color: oklch(0.765 0.177 163.223);
 }
 
-/* benched: orange, the projects page's Benched */
+/* occasional: yellow */
+.markOccasional {
+  color: oklch(0.86 0.17 92);
+}
+
+/* benched: orange */
 .markBenched {
-  color: oklch(0.704 0.191 22.216);
+  color: oklch(0.72 0.18 50);
 }
 
-/* dabbled: pink */
-.markDabbled {
-  @apply text-pink-400;
-}
-
-/* shelved: red, the projects page's Shelved */
+/* shelved: red */
 .markShelved {
-  color: oklch(0.577 0.245 27.325);
+  color: oklch(0.6 0.23 29);
 }
 
-/* wishlist: the site's blue, the projects page's Complete */
-.markWishlist {
+/* dabbled: the site's blue */
+.markDabbled {
   @apply text-primary;
 }
 
-/* one category: heading, then its tools */
-.sectionBody {
-  @apply w-full;
+/* wishlist: violet, far enough from Dabbled's blue to tell apart at this size */
+.markWishlist {
+  color: oklch(0.65 0.22 295);
 }
 
-/* category heading; offset so a jump from the contents lands clear of the sticky header */
+/* the expand/collapse control over the sections, at the right */
+.controls {
+  @apply mb-3 flex justify-end;
+}
+
+/* the sections: one column, or two side by side from the wide breakpoint up */
+.columns {
+  @apply flex flex-col gap-8 wide:flex-row wide:items-start;
+}
+
+/* one of the two columns. In a single column it steps aside, so all the sections stack in the list's own order (--place);
+   side by side, each column keeps its own height, so opening a note moves only what's under it */
+.column {
+  @apply contents wide:flex wide:min-w-0 wide:flex-1 wide:flex-col wide:gap-8;
+}
+
+/* one category: its heading over its tools */
+.section {
+  @apply flex flex-col gap-3;
+  order: var(--place);
+
+  @variant wide {
+    order: 0;
+  }
+}
+
+/* category heading, in dots; offset so a jump from the contents lands clear of the sticky header */
 .sectionHeading {
-  @apply scroll-mt-4 wide:scroll-mt-24;
+  @apply dot-heading m-0 scroll-mt-28 text-balance wide:scroll-mt-20;
 }
 
-/* category heading on the left, the expand/collapse control on the right, sharing the heading's baseline */
-.headingRow {
-  @apply mb-3 flex items-baseline justify-between gap-4;
-}
-
-/* one compact column of tools, as wide as the sections block */
+/* the section's tools, one under another in a single dotted outline */
 .toolList {
-  @apply flex flex-col gap-0.5;
+  @apply border-primary/80 flex flex-col rounded-md border-2 border-dotted;
 }
 
-/* every section, filling the centred column so the rows have reading room */
-.sections {
-  @apply flex w-full flex-col gap-8;
-}
-
-/* a tool: small logo on the left, name and line on the right; the same padding with or without a note, so logos line up down the column */
+/* a tool: small logo on the left, name and line beside it, status dot at the right, in the mono font and the link blue,
+   with a dotted line between it and the one above; the same padding with or without a note, so everything lines up */
 .toolCard {
-  @apply flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors duration-200;
+  @apply border-primary/80 text-primary flex w-full items-center gap-4 border-dotted px-3 py-2.5 text-left not-first:border-t-2;
+  font-family: var(--font-mono);
 }
 
 /* a tool with a note: the card stacks its row above the note, and the padding moves to the row */
@@ -143,14 +147,15 @@
   @apply flex-col items-stretch gap-0 p-0;
 }
 
-/* the clickable row of a card with a note; a muted highlight on hover, instantly */
+/* the clickable row of a card with a note, tinted on hover as the contact page's rows are */
 .toolTrigger {
-  @apply focus-visible:focus-ring hover:bg-muted flex w-full cursor-pointer items-center gap-3 rounded-lg bg-transparent px-3 py-2 text-left;
+  @apply focus-visible:focus-ring hover:bg-primary/10 flex w-full cursor-pointer items-center gap-4 rounded-sm bg-transparent px-3 py-2.5 text-left transition-colors;
 }
 
-/* shows the row opens */
+/* the dotted chevron that shows the row opens, as the About page's questions have. Turned down it's a dot wider each way
+   than its box, which the margin makes room for */
 .toolChevron {
-  @apply text-muted-foreground size-4 shrink-0;
+  @apply text-primary mx-0.5;
 }
 
 /* chevron turned down while open */
@@ -158,9 +163,9 @@
   @apply rotate-90;
 }
 
-/* the opened note, indented to line up under the tool's name (padding, dot, logo and gaps) */
+/* the opened note, indented to line up under the tool's name (padding, logo and gap) */
 .toolNote {
-  @apply text-muted-foreground m-0 pr-3 pb-3 pl-[5.75rem] text-sm leading-relaxed;
+  @apply m-0 pt-1 pr-3 pb-3 pl-[4.25rem] text-sm leading-relaxed;
 }
 
 /* fixed-size box the logo sits in */
@@ -185,12 +190,12 @@
 
 /* tool name */
 .toolTitle {
-  @apply block text-base leading-tight;
+  @apply text-primary block text-base leading-tight font-semibold;
 }
 
 /* the short line under the name */
 .toolDescription {
-  @apply text-muted-foreground m-0 text-sm leading-snug;
+  @apply text-primary m-0 text-xs leading-snug;
 }
 
 /* text for screen readers only, after a status mark */

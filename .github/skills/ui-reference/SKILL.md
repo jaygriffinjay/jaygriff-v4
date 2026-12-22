@@ -42,7 +42,7 @@ Metadata comes from the row too: the root layout's `generateMetadata` handles it
 
 **`PageLayout`** (`components/site/page-layout.tsx`) runs `requireVisible()`, wraps children in `PageBody`, adds related pages and prev/next, and an automatic "On this page" when the row has 2+ headings. Props: `aside` (right rail; wrap in `<Aside>` + `<AsideSection title>`), `asideOnMobile` (`"top"` | `"bottom"`), `stickyAside`, `hideNav`, `hideToc`, `hideRelated` (index pages that list their children), `outsideTree` (404s), `tocButton` (button instead of rail), `background` (full-bleed layer behind the panel).
 
-**`PageHeader`** (`components/site/page-header.tsx`): `intro` (fallback when the row has none), `showIntro`, `separator`, `meta` (force the byline on or off), `titleClassName`. On the main sections (`PARTICLE_TITLE_PATHS`) the title is drawn in dots, in Jersey 10's blocky letters (`TITLE_DOTS`, `lib/name-dots.ts`), and the intro is folded away under it (`TitleDisclosure`), opened in place by the title or the chevron beside it (`TitleToggle`); `introBelow` shows it always, with no chevron (About). On the home page the same chevron (`TitleTrigger`) opens a card, my bio. Either points down, and up while open.
+**`PageHeader`** (`components/site/page-header.tsx`): `intro` (fallback when the row has none), `showIntro`, `separator`, `meta` (force the byline on or off), `titleClassName`. On the main sections (`DOT_TITLE_PATHS`) the title is big and in dots (the `dot-title` utility), and the intro is folded away under it (`TitleDisclosure`), opened in place by the title or the chevron beside it (`TitleToggle`); `introBelow` shows it always, with no chevron (About). On the home page the same chevron (`TitleTrigger`) opens a card, my bio. Either points down, and up while open.
 
 **Layout primitives** (`components/layout/`): `PageBody` owns the vertical rhythm between direct children (`mt-flow`, more above headings), so blocks never set their own outer margins. `FullBleed` lets a block run the full window width out of the frame, at every width. On a phone (under `wide`), a block marked `data-bleed` runs edge to edge when it sits at the top level of page content or in a figure there (`content.css`): `ContentImage`, `CodeBlock` (unless `fit`), `VideoPlayer` and `Table` already mark themselves. `Container` is a centred 640px column for pages outside `PageLayout`.
 
@@ -114,11 +114,11 @@ Icons: `lucide-react`.
 
 **Widths**: `max-w-content` / `page` (60rem), `aside` (16rem), `var(--container-notes)` (14rem, CSS only). **Radius**: `rounded-sm`…`rounded-4xl` from `--radius`, `var(--radius-artifact)`.
 
-**Fonts** (CSS only, `font-family: var(…)`): `--font-geist-sans` (body, headings), `--font-structural` (Inter: nav, footer, labels, sidebars, contents), `--font-mono` (JetBrains Mono; code already uses it), `--font-sekuya` (the site name only).
+**Fonts** (CSS only, `font-family: var(…)`): `--font-geist-sans` (body, headings), `--font-structural` (Inter: nav, footer, labels, sidebars, contents), `--font-mono` (JetBrains Mono; code already uses it), `--font-sekuya` (my name on the resume only; the site name is in `dot-heading`).
 
 **Variants**: `wide:` (56rem, the one layout breakpoint), `navlinks:` (45rem, only for whether the site's links are in the navbar or the row under it), `touch:`, `handheld:`. Rules for choosing them are in the responsive instructions.
 
-**Utilities** (`src/styles/`): `link` (standard text link; set `--link-color` to change its colour), `focus-ring` (as `focus-visible:focus-ring`), `scrollbar-blue`.
+**Utilities** (`src/styles/`): `link` (standard text link; set `--link-color` to change its colour), `focus-ring` (as `focus-visible:focus-ring`), `scrollbar-blue`, `dot-heading` (a section heading in blue dots, as real text in the `--font-jersey-10-dots` font; sizes in whole rems only, as on My stack and About), `dot-title` (a big page title in finer dots, also real text; sizes in steps of 2rem).
 
 ## Helpers
 

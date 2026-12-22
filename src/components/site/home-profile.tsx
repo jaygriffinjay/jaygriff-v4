@@ -24,7 +24,7 @@ export function HomeHeader() {
     <div className={styles.header}>
       <ArticleHeader
         title="Jay Griffin"
-        particles
+        dots
         action={<BioPanel tagline={TAGLINE} />}
       />
     </div>

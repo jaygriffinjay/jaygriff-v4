@@ -3,12 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import NextLink from "next/link";
 import { H2, Paragraph } from "@/components/typography";
-import { NAME_DOTS } from "@/lib/name-dots";
 import { PORTRAIT_DOTS } from "@/lib/portrait-dots";
 import { DotIcon, type DotIconName } from "./dot-icon";
 import { Panel, PanelClose, PanelContent, PanelTitle } from "./panel";
 import { ParticleImage } from "./particle-image";
-import { ParticleTitle } from "./particle-title";
 import { TitleTrigger } from "./title-trigger";
 import styles from "./bio-panel.module.css";
 
@@ -77,10 +75,7 @@ function Bio({ tagline }: { tagline: string }) {
         <DotIcon name="close" />
       </PanelClose>
       <div className={styles.heading}>
-        <PanelTitle render={<H2 className={styles.name} />}>
-          <span className={styles.srOnly}>Jay Griffin</span>
-          <ParticleTitle text="Jay Griffin" grid={NAME_DOTS} />
-        </PanelTitle>
+        <PanelTitle render={<H2 className={styles.name} />}>Jay Griffin</PanelTitle>
         <Paragraph className={styles.subtitle}>Webdev</Paragraph>
       </div>
 

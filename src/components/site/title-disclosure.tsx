@@ -8,7 +8,7 @@ import styles from "./title-disclosure.module.css";
 /**
  * A main section's title row, and what the page is folded away under it: the title or its chevron opens it in place,
  * between the title and the rule. `heading` is the title itself, `className` the row's (page-header.tsx). Closed on
- * every visit. The two are siblings with no wrapper, so the title still measures its room from the header.
+ * every visit.
  */
 export function TitleDisclosure({
   title,
@@ -25,7 +25,7 @@ export function TitleDisclosure({
   const id = useId();
   return (
     <>
-      <div className={className} data-title-row>
+      <div className={className}>
         {heading}
         <TitleToggle label={`About this page: ${title}`} open={open} controls={id} onToggle={() => setOpen(!open)} />
       </div>

@@ -13,24 +13,13 @@
   @apply flex flex-col items-center gap-4;
 }
 
-/* my name in dots, in a pixel font's blocky letters (lib/name-dots.ts), centred in the page's width, which the dots
-   measure their room from. Not selectable: it's a picture of the name */
+/* my name in dots, centred, bigger where that fits on one line */
 .name {
-  @apply m-0 flex w-full justify-center leading-none select-none;
-  -webkit-touch-callout: none;
-  --particle-title-size: 3.825rem;
-  --particle-title-font: var(--font-jersey-10);
-  --particle-title-weight: 400;
-  --particle-title-line: 48px;
+  @apply dot-title m-0 text-center;
 
-  @container (width >= 38rem) {
-    --particle-title-line: 72px;
+  @container (width >= 24.5rem) {
+    font-size: 6rem;
   }
-}
-
-/* my name as text beside the dotted one, for screen readers */
-.srOnly {
-  @apply sr-only;
 }
 
 /* the page's name under mine, in spaced capitals */
@@ -113,14 +102,23 @@
   }
 }
 
-/* my name in the QR card, in the page's dots, centred even where the empty room round them is wider than the card */
+/* the top of the QR card, as wide as it, which my name is sized by */
+.cardTop {
+  @apply w-full;
+  container-type: inline-size;
+}
+
+/* my name in the QR card, in the page's dots, centred, at the biggest of three sizes that fits on one line */
 .cardName {
-  @apply flex w-full justify-center leading-none select-none;
-  -webkit-touch-callout: none;
-  --particle-title-size: 3.825rem;
-  --particle-title-font: var(--font-jersey-10);
-  --particle-title-weight: 400;
-  --particle-title-line: 48px;
+  @apply dot-title text-center;
+
+  @container (width < 16.5rem) {
+    font-size: 3rem;
+  }
+
+  @container (width >= 24.5rem) {
+    font-size: 6rem;
+  }
 }
 
 /* what's being shared, laid out as a contact row is and in the same dotted outline, as wide as the code at its biggest:
