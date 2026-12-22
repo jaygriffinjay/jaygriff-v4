@@ -19,6 +19,12 @@
   min-height: min(var(--paper-max-h), var(--paper-w) * 11 / 8.5);
   max-height: var(--paper-max-h);
   padding: 0.75rem;
+
+  /* on a phone the sheet is as tall as the window allows, up to twice its width, whatever's on it, so what's inside can share out that height and fit; its type goes by the sheet's width, so lines break the same on every phone, and by the window's height, 12 to 15px */
+  @media (width < 32rem) {
+    --paper-type: clamp(0.75rem, min(var(--paper-w) * 0.0355, 1.95dvh), 0.9375rem);
+    height: min(var(--paper-max-h), var(--paper-w) * 2);
+  }
 }
 
 /* modal, as a window: the usual size, with the sheet's narrow margin, as what's inside draws its own frame (page-panel.module.css) */

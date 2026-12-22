@@ -88,14 +88,13 @@
   font-family: var(--font-mono);
 }
 
-/* footer links: the shared site link treatment in the dot matrix look's words, after a chevron */
+/* footer links: the shared site link treatment in the mono font, after a chevron */
 .link {
   @apply link flex w-fit items-center gap-3 text-sm;
-  --link-color: var(--display);
   font-family: var(--font-mono);
 }
 
-/* the dotted chevron before a link, in the dots' blue; dark with the words on the link's hover block */
+/* the dotted chevron before a link, in the same blue; dark with the words on the link's hover block */
 .chevron {
   @apply text-primary;
 

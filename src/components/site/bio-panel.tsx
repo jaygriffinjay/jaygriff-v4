@@ -1,14 +1,15 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import NextLink from "next/link";
 import { H2, Paragraph } from "@/components/typography";
 import { NAME_DOTS } from "@/lib/name-dots";
 import { PORTRAIT_DOTS } from "@/lib/portrait-dots";
 import { DotIcon, type DotIconName } from "./dot-icon";
-import { Panel, PanelClose, PanelContent, PanelTitle, usePanelKind } from "./panel";
+import { Panel, PanelClose, PanelContent, PanelTitle } from "./panel";
 import { ParticleImage } from "./particle-image";
 import { ParticleTitle } from "./particle-title";
-import { PlusTrigger } from "./plus-trigger";
+import { TitleTrigger } from "./title-trigger";
 import styles from "./bio-panel.module.css";
 
 // DRAFT COPY, from the About page, to rewrite in Jay's own words: the few things worth knowing first
@@ -29,7 +30,7 @@ const CONTACT: { href: string; label: string; icon: DotIconName }[] = [
 /**
  * My bio, opened from the homepage's heading: one page, drawn as a dot matrix display, everything blue. My name and
  * portrait in dots, icons in dots (DotIcon), dotted outlines and the mono font, the look the contact page has too. A
- * sheet of paper in a modal, a drawer on a phone.
+ * sheet of paper in a modal, on a phone too.
  */
 export function BioPanel({
   tagline,
@@ -38,8 +39,8 @@ export function BioPanel({
   tagline: string;
 }) {
   return (
-    <Panel>
-      <PlusTrigger label="About Jay Griffin" />
+    <Panel modal>
+      <TitleTrigger label="About Jay Griffin" />
       <PanelContent shape="paper">
         <Bio tagline={tagline} />
       </PanelContent>
@@ -47,11 +48,34 @@ export function BioPanel({
   );
 }
 
+/** My portrait in live dots, as big as the room the sheet has for it: its usual 192px, or on a phone the height the words
+ * leave. A whole number of dots across, 3px apart */
+function Portrait() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const room = ref.current;
+    if (!room) return;
+    const observer = new ResizeObserver(() => setWidth(Math.min(192, Math.floor(room.clientHeight / 3) * 3)));
+    observer.observe(room);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={styles.portrait}>
+      {width > 0 && (
+        <ParticleImage dots={PORTRAIT_DOTS} width={width} style={{ round: true, gap: 3 }} label="Jay Griffin" />
+      )}
+    </div>
+  );
+}
+
 /** What's on the sheet: my name, portrait, the line about the site, the facts, where to reach me and the About page */
 function Bio({ tagline }: { tagline: string }) {
-  const drawer = usePanelKind() === "drawer";
   return (
     <div className={styles.frame}>
+      <PanelClose className={styles.close} aria-label="Close">
+        <DotIcon name="close" />
+      </PanelClose>
       <div>
         <PanelTitle render={<H2 className={styles.name} />}>
           <span className={styles.srOnly}>Jay Griffin</span>
@@ -59,16 +83,8 @@ function Bio({ tagline }: { tagline: string }) {
         </PanelTitle>
         <Paragraph className={styles.subtitle}>Webdev</Paragraph>
       </div>
-      {/* the drawer's swipe handle closes it */}
-      {!drawer && (
-        <PanelClose className={styles.close} aria-label="Close">
-          <DotIcon name="close" />
-        </PanelClose>
-      )}
 
-      <div className={styles.portrait}>
-        <ParticleImage dots={PORTRAIT_DOTS} width={192} style={{ round: true, gap: 3 }} label="Jay Griffin" />
-      </div>
+      <Portrait />
 
       <Paragraph className={styles.tagline}>{tagline}</Paragraph>
       <ul className={styles.facts}>

@@ -26,22 +26,22 @@
   font-family: var(--font-mono);
 }
 
-/* the rule closing off the header from the page body (dissolve-rule.tsx): its line runs through the middle of its 24px,
-   so 12px of margin puts the line 24px under the intro */
+/* the rule closing off the header from the page body: dotted, as the footer's and the cards' outlines are, its middle
+   24px under the title or intro, with 11px of its own under it before the page's usual gap */
 .separator {
-  @apply mt-3;
+  @apply border-primary/70 mt-5.75 mb-2.75 border-t-2 border-dotted;
 }
 
 /* under a byline: the line 22px down, the same as above the byline (byline-chips.module.css .chips), so the byline
    sits centred */
 .separatorAfterByline {
-  @apply mt-2.5;
+  @apply mt-5.25;
 }
 
 /* a main section's title drawn in dots (particle-title.tsx), in a pixel font's blocky letters (lib/name-dots.ts): the
    canvas sets the size, so no line height of its own adds room. Not selectable, and no long-press menu or magnifier:
    it's a picture of the title. Its three sizes give capitals 40, 60 and 80px tall, their dots 2, 3 and 4px apart; each
-   is one that the longest title (my name, with its plus) fits at, so every page's title is the same size */
+   is one that the longest title (my name, with its chevron) fits at, so every page's title is the same size */
 .particleTitle {
   @apply leading-none select-none;
   -webkit-touch-callout: none;

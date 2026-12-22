@@ -1,0 +1,37 @@
+@reference "../../app/globals.css";
+
+/* a thick chevron in dots, in the title's own blue, so it's as clear as the title beside it; a pale block behind it on
+   hover, the cards' close buttons'.
+   Its dots are 2px apart beside a title at its phone size, as the title's are, and 3px beside a bigger one. Its tap
+   area reaches past it (/notes/home-header-designs compares the marks and places) */
+.trigger {
+  --dot-pitch: 2px;
+  @apply text-primary focus-visible:focus-ring relative isolate block shrink-0 cursor-pointer rounded-md bg-transparent p-0;
+
+  @media (width >= 30rem) {
+    --dot-pitch: 3px;
+  }
+
+  /* the block, a square round the chevron, behind it */
+  &::before {
+    content: "";
+    @apply absolute top-1/2 left-1/2 -z-1 size-10 -translate-1/2 rounded-md transition-colors;
+  }
+
+  @variant hover {
+    &::before {
+      @apply bg-muted;
+    }
+  }
+
+  /* the bigger tap area */
+  &::after {
+    content: "";
+    @apply absolute -inset-3.5;
+  }
+}
+
+/* the button's name as text, for screen readers */
+.srOnly {
+  @apply sr-only;
+}

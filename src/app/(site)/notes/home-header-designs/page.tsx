@@ -1,7 +1,7 @@
 // goatboat: df5e0341-ea5b-4979-9f57-69255bb3bd54
 import { H2, H3, Muted, Paragraph } from "@/components/typography";
 import { Callout } from "@/components/site/callout";
-import { DissolveRule } from "@/components/site/dissolve-rule";
+import { DissolveRule } from "./dissolve-rule";
 import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
 import { ParticleTitle, SITE_DOTS } from "@/components/site/particle-title";
@@ -127,7 +127,8 @@ export default function HomeHeaderDesignsPage() {
       <Callout kind="note" title="TL;DR">
         <Paragraph>
           The home page's heading is my name in dots, with a mark that opens a card about me. These are the marks and
-          places I tried. The winner: a thin 40px plus at the end of the row.
+          places I tried. The winner was a thin 40px plus at the end of the row, but it was too faint on a
+          phone, so it's now a small thick chevron.
         </Paragraph>
       </Callout>
       <Paragraph>

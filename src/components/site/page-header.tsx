@@ -3,7 +3,6 @@ import { TITLE_DOTS } from "@/lib/name-dots";
 import { currentPath, getCurrentPage, titleFromPath } from "@/lib/page-meta";
 import { cn } from "@/lib/utils";
 import type { BylineItem } from "./byline-chips";
-import { DissolveRule } from "./dissolve-rule";
 import { ReportHeader } from "./mobile-menu";
 import { PageByline } from "./page-byline";
 import { PagePanel } from "./page-panel";
@@ -21,11 +20,11 @@ type ArticleHeaderProps = {
   /** The page's row, for the byline; without it there's no byline. */
   byline?: BylineItem | null;
   separator?: boolean;
-  /** Draw the title big in dots, for a main section's page, with its intro in a card that a plus beside it opens (PagePanel) */
+  /** Draw the title big in dots, for a main section's page, with its intro in a card that a chevron beside it opens (PagePanel) */
   particles?: boolean;
-  /** With `particles`, the intro under the title as on any other page, and no plus (the About page) */
+  /** With `particles`, the intro under the title as on any other page, and no chevron (the About page) */
   introBelow?: boolean;
-  /** Something at the end of the title's row, level with it: the home page's plus that opens my bio */
+  /** Something at the end of the title's row, level with it: the home page's chevron that opens my bio */
   action?: React.ReactNode;
   className?: string;
   titleClassName?: string;
@@ -43,7 +42,7 @@ function HeaderBody({
   className,
   titleClassName,
 }: ArticleHeaderProps) {
-  // A main section's intro is behind a plus beside its title, as my bio is on the home page
+  // A main section's intro is behind a chevron beside its title, as my bio is on the home page
   const action = ownAction ?? (particles && intro && !introBelow ? <PagePanel title={title}>{intro}</PagePanel> : null);
   const heading = particles ? (
     // The heading keeps the title as text for screen readers; the dots are only its picture
@@ -70,7 +69,7 @@ function HeaderBody({
         <Lead className={cn(styles.intro, particles && styles.introDisplay)}>{intro}</Lead>
       )}
       {byline && <PageByline item={byline} />}
-      {separator && <DissolveRule className={cn(styles.separator, byline && styles.separatorAfterByline)} />}
+      {separator && <div className={cn(styles.separator, byline && styles.separatorAfterByline)} />}
     </header>
   );
 }
@@ -112,7 +111,7 @@ export async function PageHeader({
   titleClassName?: string;
   intro?: string;
   showIntro?: boolean;
-  /** On a main section, the intro under the title instead of behind the plus */
+  /** On a main section, the intro under the title instead of behind the chevron */
   introBelow?: boolean;
   separator?: boolean;
   meta?: boolean;

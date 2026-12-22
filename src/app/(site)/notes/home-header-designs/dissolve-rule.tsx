@@ -38,7 +38,7 @@ const dots: Dot[] = (() => {
 })();
 
 /**
- * The rule under a page's heading: solid in the link blue for its first quarter, then breaking up into particles that
+ * The rule that was under a page's heading when these were compared: solid in the link blue for its first quarter, then breaking up into particles that
  * drift apart and fade towards the right (/notes/page-header-designs). Decoration, hidden from screen readers.
  */
 export function DissolveRule({ className }: { className?: string }) {

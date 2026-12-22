@@ -11,7 +11,7 @@ import styles from "./panel.module.css";
 /**
  * A panel that opens over the page: a drawer from the bottom on a handheld (a phone), a centred modal everywhere else
  * (a tablet, a desktop at any window width). The one place that choice is made; anything that would be a drawer on a
- * phone uses this.
+ * phone uses this. With `modal`, it's a modal on a phone too, for a card to look at rather than a list to pick from.
  *
  *   <Panel open={open} onOpenChange={setOpen}>
  *     <PanelTrigger>Open</PanelTrigger>
@@ -38,6 +38,7 @@ export function Panel({
   defaultOpen = false,
   onOpenChange,
   onOpenChangeComplete,
+  modal = false,
   children,
 }: {
   open?: boolean;
@@ -45,6 +46,8 @@ export function Panel({
   onOpenChange?: (open: boolean) => void;
   /** Runs once the panel has finished opening or closing and released the page. */
   onOpenChangeComplete?: (open: boolean) => void;
+  /** A modal on a phone too, instead of a drawer */
+  modal?: boolean;
   children: React.ReactNode;
 }) {
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -56,7 +59,8 @@ export function Panel({
   };
 
   // The kind is fixed while the panel is open, so turning a phone, resizing a split screen or a keyboard taking height doesn't swap it under the person
-  const wanted: Kind = useMedia("handheld") ? "drawer" : "modal";
+  const handheld = useMedia("handheld");
+  const wanted: Kind = handheld && !modal ? "drawer" : "modal";
   const [kind, setKind] = useState(wanted);
   if (!open && kind !== wanted) setKind(wanted);
 

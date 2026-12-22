@@ -1,12 +1,10 @@
 @reference "../../globals.css";
 
 /* the whole page as a dot matrix display, the bio card's look (bio-panel.module.css) with no outline round it all:
-   everything blue and in the mono font, the words leaning to violet, a shade off the dots. Its own width decides the
-   layout inside */
+   everything in the one blue and the mono font. Its own width decides the layout inside */
 .sheet {
-  @apply mx-auto w-full max-w-3xl;
+  @apply text-primary mx-auto w-full max-w-3xl;
   font-family: var(--font-mono);
-  color: var(--display);
   container-type: inline-size;
 }
 
@@ -53,8 +51,7 @@
 /* one destination, the whole row the link: its icon, its name over its address, and an arrow at the end, in a dotted
    outline, tinted on hover */
 .row {
-  @apply border-primary/70 hover:border-primary hover:bg-primary/10 focus-visible:focus-ring flex min-h-19 min-w-0 flex-1 items-center gap-3 rounded-md border-2 border-dotted px-3 py-2 no-underline transition-colors;
-  color: var(--display);
+  @apply border-primary/70 text-primary hover:border-primary hover:bg-primary/10 focus-visible:focus-ring flex min-h-19 min-w-0 flex-1 items-center gap-3 rounded-md border-2 border-dotted px-3 py-2 no-underline transition-colors;
 
   @container (width >= 38rem) {
     @apply gap-5 px-5;

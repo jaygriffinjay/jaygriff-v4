@@ -17,7 +17,7 @@ Three separate questions. Never use one as a stand-in for another.
 
 | | Drawer or modal | Hover-revealed controls |
 | --- | --- | --- |
-| Phone, either way up | Drawer | Always visible |
+| Phone, either way up | Drawer (modal with `<Panel modal>`) | Always visible |
 | Tablet | Modal | Always visible |
 | Tablet with a trackpad | Modal | On hover |
 | Desktop, any window width | Modal | On hover |
@@ -28,7 +28,7 @@ Three separate questions. Never use one as a stand-in for another.
 2. **One-handed, small-screen behaviour uses `handheld:`.** A drawer from the bottom instead of a modal, thumb-reach placement. A tablet is touch but not handheld; a desktop is never handheld, however narrow its window.
 3. **Layout follows the width.** Columns, the sticky header, the contents beside the article: use `wide:`.
 4. **Never write the queries by hand.** No `(hover: none)`, `(pointer: coarse)` or `matchMedia` with a device query outside `globals.css` and `src/lib/device.ts`. In a CSS module, use `@apply touch:…` or nest `@variant touch { … }` inside the rule.
-5. **Anything that opens over the page uses `Panel`** (`src/components/site/panel.tsx`): a drawer on a handheld, a centred modal everywhere else. Don't choose between `Dialog` and `Drawer` yourself.
+5. **Anything that opens over the page uses `Panel`** (`src/components/site/panel.tsx`): a drawer on a handheld, a centred modal everywhere else. For a card to look at rather than a list to pick from, `<Panel modal>` makes it a modal on a handheld too. Don't choose between `Dialog` and `Drawer` yourself.
 6. **Prefer CSS for what's on screen from the start.** `useMedia()` says no on the server and in the first render, so a phone renders once as a desktop. That's fine for what opens after a tap; for what's visible on load, use the CSS variants, which don't flash.
 
 ## Testing

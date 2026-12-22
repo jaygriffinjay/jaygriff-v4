@@ -16,17 +16,16 @@
    room round my name's dots, which is wider than a narrow card. On a narrow card my name starts below the close
    button, which there's no room for beside it */
 .frame {
-  @apply border-primary/80 relative flex min-w-0 flex-col items-center gap-5 overflow-x-clip rounded-lg border-2 border-dotted px-5 pt-14 pb-5;
+  @apply border-primary/80 text-primary relative flex min-w-0 flex-col items-center gap-5 overflow-x-clip rounded-lg border-2 border-dotted px-5 pt-14 pb-5;
   font-family: var(--font-mono);
-  color: var(--display);
 
   @container (width >= 32rem) {
     @apply pt-6 pb-6;
   }
 }
 
-/* the close button, in the frame's corner, as the bio card's */
+/* the close button, in the frame's corner, as the bio card's, its hover a step lighter as this card is */
 .close {
   --dot-pitch: 3px;
-  @apply text-primary hover:bg-primary/15 focus-visible:focus-ring absolute top-2 right-2 z-10 flex size-10 cursor-pointer items-center justify-center rounded-md transition-colors;
+  @apply text-primary hover:bg-accent focus-visible:focus-ring absolute top-2 right-2 z-10 flex size-10 cursor-pointer items-center justify-center rounded-md transition-colors;
 }

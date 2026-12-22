@@ -1,14 +1,18 @@
 @reference "../../app/globals.css";
 
 /* the whole bio, inside a dotted outline a little in from the sheet's edge, filling the sheet. Everything's in the mono
-   font and sized from the sheet's type (--paper-type, panel.module.css; 15px in the drawer on a phone). The words are
-   the link blue leaning to violet, a shade off the dots and outlines */
+   font and sized from the sheet's type (--paper-type, panel.module.css), and in
+   the link blue, words, dots and outlines alike */
 .frame {
-  @apply border-primary/80 relative flex flex-1 flex-col gap-[1em] rounded-lg border-2 border-dotted p-[1.25em];
+  @apply text-primary border-primary/80 relative flex flex-1 flex-col gap-[1em] rounded-lg border-2 border-dotted p-[1.25em];
   font-family: var(--font-mono);
   font-size: var(--paper-type, 0.9375rem);
-  color: var(--display);
   container-type: inline-size;
+
+  /* tighter on a phone, where the sheet is narrow (panel.module.css, the paper shape) */
+  @media (width < 32rem) {
+    @apply gap-[0.8em] p-[1em];
+  }
 }
 
 /* my name in dots, in a pixel font's blocky letters (lib/name-dots.ts). Not selectable: it's a picture of
@@ -37,13 +41,26 @@
    the other icons' */
 .close {
   --dot-pitch: 3px;
-  @apply text-primary hover:bg-primary/15 focus-visible:focus-ring absolute top-2 right-2 z-10 flex size-10 cursor-pointer items-center justify-center rounded-md transition-colors;
+  @apply text-primary hover:bg-muted focus-visible:focus-ring absolute top-2 right-2 z-10 flex size-10 cursor-pointer items-center justify-center rounded-md transition-colors;
+
+  /* on the narrowest phones, smaller and right in the corner, clear of my name */
+  @container (width < 19rem) {
+    --dot-pitch: 2px;
+    @apply top-0 right-0;
+  }
 }
 
-/* my portrait in live dots, centred, the size of the About page's. It's pulled up a little, into the empty top of its
-   round crop */
+/* the room for my portrait in live dots, centred: the About page's size, 192px. On a narrow sheet (a phone) it's the
+   part that gives: it takes the height the words leave, from 192px down to 72px, so the sheet fits without scrolling,
+   and the portrait is drawn as big as that (bio-panel.tsx). It's pulled up a little, into the empty top of its round
+   crop */
 .portrait {
-  @apply -mt-[0.75em] flex justify-center;
+  @apply -mt-[0.75em] flex h-48 shrink-0 items-center justify-center;
+
+  @container (width < 30rem) {
+    @apply h-auto max-h-48 min-h-18;
+    flex: 1000 0 4.5rem;
+  }
 }
 
 /* the line about the site, centred under the portrait, its lines evened out: a step bigger than the rest, as the
@@ -52,6 +69,10 @@
   @apply m-0 text-center leading-normal text-balance;
   font-size: 1.15em;
   color: inherit;
+
+  @container (width < 30rem) {
+    font-size: 1em;
+  }
 }
 
 /* the facts, spread evenly down the room between the opening line and the buttons, so they breathe on a tall sheet and
@@ -64,6 +85,10 @@
 .fact {
   @apply relative m-0 pl-[2em] leading-[1.45];
   font-size: 1em;
+
+  @container (width < 30rem) {
+    @apply pl-[1.5em] leading-[1.35];
+  }
 }
 
 /* the chevron before a fact, centred on its first line */
@@ -83,27 +108,30 @@
 
 /* one way to reach me: its icon and name in a dotted outline, tinted on hover */
 .button {
-  @apply border-primary/70 hover:border-primary hover:bg-primary/10 focus-visible:focus-ring flex h-[2.9em] items-center justify-center gap-[0.7em] rounded-md border-2 border-dotted no-underline transition-colors;
+  @apply border-primary/70 hover:border-primary hover:bg-primary/10 focus-visible:focus-ring text-primary flex h-[max(2.9em,2.25rem)] items-center justify-center gap-[0.7em] rounded-md border-2 border-dotted no-underline transition-colors;
   font-size: 0.9em;
-  color: var(--display);
-
-  & > svg {
-    @apply text-primary;
-  }
 }
 
 /* the way to the whole story: a dotted bar across the sheet, its words in the middle and an arrow at its end */
 .about {
   @apply border-primary/70 hover:border-primary hover:bg-primary/10 focus-visible:focus-ring text-primary relative flex min-h-[3em] items-center justify-center rounded-md border-2 border-dotted px-[3em] py-[0.4em] no-underline transition-colors;
+
+  /* narrow: room for the arrow only at its own end, so the words stay on one line */
+  @container (width < 30rem) {
+    @apply justify-start pr-[2em] pl-[0.75em];
+  }
 }
 
 /* the bar's words */
 .aboutLabel {
   @apply text-center;
-  color: var(--display);
 }
 
-/* the bar's arrow, at its end; it takes no room, so the words stay centred */
+/* the bar's arrow, at its end; it takes no room, so the words stay centred on a wide sheet */
 .arrow {
   @apply absolute top-1/2 right-[1em] -translate-y-1/2;
+
+  @container (width < 30rem) {
+    @apply right-[0.5em];
+  }
 }

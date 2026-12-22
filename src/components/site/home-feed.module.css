@@ -61,15 +61,15 @@
   }
 }
 
-/* the way into the group in full, in the site's blue with a soft blue square behind it on hover and the focus ring on
+/* the way into the group in full, in the site's blue with a pale square behind it on hover and the focus ring on
    the keyboard: on a narrow page "6 gems ›" at the right under the group, tall enough for a thumb; on a wide one the
    chevron alone */
 .more {
-  @apply text-primary hover:bg-primary/10 focus-visible:focus-ring font-structural -mr-2 flex shrink-0 cursor-pointer items-center justify-center gap-0.5 self-end rounded-md border-0 bg-transparent py-2 pr-1 pl-2.5 text-sm transition-colors wide:self-auto wide:p-1;
+  @apply text-primary hover:bg-muted focus-visible:focus-ring font-structural -mr-2 flex shrink-0 cursor-pointer items-center justify-center gap-0.5 self-end rounded-md border-0 bg-transparent py-2 pr-1 pl-2.5 text-sm transition-colors wide:self-auto wide:p-1;
 
   /* while its panel is open, it stays lit */
   &[data-popup-open] {
-    @apply bg-primary/10;
+    @apply bg-muted;
   }
 }
 

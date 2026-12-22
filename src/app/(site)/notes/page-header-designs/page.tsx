@@ -175,9 +175,9 @@ export default async function PageHeaderDesignsPage() {
         <Paragraph>
           A design test for the title and intro at the top of each page, which looked plain. Below are the styles I
           tried, from new fonts and sizes to particle effects, since particle simulations are already the site's
-          thumbnails. Two won: every page now closes its heading with the dissolving rule, and the main sections
-          (Posts, Projects, Notes, Gems, Games, About) draw their title big in dots. Those dots had soft edges at first,
-          and are now in a blocky pixel font instead. The Push effect won here too, but on every heading it was too much, so now only my portrait has
+          thumbnails. Two won: the dissolving rule closing the heading, later swapped for a plain dotted one,
+          and the big dotted titles on the main sections (Posts, Projects, Notes, Gems, Games, About), later redrawn in a
+          blocky pixel font. The Push effect won too, but on every heading it was too much, so now only my portrait has
           it.
         </Paragraph>
       </Callout>

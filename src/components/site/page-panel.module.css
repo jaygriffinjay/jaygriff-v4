@@ -24,7 +24,7 @@
 /* the close button, in the frame's corner, as the bio card's */
 .close {
   --dot-pitch: 3px;
-  @apply text-primary hover:bg-primary/15 focus-visible:focus-ring absolute top-2 right-2 z-10 flex size-10 cursor-pointer items-center justify-center rounded-md transition-colors;
+  @apply text-primary hover:bg-muted focus-visible:focus-ring absolute top-2 right-2 z-10 flex size-10 cursor-pointer items-center justify-center rounded-md transition-colors;
 }
 
 /* the words, in the mono font and the link blue */
