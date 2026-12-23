@@ -1,0 +1,78 @@
+@reference "../../../globals.css";
+
+/* the radii, one under another */
+.rows {
+  @apply flex flex-col;
+}
+
+/* one radius (--corner, set by the page): what it is, then the small box and the big one; one under another where
+   there's no room for three across */
+.row {
+  @apply border-border grid grid-cols-1 items-center gap-8 border-t py-8 wide:grid-cols-[9rem_auto_1fr] wide:gap-12;
+}
+
+/* the radius and a line about it */
+.about {
+  @apply flex flex-col gap-1;
+}
+
+/* the radius, in small dots */
+.name {
+  @apply dot-label;
+}
+
+/* three links in a column, as in the footer, with the footer's gap */
+.links {
+  @apply flex flex-col gap-3;
+}
+
+/* the box itself, the same for both: outside the link, shown on hover, and always on the ones marked data-on */
+.link,
+.next {
+  @apply text-primary focus-visible:focus-ring relative flex w-fit items-center rounded-md text-sm no-underline;
+  font-family: var(--font-mono);
+
+  &::before {
+    content: "";
+    @apply border-primary/80 pointer-events-none absolute border-2 border-dotted opacity-0 transition-opacity;
+    border-radius: var(--corner);
+  }
+
+  &[data-on]::before {
+    @apply opacity-100;
+  }
+
+  @variant hover {
+    &::before {
+      @apply opacity-100;
+    }
+  }
+}
+
+/* a small link, as the footer's: a chevron, then the words, its box as far out as there */
+.link {
+  @apply gap-3;
+
+  &::before {
+    @apply -inset-x-2 -inset-y-1.5;
+  }
+}
+
+/* a big link, as the one to the next page: a label over a title, then the chevron, its box as far out as there */
+.next {
+  @apply mx-3 max-w-[17rem] gap-4 text-right wide:justify-self-end;
+
+  &::before {
+    @apply -inset-x-3 -inset-y-2.5;
+  }
+}
+
+/* the label over the title */
+.text {
+  @apply flex min-w-0 flex-col gap-1 text-balance;
+}
+
+/* "Next", in small dots */
+.label {
+  @apply dot-label;
+}

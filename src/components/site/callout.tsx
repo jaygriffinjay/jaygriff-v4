@@ -37,9 +37,8 @@ export function Callout({
   const known = isKind(kind) ? kind : "note";
   const { name, Icon } = KINDS[known];
   return (
-    // data-bleed: under the wide breakpoint, at the top level of a page's content, edge to edge with its text kept to
-    // the column (content.css)
-    <aside data-kind={known} data-bleed="padded" className={cn(styles.callout, className)}>
+    // data-framed: more room above and below it on a page, as a code block has (PageBody)
+    <aside data-kind={known} data-framed="" className={cn(styles.callout, className)}>
       <div className={styles.label}>
         <Icon aria-hidden className={styles.icon} />
         {title ? (

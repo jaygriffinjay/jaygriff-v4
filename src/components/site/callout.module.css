@@ -1,8 +1,7 @@
 @reference "../../app/globals.css";
 
 /* the callout: a rounded box tinted its kind's colour (--kind), with a faint border of it, the label over the
-   contents. Under the wide breakpoint, at the top level of a page's content, it runs edge to edge, square, its text
-   kept to the column (data-bleed="padded", content.css), as a code block does */
+   contents. As wide as the column at every width */
 .callout {
   @apply grid grid-cols-[minmax(0,1fr)] rounded-lg border px-4 py-3;
   background: color-mix(in oklch, var(--kind) 8%, transparent);

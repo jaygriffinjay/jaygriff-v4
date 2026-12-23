@@ -19,7 +19,7 @@ export const TAGLINE =
 export function HomeHeader() {
   return (
     <div className={styles.header}>
-      <ArticleHeader title="Jay Griffin" dots intro={TAGLINE} />
+      <ArticleHeader title="Jay Griffin" dots="section" intro={TAGLINE} />
     </div>
   );
 }

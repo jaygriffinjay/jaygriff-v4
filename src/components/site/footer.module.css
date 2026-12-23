@@ -82,23 +82,32 @@
   @apply flex shrink-0 flex-col gap-3;
 }
 
-/* footer column heading, a step bigger than the links, over a dotted rule as wide as the column; kept on one line */
+/* footer column heading in small dots, over a dotted rule as wide as the column; kept on one line */
 .columnTitle {
-  @apply text-primary border-primary/70 border-b-2 border-dotted pb-2 text-base tracking-[0.12em] whitespace-nowrap;
-  font-family: var(--font-mono);
+  @apply dot-label border-primary/70 border-b-2 border-dotted pb-2 whitespace-nowrap;
 }
 
-/* footer links: the shared site link treatment in the mono font, after a chevron */
+/* footer links: blue, in the mono font, after a chevron */
 .link {
-  @apply link flex w-fit items-center gap-3 text-sm;
+  @apply text-primary focus-visible:focus-ring relative flex w-fit items-center gap-3 rounded-md text-sm no-underline;
   font-family: var(--font-mono);
+
+  /* a dotted box round the link while it's hovered, as the previous and next links have (step-links.module.css). Drawn
+     outside the link, in half the gap to its neighbours, so nothing moves when it shows and it touches nothing. Its
+     corners are squarer than theirs, as it's small (/notes/dotted-hover-corners compares the sizes) */
+  &::before {
+    content: "";
+    @apply border-primary/80 pointer-events-none absolute -inset-x-2 -inset-y-1.5 rounded-[4px] border-2 border-dotted opacity-0 transition-opacity;
+  }
+
+  @variant hover {
+    &::before {
+      @apply opacity-100;
+    }
+  }
 }
 
-/* the dotted chevron before a link, in the same blue; dark with the words on the link's hover block */
+/* the dotted chevron before a link, in the same blue */
 .chevron {
   @apply text-primary;
-
-  .link:is(:hover, :focus-visible) & {
-    color: inherit;
-  }
 }

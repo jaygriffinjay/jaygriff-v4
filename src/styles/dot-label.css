@@ -1,0 +1,13 @@
+/* a small label in dots, as real text, naming a group of links or a link: the same font as dot-heading.css, in the link
+   blue. Use as `@apply dot-label` on the label's own class, written with normal capitals, on a Text rather than a
+   CapsLabel. Its font-size is 1.5rem, capitals 15px tall. The dots are 1.5px apart, which is whole pixels on a sharp
+   screen; on an ordinary one they run together into a pixel font, still easy to read. Any smaller and they'd do that
+   everywhere, so a tighter spot has a CapsLabel instead */
+@utility dot-label {
+  color: var(--primary);
+  font-family: var(--font-jersey-10-dots), var(--font-mono), monospace;
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+}

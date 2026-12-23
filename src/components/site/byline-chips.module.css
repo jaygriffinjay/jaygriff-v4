@@ -2,13 +2,15 @@
 
 /* ─── the chips ───────────────────────────────────────────────── */
 
-/* the byline under the title and description: metadata, not controls, so bare parts with a short rule between them (/notes/header-controls compares the options). 22px above it, the same as below it (page-header.module.css .separatorAfterByline), so it sits centred. The parts' own padding plus a 6px gap space them: about 12px from text to rule */
+/* the byline under the title and description: metadata, not controls, so bare parts with a short rule between them (/notes/header-controls compares the options). 22px above it, the same as below it (page-header.module.css .separatorAfterByline), so it sits centred. In the mono, as the site's other structural text */
 .chips {
-  /* 13px between parts: 6px either side of the 1px rule */
-  @apply font-structural mt-5.5 flex flex-wrap items-center gap-x-[13px] gap-y-1;
-  /* clips 4px out from its left edge, room for a focus ring, but not the 7px out where the rule of a part that starts
-     a line falls, so a wrapped line never starts with a rule. Generous on the other sides, which clip nothing */
-  clip-path: inset(-1rem -1rem -1rem -4px);
+  /* 25px between parts: 12px either side of the 1px rule, room for each one's dotted box */
+  @apply mt-5.5 flex flex-wrap items-center gap-x-[25px] gap-y-3;
+  font-family: var(--font-mono);
+  /* clips 11px out from its left edge, room for the first part's dotted box, but not the 13px out where the rule of a
+     part that starts a line falls, so a wrapped line never starts with a rule. Generous on the other sides, which clip
+     nothing */
+  clip-path: inset(-1rem -1rem -1rem -11px);
 }
 
 /* one part of the byline, holding the rule before it */
@@ -20,20 +22,45 @@
   & + &::before {
     @apply bg-border absolute top-1/2 h-3.5 w-px -translate-y-1/2;
     content: "";
-    left: -7px;
+    left: -13px;
   }
 }
 
-/* a part of the byline: shaped like a chip (src/styles/chip.css) but with no ring at rest, just its icon and text; the chip's separator-blue ring and blue text on hover, and its 60% ring while its popover or panel is open. Half the chip's side padding (6px, not 12px): with no ring at rest, the padding reads as an indent, so less of it brings the first icon nearer the title's edge while leaving the ring room on hover */
+/* a part of the byline: a dotted icon in the link blue and its text in gray, so the row stays behind the blue title and
+   description. The text is blue too on hover and while its popover or panel is open (/notes/summary-fields compares the
+   colours) */
 .chip {
-  @apply text-muted-foreground ring-transparent hover:text-primary hover:ring-separator focus-visible:focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-sm ring-[1.25px] transition-[color,box-shadow] ring-inset;
+  @apply text-muted-foreground focus-visible:focus-ring relative inline-flex cursor-pointer items-center gap-2 rounded-sm text-sm transition-colors;
 
-  /* while its popover is open: the blue at 60%, as a chip's (src/styles/chip.css). After the hover, so it holds under the pointer */
+  & > svg {
+    @apply text-primary;
+  }
+
+  /* the footer links' dotted box, on hover and while its popover or panel is open. Drawn outside it, so the first icon
+     stays in line with the title's edge */
+  &::before {
+    content: "";
+    @apply border-primary/80 pointer-events-none absolute -inset-x-2 -inset-y-1.5 rounded-[4px] border-2 border-dotted opacity-0 transition-opacity;
+  }
+
   &[data-popup-open] {
-    @apply text-primary ring-primary/60;
+    @apply text-primary;
+
+    &::before {
+      @apply opacity-100;
+    }
+  }
+
+  @variant hover {
+    @apply text-primary;
+
+    &::before {
+      @apply opacity-100;
+    }
   }
 }
 
+/* the line icon in a button with a look of its own (the feed's bars) */
 .icon {
   @apply size-4 shrink-0;
 }

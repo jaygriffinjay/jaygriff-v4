@@ -64,3 +64,13 @@
     font-size: 8rem;
   }
 }
+
+/* a note's title, in the section headings' dots (styles/dot-heading.css), smaller than a main section's, as it can be a
+   whole sentence: capitals 20px tall on a phone and 30px from 30rem up, over lines of about the same length */
+.noteTitle {
+  @apply dot-heading text-balance;
+
+  @media (width >= 30rem) {
+    font-size: 3rem;
+  }
+}

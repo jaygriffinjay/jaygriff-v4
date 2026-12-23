@@ -1,0 +1,28 @@
+@reference "../../app/globals.css";
+
+/* the header's dotted line, which is also the top of a box, where the line is on a page with nothing folded
+   (page-header.module.css .separator). Closed, the box has no height and only its top edge shows; as it opens, the other
+   edges come in and the bottom one travels down with what's inside. A grid whose one row goes from nothing to its
+   content's height */
+.box {
+  @apply border-primary/70 mt-5.25 mb-2.25 grid border-2 border-dotted duration-250 ease-out motion-reduce:transition-none;
+  grid-template-rows: 0fr;
+  border-inline-color: transparent;
+  border-bottom-color: transparent;
+  transition-property: grid-template-rows, border-color, border-radius;
+
+  &[data-open] {
+    @apply border-primary/70 rounded-md;
+    grid-template-rows: 1fr;
+  }
+}
+
+/* cuts what's inside off at the fold while it's closed or moving */
+.clip {
+  @apply min-h-0 overflow-hidden;
+}
+
+/* what's inside, with room round it that folds away too */
+.inside {
+  @apply p-4 wide:p-6;
+}

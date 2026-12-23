@@ -1,6 +1,6 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
-import { ArticleHeader, DOT_TITLE_PATHS } from "@/components/site/page-header";
+import { ArticleHeader, titleDots } from "@/components/site/page-header";
 import { MarkdownRenderer } from "@/components/markdown/MarkdownRenderer";
 import { Artifact } from "@/components/site/artifact";
 import { ChildPages } from "@/components/site/child-pages";
@@ -49,7 +49,8 @@ export async function ContentPage({ path }: { path: string }) {
         titleId={slugifyHeading(item.title)}
         intro={item.description}
         byline={item.body || item.type !== "page" ? item : null}
-        dots={DOT_TITLE_PATHS.has(path)}
+        dots={titleDots(path)}
+        ownWords={item.inMyOwnWords}
       />
       {file && <Artifact src={file.url} title={item.title} description={item.description} size="lg" />}
       {body && <MarkdownRenderer source={withoutLeadingTitle(body)} images={item.images} />}

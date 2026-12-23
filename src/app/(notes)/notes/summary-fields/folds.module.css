@@ -1,0 +1,138 @@
+@reference "../../../globals.css";
+
+/* the toggles side by side, wrapping where they don't fit, with room between for their dotted boxes */
+.toggles {
+  @apply flex flex-wrap gap-x-8 gap-y-4;
+}
+
+/* one toggle: its words, then the chevron, in the blue mono, with the footer links' dotted box on hover */
+.toggle {
+  @apply text-primary focus-visible:focus-ring relative flex cursor-pointer items-center gap-3 rounded-md border-0 bg-transparent p-0 text-sm;
+  font-family: var(--font-mono);
+
+  &::before {
+    content: "";
+    @apply border-primary/80 pointer-events-none absolute -inset-x-2 -inset-y-1.5 rounded-[4px] border-2 border-dotted opacity-0 transition-opacity;
+  }
+
+  @variant hover {
+    &::before {
+      @apply opacity-100;
+    }
+  }
+}
+
+/* the chevron, pointing right while closed and down once open */
+.chevron {
+  @apply shrink-0 transition-transform motion-reduce:transition-none;
+
+  [aria-expanded="true"] > & {
+    @apply rotate-90;
+  }
+}
+
+/* what's folded away: a grid whose one row goes from nothing to its content's height */
+.fold {
+  @apply grid transition-[grid-template-rows] duration-250 ease-out motion-reduce:transition-none;
+  grid-template-rows: 0fr;
+
+  &[data-open] {
+    grid-template-rows: 1fr;
+  }
+}
+
+/* cuts the words off at the fold while it's closed or moving */
+.clip {
+  @apply min-h-0 overflow-hidden;
+}
+
+/* the words themselves; the gap above is padding, so it folds away with them */
+.inside {
+  @apply flex flex-col gap-2 pt-5;
+}
+
+/* the header's dotted line, which is also the top of a box: closed, the box has no height and only its top edge shows;
+   as it opens, the other edges come in and the bottom one travels down with what's inside */
+.lineBox {
+  @apply border-primary/70 mt-5 border-2 border-dotted;
+  border-inline-color: transparent;
+  border-bottom-color: transparent;
+  transition-property: grid-template-rows, border-color, border-radius;
+
+  &[data-open] {
+    @apply border-primary/70 rounded-md;
+  }
+}
+
+/* what's in the box, with room round it that folds away too */
+.boxed {
+  @apply flex flex-col gap-5 p-4 wide:p-6;
+}
+
+/* which part this is, in small dots */
+.label {
+  @apply dot-label;
+}
+
+/* the box round the tabs and what they show, dotted, with a big box's corners */
+.box {
+  @apply border-primary/70 flex flex-col gap-4 rounded-md border-2 border-dotted p-4;
+}
+
+/* the tabs in a row */
+.tabs {
+  @apply flex flex-wrap gap-x-6 gap-y-2;
+}
+
+/* one tab, in small dots: dimmed until it's the chosen one or hovered */
+.tab {
+  @apply dot-label focus-visible:focus-ring cursor-pointer rounded-sm border-0 bg-transparent p-0 opacity-50 transition-opacity;
+
+  &[aria-pressed="true"] {
+    @apply opacity-100;
+  }
+
+  @variant hover {
+    @apply opacity-100;
+  }
+}
+
+/* the parts, all in the one grid cell */
+.panels {
+  @apply grid;
+}
+
+/* one tab's part: there but unseen until chosen */
+.panel {
+  @apply invisible col-start-1 row-start-1 min-w-0;
+
+  &[data-on] {
+    @apply visible;
+  }
+}
+
+/* the title and its chevron as one button, brightening together on hover as a main section's does. The chevron's dots
+   are as far apart as the title's: 2px, and 3px once the title grows */
+.titleToggle {
+  --dot-pitch: 2px;
+
+  @media (width >= 30rem) {
+    --dot-pitch: 3px;
+  }
+
+  @apply text-primary focus-visible:focus-ring flex max-w-full cursor-pointer items-center gap-4 rounded-md border-0 bg-transparent p-0 text-left transition-[filter];
+
+  @variant hover {
+    filter: saturate(0.6) brightness(1.2);
+  }
+}
+
+/* what always shows under the title, as far from it as in the other options */
+.below {
+  @apply flex flex-col gap-5 pt-5;
+}
+
+/* the title's words, wrapping beside the chevron */
+.titleText {
+  @apply min-w-0;
+}

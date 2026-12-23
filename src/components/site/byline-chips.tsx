@@ -2,7 +2,7 @@
 
 import NextLink from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
-import { CalendarDaysIcon, InfoIcon, TagsIcon, UserRoundIcon } from "lucide-react";
+import { InfoIcon, TagsIcon } from "lucide-react";
 import { CapsLabel } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -12,6 +12,7 @@ import { noteTagHref } from "@/lib/page-href";
 import type { RelatedNote } from "@/lib/related";
 import { scrollBox } from "@/lib/scroll-box";
 import { cn } from "@/lib/utils";
+import { DotIcon } from "./dot-icon";
 import { NavPanel } from "./nav-panel";
 import styles from "./byline-chips.module.css";
 
@@ -95,7 +96,8 @@ function ChipPopover({
       <PopoverTrigger className={styles.chip}>
         {trigger}
       </PopoverTrigger>
-      <PopoverContent align="start" className={styles.popover}>
+      {/* clear of the dotted box round the chip, which sticks out 6px below it */}
+      <PopoverContent align="start" sideOffset={12} className={styles.popover}>
         <CapsLabel>{label}</CapsLabel>
         {children}
       </PopoverContent>
@@ -262,7 +264,8 @@ export function RelatedPanel({
       triggerClassName={triggerClassName ?? styles.chip}
       trigger={
         <>
-          <TagsIcon aria-hidden="true" className={styles.icon} />
+          {/* in dots in the byline; a button with a look of its own (the feed's bars) keeps the line icon */}
+          {triggerClassName ? <TagsIcon aria-hidden="true" className={styles.icon} /> : <DotIcon name="tag" />}
           Related · {related.length}
         </>
       }
@@ -346,7 +349,7 @@ export function BylineChips({ item, related }: { item: BylineItem; related: Rela
       label="Authorship"
       trigger={
         <>
-          <UserRoundIcon aria-hidden="true" className={styles.icon} />
+          <DotIcon name="person" />
           {authorsOf(item)}
         </>
       }
@@ -360,7 +363,7 @@ export function BylineChips({ item, related }: { item: BylineItem; related: Rela
         label="Dates"
         trigger={
           <>
-            <CalendarDaysIcon aria-hidden="true" className={styles.icon} />
+            <DotIcon name="calendar" />
             {formatDate(item.publishedAt)}
           </>
         }

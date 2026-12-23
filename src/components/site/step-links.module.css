@@ -2,19 +2,33 @@
 
 /* below the wide breakpoint, previous over next, each with the row's width to wrap in. From it up, previous at the
    left edge, next at the right, across the content width. Two columns, each as wide as its link's
-   title on one line up to 22rem, so a long title wraps into a few balanced lines rather than running across the page.
+   title on one line up to 26rem, so a long title wraps into a few balanced lines rather than running across the page.
    When the row is too narrow for both, each starts at its longest word and the room left is shared out evenly, so a
    short title keeps its line and a long one wraps in what's left. (As a flex row, a row too narrow for both took room
    from each in step with its full width, so a long title beside a short one squeezed the short one to a letter or two
-   a line) */
+   a line). The gaps leave room for each link's dotted box */
 .row {
-  @apply grid grid-cols-1 gap-y-5 wide:grid-cols-[fit-content(22rem)_fit-content(22rem)] wide:items-center wide:justify-between wide:gap-x-8;
+  @apply grid grid-cols-1 gap-y-8 wide:grid-cols-[fit-content(26rem)_fit-content(26rem)] wide:items-center wide:justify-between wide:gap-x-12;
 }
 
-/* one neighbour: the whole thing is one standard link, so hover fills it all with the blue block. Never wider than
-   22rem, stacked as in a column, so a long title wraps into a few lines either way */
+/* one neighbour, all of it one link, in the one blue and the mono font, as the footer's links are. Never wider than
+   26rem, stacked as in a column, so a long title wraps into a few lines either way */
 .item {
-  @apply link inline-flex max-w-[22rem] min-w-0 items-center gap-3;
+  @apply text-primary focus-visible:focus-ring relative inline-flex max-w-[26rem] min-w-0 items-center gap-4 rounded-md no-underline;
+  font-family: var(--font-mono);
+
+  /* a dotted box round the link while it's hovered, as My stack's legend has. Drawn outside the link, so nothing moves
+     when it shows, and the text stays in line with the page's edge */
+  &::before {
+    content: "";
+    @apply border-primary/80 pointer-events-none absolute -inset-x-3 -inset-y-2.5 rounded-md border-2 border-dotted opacity-0 transition-opacity;
+  }
+
+  @variant hover {
+    &::before {
+      @apply opacity-100;
+    }
+  }
 }
 
 /* previous: arrow on the left, text reading away from it */
@@ -28,27 +42,24 @@
   @apply flex-row-reverse justify-self-end text-right wide:col-start-2;
 }
 
-/* bold chevron; takes the link's color, blue at rest and dark on hover */
+/* the dotted chevron, drawn pointing right; turned round for previous */
 .arrow {
-  @apply size-6 shrink-0;
+  .prev & {
+    @apply rotate-180;
+  }
 }
 
 /* label over title */
 .text {
-  @apply flex min-w-0 flex-col gap-0.5;
+  @apply flex min-w-0 flex-col gap-1;
 }
 
-/* "PREVIOUS" or "NEXT": heading white at rest */
+/* "Previous" or "Next" in small dots, as the footer's column headings are (styles/dot-label.css) */
 .label {
-  color: var(--heading);
+  @apply dot-label;
 }
 
-/* on hover the label goes dark with the rest of the link */
-.item:is(:hover, :focus-visible) .label {
-  color: inherit;
-}
-
-/* the destination's title, wrapping rather than cut short; takes the link's color. Structural text like the label above it */
+/* the destination's title, wrapping rather than cut short */
 .title {
-  @apply font-structural text-sm font-medium text-balance;
+  @apply text-sm text-balance;
 }

@@ -14,10 +14,10 @@
     @apply mt-figure;
   }
 
-  /* and the same room round a table or callout (their frames are data-bleed="padded"; Table, Callout), framed blocks
-     that stand out from the text as a code block does, and on a phone run edge to edge as it does */
-  & > [data-bleed="padded"]:not(:first-child),
-  & > [data-bleed="padded"] + * {
+  /* and the same room round a table (its frame is data-bleed="padded"; Table) or a callout (data-framed; Callout),
+     framed blocks that stand out from the text as a code block does */
+  & > :is([data-bleed="padded"], [data-framed]):not(:first-child),
+  & > :is([data-bleed="padded"], [data-framed]) + * {
     @apply mt-figure;
   }
 

@@ -1,0 +1,159 @@
+@reference "../../../globals.css";
+
+/* the four fields, two across where there's room */
+.fields {
+  @apply grid grid-cols-1 gap-8 wide:grid-cols-2;
+}
+
+/* one field: its name, its job, where it shows */
+.field {
+  @apply flex flex-col gap-2;
+}
+
+/* a field's name, in small dots */
+.label {
+  @apply dot-label;
+}
+
+/* one option: its name and a line about it, close together, over the example */
+.option {
+  @apply flex flex-col gap-1 pt-2;
+}
+
+/* round an example, so it reads as a piece of another page */
+.frame {
+  @apply border-border mt-4 rounded-lg border p-4 wide:p-8;
+}
+
+/* the sample in the feed, spaced as a feed entry is */
+.entry {
+  @apply flex flex-col gap-3;
+}
+
+/* its title, as a feed entry's */
+.entryTitle {
+  @apply text-heading text-h3 font-semibold;
+}
+
+/* the link to the note after its soundbite */
+.more {
+  @apply link;
+}
+
+/* the top of the sample's page */
+.note {
+  @apply flex flex-col gap-5;
+}
+
+/* its title, as a note's is (page-header.module.css) */
+.noteTitle {
+  @apply dot-heading text-balance;
+
+  @media (width >= 30rem) {
+    font-size: 3rem;
+  }
+}
+
+/* its description, as a note's is */
+.noteDescription {
+  @apply text-primary text-base;
+  font-family: var(--font-mono);
+}
+
+/* round the byline, which brings its own 22px above it: takes back the gap already there */
+.byline {
+  @apply -mt-5;
+}
+
+/* a header with its colours changed, by data-look. The author row is gray with blue icons to begin with
+   (byline-chips.module.css) */
+.look {
+  /* the author row all blue */
+  &[data-look="all-blue"] .byline button,
+  &[data-look="gray-description"] .byline button {
+    @apply text-primary;
+  }
+
+  /* the icons gray too, as the words are */
+  &[data-look="gray-meta"] .byline button > svg,
+  &[data-look="gray-both"] .byline button > svg {
+    color: inherit;
+  }
+
+  /* the description in the body text's gray, still mono */
+  &[data-look="gray-description"] .noteDescription,
+  &[data-look="gray-both"] .noteDescription {
+    @apply text-foreground;
+  }
+}
+
+/* the author row as it was before the dots: gray parts with a thin line between */
+.oldByline {
+  @apply font-structural text-muted-foreground flex flex-wrap items-center gap-y-1 text-sm;
+
+  & > span {
+    @apply not-first:border-border inline-flex items-center gap-1.5 pr-3 not-first:border-l not-first:pl-3;
+  }
+
+  & svg {
+    @apply size-4;
+  }
+}
+
+/* the dotted rule that ends a header */
+.rule {
+  @apply border-primary/70 border-t-2 border-dotted;
+}
+
+/* sections one under another */
+.stack {
+  @apply flex flex-col gap-7;
+}
+
+/* one summary: its name, then its words */
+.section {
+  @apply flex min-w-0 flex-col gap-2;
+}
+
+/* Jay's face, then his words beside it */
+.signed {
+  @apply flex items-start gap-4;
+}
+
+/* Jay's face, round, with nothing round it */
+.face {
+  @apply size-14 shrink-0 rounded-full object-cover;
+
+  &[data-big] {
+    @apply size-20;
+  }
+}
+
+/* sections as rows with dotted lines between them, each name in a column at the left where there's room */
+.sheet {
+  @apply flex flex-col;
+
+  & > .section {
+    @apply border-primary/40 py-5 not-first:border-t-2 not-first:border-dotted first:pt-0 last:pb-0 wide:grid wide:grid-cols-[11rem_minmax(0,1fr)] wide:gap-6;
+  }
+}
+
+/* the facts beside Jay's side; one under the other on a narrow page */
+.columns {
+  @apply grid grid-cols-1 gap-7 wide:grid-cols-2 wide:gap-8;
+}
+
+/* Jay's side: his face and the label over his words, with a dotted line between it and the facts */
+.card {
+  @apply border-primary/40 flex flex-col gap-4 border-t-2 border-dotted pt-7 wide:border-t-0 wide:border-l-2 wide:pt-0 wide:pl-8;
+}
+
+/* the top of his side: his face, then the label */
+.cardHead {
+  @apply flex items-center gap-4;
+}
+
+/* a summary under its label */
+.part {
+  @apply flex flex-col gap-2 not-first:pt-3;
+}

@@ -1,5 +1,5 @@
 import NextLink from "next/link";
-import { CapsLabel } from "@/components/typography";
+import { Text } from "@/components/typography";
 import { cn } from "@/lib/utils";
 import { DotIcon } from "./dot-icon";
 import { Logo3d } from "./logo-3d";
@@ -49,7 +49,7 @@ interface SiteFooterProps {
   className?: string;
 }
 
-/** The site's footer: the mark, then its links in columns, in the dot matrix look (dotted chevrons and rules, and the mono font). */
+/** The site's footer: the mark, then its links in columns, in the dot matrix look (dotted headings, chevrons and rules, and the mono font). */
 export function SiteFooter({ backdrop = false, className }: SiteFooterProps) {
   return (
     <footer className={cn(styles.footer, className)} data-backdrop={backdrop || undefined}>
@@ -61,9 +61,7 @@ export function SiteFooter({ backdrop = false, className }: SiteFooterProps) {
         <div className={styles.columns}>
           {columns.map((column) => (
             <nav key={column.title} className={styles.column} aria-label={column.title}>
-              <CapsLabel className={styles.columnTitle}>
-                {column.title}
-              </CapsLabel>
+              <Text className={styles.columnTitle}>{column.title}</Text>
               {column.links.map(({ label, href }) =>
                 href.startsWith("/") ? (
                   <NextLink key={href} href={href} className={styles.link}>

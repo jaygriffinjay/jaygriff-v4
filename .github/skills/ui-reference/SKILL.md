@@ -42,7 +42,7 @@ Metadata comes from the row too: the root layout's `generateMetadata` handles it
 
 **`PageLayout`** (`components/site/page-layout.tsx`) runs `requireVisible()`, wraps children in `PageBody`, adds related pages and prev/next, and an automatic "On this page" when the row has 2+ headings. Props: `aside` (right rail; wrap in `<Aside>` + `<AsideSection title>`), `asideOnMobile` (`"top"` | `"bottom"`), `stickyAside`, `hideNav`, `hideToc`, `hideRelated` (index pages that list their children), `outsideTree` (404s), `tocButton` (button instead of rail), `background` (full-bleed layer behind the panel).
 
-**`PageHeader`** (`components/site/page-header.tsx`): `intro` (fallback when the row has none), `showIntro`, `separator`, `meta` (force the byline on or off), `titleClassName`. On the main sections (`DOT_TITLE_PATHS`) the title is big and in dots (the `dot-title` utility), and the intro is folded away under it (`TitleDisclosure`), opened in place by the title or the chevron beside it (`TitleToggle`); `introBelow` shows it always, with no chevron (About). The home page's title folds the same way. The chevron points right, and down while open.
+**`PageHeader`** (`components/site/page-header.tsx`): `intro` (fallback when the row has none), `showIntro`, `separator`, `meta` (force the byline on or off), `titleClassName`. On the main sections (`DOT_TITLE_PATHS`) the title is big and in dots (the `dot-title` utility), and the intro is folded away under it (`TitleDisclosure`), opened in place by the title or the chevron beside it (`TitleToggle`); `introBelow` shows it always, with no chevron (About). A note's title (any `/notes/` path) is in dots too, smaller (`dot-heading`), its intro showing in the blue mono font; once its row has `inMyOwnWords`, the title gets the chevron and opens them in a `Speech` bubble, the header's dotted line growing into a box round it (`NoteDisclosure`). Other pages' titles are ordinary text (`titleDots` decides). The home page's title folds the same way. The chevron points right, and down while open.
 
 **Layout primitives** (`components/layout/`): `PageBody` owns the vertical rhythm between direct children (`mt-flow`, more above headings), so blocks never set their own outer margins. `FullBleed` lets a block run the full window width out of the frame, at every width. On a phone (under `wide`), a block marked `data-bleed` runs edge to edge when it sits at the top level of page content or in a figure there (`content.css`): `ContentImage`, `CodeBlock` (unless `fit`), `VideoPlayer` and `Table` already mark themselves. `Container` is a centred 640px column for pages outside `PageLayout`.
 
@@ -85,7 +85,8 @@ The scale lives in `src/styles/content.css`, on elements, in `@layer components`
 **On-page structure**
 - `PageTabs` (`page-tabs.tsx`): tabs `{ id, label, children }[]`; all panels stay in the HTML, the chosen tab sits in the URL hash. `listClassName`, `tabClassName` for restyling.
 - `QuestionList` (`question-list.tsx`): Q&A, a question reveals its answer. `ExpandAllToggle` beside it.
-- `StepLinks` + `StepLink`: a previous/next pair with arrows, no box.
+- `StepLinks` + `StepLink`: a previous/next pair with dotted chevrons, a dotted box round each on hover.
+- `Speech` (`speech.tsx`): Jay's own words in a speech bubble beside his face. Only for words he wrote.
 - `Aside` + `AsideSection`: the right rail's wrapper and titled sections.
 - `ClampedSummary`, `TrailingEllipsis`: text cut to a few lines with the site's blue ellipsis.
 - `BackButton`: back, or home with no history.
@@ -118,7 +119,7 @@ Icons: `lucide-react`.
 
 **Variants**: `wide:` (56rem, the one layout breakpoint), `navlinks:` (45rem, only for whether the site's links are in the navbar or the row under it), `touch:`, `handheld:`. Rules for choosing them are in the responsive instructions.
 
-**Utilities** (`src/styles/`): `link` (standard text link; set `--link-color` to change its colour), `focus-ring` (as `focus-visible:focus-ring`), `scrollbar-blue`, `dot-heading` (a section heading in blue dots, as real text in the `--font-jersey-10-dots` font; sizes in whole rems only, as on My stack and About), `dot-title` (a big page title in finer dots, also real text; sizes in steps of 2rem).
+**Utilities** (`src/styles/`): `link` (standard text link; set `--link-color` to change its colour), `focus-ring` (as `focus-visible:focus-ring`), `scrollbar-blue`, `dot-heading` (a section heading in blue dots, as real text in the `--font-jersey-10-dots` font; sizes in whole rems only, as on My stack and About), `dot-label` (a small label in the same dots, as in the footer and `StepLinks`), `dot-title` (a big page title in finer dots, also real text; sizes in steps of 2rem).
 
 ## Helpers
 

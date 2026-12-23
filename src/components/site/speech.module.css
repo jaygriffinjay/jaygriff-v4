@@ -1,0 +1,22 @@
+@reference "../../app/globals.css";
+
+/* my face, then the bubble; closer together on a narrow page, to leave the words room */
+.speech {
+  @apply flex items-start gap-3.5 wide:gap-5;
+}
+
+/* my face in blue dots, round, with nothing round it; smaller on a narrow page */
+.face {
+  @apply size-10 shrink-0 rounded-full object-cover wide:size-14;
+}
+
+/* the bubble: tinted blue, with a pointer toward the face, a triangle against its side */
+.bubble {
+  @apply bg-primary/10 relative flex min-w-0 flex-col gap-3 rounded-md px-4 py-3;
+
+  &::before {
+    content: "";
+    @apply bg-primary/10 absolute top-3 right-full h-4 w-2 wide:top-5;
+    clip-path: polygon(100% 0, 100% 100%, 0 50%);
+  }
+}
