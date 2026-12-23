@@ -61,9 +61,9 @@ export const SECTIONS: Section[] = [
     id: "backend-as-a-service",
     label: "Backend as a Service",
     tools: [
-      { logo: "/tool-logos/turso.svg", title: "Turso", description: "SQLite on the edge", note: "My primary database." },
+      { logo: "/tool-logos/turso.svg", title: "Turso", description: "SQLite on the edge", note: "What this site is running on!" },
       { logo: "/tool-logos/neon.svg", title: "Neon", description: "Serverless Postgres" },
-      { logo: "/tool-logos/supabase.svg", title: "Supabase", description: "Postgres + auth + realtime", note: "Exploring it for projects that need Postgres" },
+      { logo: "/tool-logos/supabase.svg", title: "Supabase", description: "Postgres + auth + realtime"},
     ],
   },
   {
@@ -106,7 +106,7 @@ export const SECTIONS: Section[] = [
       { logo: "/tool-logos/tailwind.svg", title: "Tailwind", description: "UTILITY FIRST!", note: "My styling foundation, paired with CSS Modules for component-scoped styles." },
       { logo: "/tool-logos/baseui.svg", title: "Base UI", description: "Accessible primitives" },
       { logo: "/tool-logos/radix.svg", title: "Radix UI", description: "Accessible primitives", invert: true, status: "occasional" },
-      { logo: "/tool-logos/shadcn.svg", title: "shadcn/ui", description: "Composable components", invert: true, note: "Accessible, composable UI out of the box. Tailwind + Radix + shadcn is exactly the clean setup I was looking for." },
+      { logo: "/tool-logos/shadcn.svg", title: "shadcn/ui", description: "Composable components", invert: true,},
       { logo: "/tool-logos/emotion.png", title: "Emotion", description: "Previous site", status: "shelved", note: "CSS-in-JS on the previous version of this site." },
       { logo: "/tool-logos/mui.svg", title: "Material UI", description: "Solid components and docs", status: "shelved" },
       { logo: "/tool-logos/daisyui.svg", title: "DaisyUI", description: "Tailwind-heavy experiments", status: "shelved" },

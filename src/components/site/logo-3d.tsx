@@ -7,5 +7,5 @@ import { LOGO_3D } from "@/lib/site-images";
  * names it for screen readers.
  */
 export function Logo3d({ className }: { className?: string }) {
-  return <Image src={LOGO_3D} alt="" width={33} height={40} className={className} />;
+  return <Image src={LOGO_3D} alt="" width={34} height={40} className={className} />;
 }
