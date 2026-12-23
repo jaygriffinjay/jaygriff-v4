@@ -92,7 +92,7 @@ The scale lives in `src/styles/content.css`, on elements, in `@layer components`
 
 **Artifacts**: `Artifact` (`src`, `title`, `description`, `size`, `poster` for a picture that opens it fullscreen, `href`), `ArtifactDock`, `ArtifactArcade`.
 
-**Navigation and chrome**, mostly used only by the shells: `SiteHeader`, `SiteNav`, `SiteFooter`, `MobileMenu` (+ `Report*` to feed it), `Breadcrumbs` / `BreadcrumbTrail`, `PageToc` / `TocDisclosure` / `TocList`, `NotesAside` / `NotesBar` / `NotesList` / `ProjectSwitcher`, `SteadyLabel` (nav text that doesn't jump when bolded), `Logo`.
+**Navigation and chrome**, mostly used only by the shells: `SiteHeader`, `SiteNav`, `SiteFooter`, `MobileMenu` (+ `Report*` to feed it), `Breadcrumbs` / `BreadcrumbTrail`, `PageToc` / `TocDisclosure` / `TocList`, `NotesAside` / `NotesBar` / `NotesList` / `ProjectSwitcher`, `SteadyLabel` (nav text that doesn't jump when bolded), `Logo3d` (the logo in the footer), `Logo` (the flat one, as an SVG).
 
 **Homepage**: `HomeFeed`, `HomeFeedMore`, `HomeHeader` (my name in dots, a line about the site folded under it), `NowAside`, `GamesAside`, `FeedBars`, `BylineChips` / `PageByline`.
 

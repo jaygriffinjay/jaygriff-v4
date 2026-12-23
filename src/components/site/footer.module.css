@@ -67,7 +67,7 @@
   }
 }
 
-/* height-driven since the cropped viewBox is taller than it is wide */
+/* the logo: height-driven, since it's taller than it is wide */
 .logo {
   @apply h-10 w-auto shrink-0;
 }

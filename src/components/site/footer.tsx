@@ -2,7 +2,7 @@ import NextLink from "next/link";
 import { CapsLabel } from "@/components/typography";
 import { cn } from "@/lib/utils";
 import { DotIcon } from "./dot-icon";
-import { Logo } from "./logo";
+import { Logo3d } from "./logo-3d";
 import styles from "./footer.module.css";
 
 interface FooterLink {
@@ -55,7 +55,7 @@ export function SiteFooter({ backdrop = false, className }: SiteFooterProps) {
     <footer className={cn(styles.footer, className)} data-backdrop={backdrop || undefined}>
       <div className={styles.inner}>
         <NextLink href="/" className={styles.brand} aria-label="Jay Griffin, home">
-          <Logo className={styles.logo} />
+          <Logo3d className={styles.logo} />
         </NextLink>
 
         <div className={styles.columns}>

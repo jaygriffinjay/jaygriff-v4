@@ -8,5 +8,8 @@ export const PORTRAIT = "https://assets.jaygriff.com/img/bd894d5a423cba70.png";
 /** The photo the portrait is made from, square, 795×795: my face, levelled, the background cut away (transparent). */
 export const PORTRAIT_PHOTO = "https://assets.jaygriff.com/img/f18a652a95ddd29f.png";
 
+/** My logo in 3D, 906×1098, turned a little to its right, on transparent (Logo3d). */
+export const LOGO_3D = "https://assets.jaygriff.com/img/421d08c6a1c481a7.png";
+
 /** The Paint drawing on /about, 1280×722. */
 export const PAINTING = "https://assets.jaygriff.com/img/3e5978b14b031412.png";
