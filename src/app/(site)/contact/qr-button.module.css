@@ -24,7 +24,7 @@
   }
 }
 
-/* the close button, in the frame's corner, as the bio card's, its hover a step lighter as this card is */
+/* the close button, in the frame's corner, its hover a step lighter as this card is */
 .close {
   --dot-pitch: 3px;
   @apply text-primary hover:bg-accent focus-visible:focus-ring absolute top-2 right-2 z-10 flex size-10 cursor-pointer items-center justify-center rounded-md transition-colors;

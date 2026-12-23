@@ -1,6 +1,6 @@
 @reference "../../globals.css";
 
-/* the whole page as a dot matrix display, the bio card's look (bio-panel.module.css) with no outline round it all:
+/* the whole page as a dot matrix display, with no outline round it all:
    everything in the one blue and the mono font. Its own width decides the layout inside */
 .sheet {
   @apply text-primary mx-auto w-full max-w-3xl;

@@ -20,14 +20,14 @@
   }
 }
 
-/* the chevron, drawn pointing right, turned to point down, and up while what it opens is open. Turned on its side it's a
-   dot wider each way than its box, which the margin makes room for */
+/* the chevron, pointing right, and down while what it opens is open. Turned on its side it's a dot wider each way than its
+   box, which the margin makes room for */
 .chevron {
-  @apply rotate-90 transition-[rotate] duration-250 ease-out motion-reduce:transition-none;
+  @apply transition-[rotate] duration-250 ease-out motion-reduce:transition-none;
   margin-inline: var(--dot-pitch);
 
   .trigger[aria-expanded="true"] > & {
-    @apply -rotate-90;
+    @apply rotate-90;
   }
 }
 

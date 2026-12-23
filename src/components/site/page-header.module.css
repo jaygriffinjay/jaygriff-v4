@@ -5,7 +5,7 @@
   @apply flex flex-col;
 }
 
-/* the title with an action right after it, the row only as wide as the two; relative, as the chevron's button covers the
+/* the title with its chevron right after it, the row only as wide as the two; relative, as the chevron's button covers the
    whole row (title-trigger.module.css). Hovering anywhere on it brightens the title and the chevron together: one filter
    over both, with less saturation so it comes out as the link blue mixed with a third of white, not cyan */
 .titleRow {
@@ -16,9 +16,9 @@
   }
 }
 
-/* the title beside an action, as wide as its words, wrapping where they don't fit. The dotted font ends each letter with
-   an empty pixel, a sixteenth of its size, which is taken back so the gap to the action is the row's own */
-.titleBesideAction {
+/* the title beside its chevron, as wide as its words, wrapping where they don't fit. The dotted font ends each letter with
+   an empty pixel, a sixteenth of its size, which is taken back so the gap to the chevron is the row's own */
+.titleBesideChevron {
   @apply min-w-0;
   margin-right: -0.0625em;
 }

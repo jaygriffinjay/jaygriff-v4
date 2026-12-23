@@ -174,7 +174,7 @@ export const SECTIONS: Section[] = [
     label: "Following",
     tools: [
       { logo: "/tool-logos/cursor.svg", title: "Cursor", description: "Very cool", invert: true, status: "shelved" },
-      { logo: "/tool-logos/codex.svg", title: "Codex", description: "OpenAI scrambling", status: "wishlist" },
+      { logo: "/tool-logos/codex.svg", title: "Codex", description: "Haven't used much", status: "wishlist" },
       { logo: "/tool-logos/exo.svg", title: "Exo", description: "Cluster devices for distributed AI", status: "wishlist" },
       { logo: "/tool-logos/langchain.svg", title: "LangChain", description: "AI chains", invert: true, status: "wishlist", note: "Looks powerful for building AI applications and agent workflows. Haven't carved out the time." },
       { logo: "/tool-logos/langsmith.svg", title: "LangSmith", description: "Monitoring and debugging chains", invert: true, status: "wishlist" },

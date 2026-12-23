@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
+import { artifactSandbox } from "@/lib/artifact-sandbox";
 import { cn } from "@/lib/utils";
 import { Fullscreen } from "./fullscreen";
 import styles from "./artifact.module.css";
@@ -92,8 +93,7 @@ export function Artifact({
             ref={frame}
             src={src}
             title={title}
-            // Scripts run, but with no origin: no cookies or storage, no top-level navigation, no popups or forms
-            sandbox="allow-scripts allow-downloads allow-pointer-lock"
+            sandbox={artifactSandbox(src)}
             allowFullScreen
             referrerPolicy="no-referrer"
             loading={poster !== undefined ? "eager" : "lazy"}

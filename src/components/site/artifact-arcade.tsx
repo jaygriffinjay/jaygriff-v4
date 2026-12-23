@@ -23,6 +23,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { artifactSandbox } from "@/lib/artifact-sandbox";
 import { matches } from "@/lib/device";
 import styles from "./artifact-arcade.module.css";
 
@@ -594,8 +595,7 @@ export function ArtifactArcade({ items: realItems }: { items: ArcadeItem[] }) {
                         src={item.src}
                         title={item.title}
                         tabIndex={inside ? 0 : -1}
-                        // Scripts run, but with no origin: no cookies or storage, no top-level navigation, no popups or forms
-                        sandbox="allow-scripts allow-downloads allow-pointer-lock"
+                        sandbox={artifactSandbox(item.src)}
                         allowFullScreen
                         referrerPolicy="no-referrer"
                         data-loaded={live.loaded ? "" : undefined}

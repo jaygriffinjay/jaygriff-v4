@@ -31,8 +31,6 @@ type ArticleHeaderProps = {
   dots?: boolean;
   /** With `dots`, the intro under the title as on any other page, and no chevron (the About page) */
   introBelow?: boolean;
-  /** Something right after the title, level with it: the home page's chevron that opens my bio */
-  action?: React.ReactNode;
   className?: string;
   titleClassName?: string;
 };
@@ -45,21 +43,16 @@ function HeaderBody({
   separator = true,
   dots,
   introBelow,
-  action,
   className,
   titleClassName,
 }: ArticleHeaderProps) {
   // A main section's intro is folded away under its title
-  const folded = Boolean(dots && intro && !introBelow && !action);
-  const heading = dots ? (
+  const folded = Boolean(dots && intro && !introBelow);
+  const heading = (
     <Title
       id={titleId}
-      className={cn(styles.dotTitle, (action || folded) && styles.titleBesideAction, titleClassName)}
+      className={cn(dots && styles.dotTitle, folded && styles.titleBesideChevron, titleClassName)}
     >
-      {title}
-    </Title>
-  ) : (
-    <Title id={titleId} className={cn(action && styles.titleBesideAction, titleClassName)}>
       {title}
     </Title>
   );
@@ -69,11 +62,6 @@ function HeaderBody({
         <TitleDisclosure title={title} heading={heading} className={styles.titleRow}>
           {intro}
         </TitleDisclosure>
-      ) : action ? (
-        <div className={styles.titleRow}>
-          {heading}
-          {action}
-        </div>
       ) : (
         heading
       )}

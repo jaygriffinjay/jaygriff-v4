@@ -1,4 +1,3 @@
-import { BioPanel } from "./bio-panel";
 import { ArticleHeader } from "./page-header";
 import styles from "./home-profile.module.css";
 
@@ -9,24 +8,18 @@ export const HOME_TITLE = "Jay Griffin – Web Developer";
 export const BIO =
   "Hi, I'm Jay, a web developer. On here I document my work, share my thoughts, and maybe even post some personal stuff.";
 
-/** The line about the site, in the bio the homepage's chevron opens, under my portrait (the mock home page shows it
- * too). */
+/** The line about the site, folded under the homepage's title (the mock home page shows it too). */
 export const TAGLINE =
   "Welcome to my website where I document my work, share my thoughts, and maybe even post some personal stuff!";
 
 /**
- * The homepage's heading, as the main sections' (ArticleHeader): my name big in dots, right after it a
- * chevron, in dots too, that opens my bio (BioPanel), then the dotted rule. Over both columns, so on a narrow screen
- * it heads the page above the asides.
+ * The homepage's heading, as the main sections' (ArticleHeader): my name big in dots, the line about the site folded
+ * away under it, then the dotted rule. Over both columns, so on a narrow screen it heads the page above the asides.
  */
 export function HomeHeader() {
   return (
     <div className={styles.header}>
-      <ArticleHeader
-        title="Jay Griffin"
-        dots
-        action={<BioPanel tagline={TAGLINE} />}
-      />
+      <ArticleHeader title="Jay Griffin" dots intro={TAGLINE} />
     </div>
   );
 }

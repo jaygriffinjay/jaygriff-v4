@@ -25,7 +25,7 @@ const links: { href: string; label: string; kind: string; icon: DotIconName; qr:
 const qrImage = (text: string) =>
   `data:image/svg+xml;utf8,${encodeURIComponent(renderSVG(text, { ecc: "M", border: 2, blackColor: "#000", whiteColor: "#fff" }))}`;
 
-/** Where to reach me: email, resume and profiles, each a big tappable row, drawn as a dot matrix display like the bio card (BioPanel). */
+/** Where to reach me: email, resume and profiles, each a big tappable row, drawn as a dot matrix display. */
 export default function ContactPage() {
   return (
     <PageLayout hideRelated hideToc>

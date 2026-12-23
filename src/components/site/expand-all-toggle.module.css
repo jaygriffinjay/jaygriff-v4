@@ -5,7 +5,7 @@
   @apply text-muted-foreground hover:text-foreground focus-visible:focus-ring inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-sm bg-transparent text-sm transition-colors;
 }
 
-/* the dotted icon before the words, in the dotted headings' blue */
+/* the dotted icon after the words, where the site's chevrons go, in the dotted headings' blue */
 .icon {
   @apply text-primary;
 }

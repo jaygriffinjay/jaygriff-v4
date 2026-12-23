@@ -5,16 +5,37 @@
   @apply flex w-full flex-col gap-4;
 }
 
-/* the "Status" button and the statuses, centred, the button above them on a phone and beside them from sm up. They
-   stick just under the navbar on a phone (--navbar), and at the top from the wide breakpoint up, where the bar scrolls
-   away */
+/* the statuses, centred, in a row that sticks just under the navbar on a phone (--navbar), and at the top from the wide
+   breakpoint up, where the bar scrolls away */
 .key {
-  @apply bg-background sticky top-[var(--navbar)] z-30 wide:top-0 flex w-full flex-col items-center justify-center gap-1.5 py-2 sm:flex-row sm:gap-3;
+  @apply bg-background sticky top-[var(--navbar)] z-30 wide:top-0 flex w-full justify-center py-2;
 }
 
-/* the statuses: a tidy 3×2 grid on a phone, so no lone label wraps onto its own line; one row from sm up */
-.keyList {
-  @apply text-muted-foreground grid grid-cols-[repeat(3,auto)] gap-x-4 gap-y-1.5 text-xs sm:flex sm:flex-wrap sm:items-center sm:gap-y-1;
+/* the statuses, all one button that opens their meanings: a tidy 3×2 grid as wide as the lists below on a phone, so no lone
+   label wraps onto its own line, with the chevron in a column after it; one row from sm up */
+.keyButton {
+  @apply focus-visible:focus-ring relative grid w-full cursor-pointer grid-cols-[repeat(4,auto)] justify-between gap-x-4 gap-y-2 rounded-sm bg-transparent text-left sm:flex sm:w-auto sm:items-center;
+
+  /* a dotted box round the statuses while they're hovered or open. Drawn outside the button, in the row's own padding, so
+     nothing moves when it shows */
+  &::before {
+    content: "";
+    @apply border-primary/80 absolute -inset-x-2 -inset-y-1.5 rounded-md border-2 border-dotted opacity-0 transition-opacity sm:-inset-x-3;
+  }
+
+  &:is(:hover, [data-popup-open])::before {
+    @apply opacity-100;
+  }
+}
+
+/* the dotted chevron that shows the statuses open: right, and down while they're open, turning as the page title's does. On
+   a phone it's centred beside both rows. Turned, it's a dot wider each way than its box, which the margin makes room for */
+.keyChevron {
+  @apply text-primary col-start-4 row-span-2 row-start-1 mx-0.5 self-center transition-[rotate] duration-250 ease-out motion-reduce:transition-none;
+
+  .keyButton[data-popup-open] & {
+    @apply rotate-90;
+  }
 }
 
 /* the soft fade under the sticky key, matching the mobile header */
@@ -35,20 +56,21 @@
   font-family: var(--font-mono);
 }
 
-/* the button that opens the legend: the info icon and the word "Status" */
-.keyButton {
-  @apply text-primary hover:text-heading focus-visible:focus-ring inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-sm bg-transparent transition-colors [&>svg]:size-5;
-}
-
-/* the word "Status", set as the status names are, in the button's colour so it brightens with the icon */
-.keyWord {
-  @apply text-xs sm:text-sm;
-  font-family: var(--font-mono);
-}
-
-/* the legend: wide enough for each status and its meaning on a line or two */
+/* the legend's card: the page's own dark, with a thin edge and a shadow to lift it off the page. As
+   wide as the statuses it opens under on a phone; from sm up, enough for each meaning on a line or two */
 .keyPopover {
-  @apply w-80 gap-3 rounded-lg p-4 text-sm sm:w-96;
+  @apply bg-background border-border w-(--anchor-width) gap-0 rounded-xl border p-2 text-sm shadow-2xl ring-0 sm:w-[25.5rem];
+}
+
+/* the dotted outline a little in from the card's edge, with the statuses' rows reaching its sides.
+   A grid, not a table: a table draws the line under a row in a piece per cell, and the dots run together where they meet */
+.legendFrame {
+  @apply border-primary/80 m-0 grid grid-cols-[auto_1fr] rounded-md border-2 border-dotted;
+}
+
+/* one status in the legend, sharing the frame's two columns, with a dotted line between it and the one above */
+.legendRow {
+  @apply border-primary/80 col-span-2 grid grid-cols-subgrid items-baseline gap-x-5 border-dotted px-3 py-2.5 not-first:border-t-2;
 }
 
 /* the legend's heading */
@@ -56,14 +78,9 @@
   @apply text-heading font-semibold;
 }
 
-/* the status name with its coloured dot, kept on one line */
-.legendLabel {
-  @apply text-heading align-top font-medium;
-}
-
-/* what the status means, wrapping within the popover */
+/* what the status means, in the grey of the opened notes, wrapping with no word left alone */
 .legendMeaning {
-  @apply align-top whitespace-normal;
+  @apply text-muted-foreground m-0 text-pretty;
 }
 
 /* status dot; its colour is the status (bg-current takes the mark class's text colour) */
@@ -154,9 +171,9 @@
   @apply flex-col items-stretch gap-0 p-0;
 }
 
-/* the clickable row of a card with a note, tinted on hover as the contact page's rows are */
+/* the clickable row of a card with a note, with a faint white highlight on hover, so the logos and blue text stay clear */
 .toolTrigger {
-  @apply focus-visible:focus-ring hover:bg-primary/10 flex w-full cursor-pointer items-center gap-4 rounded-sm bg-transparent px-3 py-2.5 text-left transition-colors;
+  @apply focus-visible:focus-ring hover:bg-white/7 flex w-full cursor-pointer items-center gap-4 rounded-sm bg-transparent px-3 py-2.5 text-left transition-colors;
 }
 
 /* the dotted chevron that shows the row opens, as the About page's questions have. Turned down it's a dot wider each way

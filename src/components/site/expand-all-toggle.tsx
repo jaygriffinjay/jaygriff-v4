@@ -16,8 +16,8 @@ export function ExpandAllToggle({
 }) {
   return (
     <button type="button" className={cn(styles.toggle, className)} onClick={onToggle}>
-      <DotIcon name={anyOpen ? "collapse" : "expand"} className={styles.icon} />
       {anyOpen ? "Collapse all" : "Expand all"}
+      <DotIcon name={anyOpen ? "collapse" : "expand"} className={styles.icon} />
     </button>
   );
 }
