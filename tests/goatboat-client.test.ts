@@ -22,6 +22,26 @@ describe("goatboat client", () => {
     expect(init.headers).toEqual({ authorization: "Bearer test-read-token" });
   });
 
+  // Checks: the live site reuses an answer for five minutes, so page views don't each read the database.
+  // Expected: force-cache with a 300 second lifetime in production.
+  it("caches answers for five minutes in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const mock = respondWith(json({ data: [] }));
+    await listContent();
+    const [, init] = mock.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(init).toMatchObject({ cache: "force-cache", next: { revalidate: 300 } });
+  });
+
+  // Checks: local dev always asks goatboat, so an edit shows straight away.
+  // Expected: in development the request has its headers and no cache settings.
+  it("doesn't cache in dev", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const mock = respondWith(json({ data: [] }));
+    await listContent();
+    const [, init] = mock.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(Object.keys(init)).toEqual(["headers"]);
+  });
+
   // Checks: a query field left undefined isn't sent.
   // Expected: the query string is only "?type=post".
   it("leaves out undefined fields", async () => {

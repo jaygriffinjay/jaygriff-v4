@@ -173,6 +173,12 @@ export type ContentPage = {
 /** goatboat's `npm run dev` port. Override with GOATBOAT_URL (e.g. in .env.local). */
 const DEV_GOATBOAT_URL = "http://localhost:3100";
 
+/**
+ * How long the live site reuses an answer from goatboat, shared by every visitor, so an edit can take this long to show.
+ * Without it every page view reads the database again, crawlers' included. Local dev always asks.
+ */
+const CACHE_SECONDS = 300;
+
 async function get<T>(path: string, params?: Record<string, string | number | boolean | undefined>) {
   const isDev = process.env.NODE_ENV === "development";
   // Production and previews must set it explicitly, so a missing var never points them at localhost
@@ -188,7 +194,11 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
 
   let res: Response;
   try {
-    res = await fetch(url, { headers: { authorization: `Bearer ${token}` } });
+    res = await fetch(url, {
+      headers: { authorization: `Bearer ${token}` },
+      // force-cache is needed as well as the lifetime: Next doesn't cache a request with an authorization header otherwise
+      ...(!isDev && { cache: "force-cache", next: { revalidate: CACHE_SECONDS } }),
+    });
   } catch (err) {
     const hint = isDev
       ? process.env.GOATBOAT_URL
