@@ -7,21 +7,11 @@ import { PageLayout } from "@/components/site/page-layout";
 import { Artifact } from "@/components/site/artifact";
 import { HoverPreview } from "@/components/site/hover-preview";
 import { TagCloudButton } from "@/components/site/tag-cloud";
-import { getContentByPath, htmlFile, listContent, type FeedItem } from "@/lib/goatboat";
+import { listContent, type FeedItem } from "@/lib/goatboat";
 import { cn } from "@/lib/utils";
 import styles from "./page.module.css";
 
 const tagHref = (tag?: string) => (tag ? `/gems?tag=${encodeURIComponent(tag)}` : "/gems");
-
-/**
- * Where an artifact's html file is hosted, for its card's expand button, and its hover video. Each is null when it has
- * none. The list doesn't carry them, so each artifact's own page data is asked, as the arcade does.
- */
-async function filesOf(path: string) {
-  const page = await getContentByPath(path);
-  if (!page || "redirectTo" in page) return { src: null, preview: null };
-  return { src: htmlFile(page.item.assets)?.url ?? null, preview: page.item.assets.preview?.url ?? null };
-}
 
 /** Every published artifact as a card, filterable by tag. */
 export default async function ArtifactsPage({ searchParams }: { searchParams: Promise<{ tag?: string }> }) {
@@ -30,7 +20,6 @@ export default async function ArtifactsPage({ searchParams }: { searchParams: Pr
   const tags = [...new Set(all.flatMap((item) => item.tags ?? []))].sort();
   const tagCounts = tags.map((t) => ({ tag: t, count: all.filter((item) => item.tags?.includes(t)).length }));
   const items = tag ? all.filter((item) => item.tags?.includes(tag)) : all;
-  const files = await Promise.all(items.map((item) => filesOf(item.path)));
 
   return (
     <PageLayout hideRelated hideToc>
@@ -56,8 +45,8 @@ export default async function ArtifactsPage({ searchParams }: { searchParams: Pr
         <Paragraph>{tag ? `Nothing tagged ${tag}.` : "No artifacts yet."}</Paragraph>
       ) : (
         <ul className={styles.grid}>
-          {items.map((item, i) => (
-            <ArtifactCard key={item.id} item={item} tag={tag} {...files[i]} />
+          {items.map((item) => (
+            <ArtifactCard key={item.id} item={item} tag={tag} />
           ))}
         </ul>
       )}
@@ -68,15 +57,12 @@ export default async function ArtifactsPage({ searchParams }: { searchParams: Pr
 function ArtifactCard({
   item,
   tag,
-  src,
-  preview,
 }: {
   item: FeedItem;
   /** The tag the page is filtered to, if any: its chip shows as selected */
   tag?: string;
-  src: string | null;
-  preview: string | null;
 }) {
+  const { html: src, preview } = item;
   const picture = item.cover ? (
     <Image
       src={item.cover.url}

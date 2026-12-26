@@ -97,9 +97,9 @@ export const notesSequence = (nav: NotesNav, part?: string) =>
 /** Where a project's notes start: its first page. */
 export const notesStart = (nav: NotesNav): NotesPage | undefined => nav.sections[0]?.pages[0];
 
-/** Every published note, for /tags and its tag counts: pages under /notes. */
+/** Every published note, for /tags and its tag counts: pages under /notes. The limit is the most goatboat gives in one go; without it, it stops at the newest 100 pages. */
 export const listTaggedNotes = cache(async () =>
-  (await listContent({ type: "page" })).filter((item) => item.path.startsWith("/notes/")),
+  (await listContent({ type: "page", limit: 500 })).filter((item) => item.path.startsWith("/notes/")),
 );
 
 /** How many of these notes carry each tag, alphabetically. */

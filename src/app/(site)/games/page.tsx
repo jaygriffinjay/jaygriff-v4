@@ -4,7 +4,7 @@ import NextLink from "next/link";
 import { Artifact } from "@/components/site/artifact";
 import { PageHeader } from "@/components/site/page-header";
 import { PageLayout } from "@/components/site/page-layout";
-import { getContentByPath, htmlFile, listContent } from "@/lib/goatboat";
+import { listContent } from "@/lib/goatboat";
 import { glassColors, type GlassColors } from "@/lib/image-colors";
 import styles from "./page.module.css";
 
@@ -30,16 +30,13 @@ type Game = {
   colors: GlassColors;
 };
 
-/** Every published game with a screenshot and an html file, newest first. The list doesn't carry the html file, so each game's own page data is asked, as the artifacts page does. */
+/** Every published game with a screenshot and an html file, newest first. */
 async function games(): Promise<Game[]> {
   const feed = await listContent({ type: "artifact", tag: TAG });
-  const pages = await Promise.all(feed.map((item) => getContentByPath(item.path)));
   const colors = await Promise.all(feed.map((item) => (item.cover ? glassColors(item.cover.url) : null)));
   return feed.flatMap((item, i): Game[] => {
-    const page = pages[i];
-    if (!page || "redirectTo" in page || !item.cover) return [];
-    const src = htmlFile(page.item.assets)?.url;
-    if (!src) return [];
+    const src = item.html;
+    if (!item.cover || !src) return [];
     const { url, width, height, alt } = item.cover;
     return [
       {

@@ -61,6 +61,10 @@ export type FeedItem = {
   targetUrl: string | null;
   viaName: string | null;
   cover: { contentId: string; url: string; alt: string | null; width: number | null; height: number | null } | null;
+  /** Where an artifact's html file is hosted, so a list can open it without asking for each page. Optional until every goatboat deploy sends it. */
+  html?: string | null;
+  /** A short video that plays on the card. Optional until every goatboat deploy sends it. */
+  preview?: string | null;
 };
 
 export type Tag = { tag: string; count: number };
