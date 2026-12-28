@@ -21,13 +21,9 @@
   @apply text-muted-foreground shrink-0 text-xs leading-5;
 }
 
-/* a dotted box with an icon and a word, tall enough for a thumb. The word whitens under a mouse; the icon stays blue */
+/* a dotted box with an icon and a word, tall enough for a thumb. Both whiten under a mouse */
 .box {
   @apply border-primary/50 text-primary hover:text-heading focus-visible:focus-ring flex h-12 items-center gap-2 rounded-md border-2 border-dotted px-2.5 transition-colors;
-
-  & svg {
-    @apply text-primary;
-  }
 }
 
 /* its word, cut short where it doesn't fit. 13px, so two boxes side by side on a phone have room for a whole name */

@@ -171,7 +171,8 @@
   @apply flex-col items-stretch gap-0 p-0;
 }
 
-/* the clickable row of a card with a note: its words and chevron whiten under a mouse, as the About page's questions do */
+/* the clickable row of a card with a note: its words and chevron whiten under a mouse, as the About page's questions do.
+   Not the pale blue the big dotted titles brighten to, which hardly shows on text this small */
 .toolTrigger {
   @apply hover:text-heading focus-visible:focus-ring flex w-full cursor-pointer items-center gap-4 rounded-sm bg-transparent px-3 py-2.5 text-left transition-colors;
 }
