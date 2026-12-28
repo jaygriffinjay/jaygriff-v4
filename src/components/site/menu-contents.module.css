@@ -1,0 +1,294 @@
+@reference "../../app/globals.css";
+
+/* What's in each of the phone menu's sections. Widths follow the menu (a container, mobile-menu.module.css) */
+
+/* ─── parts ────────────────────────────────────────────────────── */
+
+/* a picture, filling its box */
+.image {
+  @apply object-cover;
+}
+
+/* a page's name */
+.name {
+  @apply text-heading block min-w-0 text-sm leading-5;
+}
+
+/* a date or a count, never squeezed */
+.date {
+  @apply text-muted-foreground shrink-0 text-xs leading-5;
+}
+
+/* a dotted box with an icon and a word, tall enough for a thumb */
+.box {
+  @apply border-primary/50 text-primary hover:bg-primary/15 focus-visible:focus-ring flex h-12 items-center gap-2 rounded-md border-2 border-dotted px-2.5 transition-colors;
+}
+
+/* its word, cut short where it doesn't fit. 13px, so two boxes side by side on a phone have room for a whole name */
+.boxName {
+  @apply min-w-0 flex-1 truncate text-[0.8125rem];
+  font-family: var(--font-mono);
+}
+
+/* boxes with icons of their own, two by two; with an odd number, the first takes a whole line, so none is left alone */
+.iconBoxes {
+  @apply grid grid-cols-2 gap-2.5;
+
+  & > li:first-child:nth-last-child(odd) {
+    @apply col-span-2;
+  }
+}
+
+/* the icon's place, as wide as the widest icon (26px), so the words start at one line whatever the icon */
+.boxIcon {
+  @apply flex w-6.5 shrink-0 items-center justify-center;
+}
+
+/* the word beside it. Words too long for a narrow phone's box go on to a second line, which the box is tall enough for */
+.iconBoxName {
+  @apply line-clamp-2 min-w-0 flex-1 text-[0.8125rem] leading-4;
+  font-family: var(--font-mono);
+}
+
+/* the way on to all of a section: only words, at the right, their chevron under the section's own (4px in). No box or
+   line of its own, as the section names have a line each and the boxes are outlined already */
+.seeAll {
+  @apply flex justify-end gap-7 pr-1;
+}
+
+/* one of the links, 40px tall for a thumb */
+.seeAllLink {
+  @apply text-primary hover:text-heading focus-visible:focus-ring flex h-10 items-center gap-3 rounded-sm text-sm transition-colors;
+  font-family: var(--font-mono);
+}
+
+/* a faint block as tall as what's loading, so the sections under it don't jump when it comes */
+.waiting {
+  @apply bg-primary/5 rounded-lg;
+
+  &[data-kind="tall"] {
+    height: 12.75rem;
+  }
+
+  &[data-kind="wide"] {
+    height: 13.875rem;
+  }
+
+  &[data-kind="projects"] {
+    height: 23.875rem;
+  }
+
+  &[data-kind="threeProjects"] {
+    height: 17.75rem;
+  }
+
+  &[data-kind="boxes"] {
+    height: 21.125rem;
+
+    @container (width >= 24rem) {
+      height: 10.25rem;
+    }
+  }
+
+  &[data-kind="fewBoxes"] {
+    height: 13.875rem;
+
+    @container (width >= 24rem) {
+      height: 6.625rem;
+    }
+  }
+
+  &[data-kind="line"] {
+    height: 1.25rem;
+  }
+}
+
+/* ─── the carousel ─────────────────────────────────────────────── */
+
+/* the line of cards and its arrows. It runs out to the menu's right edge, where the next card shows it goes on */
+.carousel {
+  @apply relative -mr-4;
+  /* half a tall card's picture down, for the arrows; a wide one's is a little shorter */
+  --middle: 4.875rem;
+
+  &[data-shape="wide"] {
+    --middle: 4.375rem;
+  }
+}
+
+/* the cards, each stopping at the left edge as they're swiped */
+.track {
+  @apply flex snap-x snap-mandatory gap-3 overflow-x-auto pr-4;
+  scrollbar-width: none;
+}
+
+/* one card's place. Tall ones are two and a bit to a phone, wide ones one and a bit */
+.slide {
+  @apply flex shrink-0 snap-start;
+
+  &[data-shape="tall"] {
+    @apply w-39;
+  }
+
+  &[data-shape="wide"] {
+    @apply w-62;
+  }
+
+  /* the opener round a card (fullscreen.tsx) fills the place, and the card fills it, so a line's cards are one height */
+  & > div {
+    @apply flex w-full;
+  }
+}
+
+/* a card that's only a link, with no file to open */
+.cardLink {
+  @apply focus-visible:focus-ring flex w-full rounded-lg;
+}
+
+/* a card: a picture running to its edges, then its words, on a gradient of the picture's own colours (--card-top and
+   --card-bottom, sampled on the server, as on /games). Plain gray when they couldn't be sampled */
+.card {
+  @apply flex w-full flex-col overflow-hidden rounded-lg transition-[filter];
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--card-top, var(--secondary)) 75%, var(--background)),
+    color-mix(in oklab, var(--card-bottom, var(--secondary)) 75%, var(--background))
+  );
+
+  /* the opener lies over the card, so the hover is heard on its place */
+  .slide:hover & {
+    @apply brightness-125;
+  }
+}
+
+/* its picture, fading out over its last third onto the card's colours: square on a tall card, which cuts a game's empty
+   sides off and leaves its board, and whole on a wide one */
+.cardPicture {
+  @apply relative block w-full;
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+
+  .card[data-shape="tall"] & {
+    @apply aspect-square;
+  }
+
+  .card[data-shape="wide"] & {
+    @apply aspect-video;
+  }
+}
+
+/* its words, up into the end of the fade */
+.cardText {
+  @apply relative -mt-3 flex flex-1 flex-col gap-1.5 px-3 pb-3;
+}
+
+/* the name, in the picture's accent; in dots on a wide card */
+.cardTitle {
+  @apply line-clamp-2;
+
+  .card[data-shape="tall"] & {
+    @apply text-base leading-5 font-semibold;
+  }
+
+  .card[data-shape="wide"] & {
+    @apply dot-label;
+  }
+
+  .card[data-shape] & {
+    color: var(--card-accent, var(--heading));
+  }
+}
+
+/* what it is, in two lines at most */
+.cardDetail {
+  @apply text-foreground line-clamp-2 text-xs leading-5;
+}
+
+/* an arrow over either end of the line, level with the middle of the pictures. Not on a touch screen, where you swipe */
+.arrow {
+  @apply bg-background/90 text-primary hover:bg-secondary focus-visible:focus-ring touch:hidden absolute z-10 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg transition-colors;
+  top: var(--middle);
+
+  &[data-way="back"] {
+    @apply left-2;
+  }
+
+  &[data-way="on"] {
+    @apply right-2;
+  }
+}
+
+/* the chevron, turned to point back */
+.arrowBack {
+  @apply rotate-180;
+}
+
+/* ─── projects, posts and notes ────────────────────────────────── */
+
+/* the projects one under another */
+.projects {
+  @apply flex flex-col gap-2.5;
+}
+
+/* the project you're in, outlined in bright dots as the notes' is (mobile-menu.module.css .note), with a little room
+   between the dots and the card */
+.ownProject {
+  @apply border-primary rounded-xl border-2 border-dotted p-1;
+}
+
+/* a project: a card on its side, on the same gradient of its picture's colours */
+.project {
+  @apply focus-visible:focus-ring flex min-h-22 overflow-hidden rounded-lg transition-[filter] hover:brightness-125;
+  background: linear-gradient(
+    100deg,
+    color-mix(in oklab, var(--card-top, var(--secondary)) 75%, var(--background)),
+    color-mix(in oklab, var(--card-bottom, var(--secondary)) 75%, var(--background))
+  );
+}
+
+/* its picture, as tall as the card and wide enough to show all of it (16:9 at 88px), fading out to the right into the
+   gradient, past the name some pictures have in their middle */
+.projectPicture {
+  @apply relative w-[9.8rem] shrink-0;
+  mask-image: linear-gradient(to right, #000 78%, transparent);
+
+  /* the narrowest phones haven't the room for all of it and the name, so it loses a little of its sides, and a little
+     more in the outline, which takes some of the width */
+  @container (width < 22rem) {
+    @apply w-36;
+
+    .ownProject & {
+      @apply w-33;
+    }
+  }
+}
+
+/* its words, up to the end of the fade */
+.projectText {
+  @apply flex min-w-0 flex-1 flex-col justify-center gap-1 py-2.5 pr-3 pl-1;
+}
+
+/* its name in dots, in the picture's accent */
+.projectName {
+  @apply dot-label line-clamp-2;
+  color: var(--card-accent, var(--heading));
+}
+
+/* the posts one under another */
+.posts {
+  @apply flex flex-col;
+}
+
+/* a post: its name, and its date at the right */
+.post {
+  @apply focus-visible:focus-ring flex min-h-11 items-center justify-between gap-4 rounded-sm py-1.5 hover:brightness-125;
+}
+
+/* the notes' projects: one to a line on a phone too narrow for two whole names side by side, as a cut name could be
+   either of two versions of this site */
+.noteProjects {
+  @apply grid gap-2.5;
+
+  @container (width >= 24rem) {
+    @apply grid-cols-2;
+  }
+}

@@ -2,7 +2,7 @@ import { Lead, Title } from "@/components/typography";
 import { currentPath, getCurrentPage, isDocsPath, titleFromPath } from "@/lib/page-meta";
 import { cn } from "@/lib/utils";
 import type { BylineItem } from "./byline-chips";
-import { ReportHeader } from "./mobile-menu";
+import { ReportTitle } from "./mobile-menu";
 import { PageByline } from "./page-byline";
 import { Speech } from "./speech";
 import { TitleDisclosure } from "./title-disclosure";
@@ -101,13 +101,13 @@ export function HeaderBody({
 
 /**
  * A page's header: its title, intro and, on an article, its byline (author, date, related notes), closed off with a
- * rule. The one header for code pages (PageHeader) and markdown pages (ContentPage). An article also hands the phone
- * menu the same header, so it's in reach however far down you are; that copy leaves out the title's id, so it's unique.
+ * rule. The one header for code pages (PageHeader) and markdown pages (ContentPage). It also gives the phone
+ * menu the page's title, for the menu's "you're here".
  */
 export function ArticleHeader(props: ArticleHeaderProps) {
   return (
     <>
-      {props.byline && <ReportHeader header={<HeaderBody {...props} titleId={undefined} />} />}
+      <ReportTitle title={props.title} />
       <HeaderBody {...props} />
     </>
   );

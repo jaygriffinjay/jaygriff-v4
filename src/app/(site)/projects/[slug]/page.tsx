@@ -2,6 +2,7 @@ import Image from "next/image";
 import NextLink from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { H2, Lead, Paragraph, Title } from "@/components/typography";
+import { ReportProject } from "@/components/site/mobile-menu";
 import { PageLayout } from "@/components/site/page-layout";
 import { CENTERED } from "@/components/site/project-entry";
 import { ProjectLinks } from "@/components/site/project-links";
@@ -9,6 +10,7 @@ import { StageDot, StageTag } from "@/components/site/project-stage";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { formatDate } from "@/lib/dates";
 import { getContentByPath, getNotesNav, listProjects } from "@/lib/goatboat";
+import { menuProject } from "@/lib/menu";
 import { visibleProjects } from "@/lib/page-meta";
 import styles from "./page.module.css";
 
@@ -31,7 +33,7 @@ export default async function ProjectPage({ params }: Props) {
   if (!shown.includes(project)) notFound();
   const parent = shown.find((p) => p.id === project.parentId);
   const subprojects = shown.filter((p) => p.parentId === project.id);
-  const nav = await getNotesNav(slug);
+  const [nav, card] = await Promise.all([getNotesNav(slug), menuProject(project)]);
   // A subproject's notes are on its parent's notes home, filtered to it
   const notes = (nav?.sections.flatMap((s) => s.pages) ?? []).filter((p) => !parent || p.part === slug);
   const notesHref = parent ? `/notes/${parent.slug}?part=${slug}` : `/notes/${slug}`;
@@ -42,6 +44,7 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <PageLayout hideRelated hideToc>
+      <ReportProject card={card} />
       <header className={styles.header}>
         <Title className={styles.title}>{project.title}</Title>
         {project.tagline && <Lead>{project.tagline}</Lead>}

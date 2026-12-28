@@ -21,15 +21,25 @@
   }
 }
 
-/* a link: the same blue text and hover block as every other link */
+/* a link: the same blue text and hover block as every other link, in the mono of the row on a phone (nav.module.css) */
 .link {
-  @apply link font-structural text-sm font-medium;
+  @apply link text-sm;
+  font-family: var(--font-mono);
 }
 
-/* the desktop menu's dots: the same 36px button as the phone's (mobile-menu.module.css .trigger), its negative margin
-   lining the dots up with the edge of what holds it */
+/* the desktop menu's chevron: the same 36px button as the phone's (mobile-menu.module.css .trigger), its negative margin
+   lining the chevron up with the edge of what holds it. It points right, and down while the menu is open */
 .trigger {
-  @apply text-primary hover:bg-muted focus-visible:focus-ring -mr-2 inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md;
+  @apply text-primary hover:bg-muted focus-visible:focus-ring inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md;
+  margin-right: -11px;
+
+  & > svg {
+    @apply transition-[rotate] duration-250 ease-out motion-reduce:transition-none;
+  }
+
+  &[data-popup-open] > svg {
+    @apply rotate-90;
+  }
 }
 
 /* the desktop menu in the navbar: not on a phone, which has its own menu, and from the wide breakpoint up on the

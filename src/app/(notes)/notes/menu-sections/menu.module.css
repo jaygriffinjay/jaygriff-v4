@@ -1,0 +1,231 @@
+@reference "../../../globals.css";
+
+/* Sizes here follow the simulated screen (.screen), not the window: 40rem is where the menu turns into two halves */
+
+/* ─── the switches ─────────────────────────────────────────────── */
+
+/* the switches in a row over the menu */
+.switches {
+  @apply flex flex-wrap items-center gap-x-6 gap-y-2;
+}
+
+/* one switch: its name and choices */
+.group {
+  @apply flex flex-wrap items-center gap-1.5;
+
+  /* the screen's width, left out on a window that's only a phone's width itself */
+  &[data-desktop-only] {
+    @apply max-wide:hidden;
+  }
+}
+
+/* what a switch changes */
+.groupLabel {
+  @apply font-structural text-muted-foreground mr-1 text-sm;
+}
+
+/* one choice: a bar 28px tall, blue in a blue ring while it's the one showing */
+.choice {
+  @apply font-structural text-muted-foreground ring-border hover:text-primary hover:ring-separator focus-visible:focus-ring inline-flex h-7 cursor-pointer items-center rounded-md px-2.5 text-sm ring-[1.25px] transition-[color,box-shadow] ring-inset;
+
+  &[aria-pressed="true"] {
+    @apply text-primary ring-primary/60;
+  }
+}
+
+/* ─── the screens ──────────────────────────────────────────────── */
+
+/* the simulated screen, a phone's height, scrolling by itself. On a real phone it runs edge to edge, for its true width */
+.screen {
+  @apply border-border bg-background h-190 overflow-y-auto overscroll-contain border-y max-wide:-mx-4 wide:rounded-lg wide:border;
+  container-type: inline-size;
+  scrollbar-width: none;
+
+  @variant wide {
+    &[data-width="Narrow"] {
+      width: 393px;
+    }
+
+    &[data-width="Wide"] {
+      @apply h-160;
+    }
+  }
+}
+
+/* one section on its own, at a phone's width */
+.sample {
+  @apply border-border border-y px-4 py-2 max-wide:-mx-4 wide:rounded-lg wide:border;
+  container-type: inline-size;
+
+  @variant wide {
+    width: 393px;
+  }
+}
+
+/* the list the one section is in; a class of its own, so it doesn't get a page's bullets */
+.sampleList {
+  @apply flex flex-col;
+}
+
+/* ─── the menu ─────────────────────────────────────────────────── */
+
+/* the menu, padded as the real one is */
+.menu {
+  @apply flex min-h-full flex-col px-4 pt-1 pb-10;
+}
+
+/* the site's name and the × */
+.top {
+  @apply flex h-12 items-center justify-between;
+}
+
+/* the name, as in the navbar */
+.siteName {
+  @apply dot-heading;
+}
+
+/* the ×, only for show */
+.close {
+  @apply text-primary;
+}
+
+/* where you are, on a note (mobile-menu.module.css .here) */
+.here {
+  @apply bg-primary/10 mb-3 flex flex-col gap-4 rounded-md p-3.5;
+}
+
+/* project › page */
+.trail {
+  @apply text-heading text-base leading-6;
+  font-family: var(--font-mono);
+}
+
+/* the project */
+.parent {
+  @apply text-primary;
+}
+
+/* the chevron between the two */
+.trailChevron {
+  @apply text-primary mx-2.5 inline-block align-[-2px];
+}
+
+/* the two buttons */
+.hereButtons {
+  @apply grid grid-cols-2 gap-3;
+}
+
+/* one of them, only for show */
+.hereButton {
+  @apply border-primary/70 text-primary flex h-12 items-center justify-center gap-2 rounded-md border-2 border-dotted px-1 text-sm whitespace-nowrap;
+  font-family: var(--font-mono);
+}
+
+/* opens or closes every section, at the right over them, in line with their chevrons; 40px tall for a thumb */
+.toggleAll {
+  @apply h-10 self-end pr-1;
+}
+
+/* the sections, one under another. With the width for it, their names go down the left, and what's in the open one fills
+   the right */
+.sections {
+  @apply flex flex-col;
+
+  @container (width >= 40rem) {
+    @apply grid flex-1 gap-x-8;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    grid-template-rows: repeat(7, auto) 1fr;
+  }
+}
+
+/* one section. In two halves its name and its content are placed separately */
+.sections > .item {
+  @container (width >= 40rem) {
+    @apply contents;
+  }
+}
+
+/* a section's name: big and in dots, a chevron at the line's end, the whole line to press */
+.section {
+  @apply dot-heading border-primary/25 focus-visible:focus-ring flex h-12 w-full cursor-pointer items-center justify-between rounded-sm border-b-2 border-dotted pr-1 text-left transition-[color,border-color] duration-150;
+
+  &:hover {
+    @apply border-primary/70;
+  }
+
+  /* the one you're in */
+  &[data-current] {
+    @apply text-heading;
+  }
+
+  &[aria-expanded="true"] {
+    @apply border-primary;
+
+    /* the one line is the button's */
+    [data-button="One line"] & {
+      @apply border-transparent;
+    }
+  }
+
+  .sections & {
+    @container (width >= 40rem) {
+      grid-column: 1;
+    }
+  }
+}
+
+/* its chevron: pointing right, and down while it's open. In two halves it keeps pointing right, at what it opened */
+.chevron {
+  @apply text-primary opacity-50 transition-[rotate,opacity] duration-250 ease-out motion-reduce:transition-none;
+
+  .section[aria-expanded="true"] > & {
+    @apply rotate-90 opacity-100;
+  }
+
+  .sections .section[aria-expanded="true"] > & {
+    @container (width >= 40rem) {
+      @apply rotate-0;
+    }
+  }
+}
+
+/* what's in a section: a grid whose one row goes from nothing to its content's height. In two halves it's the right one,
+   from top to bottom, and only the open one is there */
+.fold {
+  @apply grid transition-[grid-template-rows] duration-250 ease-out motion-reduce:transition-none;
+  grid-template-rows: 0fr;
+
+  &[data-open] {
+    grid-template-rows: 1fr;
+  }
+
+  .sections & {
+    @container (width >= 40rem) {
+      @apply hidden;
+      grid-column: 2;
+      grid-row: 1 / -1;
+    }
+  }
+
+  .sections &[data-open] {
+    @container (width >= 40rem) {
+      @apply block;
+    }
+  }
+}
+
+/* cuts it off at the fold; the carousel may still run out to the menu's edge */
+.clip {
+  @apply -mr-4 min-h-0 overflow-hidden pr-4;
+}
+
+/* the content, with room round it that folds away too */
+.inside {
+  @apply flex flex-col gap-3 pt-4 pb-3;
+
+  .sections & {
+    @container (width >= 40rem) {
+      @apply pt-2;
+    }
+  }
+}

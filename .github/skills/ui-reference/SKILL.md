@@ -91,9 +91,11 @@ The scale lives in `src/styles/content.css`, on elements, in `@layer components`
 - `ClampedSummary`, `TrailingEllipsis`: text cut to a few lines with the site's blue ellipsis.
 - `BackButton`: back, or home with no history.
 
-**Artifacts**: `Artifact` (`src`, `title`, `description`, `size`, `poster` for a picture that opens it fullscreen, `href`), `ArtifactDock`, `ArtifactArcade`.
+**Artifacts**: `Artifact` (`src`, `title`, `description`, `size`, `poster` for a picture that opens it fullscreen, `href`), `ArtifactDock`, `ArtifactArcade`. Posters inside something that scrolls, clips or moves need a `FullscreenLayer` (`fullscreen.tsx`): an element outside it for what they open.
 
 **Navigation and chrome**, mostly used only by the shells: `SiteHeader`, `SiteNav`, `SiteFooter`, `MobileMenu` (+ `Report*` to feed it), `Breadcrumbs` / `BreadcrumbTrail`, `PageToc` / `TocDisclosure` / `TocList`, `NotesAside` / `NotesBar` / `NotesList` / `ProjectSwitcher`, `SteadyLabel` (nav text that doesn't jump when bolded), `Logo3d` (the logo in the footer), `Logo` (the flat one, as an SVG).
+
+**The phone menu**: `mobile-menu.tsx` is the overlay and where you are; `menu-sections.tsx` the sections, in order, and how they open; `menu-contents.tsx` what's in each. Its data comes from `/api/menu` (`src/lib/menu.ts`) the first time it opens, so pages don't carry it. Pages tell it where you are with `ReportTitle`, `ReportToc`, `ReportNotes` and `ReportProject`.
 
 **Homepage**: `HomeFeed`, `HomeFeedMore`, `HomeHeader` (my name in dots, a line about the site folded under it), `NowAside`, `GamesAside`, `FeedBars`, `BylineChips` / `PageByline`.
 

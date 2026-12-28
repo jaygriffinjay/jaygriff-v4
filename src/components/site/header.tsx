@@ -1,6 +1,5 @@
 import NextLink from "next/link";
 import { cn } from "@/lib/utils";
-import { SiteFooter } from "./footer";
 import { MobileMenu } from "./mobile-menu";
 import styles from "./header.module.css";
 
@@ -15,7 +14,7 @@ export function SiteHeader({ className }: SiteHeaderProps) {
         <NextLink href="/" className={cn(styles.title, styles.titleWide)}>
           Jay Griffin
         </NextLink>
-        <MobileMenu footer={<SiteFooter />} />
+        <MobileMenu />
       </div>
     </header>
   );

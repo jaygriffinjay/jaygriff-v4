@@ -1,8 +1,9 @@
 @reference "../../app/globals.css";
 
-/* blue menu dots beside the site name, the size of the artifact's expand button: a 36px box, as tall as the title row, the dots about as wide as a 20px icon. The negative right margin lines them up with the page's edge */
+/* the blue dotted chevron across from the site name, the size of the artifact's expand button: a 36px box, as tall as the title row. The negative right margin lines the chevron up with the page's edge */
 .trigger {
-  @apply text-primary hover:bg-muted focus-visible:focus-ring -mr-2 inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md;
+  @apply text-primary hover:bg-muted focus-visible:focus-ring inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md;
+  margin-right: -11px;
 }
 
 /* below the wide breakpoint only, where the header has no nav links of its own */
@@ -10,39 +11,30 @@
   @apply wide:hidden;
 }
 
-/* full-screen overlay holding the menu; padded like the page shell + header so the top row lines up. It's its own scroller, so the page's overscroll setting doesn't cover it and it needs its own */
+/* full-screen overlay holding the menu, and over it, a game or gem opened from it */
 .overlay {
-  @apply bg-background fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-none px-4 pt-1 pb-10 transition-[opacity,transform] duration-200 ease-out data-ending-style:-translate-y-2 data-ending-style:opacity-0 data-starting-style:-translate-y-2 data-starting-style:opacity-0 motion-reduce:transition-none;
+  @apply bg-background fixed inset-0 z-50 transition-[opacity,transform] duration-200 ease-out data-ending-style:-translate-y-2 data-ending-style:opacity-0 data-starting-style:-translate-y-2 data-starting-style:opacity-0 motion-reduce:transition-none;
 }
 
-/* name on the left, close button on the right, same as the header's title row; the bottom padding is the header's, so the nav sits where it does on a page */
+/* the part that scrolls. The page's overscroll setting doesn't cover it, so it needs its own. The sections go by its width */
+.scroller {
+  @apply size-full overflow-y-auto overscroll-none;
+  container-type: inline-size;
+}
+
+/* the menu, padded like the page shell + header so the top row lines up, and at least the screen's height */
+.menu {
+  @apply flex min-h-full flex-col px-4 pt-1 pb-10;
+}
+
+/* name on the left, close button on the right, where the navbar has the name and the chevron */
 .top {
-  @apply flex items-center justify-between gap-4 pb-1;
+  @apply flex items-center justify-between gap-4 pb-3;
 }
 
 /* dialog title for screen readers; the name carries the top row visually */
 .srOnly {
   @apply sr-only;
-}
-
-/* site footer at the bottom of the menu, bleeding to the overlay's edges; the top padding keeps it off the content above */
-.footer {
-  @apply -mx-4 -mb-10 mt-auto pt-10;
-}
-
-/* "On this page" block under the nav, the page's own gap between nav and table of contents */
-.toc {
-  @apply mt-6;
-}
-
-/* the notes and contents buttons at either end of a row, above the header, as on the page on a phone */
-.buttons {
-  @apply mt-6 flex items-center justify-between gap-6;
-}
-
-/* an article's own header under the buttons, the very component on the page, separator and all; the page's gap between that row and its title */
-.page {
-  @apply mt-6;
 }
 
 /* site name, matching the navbar's (navbar.module.css .name): in dots, in the link blue, links home */
@@ -51,12 +43,91 @@
   line-height: 1.5rem;
 }
 
-/* close (×) button; same size and spot as the hamburger it replaces */
+/* close button, a dotted ×, in the spot of the chevron it replaces */
 .close {
-  @apply text-primary hover:bg-muted focus-visible:focus-ring -mr-2 inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md [&>svg]:size-5;
+  @apply text-primary hover:bg-muted focus-visible:focus-ring inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md;
+  margin-right: -9px;
 }
 
-/* "On this page" label with a rule under it and room before the list */
-.tocHeading {
-  @apply border-separator mb-3 border-b pb-2;
+/* ─── where you are ────────────────────────────────────────────── */
+
+/* the trail and its buttons, set off by a tint from the places you can go */
+.here {
+  @apply bg-primary/10 mb-3 flex flex-col gap-4 rounded-md p-3.5;
 }
+
+/* project (or section) › page, wrapping like a sentence */
+.trail {
+  @apply text-base leading-6;
+  font-family: var(--font-mono);
+}
+
+/* the project or section, a link back to it */
+.parent {
+  @apply link;
+}
+
+/* the chevron between the two, on the text's line */
+.trailChevron {
+  @apply text-primary mx-2.5 inline-block align-[-2px];
+}
+
+/* the page you're on */
+.current {
+  @apply text-heading;
+}
+
+/* opens the page's contents: a dotted box, tall enough for a thumb, filling in on hover and while its panel is open */
+.button {
+  @apply border-primary/70 text-primary focus-visible:focus-ring flex h-12 cursor-pointer items-center justify-center gap-2 rounded-md border-2 border-dotted text-sm transition-colors hover:bg-primary/15 data-popup-open:bg-primary/15;
+  font-family: var(--font-mono);
+}
+
+/* ─── where you are, on the notes ──────────────────────────────── */
+
+/* the project and the note, a line each, in one box as wide as the Notes section: outlined like the other projects'
+   boxes under it, but bright, as the one you're in */
+.note {
+  @apply border-primary rounded-md border-2 border-dotted;
+}
+
+/* a line: the project, which opens its notes, or the note, which opens its contents. A plain line when there's nothing
+   to open. Alone it's as tall as the other boxes; two are a little closer, so they read as one thing */
+.noteRow {
+  @apply text-primary focus-visible:focus-ring flex min-h-11 w-full items-center gap-2 rounded-sm px-2.5 py-1 text-left text-[0.8125rem] transition-colors;
+  font-family: var(--font-mono);
+
+  &:is(button) {
+    @apply hover:bg-primary/15 data-popup-open:bg-primary/15 cursor-pointer;
+  }
+
+  &:not(:last-child) {
+    @apply min-h-10;
+  }
+
+  &:not(:first-child) {
+    @apply min-h-10 pb-2;
+  }
+}
+
+/* the arrow from the project to the note: its stem comes down from the middle of the folder (26px wide) */
+.noteBranch {
+  @apply mr-0.5 ml-3 shrink-0;
+}
+
+/* the project's name */
+.noteProject {
+  @apply min-w-0 flex-1 truncate;
+}
+
+/* the note's title, in two lines at most */
+.noteTitle {
+  @apply text-heading line-clamp-2 min-w-0 flex-1 leading-5;
+}
+
+/* how many notes, or what the line opens */
+.noteDetail {
+  @apply text-muted-foreground shrink-0 text-xs leading-5;
+  font-family: var(--font-geist-sans);
+}
+

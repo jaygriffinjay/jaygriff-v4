@@ -4,65 +4,75 @@ import { createContext, useContext, useEffect, useRef, useState, type MouseEvent
 import { usePathname } from "next/navigation";
 import NextLink from "next/link";
 import { Dialog } from "@base-ui/react/dialog";
-import { XIcon } from "lucide-react";
 import { pinHeading, useActiveHeading } from "@/hooks/use-active-heading";
-import { CapsLabel } from "@/components/typography";
+import { Text } from "@/components/typography";
 import type { NotesNav, TocEntry } from "@/lib/goatboat";
+import type { MenuProject } from "@/lib/menu";
 import { cn } from "@/lib/utils";
-import { BreadcrumbTrail, type Crumb } from "./breadcrumb-trail";
 import { DotIcon } from "./dot-icon";
-import { MenuDots } from "./menu-dots";
+import { FullscreenLayer } from "./fullscreen";
+import type { NoteHere } from "./menu-contents";
+import { MenuSections } from "./menu-sections";
+import { navRoutes } from "./nav";
 import { NavPanel } from "./nav-panel";
-import { SiteNav } from "./nav";
 import { NotesBar } from "./notes-bar";
-import type { SwitcherProps } from "./project-switcher";
+import { WhereYouAre, type SwitcherProps } from "./project-switcher";
 import { TocList } from "./table-of-contents";
 import styles from "./mobile-menu.module.css";
-import tocStyles from "./toc-disclosure.module.css";
 
 type PageToc = { title: string; titleId: string; entries: TocEntry[] };
 type PageNotes = { nav: NotesNav; switcher: SwitcherProps };
 
-// The menu lives in the header (root layout), but the headings, breadcrumbs, header and notes belong to each page, so pages report them here
+// The menu lives in the navbar, but the title, headings, notes and project belong to each page, so pages report them here
 const MenuContext = createContext<{
+  project: MenuProject | null;
+  setProject: (project: MenuProject | null) => void;
+  title: string | null;
+  setTitle: (title: string | null) => void;
   toc: PageToc | null;
   setToc: (toc: PageToc | null) => void;
-  crumbs: Crumb[] | null;
-  setCrumbs: (crumbs: Crumb[] | null) => void;
-  header: React.ReactNode;
-  setHeader: (header: React.ReactNode) => void;
   notes: PageNotes | null;
   setNotes: (notes: PageNotes | null) => void;
 }>({
+  project: null,
+  setProject: () => {},
+  title: null,
+  setTitle: () => {},
   toc: null,
   setToc: () => {},
-  crumbs: null,
-  setCrumbs: () => {},
-  header: null,
-  setHeader: () => {},
   notes: null,
   setNotes: () => {},
 });
 
 export function MobileMenuProvider({ children }: { children: React.ReactNode }) {
+  const [title, setTitle] = useState<string | null>(null);
   const [toc, setToc] = useState<PageToc | null>(null);
-  const [crumbs, setCrumbs] = useState<Crumb[] | null>(null);
-  const [header, setHeader] = useState<React.ReactNode>(null);
   const [notes, setNotes] = useState<PageNotes | null>(null);
+  const [project, setProject] = useState<MenuProject | null>(null);
   return (
-    <MenuContext.Provider value={{ toc, setToc, crumbs, setCrumbs, header, setHeader, notes, setNotes }}>
+    <MenuContext.Provider value={{ project, setProject, title, setTitle, toc, setToc, notes, setNotes }}>
       {children}
     </MenuContext.Provider>
   );
 }
 
-/** Rendered by an article's header (ArticleHeader) with a copy of itself, so the menu shows the very same header, reachable however far down the page you are. */
-export function ReportHeader({ header }: { header: React.ReactNode }) {
-  const { setHeader } = useContext(MenuContext);
+/** Rendered by a project's page, so the menu can show its card as the one you're in. */
+export function ReportProject({ card }: { card: MenuProject }) {
+  const { setProject } = useContext(MenuContext);
   useEffect(() => {
-    setHeader(header);
-    return () => setHeader(null);
-  }, [header, setHeader]);
+    setProject(card);
+    return () => setProject(null);
+  }, [card, setProject]);
+  return null;
+}
+
+/** Rendered by a page's header (ArticleHeader), so the menu can say which page you're on. */
+export function ReportTitle({ title }: { title: string }) {
+  const { setTitle } = useContext(MenuContext);
+  useEffect(() => {
+    setTitle(title);
+    return () => setTitle(null);
+  }, [title, setTitle]);
   return null;
 }
 
@@ -76,17 +86,7 @@ export function ReportNotes({ nav, switcher }: PageNotes) {
   return null;
 }
 
-/** Rendered with a page's breadcrumbs so the header's menu shows the same trail. */
-export function ReportCrumbs({ crumbs }: { crumbs: Crumb[] }) {
-  const { setCrumbs } = useContext(MenuContext);
-  useEffect(() => {
-    setCrumbs(crumbs);
-    return () => setCrumbs(null);
-  }, [crumbs, setCrumbs]);
-  return null;
-}
-
-/** Rendered with a page's table of contents so the header's menu lists the same title and headings. */
+/** Rendered with a page's table of contents, so the menu has its contents button. */
 export function ReportToc({ title, titleId, entries }: PageToc) {
   const { setToc } = useContext(MenuContext);
   useEffect(() => {
@@ -96,30 +96,27 @@ export function ReportToc({ title, titleId, entries }: PageToc) {
   return null;
 }
 
-/** Menu button (three dots) that opens a full-screen overlay with the page's headings and the footer. Phone-only unless `always`, for a header with no nav links of its own. */
-export function MobileMenu({
-  footer,
-  className,
-  always,
-}: {
-  footer?: React.ReactNode;
-  className?: string;
-  always?: boolean;
-}) {
+/**
+ * The phone's menu: a chevron in the navbar that opens a full-screen page of the site's sections, each opening to
+ * something of its own (menu-sections.tsx). It says where you are too: on a note, inside the Notes section (its project,
+ * and its title); on a project's page, inside Projects; on another page inside a section, over the sections (section ›
+ * title). Phone-only unless `always`, for a header with no nav links of its own.
+ */
+export function MobileMenu({ className, always }: { className?: string; always?: boolean }) {
   const pathname = usePathname();
-  return <MobileMenuContent key={pathname} footer={footer} className={className} always={always} />;
+  return <MobileMenuContent key={pathname} pathname={pathname} className={className} always={always} />;
 }
 
 function MobileMenuContent({
-  footer,
+  pathname,
   className,
   always,
 }: {
-  footer?: React.ReactNode;
+  pathname: string;
   className?: string;
   always?: boolean;
 }) {
-  const { toc, crumbs, header, notes } = useContext(MenuContext);
+  const { title, toc, notes, project } = useContext(MenuContext);
   const [tocOpen, setTocOpen] = useState(false);
   // Tracked here, where it keeps running while the menu is closed, so the list is already right when it opens
   const [activeId] = useActiveHeading(
@@ -127,6 +124,7 @@ function MobileMenuContent({
     toc?.entries.map((entry) => entry.id) ?? [],
   );
   const [open, setOpen] = useState(false);
+  const [layer, setLayer] = useState<HTMLElement | null>(null);
   // A heading picked in the menu is scrolled to once the overlay has finished closing and released the page
   const pendingId = useRef<string | null>(null);
   const pendingTop = useRef(false);
@@ -153,12 +151,16 @@ function MobileMenuContent({
   };
 
   // Closing the menu closes the contents panel inside it too, so the next open starts at the menu
-  const menuOpenChange = (next: boolean) => {
+  const menuOpenChange = (next: boolean, details: Dialog.Root.ChangeEventDetails) => {
+    // an Escape an open game took to minimize itself leaves the menu open
+    if (details.reason === "escape-key" && details.event.defaultPrevented) return details.cancel();
     if (!next) setTocOpen(false);
     setOpen(next);
   };
+  // A new page closes the menu by itself; this is for a link to the page you're already on
+  const close = () => setOpen(false);
 
-  // Past the wide breakpoint (56rem, set in globals.css) the hamburger is hidden, so the overlay can't stay open
+  // Past the wide breakpoint (56rem, set in globals.css) the menu button is hidden, so the overlay can't stay open
   useEffect(() => {
     if (always) return;
     const wide = window.matchMedia("(min-width: 56rem)");
@@ -167,70 +169,119 @@ function MobileMenuContent({
     return () => wide.removeEventListener("change", closeIfWide);
   }, [always]);
 
+  // The site section you're in, and whether this is a page inside it rather than the section itself
+  const section = navRoutes.find(({ href }) => href !== "/" && (pathname === href || pathname.startsWith(`${href}/`)));
+  const inside = title && section && pathname !== section.href;
+
+  // The page's own contents panel (toc-disclosure.tsx); only the jump is the menu's, so picking a heading closes the
+  // menu, then scrolls once it's gone
+  const contents = (className: string, trigger: React.ReactNode) =>
+    toc && (
+      <NavPanel
+        open={tocOpen}
+        onOpenChange={setTocOpen}
+        triggerClassName={className}
+        trigger={trigger}
+        title="On this page"
+        closeLabel="Close contents"
+      >
+        <TocList title={toc.title} titleId={toc.titleId} entries={toc.entries} activeId={activeId} goTo={goTo} />
+      </NavPanel>
+    );
+
+  // Off the notes and the projects (whose pages report no title), over the sections: section › page, and its contents
+  const here = !notes && (inside || toc) && (
+    <section className={styles.here} aria-label="You're here">
+      {inside && (
+        <p className={styles.trail}>
+          <NextLink href={section.href} className={styles.parent} onClick={close}>
+            {section.label}
+          </NextLink>
+          <DotIcon name="chevron" className={styles.trailChevron} />
+          <Text className={styles.current}>{title}</Text>
+        </p>
+      )}
+      {contents(
+        styles.button,
+        <>
+          <DotIcon name="list" />
+          On this page
+        </>,
+      )}
+    </section>
+  );
+
+  // On the notes, first in the Notes section, which starts open: the project, which opens its notes, and under it, as in
+  // a file explorer, the note, which opens its contents. A project's own notes home has no line for the page, and
+  // /notes none for a project
+  const { index, unfiled } = notes?.nav.project ?? {};
+  const onProjectHome = notes?.switcher.current === pathname;
+  const noteName = (
+    <>
+      <DotIcon name={index ? "list" : "branch"} className={index ? undefined : styles.noteBranch} />
+      <Text className={styles.noteTitle}>{title ?? toc?.title}</Text>
+      {toc && <Text className={styles.noteDetail}>Contents</Text>}
+    </>
+  );
+  const note: NoteHere | undefined =
+    notes && (!index || toc)
+      ? {
+          nav: notes.nav,
+          project: index ? null : notes.switcher.current,
+          render: (count) => (
+            <section className={styles.note} aria-label="You're here">
+              {!index && (
+                <NotesBar
+                  nav={notes.nav}
+                  switcher={notes.switcher}
+                  triggerClassName={styles.noteRow}
+                  trigger={
+                    <>
+                      <DotIcon name="folder" />
+                      <Text className={styles.noteProject}>
+                        {unfiled ? "More notes" : <WhereYouAre {...notes.switcher} />}
+                      </Text>
+                      <Text className={styles.noteDetail}>{count}</Text>
+                    </>
+                  }
+                />
+              )}
+              {toc
+                ? contents(styles.noteRow, noteName)
+                : !onProjectHome && <div className={styles.noteRow}>{noteName}</div>}
+            </section>
+          ),
+        }
+      : undefined;
+
   return (
     <Dialog.Root open={open} onOpenChange={menuOpenChange} onOpenChangeComplete={scrollToPending}>
       <Dialog.Trigger className={cn(styles.trigger, !always && styles.phoneOnly, className)} aria-label="Open menu">
-        <MenuDots />
+        <DotIcon name="chevronBold" />
       </Dialog.Trigger>
 
       <Dialog.Portal>
         <Dialog.Popup className={styles.overlay}>
-          <div className={styles.top}>
-            <Dialog.Title className={styles.srOnly}>Menu</Dialog.Title>
-            <NextLink href="/" className={styles.name} onClick={() => setOpen(false)}>
-              Jay Griffin
-            </NextLink>
-            <Dialog.Close className={styles.close} aria-label="Close menu">
-              <XIcon aria-hidden="true" />
-            </Dialog.Close>
-          </div>
-
-          <div>
-            <SiteNav />
-            {crumbs && <BreadcrumbTrail crumbs={crumbs} />}
-          </div>
-
-          {/* a note's notes and contents buttons, then its own header (the very component on the page), in the page's order under the bar on a phone: all there however far down you are */}
-          {(notes || (header && toc)) && (
-            <div className={styles.buttons}>
-              {notes && <NotesBar nav={notes.nav} switcher={notes.switcher} />}
-              {toc && header && (
-                // The page's own contents button and panel; only the jump is the menu's, so picking a heading closes the menu, then scrolls once it's gone
-                <NavPanel
-                  open={tocOpen}
-                  onOpenChange={setTocOpen}
-                  triggerClassName={tocStyles.toggleAlways}
-                  trigger={
-                    <>
-                      <DotIcon name="list" />
-                      Contents
-                    </>
-                  }
-                  // As the page's own contents panel (toc-disclosure.tsx): the list's first entry is already the page's title
-                  title="On this page"
-                  closeLabel="Close contents"
-                >
-                  <TocList title={toc.title} titleId={toc.titleId} entries={toc.entries} activeId={activeId} goTo={goTo} />
-                </NavPanel>
-              )}
+          <div className={styles.scroller}>
+            <div className={styles.menu}>
+              <div className={styles.top}>
+                <Dialog.Title className={styles.srOnly}>Menu</Dialog.Title>
+                <NextLink href="/" className={styles.name} onClick={close}>
+                  Jay Griffin
+                </NextLink>
+                <Dialog.Close className={styles.close} aria-label="Close menu">
+                  <DotIcon name="close" />
+                </Dialog.Close>
+              </div>
+              {here}
+              <FullscreenLayer value={layer}>
+                <MenuSections pathname={pathname} note={note} project={project} onNavigate={close} />
+              </FullscreenLayer>
             </div>
-          )}
-          {header && (
-            <section className={styles.page} aria-label="This page">
-              {header}
-            </section>
-          )}
+          </div>
 
-          {toc && !header && (
-            <section className={styles.toc}>
-              <h2 className={styles.tocHeading}>
-                <CapsLabel>On this page</CapsLabel>
-              </h2>
-              <TocList title={toc.title} titleId={toc.titleId} entries={toc.entries} activeId={activeId} goTo={goTo} />
-            </section>
-          )}
-
-          {footer && <div className={styles.footer}>{footer}</div>}
+          {/* where a game or gem opens from a carousel: beside the part that scrolls, not in it */}
+          <div ref={setLayer} />
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

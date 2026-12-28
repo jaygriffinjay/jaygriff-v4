@@ -1,6 +1,5 @@
 import NextLink from "next/link";
 import { cn } from "@/lib/utils";
-import { SiteFooter } from "./footer";
 import { NavbarLinks } from "./navbar-links";
 import styles from "./navbar.module.css";
 
@@ -26,7 +25,7 @@ export function Navbar({
         <NextLink href="/" className={styles.name}>
           Jay Griffin
         </NextLink>
-        <NavbarLinks menu={menu} footer={<SiteFooter />} />
+        <NavbarLinks menu={menu} />
       </div>
     </header>
   );

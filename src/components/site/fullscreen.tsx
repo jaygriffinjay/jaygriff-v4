@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { flushSync } from "react-dom";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal, flushSync } from "react-dom";
 import { useScrollLock } from "@base-ui/utils/useScrollLock";
 import { useMedia } from "@/lib/device";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,13 @@ import styles from "./fullscreen.module.css";
 
 /** What the content is told: whether it fills the screen, a number that changes on each restart, and how to minimize (say, before following a link to the page behind). */
 export type FullscreenState = { expanded: boolean; run: number; minimize: () => void };
+
+/**
+ * Where a poster's content goes while it's expanded, when it can't stay in the poster's own box: an element outside
+ * whatever scrolls, clips or moves the posters (the phone menu's carousels), since a fixed layer inside those isn't
+ * reliably the whole screen. Without one, the content stays where its poster is.
+ */
+export const FullscreenLayer = createContext<HTMLElement | null>(null);
 
 /**
  * Anything that can expand over the whole page, with the dock under it: its name, restart, fullscreen, and an ellipsis
@@ -47,11 +54,13 @@ export function Fullscreen({
 }) {
   const hasPoster = poster !== undefined;
   const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const layer = useContext(FullscreenLayer);
   const [expanded, setExpanded] = useState(false);
   const [run, setRun] = useState(0);
   // On a phone, expanded, the dock waits at the top, pulled down when wanted, leaving the bottom to the thumbs
   const handheld = useMedia("handheld");
-  const pull = usePull(expanded && handheld, root);
+  const pull = usePull(expanded && handheld, stage);
   const [placement, setPlacement] = usePlacement();
   // The latest callback, so toggle stays the same function (and the ?fullscreen check runs once) when a parent passes a new one each render
   const onChange = useRef(onExpandedChange);
@@ -104,7 +113,7 @@ export function Fullscreen({
   useEffect(() => {
     if (!expanded) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || root.current?.querySelector('[aria-expanded="true"]')) return;
+      if (event.key !== "Escape" || stage.current?.querySelector('[aria-expanded="true"]')) return;
       event.preventDefault();
       toggle(false);
     };
@@ -117,6 +126,47 @@ export function Fullscreen({
   // for the content to minimize itself, straight back with no morph
   const minimize = useCallback(() => toggle(false, false), [toggle]);
 
+  const content = live && (
+    // The content and its dock together: a column on the page; the whole screen when expanded
+    <div
+      ref={stage}
+      className={styles.stage}
+      data-pull={pull.state ?? undefined}
+      data-placement={pull.state ? placement.align : undefined}
+      data-compact={pull.state && placement.compact ? "" : undefined}
+    >
+      <div className={cn(styles.content, className)}>
+        {/* minimize reads the root's ref, but only when the content calls it, from a click, never while rendering;
+            the rule can't tell from a function handed to the content */}
+        {/* eslint-disable-next-line react-hooks/refs */}
+        {children({ expanded, run, minimize })}
+      </div>
+      {pull.state && pull.state !== "open" && (
+        // The strip along the top that pulls the dock down: over the content, so it costs no height, only taps
+        // in it (the content is a frame whose touches the page never sees, so the page needs a strip of its own
+        // to hear a swipe). A tap or a swipe down opens the dock. Gone once the dock is down, so a tap beside
+        // the dock reaches the content, which puts the dock away; kept while it slides in, so the calling tap's
+        // late mouse events land on the strip, not the content
+        <button type="button" className={styles.pull} aria-label="Show controls" {...pull.strip} />
+      )}
+      <ArtifactDock
+        className={styles.dock}
+        {...pull.dock}
+        placement={pull.state ? placement : undefined}
+        onPlacementChange={setPlacement}
+        title={title}
+        description={description}
+        aboutHref={href}
+        expanded={expanded}
+        onToggle={() => toggle(!expanded)}
+        onRestart={() => {
+          onRestart?.();
+          setRun(run + 1);
+        }}
+      />
+    </div>
+  );
+
   return (
     <div
       ref={root}
@@ -126,42 +176,15 @@ export function Fullscreen({
       data-fill={fill ? "" : undefined}
     >
       {poster}
-      {live && (
-        // The content and its dock together: a column on the page; the whole screen when expanded
-        <div className={styles.stage} data-pull={pull.state ?? undefined} data-placement={pull.state ? placement.align : undefined}
-          data-compact={pull.state && placement.compact ? "" : undefined}
-        >
-          <div className={cn(styles.content, className)}>
-            {/* minimize reads the root's ref, but only when the content calls it, from a click, never while rendering;
-                the rule can't tell from a function handed to the content */}
-            {/* eslint-disable-next-line react-hooks/refs */}
-            {children({ expanded, run, minimize })}
-          </div>
-          {pull.state && pull.state !== "open" && (
-            // The strip along the top that pulls the dock down: over the content, so it costs no height, only taps
-            // in it (the content is a frame whose touches the page never sees, so the page needs a strip of its own
-            // to hear a swipe). A tap or a swipe down opens the dock. Gone once the dock is down, so a tap beside
-            // the dock reaches the content, which puts the dock away; kept while it slides in, so the calling tap's
-            // late mouse events land on the strip, not the content
-            <button type="button" className={styles.pull} aria-label="Show controls" {...pull.strip} />
-          )}
-          <ArtifactDock
-            className={styles.dock}
-            {...pull.dock}
-            placement={pull.state ? placement : undefined}
-            onPlacementChange={setPlacement}
-            title={title}
-            description={description}
-            aboutHref={href}
-            expanded={expanded}
-            onToggle={() => toggle(!expanded)}
-            onRestart={() => {
-              onRestart?.();
-              setRun(run + 1);
-            }}
-          />
-        </div>
-      )}
+      {hasPoster && expanded && layer
+        ? // In a box of its own there, marked as this one is, which is what the stage's styles go by
+          createPortal(
+            <div className={styles.root} data-expanded="" data-poster="">
+              {content}
+            </div>,
+            layer,
+          )
+        : content}
       {hasPoster && !expanded && (
         // The whole poster is the button: it opens the content fullscreen, where its dock is. It lies over the poster, invisible (a button can't wrap a card's link)
         <button type="button" className={styles.open} aria-label={`Open ${title} fullscreen`} onClick={() => toggle(true)} />
@@ -245,7 +268,7 @@ const ARRIVE = 400;
  * dock, and it goes by itself once it's been left alone a few seconds (for content that can't say it was touched),
  * unless its ellipsis has a panel open.
  */
-function usePull(active: boolean, root: React.RefObject<HTMLDivElement | null>) {
+function usePull(active: boolean, stage: React.RefObject<HTMLDivElement | null>) {
   const [state, setState] = useState<PullState>(active ? "open" : "idle");
   // Bumped by each touch on the open dock, to start its wait again
   const [poke, setPoke] = useState(0);
@@ -267,14 +290,14 @@ function usePull(active: boolean, root: React.RefObject<HTMLDivElement | null>) 
     if (!active || state === "idle") return;
     const onMessage = (event: MessageEvent) => {
       if (event.data?.type !== "jaygriff:touch") return;
-      const frames = Array.from(root.current?.querySelectorAll("iframe") ?? []);
+      const frames = Array.from(stage.current?.querySelectorAll("iframe") ?? []);
       if (!frames.some((frame) => frame.contentWindow === event.source)) return;
-      if (root.current?.querySelector('[aria-expanded="true"], [data-popup-open]')) return;
+      if (stage.current?.querySelector('[aria-expanded="true"], [data-popup-open]')) return;
       setState("idle");
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [active, state, root]);
+  }, [active, state, stage]);
 
   // Called from the strip, the dock listens once it has landed
   useEffect(() => {
@@ -287,11 +310,11 @@ function usePull(active: boolean, root: React.RefObject<HTMLDivElement | null>) 
     if (!active || state === "idle") return;
     const timer = setTimeout(() => {
       // Never while the ellipsis's panel is open: its button says so either way, depending on the panel's kind
-      if (root.current?.querySelector('[aria-expanded="true"], [data-popup-open]')) setPoke((n) => n + 1);
+      if (stage.current?.querySelector('[aria-expanded="true"], [data-popup-open]')) setPoke((n) => n + 1);
       else setState("idle");
     }, OPEN_WAIT);
     return () => clearTimeout(timer);
-  }, [active, state, poke, root]);
+  }, [active, state, poke, stage]);
 
   return {
     state: active ? state : null,

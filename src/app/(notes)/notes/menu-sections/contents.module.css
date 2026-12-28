@@ -1,0 +1,423 @@
+@reference "../../../globals.css";
+
+/* ─── parts ────────────────────────────────────────────────────── */
+
+/* a section's links, wrapping along a line */
+.links {
+  @apply flex flex-wrap gap-x-6;
+}
+
+/* one link: blue mono with a small dotted arrow after it, 40px tall for a thumb */
+.link {
+  @apply text-primary focus-visible:focus-ring hover:text-heading flex h-10 items-center gap-2.5 rounded-sm text-sm transition-colors;
+  font-family: var(--font-mono);
+}
+
+/* a picture's box, holding its shape before the picture loads */
+.picture {
+  @apply bg-primary/10 relative block aspect-16/9 w-full overflow-hidden rounded-md;
+}
+
+/* the picture, filling it */
+.image {
+  @apply object-cover;
+}
+
+/* a picture with its name under it, brightening together */
+.pictureLink {
+  @apply focus-visible:focus-ring flex flex-col gap-2 rounded-md transition-[filter] hover:brightness-125;
+}
+
+/* a page's name */
+.name {
+  @apply text-heading min-w-0 text-sm leading-5;
+}
+
+/* a date, a count or a line about it */
+.detail {
+  @apply text-muted-foreground shrink-0 text-xs leading-5;
+}
+
+/* names one under another, with their dates at the right */
+.titles {
+  @apply flex flex-col;
+}
+
+/* one of them */
+.titleLink {
+  @apply focus-visible:focus-ring flex min-h-11 items-center justify-between gap-4 rounded-sm py-1.5 hover:brightness-125;
+}
+
+/* pictures two by two */
+.grid {
+  @apply grid grid-cols-2 gap-x-3 gap-y-4;
+
+  @container (width >= 40rem) {
+    @apply grid-cols-3;
+  }
+}
+
+/* boxes two by two; with an odd number, the first takes a whole line, so none is left alone */
+.boxes {
+  @apply grid grid-cols-2 gap-2.5;
+
+  & > li:first-child:nth-last-child(odd) {
+    @apply col-span-2;
+  }
+}
+
+/* the notes' projects: one to a line on a phone too narrow for two whole names side by side, as a cut name could be
+   either of two versions of this site */
+.projectBoxes {
+  @apply grid gap-2.5;
+
+  @container (width >= 24rem) {
+    @apply grid-cols-2;
+  }
+}
+
+/* a dotted box with an icon and a word, tall enough for a thumb */
+.box {
+  @apply border-primary/50 text-primary hover:bg-primary/15 focus-visible:focus-ring flex h-12 items-center gap-2 rounded-md border-2 border-dotted px-2.5 transition-colors;
+}
+
+/* a box with an icon of its own. Words too long for a narrow phone's box go on to a second line, which the box is tall
+   enough for */
+.iconBox .boxName {
+  @apply line-clamp-2 leading-4 whitespace-normal;
+}
+
+/* the icon's place, as wide as the widest icon (26px), so the words start at one line whatever the icon */
+.boxIcon {
+  @apply flex w-6.5 shrink-0 items-center justify-center;
+}
+
+/* its word, cut short where it doesn't fit. 13px, so two boxes side by side on a phone have room for a whole name */
+.boxName {
+  @apply min-w-0 flex-1 truncate text-[0.8125rem];
+  font-family: var(--font-mono);
+}
+
+/* the way on to all of a section: a dotted line across, with its buttons sitting in the middle of it */
+.seeAll {
+  @apply flex items-center pt-1;
+
+  &::before,
+  &::after {
+    content: "";
+    @apply border-primary/40 min-w-4 flex-1 border-t-2 border-dotted;
+  }
+}
+
+/* no line beside buttons that take the whole width, or in the looks that leave it out */
+:is([data-button="Full width"], [data-button="No line"], [data-button^="Small"], [data-button="Link"]) .seeAll::before,
+:is([data-button="Full width"], [data-button="No line"], [data-button^="Small"], [data-button="Link"]) .seeAll::after {
+  content: none;
+}
+
+/* with no line to close a section off, a little more room before the next one does it */
+:is([data-button="No line"], [data-button^="Small"]) .seeAll {
+  @apply justify-center pb-2;
+}
+
+/* only words, at the right, their chevron under the section's own (4px in) */
+[data-button="Link"] .seeAll {
+  @apply justify-end pt-0 pr-1;
+}
+
+/* one of the buttons: a gray bar on the line, wide enough to be the obvious next step */
+.seeAllButton {
+  @apply bg-secondary text-primary hover:bg-accent focus-visible:focus-ring flex h-11 items-center justify-center gap-3 rounded-xl px-8 text-sm transition-colors;
+  font-family: var(--font-mono);
+
+  &:not(:only-child) {
+    @apply px-5;
+  }
+
+  & + & {
+    @apply ml-2;
+  }
+
+  /* outlined in dots instead, with the corners of the dotted boxes (data-button is on the screen or the sample) */
+  [data-button="Dotted"] &,
+  [data-button="Full width"] &,
+  [data-button="No line"] &,
+  [data-button="Small"] &,
+  [data-button="One line"] & {
+    @apply border-primary/70 hover:bg-primary/15 rounded-md border-2 border-dotted bg-transparent;
+  }
+
+  /* and sharing the whole width, with no line for it to sit on */
+  [data-button="Full width"] & {
+    @apply flex-1;
+  }
+
+  /* smaller: 36px tall, only as wide as its words need */
+  [data-button="Small"] &,
+  [data-button="Small gray"] & {
+    @apply h-9 gap-2.5 px-4 text-[0.8125rem];
+  }
+
+  [data-button="Small gray"] & {
+    @apply rounded-lg;
+  }
+
+  /* only its words, 40px tall for a thumb */
+  [data-button="Link"] & {
+    @apply hover:text-heading h-10 rounded-sm bg-transparent px-0;
+
+    & + & {
+      @apply ml-7;
+    }
+  }
+}
+
+/* ─── the carousel ─────────────────────────────────────────────── */
+
+/* the line of cards and its arrows. It runs out to the menu's right edge, where the next card shows it goes on */
+.carousel {
+  @apply relative -mr-4;
+  /* half a tall card's picture down, for the arrows; a wide one's is a little shorter */
+  --middle: 4.875rem;
+
+  &[data-shape="wide"] {
+    --middle: 4.375rem;
+  }
+}
+
+/* the cards, each stopping at the left edge as they're swiped */
+.track {
+  @apply flex snap-x snap-mandatory gap-3 overflow-x-auto pr-4;
+  scrollbar-width: none;
+}
+
+/* one card's place. Tall ones are two and a bit to a phone, wide ones one and a bit */
+.slide {
+  @apply flex shrink-0 snap-start;
+
+  &[data-shape="tall"] {
+    @apply w-39;
+  }
+
+  &[data-shape="wide"] {
+    @apply w-62;
+  }
+
+  /* in a grid, as wide as its column */
+  &[data-shape="grid"] {
+    @apply min-w-0;
+  }
+}
+
+/* a card: a picture running to its edges, then its words, on a gradient of the picture's own colours (--card-top and
+   --card-bottom, sampled on the server, as on /games). Plain gray when they couldn't be sampled */
+.card {
+  @apply focus-visible:focus-ring flex w-full flex-col overflow-hidden rounded-lg transition-[filter] hover:brightness-125;
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--card-top, var(--secondary)) 75%, var(--background)),
+    color-mix(in oklab, var(--card-bottom, var(--secondary)) 75%, var(--background))
+  );
+}
+
+/* its picture: square on a tall card, which cuts a game's empty sides off and leaves its board, and whole on a wide one */
+.cardPicture {
+  @apply bg-primary/10 relative block w-full;
+
+  .slide[data-shape="tall"] & {
+    @apply aspect-square;
+  }
+
+  .slide:is([data-shape="wide"], [data-shape="grid"]) & {
+    @apply aspect-video;
+  }
+
+  /* fading out over its last third, onto the card's colours */
+  .card[data-look~="fade"] & {
+    @apply bg-transparent;
+    mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  }
+}
+
+/* its words */
+.cardText {
+  @apply flex flex-1 flex-col gap-1.5 p-3;
+
+  /* a dotted line in the accent between the picture and the words */
+  .card[data-look="mono"] & {
+    @apply border-t-2 border-dotted;
+    border-color: color-mix(in oklab, var(--card-accent, var(--primary)) 60%, transparent);
+  }
+
+  /* up into the end of the fade */
+  .card[data-look~="fade"] & {
+    @apply relative -mt-3 pt-0;
+  }
+}
+
+/* the name, in the picture's accent */
+.cardTitle {
+  @apply line-clamp-2;
+
+  .card[data-look~="dots"] & {
+    @apply dot-label;
+  }
+
+  .card[data-look="mono"] & {
+    @apply text-sm leading-5;
+    font-family: var(--font-mono);
+  }
+
+  .card[data-look="fade"] & {
+    @apply text-base leading-5 font-semibold;
+  }
+
+  .card[data-look] & {
+    color: var(--card-accent, var(--heading));
+  }
+}
+
+/* what it is, in two lines at most */
+.cardDetail {
+  @apply text-foreground line-clamp-2 text-xs leading-5;
+}
+
+/* an arrow over either end of the line, level with the middle of the pictures. Not on a touch screen, where you swipe */
+.arrow {
+  @apply bg-background/90 text-primary hover:bg-secondary focus-visible:focus-ring touch:hidden absolute z-10 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg transition-colors;
+  top: var(--middle);
+
+  &[data-way="back"] {
+    @apply left-2;
+  }
+
+  &[data-way="on"] {
+    @apply right-2;
+  }
+}
+
+/* the chevron, turned to point back */
+.arrowBack {
+  @apply rotate-180;
+}
+
+/* ─── other ways with games ────────────────────────────────────── */
+
+/* two buttons side by side */
+.actions {
+  @apply grid grid-cols-2 gap-2.5;
+}
+
+/* one of them */
+.action {
+  @apply border-primary/50 text-primary hover:bg-primary/15 focus-visible:focus-ring flex h-12 cursor-pointer items-center justify-center rounded-md border-2 border-dotted text-sm transition-colors;
+  font-family: var(--font-mono);
+}
+
+/* ─── projects ─────────────────────────────────────────────────── */
+
+/* the projects one under another */
+.projects {
+  @apply flex flex-col gap-3;
+}
+
+/* a project: its picture beside its name and tagline */
+.project {
+  @apply focus-visible:focus-ring grid grid-cols-[6rem_1fr] items-center gap-3 rounded-md hover:brightness-125;
+}
+
+/* the projects as cards, two by two; all four across once there's the width */
+.cardGrid {
+  @apply grid grid-cols-2 gap-3;
+
+  @container (width >= 40rem) {
+    @apply gap-4;
+  }
+}
+
+/* the projects as strips or boxes, one under another */
+.strips {
+  @apply flex flex-col gap-2.5;
+}
+
+/* a strip: a card on its side, on the same gradient of its picture's colours */
+.strip {
+  @apply focus-visible:focus-ring flex min-h-22 overflow-hidden rounded-lg transition-[filter] hover:brightness-125;
+  background: linear-gradient(
+    100deg,
+    color-mix(in oklab, var(--card-top, var(--secondary)) 75%, var(--background)),
+    color-mix(in oklab, var(--card-bottom, var(--secondary)) 75%, var(--background))
+  );
+}
+
+/* its picture, as tall as the strip, fading out to the right into the gradient */
+.stripPicture {
+  @apply relative w-[9.8rem] shrink-0;
+  mask-image: linear-gradient(to right, #000 78%, transparent);
+
+  & > * {
+    @apply absolute inset-0 aspect-auto h-full rounded-none bg-transparent;
+  }
+}
+
+/* its words, up to the end of the fade */
+.stripText {
+  @apply flex min-w-0 flex-1 flex-col justify-center gap-1 py-2.5 pr-3 pl-1;
+}
+
+/* its name in dots, in the picture's accent */
+.stripName {
+  @apply dot-label line-clamp-2;
+  color: var(--card-accent, var(--heading));
+}
+
+/* a project in a dotted box, its picture at the left and a chevron at the right */
+.projectBox {
+  @apply border-primary/50 text-primary hover:bg-primary/15 focus-visible:focus-ring grid grid-cols-[5.5rem_1fr_auto] items-center gap-3 rounded-md border-2 border-dotted p-2 pr-3 transition-colors;
+}
+
+/* its name, in the mono of the other boxes */
+.projectBoxName {
+  @apply text-sm leading-5;
+  font-family: var(--font-mono);
+}
+
+/* the name over the tagline */
+.projectText {
+  @apply flex min-w-0 flex-col;
+
+  & > * {
+    @apply block shrink;
+  }
+}
+
+/* ─── about ────────────────────────────────────────────────────── */
+
+/* me on one side, the site on the other */
+.tiles {
+  @apply grid grid-cols-2 gap-2.5;
+}
+
+/* one side: its big link, then its smaller ones */
+.tile {
+  @apply bg-primary/10 flex flex-col rounded-md p-3;
+
+  & ul {
+    @apply flex-col;
+  }
+}
+
+/* the big link: a picture over its words */
+.tileTop {
+  @apply text-heading focus-visible:focus-ring flex flex-col gap-3 rounded-sm pb-2 text-base font-medium hover:brightness-125;
+}
+
+/* my face, or the site's globe, in dots, in the same 59px: the size its own dots are sharp at */
+.face {
+  @apply text-primary flex size-[59px] items-center justify-center;
+}
+
+/* the globe, its dots 4px apart */
+.globe {
+  --dot-pitch: 4px;
+}

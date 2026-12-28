@@ -2,6 +2,7 @@ import NextLink from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { MarkdownRenderer } from "@/components/markdown/MarkdownRenderer";
 import { H2, Lead, Muted, Title } from "@/components/typography";
+import { ReportTitle } from "@/components/site/mobile-menu";
 import { NoteCards } from "@/components/site/note-cards";
 import { PageLayout } from "@/components/site/page-layout";
 import { ProjectTree } from "@/components/site/project-tree";
@@ -43,6 +44,7 @@ export async function ProjectNotes({ project, all, asked }: { project: Project; 
 
   return (
     <PageLayout hideRelated hideToc>
+      <ReportTitle title={project.title} />
       <Title>
         {project.title} notes
         {filters.length > 0 && nav && <span className={styles.titlePart}> · {part ? partLabel(nav, part) : "All"}</span>}

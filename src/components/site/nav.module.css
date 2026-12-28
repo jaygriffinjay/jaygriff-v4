@@ -16,7 +16,11 @@
   @apply pt-3 pb-1.5;
 }
 
-/* nav link; same blue text + hover block as every other link */
+/* nav link; same blue text + hover block as every other link, in the mono of the buttons and author row under it. 14px,
+   and on a phone narrower than 389px a little smaller, so all seven still fit on one line at 320px */
 .navLink {
-  @apply link font-structural text-sm font-medium;
+  @apply link;
+  font-family: var(--font-mono);
+  font-size: min(0.875rem, 3.6vw);
+  line-height: 1.25rem;
 }

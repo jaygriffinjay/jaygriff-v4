@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Spinner } from "@/components/ui/spinner";
 import { artifactSandbox } from "@/lib/artifact-sandbox";
 import { cn } from "@/lib/utils";
-import { Fullscreen } from "./fullscreen";
+import { Fullscreen, FullscreenLayer } from "./fullscreen";
 import styles from "./artifact.module.css";
 
 const sizes = { sm: styles.sm, md: styles.md, lg: styles.lg };
@@ -70,6 +71,8 @@ export function Artifact({
   }, []);
 
   const sized = height !== null;
+  const layer = useContext(FullscreenLayer);
+  const spinner = poster !== undefined && expanded && !loaded && <Spinner className={styles.spinner} />;
 
   return (
     <>
@@ -105,7 +108,7 @@ export function Artifact({
           />
         )}
       </Fullscreen>
-      {poster !== undefined && expanded && !loaded && <Spinner className={styles.spinner} />}
+      {layer ? createPortal(spinner, layer) : spinner}
     </>
   );
 }

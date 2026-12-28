@@ -29,6 +29,9 @@ const nextConfig: NextConfig = {
     },
   },
   experimental: {
+    // Dev only: React's debug info comes in the page instead of over the hot-reload websocket. A page waits for it before
+    // anything on it works, so on a phone whose websocket stalls, no button ever did
+    reactDebugChannel: false,
     agentUpgrade: "security",
   },
   async redirects() {

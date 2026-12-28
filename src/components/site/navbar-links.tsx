@@ -5,7 +5,7 @@ import NextLink from "next/link";
 import { CapsLabel } from "@/components/typography";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { MenuDots } from "./menu-dots";
+import { DotIcon } from "./dot-icon";
 import { MobileMenu } from "./mobile-menu";
 import { navRoutes } from "./nav";
 import styles from "./navbar-links.module.css";
@@ -41,7 +41,7 @@ function useFitting() {
  * (mobile-menu.tsx), which lists every link. From the wide breakpoint up the menu button is a popover (MenuButton):
  * always on the notes, for `menu`, their layout switches; elsewhere only once the links have had to be hidden.
  */
-export function NavbarLinks({ menu, footer }: { menu?: React.ReactNode; footer: React.ReactNode }) {
+export function NavbarLinks({ menu }: { menu?: React.ReactNode }) {
   const navRef = useRef<HTMLElement>(null);
   const fits = useFitting();
 
@@ -89,13 +89,13 @@ export function NavbarLinks({ menu, footer }: { menu?: React.ReactNode; footer: 
       </nav>
 
       <MenuButton menu={menu} className={styles.barButton} show={show} />
-      <MobileMenu footer={footer} />
+      <MobileMenu />
     </>
   );
 }
 
 /**
- * The desktop menu: the blue dots at the navbar's end, opening a popover with the links that didn't fit, then `menu`,
+ * The desktop menu: the dotted chevron at the navbar's end, opening a popover with the links that didn't fit, then `menu`,
  * what a layout adds (the notes' layout switches).
  */
 function MenuButton({ menu, className, show }: { menu?: React.ReactNode; className?: string; show?: string }) {
@@ -105,7 +105,7 @@ function MenuButton({ menu, className, show }: { menu?: React.ReactNode; classNa
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger className={cn(styles.trigger, className)} data-show={show} aria-label="Open menu">
-        <MenuDots />
+        <DotIcon name="chevronBold" />
       </PopoverTrigger>
       <PopoverContent align="end" sideOffset={8} aria-label="Menu" className={styles.popover}>
         {hidden.length > 0 && (
