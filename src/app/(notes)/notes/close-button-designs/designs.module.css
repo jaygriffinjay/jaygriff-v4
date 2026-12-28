@@ -1,0 +1,53 @@
+@reference "../../../globals.css";
+
+/* the designs one under another */
+.designs {
+  @apply flex flex-col gap-10;
+}
+
+/* one design: its name and note, the bar, then the close-up */
+.design {
+  @apply flex flex-col gap-2;
+}
+
+/* the design's name */
+.label {
+  @apply text-heading font-semibold;
+}
+
+/* the menu's top bar, at its real size */
+.bar {
+  @apply border-border mt-2 flex h-14 items-center justify-between rounded-md border px-5;
+}
+
+/* the site name, as in the bar */
+.name {
+  @apply dot-heading;
+  line-height: 1.5rem;
+}
+
+/* the 36px button, whitening under a mouse, as the menu's (mobile-menu.module.css .close). The margin takes back the room
+   beside the icon, whatever its width (--cols), so its right edge is the bar's */
+.button {
+  @apply text-primary hover:text-heading focus-visible:focus-ring inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors;
+  margin-right: calc((var(--cols) * 2px - 2.25rem) / 2);
+}
+
+/* the icon at its real size, 2px a dot */
+.icon {
+  @apply block shrink-0 fill-current;
+  width: calc(var(--cols) * 2px);
+  height: calc(var(--rows) * 2px);
+}
+
+/* the chevron and the × side by side, big */
+.closeUp {
+  @apply text-primary flex items-center gap-10 px-5 py-4;
+}
+
+/* an icon at four times its size */
+.big {
+  @apply block shrink-0 fill-current;
+  width: calc(var(--cols) * 8px);
+  height: calc(var(--rows) * 8px);
+}

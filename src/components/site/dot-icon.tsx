@@ -6,16 +6,17 @@ import styles from "./dot-icon.module.css";
  * a picture in text, one character a dot: # is lit, anything else is off. To add one, draw it here.
  */
 const ICONS = {
+  // As thick as chevronBold, which it takes the place of in the navbar (/notes/close-button-designs compares the options)
   close: [
-    "#.......#",
     ".#.....#.",
-    "..#...#..",
-    "...#.#...",
-    "....#....",
-    "...#.#...",
-    "..#...#..",
+    "###...###",
+    ".###.###.",
+    "..#####..",
+    "...###...",
+    "..#####..",
+    ".###.###.",
+    "###...###",
     ".#.....#.",
-    "#.......#",
   ],
   chevron: [
     "##...",
