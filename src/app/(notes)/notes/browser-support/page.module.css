@@ -85,7 +85,7 @@
 
 /* the notes under the board, a line each */
 .alsoList {
-  @apply m-0 flex list-none flex-col gap-1.5 p-0;
+  @apply flex list-none flex-col gap-1.5 p-0;
 }
 
 /* one note: the browser's small logo, then the words */
@@ -97,7 +97,7 @@
 
 /* the devices in two columns on a wide screen */
 .devices {
-  @apply m-0 grid list-none gap-2 p-0 wide:grid-cols-2;
+  @apply grid list-none gap-2 p-0 wide:grid-cols-2;
 }
 
 /* one device: icon, name over reason, and its badge at the end */
@@ -206,7 +206,7 @@
 
 /* the extras as cards, as many across as fit */
 .extras {
-  @apply m-0 grid list-none gap-2 p-0;
+  @apply grid list-none gap-2 p-0;
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
 }
 
