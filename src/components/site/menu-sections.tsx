@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
-import type { MenuData, MenuProject } from "@/lib/menu";
+import { useId, useState, useSyncExternalStore } from "react";
+import { useMenuData, type Loaded } from "@/hooks/use-menu-data";
+import type { MenuProject } from "@/lib/menu";
 import { DotIcon } from "./dot-icon";
 import { ExpandAllToggle } from "./expand-all-toggle";
 import {
@@ -12,7 +13,7 @@ import {
   Notes,
   Posts,
   Projects,
-  type Loaded,
+  type ArtifactHere,
   type NoteHere,
 } from "./menu-contents";
 import styles from "./menu-sections.module.css";
@@ -22,7 +23,12 @@ const sections: {
   label: string;
   href: string;
   also?: string[];
-  Content: React.ComponentType<{ data: Loaded; note?: NoteHere; project: MenuProject | null }>;
+  Content: React.ComponentType<{
+    data: Loaded;
+    note?: NoteHere;
+    project: MenuProject | null;
+    artifact: ArtifactHere | null;
+  }>;
 }[] = [
   { label: "Projects", href: "/projects", Content: Projects },
   { label: "Posts", href: "/posts", Content: Posts },
@@ -38,40 +44,6 @@ const isIn = (pathname: string, href: string) => pathname === href || pathname.s
 /** The section a page is in, if any */
 const sectionOf = (pathname: string) =>
   sections.find(({ href, also = [] }) => [href, ...also].some((page) => isIn(pathname, page)))?.label;
-
-// ─── the data ──────────────────────────────────────────────────
-
-// Asked for once, the first time the menu opens, and kept while the site is open
-let loaded: MenuData | null = null;
-let request: Promise<MenuData> | null = null;
-
-function loadMenu() {
-  request ??= fetch("/api/menu")
-    .then((res) => {
-      if (!res.ok) throw new Error(`/api/menu: ${res.status}`);
-      return res.json() as Promise<MenuData>;
-    })
-    .then((data) => (loaded = data))
-    // so the next time it opens, it tries again
-    .finally(() => (request = null));
-  return request;
-}
-
-function useMenuData(): Loaded {
-  const [data, setData] = useState<Loaded>(loaded);
-  useEffect(() => {
-    if (loaded) return;
-    let live = true;
-    loadMenu().then(
-      (menu) => live && setData(menu),
-      () => live && setData("failed"),
-    );
-    return () => {
-      live = false;
-    };
-  }, []);
-  return data;
-}
 
 // ─── the width ─────────────────────────────────────────────────
 
@@ -133,24 +105,27 @@ function Section({
 /**
  * The phone menu's sections (mobile-menu.tsx), each opening to something of its own, with a button on to its page. It
  * starts with the one you're in open. Any number can be, with a button for all of them at once; with the width for two
- * halves, the names on the left and what's in the open one on the right, exactly one is. `note` and
- * `project` are the ones you're on, for their sections. `onNavigate` hears a link here being followed, so the menu can close even when it goes to the
- * page you're on.
+ * halves, the names on the left and what's in the open one on the right, exactly one is. `note`, `project` and
+ * `artifact` are the ones you're on, for their sections. `onNavigate` hears a link here being followed, so the menu can
+ * close even when it goes to the page you're on.
  */
 export function MenuSections({
   pathname,
   note,
   project,
+  artifact,
   onNavigate,
 }: {
   pathname: string;
   note?: NoteHere;
   project: MenuProject | null;
+  artifact: ArtifactHere | null;
   onNavigate: () => void;
 }) {
   const data = useMenuData();
   const halves = useHalves();
-  const current = sectionOf(pathname);
+  // A game's page is under /gems too, so its page says which it is
+  const current = artifact?.section ?? sectionOf(pathname);
   const [open, setOpen] = useState<string[]>(current ? [current] : []);
   const shown = halves ? [open.at(-1) ?? current ?? sections[0].label] : open;
 
@@ -184,7 +159,7 @@ export function MenuSections({
             current={current === label}
             onToggle={() => toggle(label)}
           >
-            <Content data={data} note={note} project={project} />
+            <Content data={data} note={note} project={project} artifact={artifact} />
           </Section>
         ))}
       </ul>

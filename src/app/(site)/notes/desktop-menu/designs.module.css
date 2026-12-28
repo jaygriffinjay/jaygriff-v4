@@ -1,0 +1,269 @@
+@reference "../../../globals.css";
+
+/* ─── the switch ───────────────────────────────────────────────── */
+
+/* the switch's name and choices in a row */
+.switch {
+  @apply flex flex-wrap items-center gap-1.5;
+}
+
+/* what it changes */
+.switchLabel {
+  @apply font-structural text-muted-foreground mr-1 text-sm;
+}
+
+/* one choice: a bar 28px tall, blue in a blue ring while it's the one showing */
+.choice {
+  @apply font-structural text-muted-foreground ring-border hover:text-primary hover:ring-separator focus-visible:focus-ring inline-flex h-7 cursor-pointer items-center rounded-md px-2.5 text-sm ring-[1.25px] transition-[color,box-shadow] ring-inset;
+
+  &[aria-pressed="true"] {
+    @apply text-primary ring-primary/60;
+  }
+}
+
+/* ─── the window ───────────────────────────────────────────────── */
+
+/* on a window narrower than a computer's, the mock keeps a computer's width and scrolls sideways */
+.scroller {
+  @apply overflow-x-auto;
+}
+
+/* the mock window: as wide as the real one, and most of its height. No z-index of its own, so its parts stay under the
+   site's own menus */
+.window {
+  @apply border-border bg-background relative min-w-[64rem] overflow-hidden border-y;
+  height: clamp(36rem, 82vh, 52rem);
+}
+
+/* the navbar (navbar.module.css), 56px tall; over the shade, as its dropdowns are in it, and under the menu */
+.bar {
+  @apply bg-background border-border relative z-15 h-14 border-b;
+}
+
+/* its contents, in the site's column */
+.barInner {
+  @apply mx-auto flex h-full max-w-[64rem] items-center gap-8 px-8;
+}
+
+/* the site's name in dots */
+.siteName {
+  @apply dot-heading text-primary shrink-0;
+  line-height: 1.5rem;
+}
+
+/* the links' row, taking the room up to the menu button */
+.links {
+  @apply flex flex-1 items-center gap-x-5;
+}
+
+/* a link; as a dropdown's button it's white while its card is open */
+.link {
+  @apply text-primary focus-visible:focus-ring rounded-sm text-sm;
+  font-family: var(--font-mono);
+
+  &:is(button) {
+    @apply hover:text-heading h-14 cursor-pointer transition-colors;
+  }
+
+  &[aria-expanded="true"] {
+    @apply text-heading;
+  }
+}
+
+/* what a dropdown hangs from */
+.linkPlace {
+  @apply relative;
+}
+
+/* the menu's chevron, turned down while it's open */
+.menuButton {
+  @apply text-primary hover:bg-muted focus-visible:focus-ring -mr-[11px] inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md;
+
+  & > svg {
+    @apply transition-[rotate] duration-250 ease-out motion-reduce:transition-none;
+  }
+
+  &[aria-expanded="true"] > svg {
+    @apply rotate-90;
+  }
+}
+
+/* the stand-in page, in the site's column */
+.page {
+  @apply mx-auto grid max-w-[64rem] gap-8 px-8 py-10;
+}
+
+/* its title */
+.pageTitle {
+  @apply dot-title text-primary;
+}
+
+/* its picture */
+.picture {
+  @apply bg-muted h-56 rounded-lg;
+}
+
+/* its text */
+.lines {
+  @apply grid gap-3;
+}
+
+/* a line of it, the last of every three shorter */
+.line {
+  @apply bg-muted h-3 rounded-sm;
+
+  &:nth-child(3n) {
+    @apply mb-4 w-2/3;
+  }
+}
+
+/* dims the page behind a menu that doesn't cover it; a click on it closes the menu */
+.shade {
+  @apply bg-background/70 absolute inset-0 top-14 z-10 cursor-default;
+}
+
+/* ─── the menus ────────────────────────────────────────────────── */
+
+/* the menu, over the window: all of it, or, by design, only part */
+.menu {
+  @apply bg-background absolute inset-0 z-20 overflow-y-auto overscroll-contain transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none starting:-translate-y-2 starting:opacity-0;
+
+  /* down from the navbar, as tall as what's in it */
+  &[data-design="drop"] {
+    @apply border-border top-14 bottom-auto max-h-[calc(100%-3.5rem)] border-b pt-6 pb-8;
+    box-shadow: var(--sheet-shadow);
+  }
+
+  /* at the right, as wide as a big phone */
+  &[data-design="side"] {
+    @apply border-border left-auto w-[27rem] border-l px-5 pb-10 starting:translate-x-4 starting:translate-y-0;
+    box-shadow: var(--sheet-shadow);
+  }
+}
+
+/* the name and the ×, where the navbar has the name and the chevron */
+.menuTop {
+  @apply mx-auto flex h-14 max-w-[64rem] items-center justify-between px-8;
+
+  .menu[data-design="board"] > & {
+    @apply max-w-[88rem];
+  }
+
+  .menu[data-design="side"] > & {
+    @apply justify-end px-0;
+  }
+}
+
+/* the × */
+.close {
+  @apply text-primary hover:bg-muted focus-visible:focus-ring -mr-[9px] inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md;
+}
+
+/* the two halves, in the site's column */
+.halves {
+  @apply mx-auto grid max-w-[64rem] gap-x-10 px-8;
+  grid-template-columns: 13rem minmax(0, 1fr);
+
+  .menu[data-design="full"] > & {
+    @apply pt-6 pb-10;
+  }
+}
+
+/* the names, one under another */
+.names {
+  @apply flex flex-col;
+}
+
+/* a section's name, as on the phone (menu-sections.module.css): white under a mouse, and, in two halves, while it's open */
+.name {
+  @apply dot-heading border-primary/25 hover:text-heading focus-visible:focus-ring flex h-12 w-full cursor-pointer items-center justify-between rounded-sm border-b-2 border-dotted pr-1 text-left transition-colors duration-150;
+
+  .names &[aria-expanded="true"] {
+    @apply text-heading;
+  }
+}
+
+/* its chevron, which turns down on the phone's design */
+.arrow {
+  @apply text-primary transition-[rotate] duration-250 ease-out motion-reduce:transition-none;
+
+  .stack .name[aria-expanded="true"] > & {
+    @apply rotate-90;
+  }
+}
+
+/* what's in the open section. A container, as the contents go by the width of what holds them; the room at its sides is
+   for a card's outline, and a carousel to run into */
+.pane {
+  @apply -mx-4 flex min-w-0 flex-col gap-3 overflow-hidden px-4 pt-2 pb-2 transition-opacity duration-200 motion-reduce:transition-none starting:opacity-0;
+  container-type: inline-size;
+}
+
+/* the phone's sections, one under another */
+.stack {
+  @apply flex flex-col;
+  container-type: inline-size;
+}
+
+/* their list; a class of its own, so it doesn't get a page's bullets */
+.stackList {
+  @apply flex flex-col;
+}
+
+/* opens or closes them all */
+.toggleAll {
+  @apply h-10 self-end pr-1;
+}
+
+/* what's in one, folding to no height */
+.fold {
+  @apply grid transition-[grid-template-rows] duration-250 ease-out motion-reduce:transition-none;
+  grid-template-rows: 0fr;
+
+  &[data-open] {
+    grid-template-rows: 1fr;
+  }
+}
+
+/* cuts it off at the fold */
+.clip {
+  @apply -mx-4 min-h-0 overflow-hidden px-4;
+}
+
+/* the content, with room round it that folds away too */
+.inside {
+  @apply flex flex-col gap-3 pt-4 pb-3;
+}
+
+/* the three columns, wider than the site's column so each has a phone's width */
+.board {
+  @apply mx-auto grid max-w-[88rem] grid-cols-3 gap-x-12 px-8 pt-4 pb-10;
+}
+
+/* one of them; it clips a carousel at its edge */
+.column {
+  @apply -mx-4 flex min-w-0 flex-col gap-6 overflow-hidden px-4;
+  container-type: inline-size;
+}
+
+/* a section in it */
+.boardSection {
+  @apply flex flex-col;
+}
+
+/* its name, on the same faint line, with nothing to open */
+.boardName {
+  @apply dot-heading border-primary/25 text-primary flex h-12 items-center border-b-2 border-dotted;
+}
+
+/* a card under a navbar link, as wide as a big phone, scrolling if it's taller than the window */
+.dropdown {
+  @apply border-border bg-background absolute top-full -left-5 z-20 max-h-[34rem] w-[27rem] overflow-y-auto overscroll-contain rounded-b-xl border border-t-0 px-5 pt-5 pb-4;
+  box-shadow: var(--sheet-shadow);
+}
+
+/* what's in it */
+.dropdownInside {
+  @apply flex flex-col gap-3;
+  container-type: inline-size;
+}

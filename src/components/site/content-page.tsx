@@ -4,9 +4,11 @@ import { ArticleHeader, titleDots } from "@/components/site/page-header";
 import { MarkdownRenderer } from "@/components/markdown/MarkdownRenderer";
 import { Artifact } from "@/components/site/artifact";
 import { ChildPages } from "@/components/site/child-pages";
+import { ReportArtifact } from "@/components/site/mobile-menu";
 import { PageLayout } from "@/components/site/page-layout";
 import { PageToc } from "@/components/site/page-toc";
 import { getContentByPath, htmlFile } from "@/lib/goatboat";
+import { menuArtifact } from "@/lib/menu";
 import { isDocsPath, isVisible } from "@/lib/page-meta";
 import { slugifyHeading } from "@/lib/slugify-heading";
 import styles from "./content-page.module.css";
@@ -26,6 +28,7 @@ export async function ContentPage({ path }: { path: string }) {
   // An artifact's page is its description and the artifact itself; its body only said the description again, so it isn't shown
   const body = item.type === "artifact" ? null : item.body;
   const toc = body ? item.toc : null;
+  const inMenu = item.type === "artifact" ? await menuArtifact(item) : null;
 
   return (
     <PageLayout
@@ -37,6 +40,7 @@ export async function ContentPage({ path }: { path: string }) {
       }
       asideOnMobile="top"
     >
+      {inMenu && <ReportArtifact card={inMenu.card} section={inMenu.section} />}
       {item.status !== "published" && (
         <Badge variant="outline" className={styles.draft}>
           {item.status} · only visible in local dev

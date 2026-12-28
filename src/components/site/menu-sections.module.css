@@ -31,34 +31,28 @@
   }
 }
 
-/* a section's name: big and in dots, a chevron at the line's end, the whole line to press */
+/* a section's name: big and in dots, a chevron at the line's end, the whole line to press. It whitens under a mouse,
+   not for being open: its line stays faint either way, and the chevron says which. (The hover variant leaves out
+   touch screens, where a tapped name would stay white) */
 .section {
-  @apply dot-heading border-primary/25 focus-visible:focus-ring flex h-12 w-full cursor-pointer items-center justify-between rounded-sm border-b-2 border-dotted pr-1 text-left transition-[color,border-color] duration-150;
-
-  &:hover {
-    @apply border-primary/70;
-  }
-
-  /* the one you're in */
-  &[aria-current] {
-    @apply text-heading;
-  }
-
-  &[aria-expanded="true"] {
-    @apply border-primary;
-  }
+  @apply dot-heading border-primary/25 hover:text-heading focus-visible:focus-ring flex h-12 w-full cursor-pointer items-center justify-between rounded-sm border-b-2 border-dotted pr-1 text-left transition-colors duration-150;
 
   @container (width >= 40rem) {
     grid-column: 1;
+
+    /* in two halves the chevron doesn't turn, so the open one keeps its white */
+    &[aria-expanded="true"] {
+      @apply text-heading;
+    }
   }
 }
 
 /* its chevron: pointing right, and down while it's open. In two halves it keeps pointing right, at what it opened */
 .chevron {
-  @apply text-primary opacity-50 transition-[rotate,opacity] duration-250 ease-out motion-reduce:transition-none;
+  @apply text-primary transition-[rotate] duration-250 ease-out motion-reduce:transition-none;
 
   .section[aria-expanded="true"] > & {
-    @apply rotate-90 opacity-100;
+    @apply rotate-90;
 
     @container (width >= 40rem) {
       @apply rotate-0;
@@ -87,9 +81,9 @@
   }
 }
 
-/* cuts it off at the fold; a carousel may still run out to the menu's right edge */
+/* cuts it off at the fold; a carousel may still run out to the menu's right edge, and an outline past either side */
 .clip {
-  @apply -mr-4 min-h-0 overflow-hidden pr-4;
+  @apply -mx-4 min-h-0 overflow-hidden px-4;
 }
 
 /* the content, with room round it that folds away too */

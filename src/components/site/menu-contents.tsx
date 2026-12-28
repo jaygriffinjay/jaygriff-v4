@@ -5,16 +5,15 @@ import { usePathname } from "next/navigation";
 import Image from "next/image";
 import NextLink from "next/link";
 import { Text } from "@/components/typography";
+import type { Loaded } from "@/hooks/use-menu-data";
 import { useShownPart } from "@/hooks/use-shown-part";
 import type { NotesNav } from "@/lib/goatboat";
-import type { MenuCard, MenuColors, MenuData, MenuProject } from "@/lib/menu";
+import type { MenuCard, MenuColors, MenuProject } from "@/lib/menu";
 import { Artifact } from "./artifact";
 import { DotIcon, type DotIconName } from "./dot-icon";
 import styles from "./menu-contents.module.css";
 
-/** The menu's data: null while it loads, "failed" if it couldn't be, when a section only has its button */
-export type Loaded = MenuData | "failed" | null;
-
+/** Without its data, a section has only its links: a block holds the place while it loads, and nothing if it failed */
 type Props = { data: Loaded };
 
 // ─── parts ─────────────────────────────────────────────────────
@@ -95,15 +94,17 @@ function CardFace({ card, shape }: { card: MenuCard; shape: CardShape }) {
   return (
     <div className={styles.card} data-shape={shape} style={colorProps(card.colors)}>
       <span className={styles.cardPicture}>
-        <Image
-          src={card.picture}
-          alt=""
-          fill
-          // the tall card shows the middle of a picture drawn 16:9 at its own height
-          sizes={shape === "tall" ? "280px" : "240px"}
-          unoptimized={card.picture.endsWith(".svg")}
-          className={styles.image}
-        />
+        {card.picture && (
+          <Image
+            src={card.picture}
+            alt=""
+            fill
+            // the tall card shows the middle of a picture drawn 16:9 at its own height
+            sizes={shape === "tall" ? "280px" : "240px"}
+            unoptimized={card.picture.endsWith(".svg")}
+            className={styles.image}
+          />
+        )}
       </span>
       <span className={styles.cardText}>
         <Text className={styles.cardTitle}>{card.title}</Text>
@@ -112,6 +113,9 @@ function CardFace({ card, shape }: { card: MenuCard; shape: CardShape }) {
     </div>
   );
 }
+
+// Between the cards, in px, as in the module (.track)
+const GAP = 18;
 
 /** Cards in a line: a finger swipes them, a mouse has arrows, each only there while there's more that way. A card opens
  * its game or gem fullscreen over the menu; minimizing it comes back to the menu as it was */
@@ -126,21 +130,21 @@ function Carousel({ label, cards, shape }: { label: string; cards: MenuCard[]; s
     setMore({ back: el.scrollLeft > 4, on: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
   }
 
-  // Whether there's more to see depends on the width too
+  // Whether there's more to see depends on the width too, and on the cards: the one you're on can be there before the rest
   useEffect(() => {
     const el = list.current;
     if (!el) return;
     const observer = new ResizeObserver(look);
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [cards.length]);
 
   // By as many whole cards as fit; the snapping settles it on one's edge
   function step(way: 1 | -1) {
     const el = list.current;
     const card = el?.firstElementChild as HTMLElement | null;
     if (!el || !card) return;
-    const width = card.offsetWidth + 12;
+    const width = card.offsetWidth + GAP;
     el.scrollBy({
       left: way * Math.max(1, Math.floor(el.clientWidth / width)) * width,
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
@@ -151,7 +155,12 @@ function Carousel({ label, cards, shape }: { label: string; cards: MenuCard[]; s
     <div className={styles.carousel} data-shape={shape}>
       <ul ref={list} className={styles.track} onScroll={look} aria-label={label}>
         {cards.map((card) => (
-          <li key={card.path} className={styles.slide} data-shape={shape}>
+          <li
+            key={card.path}
+            className={styles.slide}
+            data-shape={shape}
+            aria-current={card.path === pathname ? "page" : undefined}
+          >
             {card.html ? (
               <Artifact
                 src={card.html}
@@ -184,21 +193,32 @@ function Carousel({ label, cards, shape }: { label: string; cards: MenuCard[]; s
 
 // ─── the sections ──────────────────────────────────────────────
 
-export function Games({ data }: Props) {
+/** The game or gem whose page you're on (mobile-menu.tsx), and the section it's in */
+export type ArtifactHere = { card: MenuCard; section: "Games" | "Gems" };
+
+/** A section's cards, the one whose page you're on first */
+function withOwn(section: ArtifactHere["section"], artifact: ArtifactHere | null, listed: MenuCard[]) {
+  if (artifact?.section !== section) return listed;
+  return [artifact.card, ...listed.filter(({ path }) => path !== artifact.card.path)];
+}
+
+export function Games({ data, artifact }: Props & { artifact: ArtifactHere | null }) {
+  const cards = withOwn("Games", artifact, data && data !== "failed" ? data.games : []);
   return (
     <>
-      {data === null && <Waiting kind="tall" />}
-      {data && data !== "failed" && <Carousel label="Games" cards={data.games} shape="tall" />}
+      {cards.length > 0 && <Carousel label="Games" cards={cards} shape="tall" />}
+      {data === null && cards.length === 0 && <Waiting kind="tall" />}
       <SeeAll links={[{ label: "All games", href: "/games" }]} />
     </>
   );
 }
 
-export function Gems({ data }: Props) {
+export function Gems({ data, artifact }: Props & { artifact: ArtifactHere | null }) {
+  const cards = withOwn("Gems", artifact, data && data !== "failed" ? data.gems : []);
   return (
     <>
-      {data === null && <Waiting kind="wide" />}
-      {data && data !== "failed" && <Carousel label="Gems" cards={data.gems} shape="wide" />}
+      {cards.length > 0 && <Carousel label="Gems" cards={cards} shape="wide" />}
+      {data === null && cards.length === 0 && <Waiting kind="wide" />}
       <SeeAll links={[{ label: "All gems", href: "/gems" }]} />
     </>
   );
@@ -245,7 +265,7 @@ export function Projects({ data, project }: Props & { project: MenuProject | nul
       {(project || others.length > 0) && (
         <ul className={styles.projects}>
           {project && (
-            <li className={styles.ownProject}>
+            <li>
               <ProjectCard project={project} current />
             </li>
           )}

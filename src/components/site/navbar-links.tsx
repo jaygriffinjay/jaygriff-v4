@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { DotIcon } from "./dot-icon";
 import { MobileMenu } from "./mobile-menu";
 import { navRoutes } from "./nav";
+import { NavDropdownLink, NavDropdowns } from "./nav-dropdowns";
 import styles from "./navbar-links.module.css";
 
 // How many of the navbar's links fit, from the first; kept here so a menu elsewhere on the page (the notes sidebar's)
@@ -35,10 +36,10 @@ function useFitting() {
 }
 
 /**
- * The navbar's links and its menu buttons. The links run along the bar while they all fit; once one would run into
- * the bar's end, they're all hidden and the menu lists them. Below the navlinks breakpoint (globals.css) they're
- * always hidden, as the layouts show them in a row under the bar there. On a phone the menu button opens the full-screen menu
- * (mobile-menu.tsx), which lists every link. From the wide breakpoint up the menu button is a popover (MenuButton):
+ * The navbar's links, each with its section in a dropdown under a mouse (nav-dropdowns.tsx), and its menu buttons. The
+ * links run along the bar while they all fit; once one would run into the bar's end, they're all hidden and the menu
+ * lists them. Below the navlinks breakpoint (globals.css) they're always hidden, as the layouts show them in a row under
+ * the bar there. On a phone the menu button opens the full-screen menu (mobile-menu.tsx), which has every section. From the wide breakpoint up the menu button is a popover (MenuButton):
  * always on the notes, for `menu`, their layout switches; elsewhere only once the links have had to be hidden.
  */
 export function NavbarLinks({ menu }: { menu?: React.ReactNode }) {
@@ -77,15 +78,15 @@ export function NavbarLinks({ menu }: { menu?: React.ReactNode }) {
   return (
     <>
       <nav ref={navRef} aria-label="Primary" className={styles.nav}>
-        <ul className={styles.list}>
-          {navRoutes.map((route, index) => (
-            <li key={route.href} className={styles.item} data-hidden={index >= fits || undefined}>
-              <NextLink href={route.href} className={styles.link}>
-                {route.label}
-              </NextLink>
-            </li>
-          ))}
-        </ul>
+        <NavDropdowns>
+          <ul className={styles.list}>
+            {navRoutes.map((route, index) => (
+              <li key={route.href} className={styles.item} data-hidden={index >= fits || undefined}>
+                <NavDropdownLink label={route.label} href={route.href} className={styles.link} />
+              </li>
+            ))}
+          </ul>
+        </NavDropdowns>
       </nav>
 
       <MenuButton menu={menu} className={styles.barButton} show={show} />

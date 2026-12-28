@@ -171,15 +171,15 @@
   @apply flex-col items-stretch gap-0 p-0;
 }
 
-/* the clickable row of a card with a note, with a faint white highlight on hover, so the logos and blue text stay clear */
+/* the clickable row of a card with a note: its words and chevron whiten under a mouse, as the About page's questions do */
 .toolTrigger {
-  @apply focus-visible:focus-ring hover:bg-white/7 flex w-full cursor-pointer items-center gap-4 rounded-sm bg-transparent px-3 py-2.5 text-left transition-colors;
+  @apply hover:text-heading focus-visible:focus-ring flex w-full cursor-pointer items-center gap-4 rounded-sm bg-transparent px-3 py-2.5 text-left transition-colors;
 }
 
 /* the dotted chevron that shows the row opens, as the About page's questions have. Turned down it's a dot wider each way
    than its box, which the margin makes room for */
 .toolChevron {
-  @apply text-primary mx-0.5;
+  @apply mx-0.5;
 }
 
 /* chevron turned down while open */
@@ -214,14 +214,14 @@
   @apply flex min-w-0 flex-1 flex-col;
 }
 
-/* tool name */
+/* tool name, in the row's colour, so it whitens with it */
 .toolTitle {
-  @apply text-primary block text-base leading-tight font-semibold;
+  @apply block text-inherit text-base leading-tight font-semibold;
 }
 
-/* the short line under the name */
+/* the short line under the name, in the row's colour too */
 .toolDescription {
-  @apply text-primary m-0 text-xs leading-snug;
+  @apply m-0 text-inherit text-xs leading-snug;
 }
 
 /* text for screen readers only, after a status mark */

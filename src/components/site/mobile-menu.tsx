@@ -11,7 +11,7 @@ import type { MenuProject } from "@/lib/menu";
 import { cn } from "@/lib/utils";
 import { DotIcon } from "./dot-icon";
 import { FullscreenLayer } from "./fullscreen";
-import type { NoteHere } from "./menu-contents";
+import type { ArtifactHere, NoteHere } from "./menu-contents";
 import { MenuSections } from "./menu-sections";
 import { navRoutes } from "./nav";
 import { NavPanel } from "./nav-panel";
@@ -23,8 +23,11 @@ import styles from "./mobile-menu.module.css";
 type PageToc = { title: string; titleId: string; entries: TocEntry[] };
 type PageNotes = { nav: NotesNav; switcher: SwitcherProps };
 
-// The menu lives in the navbar, but the title, headings, notes and project belong to each page, so pages report them here
+// The menu lives in the navbar, but the title, headings, notes, project and artifact belong to each page, so pages report
+// them here
 const MenuContext = createContext<{
+  artifact: ArtifactHere | null;
+  setArtifact: (artifact: ArtifactHere | null) => void;
   project: MenuProject | null;
   setProject: (project: MenuProject | null) => void;
   title: string | null;
@@ -34,6 +37,8 @@ const MenuContext = createContext<{
   notes: PageNotes | null;
   setNotes: (notes: PageNotes | null) => void;
 }>({
+  artifact: null,
+  setArtifact: () => {},
   project: null,
   setProject: () => {},
   title: null,
@@ -49,11 +54,20 @@ export function MobileMenuProvider({ children }: { children: React.ReactNode }) 
   const [toc, setToc] = useState<PageToc | null>(null);
   const [notes, setNotes] = useState<PageNotes | null>(null);
   const [project, setProject] = useState<MenuProject | null>(null);
+  const [artifact, setArtifact] = useState<ArtifactHere | null>(null);
   return (
-    <MenuContext.Provider value={{ project, setProject, title, setTitle, toc, setToc, notes, setNotes }}>
+    <MenuContext.Provider
+      value={{ artifact, setArtifact, project, setProject, title, setTitle, toc, setToc, notes, setNotes }}
+    >
       {children}
     </MenuContext.Provider>
   );
+}
+
+/** The project, game or gem whose page you're on, for the navbar's dropdowns (nav-dropdowns.tsx) to outline too. */
+export function useMenuPage() {
+  const { project, artifact, notes } = useContext(MenuContext);
+  return { project, artifact: notes ? null : artifact };
 }
 
 /** Rendered by a project's page, so the menu can show its card as the one you're in. */
@@ -63,6 +77,16 @@ export function ReportProject({ card }: { card: MenuProject }) {
     setProject(card);
     return () => setProject(null);
   }, [card, setProject]);
+  return null;
+}
+
+/** Rendered by a game's or gem's page, so the menu can show its card first in its section. */
+export function ReportArtifact({ card, section }: ArtifactHere) {
+  const { setArtifact } = useContext(MenuContext);
+  useEffect(() => {
+    setArtifact({ card, section });
+    return () => setArtifact(null);
+  }, [card, section, setArtifact]);
   return null;
 }
 
@@ -99,8 +123,8 @@ export function ReportToc({ title, titleId, entries }: PageToc) {
 /**
  * The phone's menu: a chevron in the navbar that opens a full-screen page of the site's sections, each opening to
  * something of its own (menu-sections.tsx). It says where you are too: on a note, inside the Notes section (its project,
- * and its title); on a project's page, inside Projects; on another page inside a section, over the sections (section ›
- * title). Phone-only unless `always`, for a header with no nav links of its own.
+ * and its title); on a project's, game's or gem's page, first in its section, outlined; on another page inside a
+ * section, over the sections (section › title). Phone-only unless `always`, for a header with no nav links of its own.
  */
 export function MobileMenu({ className, always }: { className?: string; always?: boolean }) {
   const pathname = usePathname();
@@ -116,7 +140,7 @@ function MobileMenuContent({
   className?: string;
   always?: boolean;
 }) {
-  const { title, toc, notes, project } = useContext(MenuContext);
+  const { title, toc, notes, project, artifact } = useContext(MenuContext);
   const [tocOpen, setTocOpen] = useState(false);
   // Tracked here, where it keeps running while the menu is closed, so the list is already right when it opens
   const [activeId] = useActiveHeading(
@@ -189,8 +213,9 @@ function MobileMenuContent({
       </NavPanel>
     );
 
-  // Off the notes and the projects (whose pages report no title), over the sections: section › page, and its contents
-  const here = !notes && (inside || toc) && (
+  // Over the sections: section › page, and its contents. Not on the notes, the games and gems, or the projects (whose
+  // pages report no title), which show where you are in their section
+  const here = !notes && !artifact && (inside || toc) && (
     <section className={styles.here} aria-label="You're here">
       {inside && (
         <p className={styles.trail}>
@@ -275,7 +300,14 @@ function MobileMenuContent({
               </div>
               {here}
               <FullscreenLayer value={layer}>
-                <MenuSections pathname={pathname} note={note} project={project} onNavigate={close} />
+                <MenuSections
+                  pathname={pathname}
+                  note={note}
+                  project={project}
+                  // one filed as a note is in Notes
+                  artifact={notes ? null : artifact}
+                  onNavigate={close}
+                />
               </FullscreenLayer>
             </div>
           </div>

@@ -1,14 +1,15 @@
 @reference "../../app/globals.css";
 
-/* the links' row: takes the bar's room between the name and the menu button, and clips what runs past it. The padding
-   (taken back by the negative margin) leaves room for a link's hover block, which reaches a few pixels outside it */
+/* the links' row: takes the bar's room between the name and the menu button, as tall as the bar, and clips what runs past
+   its end. The padding (taken back by the negative margin) leaves room for a link's focus ring at either side */
 .nav {
-  @apply -mx-2 -my-2 min-w-0 flex-1 overflow-hidden px-2 py-2;
+  @apply -mx-2 min-w-0 flex-1 self-stretch overflow-x-clip px-2;
 }
 
-/* the links in one line, never wrapping */
+/* the links in one line, never wrapping, with no gap between them (each has its own padding), so the mouse goes from
+   one's dropdown straight to the next's. The negative margin puts the first word where the padding would */
 .list {
-  @apply flex flex-nowrap items-center gap-x-5;
+  @apply -ml-2.5 flex h-full flex-nowrap items-stretch;
 }
 
 /* one link's slot, never squeezed. Hidden below the navlinks breakpoint, where the links are in the row under the bar */
@@ -21,9 +22,11 @@
   }
 }
 
-/* a link: the same blue text and hover block as every other link, in the mono of the row on a phone (nav.module.css) */
+/* a link, in the mono of the row on a phone (nav.module.css). As tall as the bar, so the mouse is on it all the way
+   down to its dropdown. It whitens under the mouse and while its dropdown is
+   open, as the names of the menu's sections do, rather than turning into a block like a link in text */
 .link {
-  @apply link text-sm;
+  @apply text-primary hover:text-heading focus-visible:focus-ring data-popup-open:text-heading flex h-full items-center rounded-sm px-2.5 text-sm transition-colors;
   font-family: var(--font-mono);
 }
 

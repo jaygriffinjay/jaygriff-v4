@@ -1,0 +1,19 @@
+@reference "../../app/globals.css";
+
+/* what places the card: over the page and a stuck navbar */
+.positioner {
+  @apply isolate z-50;
+}
+
+/* the card, floating under its link: as wide as a big phone, so its contents
+   look as they do in the phone's menu, and scrolling if the window is too short for it. It grows a little from the link */
+.card {
+  @apply border-border bg-background w-[27rem] max-w-[calc(100vw-2rem)] origin-(--transform-origin) overflow-x-clip overflow-y-auto overscroll-contain rounded-xl border px-4 pt-4 pb-2 shadow-2xl outline-none transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-97 data-starting-style:opacity-0 motion-reduce:transition-none;
+  max-height: var(--available-height);
+}
+
+/* what's in it, spaced as in a section of the menu. A container, as the contents go by the width of what holds them */
+.inside {
+  @apply flex flex-col gap-3;
+  container-type: inline-size;
+}

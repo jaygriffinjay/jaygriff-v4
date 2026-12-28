@@ -31,20 +31,29 @@
   }
 }
 
-/* site name in dots, in the link blue, linking home with the standard link's hover block; its capitals 20px tall on a
-   24px line, so the hover block fits inside the 44px bar */
+/* site name in dots, in the link blue, linking home. Under a mouse it gets the faint dotted border of the menu's cards
+   (menu-contents.module.css), rather than turning into a block as a link in text does. Its capitals are 20px tall on a
+   24px line, so the border, 6px out, fits inside the 44px bar */
 .name {
-  @apply link dot-heading shrink-0;
+  @apply dot-heading text-primary focus-visible:focus-ring relative shrink-0 rounded-sm;
   line-height: 1.5rem;
+
+  /* the border: a box of its own, not an outline, whose corners would be rounder the further out it is */
+  &::before {
+    content: "";
+    @apply border-primary/50 pointer-events-none absolute -inset-1.5 rounded-sm border-2 border-dotted opacity-0 transition-opacity;
+  }
+
+  @variant hover {
+    &::before {
+      @apply opacity-100;
+    }
+  }
 }
 
-/* on touch screens the name sits under the thumb while scrolling, so it gets no hover block or tap flash */
+/* on touch screens the name sits under the thumb while scrolling, so it gets no tap flash */
 @variant touch {
   .name {
     -webkit-tap-highlight-color: transparent;
-  }
-
-  .name:hover {
-    @apply text-primary bg-transparent shadow-none outline-transparent;
   }
 }

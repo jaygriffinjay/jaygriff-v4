@@ -39,8 +39,20 @@
 
 /* site name, matching the navbar's (navbar.module.css .name): in dots, in the link blue, links home */
 .name {
-  @apply link dot-heading;
+  @apply dot-heading text-primary focus-visible:focus-ring relative rounded-sm;
   line-height: 1.5rem;
+
+  /* the navbar's hover too */
+  &::before {
+    content: "";
+    @apply border-primary/50 pointer-events-none absolute -inset-1.5 rounded-sm border-2 border-dotted opacity-0 transition-opacity;
+  }
+
+  @variant hover {
+    &::before {
+      @apply opacity-100;
+    }
+  }
 }
 
 /* close button, a dotted ×, in the spot of the chevron it replaces */
@@ -79,7 +91,7 @@
 
 /* opens the page's contents: a dotted box, tall enough for a thumb, filling in on hover and while its panel is open */
 .button {
-  @apply border-primary/70 text-primary focus-visible:focus-ring flex h-12 cursor-pointer items-center justify-center gap-2 rounded-md border-2 border-dotted text-sm transition-colors hover:bg-primary/15 data-popup-open:bg-primary/15;
+  @apply border-primary/50 text-primary hover:bg-secondary focus-visible:focus-ring data-popup-open:bg-secondary flex h-12 cursor-pointer items-center justify-center gap-2 rounded-md border-2 border-dotted text-sm transition-colors;
   font-family: var(--font-mono);
 }
 
@@ -98,7 +110,7 @@
   font-family: var(--font-mono);
 
   &:is(button) {
-    @apply hover:bg-primary/15 data-popup-open:bg-primary/15 cursor-pointer;
+    @apply hover:bg-secondary data-popup-open:bg-secondary cursor-pointer;
   }
 
   &:not(:last-child) {

@@ -15,21 +15,22 @@
   @apply m-0;
 }
 
-/* the whole question row is the button: text, then the chevron at the end, tinted on hover */
+/* the whole question row is the button: text, then the chevron at the end, both in the link blue and whitening under a
+   mouse, as the links in the site's menu do (menu-contents.module.css) */
 .trigger {
-  @apply focus-visible:focus-ring hover:bg-primary/10 flex w-full cursor-pointer items-center justify-between gap-4 rounded-sm bg-transparent px-3 py-3 text-left transition-colors sm:px-4;
+  @apply text-primary hover:text-heading focus-visible:focus-ring flex w-full cursor-pointer items-center justify-between gap-4 rounded-sm bg-transparent px-3 py-3 text-left transition-colors sm:px-4;
 }
 
-/* the question text, in the mono font and the link blue, as My stack's tool names are */
+/* the question text, in the mono font, as My stack's tool names are */
 .question {
-  @apply text-primary text-base leading-snug font-semibold;
+  @apply text-base leading-snug font-semibold;
   font-family: var(--font-mono);
 }
 
-/* the dotted chevron at the end of the question, in the dotted headings' blue. Turned down it's a dot wider each way than
-   its box, which the margin makes room for */
+/* the dotted chevron at the end of the question. Turned down it's a dot wider each way than its box, which the margin makes
+   room for */
 .chevron {
-  @apply text-primary mx-0.5;
+  @apply mx-0.5;
 }
 
 /* the chevron points right while closed and turns down while the answer is open */

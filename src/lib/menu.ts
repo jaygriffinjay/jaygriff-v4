@@ -1,5 +1,13 @@
 import { formatDate } from "@/lib/dates";
-import { listContent, listNotes, listProjects, type FeedItem, type Project } from "@/lib/goatboat";
+import {
+  htmlFile,
+  listContent,
+  listNotes,
+  listProjects,
+  type ContentItem,
+  type FeedItem,
+  type Project,
+} from "@/lib/goatboat";
 import { glassColors } from "@/lib/image-colors";
 import { visibleProjects } from "@/lib/page-meta";
 
@@ -16,7 +24,7 @@ export type MenuCard = {
   path: string;
   title: string;
   description: string | null;
-  picture: string;
+  picture: string | null;
   /** The artifact's file; without one the card links to its page */
   html: string | null;
   colors: MenuColors | null;
@@ -43,6 +51,19 @@ export type MenuData = {
 async function menuColors(picture: string): Promise<MenuColors | null> {
   const colors = await glassColors(picture);
   return colors && { top: colors.top, bottom: colors.bottom, accent: colors.accent };
+}
+
+const isGame = (item: { tags: string[] | null }) => Boolean(item.tags?.includes(GAMES_TAG));
+
+/** A game's or gem's card in the menu, and which it is; its page gives the menu its own, as projects' do */
+export async function menuArtifact(item: ContentItem): Promise<{ card: MenuCard; section: "Games" | "Gems" }> {
+  const { path, title, description, assets } = item;
+  const picture = assets.thumbnail?.url ?? null;
+  const colors = picture ? await menuColors(picture) : null;
+  return {
+    card: { path, title, description, picture, html: htmlFile(assets)?.url ?? null, colors },
+    section: isGame(item) ? "Games" : "Gems",
+  };
 }
 
 /** A project's card in the menu; its page gives the menu its own, as it may not be one of those the menu lists */
@@ -75,7 +96,6 @@ export async function menuData(): Promise<MenuData> {
     listNotes(),
   ]);
   const pictured = artifacts.filter((item) => item.cover);
-  const isGame = (item: FeedItem) => Boolean(item.tags?.includes(GAMES_TAG));
 
   const counts = new Map<string, { path: string; title: string; count: number }>();
   for (const { project } of notes) {

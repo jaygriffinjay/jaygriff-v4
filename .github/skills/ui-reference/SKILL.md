@@ -95,7 +95,7 @@ The scale lives in `src/styles/content.css`, on elements, in `@layer components`
 
 **Navigation and chrome**, mostly used only by the shells: `SiteHeader`, `SiteNav`, `SiteFooter`, `MobileMenu` (+ `Report*` to feed it), `Breadcrumbs` / `BreadcrumbTrail`, `PageToc` / `TocDisclosure` / `TocList`, `NotesAside` / `NotesBar` / `NotesList` / `ProjectSwitcher`, `SteadyLabel` (nav text that doesn't jump when bolded), `Logo3d` (the logo in the footer), `Logo` (the flat one, as an SVG).
 
-**The phone menu**: `mobile-menu.tsx` is the overlay and where you are; `menu-sections.tsx` the sections, in order, and how they open; `menu-contents.tsx` what's in each. Its data comes from `/api/menu` (`src/lib/menu.ts`) the first time it opens, so pages don't carry it. Pages tell it where you are with `ReportTitle`, `ReportToc`, `ReportNotes` and `ReportProject`.
+**The phone menu**: `mobile-menu.tsx` is the overlay and where you are; `menu-sections.tsx` the sections, in order, and how they open; `menu-contents.tsx` what's in each. Its data comes from `/api/menu` (`src/lib/menu.ts`) the first time it opens, so pages don't carry it. Pages tell it where you are with `ReportTitle`, `ReportToc`, `ReportNotes`, `ReportProject` and `ReportArtifact`; the one you're on comes first, outlined in dots. On a computer the same contents are dropdowns under the navbar's links (`nav-dropdowns.tsx`).
 
 **Homepage**: `HomeFeed`, `HomeFeedMore`, `HomeHeader` (my name in dots, a line about the site folded under it), `NowAside`, `GamesAside`, `FeedBars`, `BylineChips` / `PageByline`.
 
