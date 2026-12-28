@@ -17,7 +17,7 @@ Route groups pick the chrome. All three live in `src/app/`.
 | --- | --- | --- |
 | `(site)` | `SiteChrome`: header, framed page, footer | Ordinary pages: about, contact, projects, resume |
 | `(notes)` | none from the layout; `PageLayout` draws `DocsLayout` (sidebar, bar, contents rail) for every path under `/notes/` | Notes and lab pages (the `/notes` index itself is in `(site)`) |
-| `(fullscreenpages)` | `FullscreenPagesChrome`: slim bar, no frame, footer | Full-window pages: arcade, games, history |
+| `(fullscreenpages)` | `FullscreenPagesChrome`: slim bar, no frame, footer | Full-window pages: history |
 
 A standard code page (`(site)` or `(notes)`):
 
@@ -42,7 +42,7 @@ Metadata comes from the row too: the root layout's `generateMetadata` handles it
 
 **`PageLayout`** (`components/site/page-layout.tsx`) runs `requireVisible()`, wraps children in `PageBody`, adds related pages and prev/next, and an automatic "On this page" when the row has 2+ headings. Props: `aside` (right rail; wrap in `<Aside>` + `<AsideSection title>`), `asideOnMobile` (`"top"` | `"bottom"`), `stickyAside`, `hideNav`, `hideToc`, `hideRelated` (index pages that list their children), `outsideTree` (404s), `tocButton` (button instead of rail), `background` (full-bleed layer behind the panel).
 
-**`PageHeader`** (`components/site/page-header.tsx`): `intro` (fallback when the row has none), `showIntro`, `separator`, `meta` (force the byline on or off), `titleClassName`. On the main sections (`DOT_TITLE_PATHS`) the title is big and in dots (the `dot-title` utility), and the intro is folded away under it (`TitleDisclosure`), opened in place by the title or the chevron beside it (`TitleToggle`); `introBelow` shows it always, with no chevron (About). A note's title (any `/notes/` path) is in dots too, smaller (`dot-heading`), its intro showing in the blue mono font; once its row has `inMyOwnWords`, they always show in a `Speech` bubble under the byline. Over a note's title, wherever the sidebar or contents rail isn't showing (a phone, or hidden from the menu), sit two buttons like a breadcrumb: the project's name (`NotesBar`) at one end, Contents (`TocDisclosure`) at the other. Other pages' titles are ordinary text (`titleDots` decides). The home page's title folds the same way. The chevron points right, and down while open.
+**`PageHeader`** (`components/site/page-header.tsx`): `intro` (fallback when the row has none), `showIntro`, `separator`, `meta` (force the byline on or off), `titleClassName`. On the main sections (`DOT_TITLE_PATHS`) the title is big and in dots (the `dot-title` utility), and the intro is folded away under it (`TitleDisclosure`), opened in place by the title or the chevron beside it (`TitleToggle`); `introBelow` shows it always, with no chevron (About). Any other page's title, notes included, is in dots too, smaller (`dot-heading`), its intro showing in the blue mono font; once its row has `inMyOwnWords`, they always show in a `Speech` bubble under the byline. Over a note's title, wherever the sidebar or contents rail isn't showing (a phone, or hidden from the menu), sit two buttons like a breadcrumb: the project's name (`NotesBar`) at one end, Contents (`TocDisclosure`) at the other. The home page's title folds the same way. The chevron points right, and down while open.
 
 **Layout primitives** (`components/layout/`): `PageBody` owns the vertical rhythm between direct children (`mt-flow`, more above headings), so blocks never set their own outer margins. `FullBleed` lets a block run the full window width out of the frame, at every width. On a phone (under `wide`), a block marked `data-bleed` runs edge to edge when it sits at the top level of page content or in a figure there (`content.css`): `ContentImage`, `CodeBlock` (unless `fit`), `VideoPlayer` and `Table` already mark themselves. `Container` is a centred 640px column for pages outside `PageLayout`.
 
@@ -91,7 +91,7 @@ The scale lives in `src/styles/content.css`, on elements, in `@layer components`
 - `ClampedSummary`, `TrailingEllipsis`: text cut to a few lines with the site's blue ellipsis.
 - `BackButton`: back, or home with no history.
 
-**Artifacts**: `Artifact` (`src`, `title`, `description`, `size`, `poster` for a picture that opens it fullscreen, `href`), `ArtifactDock`, `ArtifactArcade`. Posters inside something that scrolls, clips or moves need a `FullscreenLayer` (`fullscreen.tsx`): an element outside it for what they open.
+**Artifacts**: `Artifact` (`src`, `title`, `description`, `size`, `poster` for a picture that opens it fullscreen, `href`), `ArtifactDock`. Posters inside something that scrolls, clips or moves need a `FullscreenLayer` (`fullscreen.tsx`): an element outside it for what they open.
 
 **Navigation and chrome**, mostly used only by the shells: `SiteHeader`, `SiteNav`, `SiteFooter`, `MobileMenu` (+ `Report*` to feed it), `Breadcrumbs` / `BreadcrumbTrail`, `PageToc` / `TocDisclosure` / `TocList`, `NotesAside` / `NotesBar` / `NotesList` / `ProjectSwitcher`, `SteadyLabel` (nav text that doesn't jump when bolded), `Logo3d` (the logo in the footer), `Logo` (the flat one, as an SVG).
 

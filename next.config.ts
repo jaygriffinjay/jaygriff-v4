@@ -43,6 +43,14 @@ const nextConfig: NextConfig = {
       { source: "/notes/feed", destination: "/tags", permanent: true },
       // The tags page lived under /notes until it became the site's tag filter
       { source: "/notes/tags", destination: "/tags", permanent: true },
+      // Articles that lived at the top level until they were filed with the notes
+      {
+        source: "/:page(browser-support|gold-headings|line-endings|python-javascript-node)",
+        destination: "/notes/:page",
+        permanent: true,
+      },
+      // Every artifact as a full-screen carousel, until it was dropped for the gems page, which lists them all too
+      { source: "/arcade", destination: "/gems", permanent: true },
     ];
   },
 };
