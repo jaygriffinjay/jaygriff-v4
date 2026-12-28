@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useState, useSyncExternalStore } from "react";
-import { Text } from "@/components/typography";
 import { useMenuData, type Loaded } from "@/hooks/use-menu-data";
 import type { MenuProject } from "@/lib/menu";
 import { DotIcon } from "./dot-icon";
@@ -90,7 +89,7 @@ function Section({
         aria-current={current || undefined}
         onClick={onToggle}
       >
-        <Text className={styles.label}>{label}</Text>
+        {label}
         <DotIcon name="chevron" className={styles.chevron} />
       </button>
       {/* inert while closed: it's still there, only folded to no height */}

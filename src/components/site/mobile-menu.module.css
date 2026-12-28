@@ -1,8 +1,8 @@
 @reference "../../app/globals.css";
 
-/* the blue dotted chevron across from the site name, the size of the artifact's expand button: a 36px box, as tall as the title row. The negative right margin lines the chevron up with the page's edge */
+/* the blue dotted chevron across from the site name, the size of the artifact's expand button: a 36px box, as tall as the title row. The negative right margin lines the chevron up with the page's edge. It whitens under a mouse, as the links beside it do */
 .trigger {
-  @apply text-primary hover:bg-muted focus-visible:focus-ring inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md;
+  @apply text-primary hover:text-heading focus-visible:focus-ring inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors;
   margin-right: -11px;
 }
 
@@ -38,20 +38,16 @@
   @apply sr-only;
 }
 
-/* site name, matching the navbar's (navbar.module.css .name): in dots, in the link blue, links home */
+/* site name, matching the navbar's (navbar.module.css .name): in dots, in the link blue, whitening under a mouse, links
+   home */
 .name {
-  @apply dot-heading text-primary focus-visible:focus-ring rounded-sm transition-[filter];
+  @apply dot-heading text-primary hover:text-heading focus-visible:focus-ring rounded-sm transition-colors;
   line-height: 1.5rem;
-
-  /* the navbar's hover too */
-  @variant hover {
-    filter: saturate(0.6) brightness(1.2);
-  }
 }
 
-/* close button, a dotted ×, in the spot of the chevron it replaces */
+/* close button, a dotted ×, in the spot of the chevron it replaces, with the same hover */
 .close {
-  @apply text-primary hover:bg-muted focus-visible:focus-ring inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md;
+  @apply text-primary hover:text-heading focus-visible:focus-ring inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors;
   margin-right: -9px;
 }
 

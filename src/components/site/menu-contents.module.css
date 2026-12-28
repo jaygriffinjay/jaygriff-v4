@@ -2,7 +2,8 @@
 
 /* What's in each of the phone menu's sections. Widths follow the menu (a container, mobile-menu.module.css). Under a mouse,
    the words of a link or a box whiten, as the names of the sections do. A card, whose name has a colour of its own, gets
-   a faint dotted border; the one of the page you're on, which has it already, lights up */
+   a thin blue edge, as the pictures in the homepage's asides do. The one of the page you're on is outlined in dots,
+   and lights up instead */
 
 /* ─── parts ────────────────────────────────────────────────────── */
 
@@ -144,10 +145,10 @@
     @apply flex w-full;
   }
 
-  /* the opener lies over the card, so the hover is heard here. The one you're on, outlined already, lights up */
+  /* the opener lies over the card, so the hover is heard here. The one you're on, outlined already, lights up instead */
   @variant hover {
-    &:not([aria-current]) .card {
-      @apply outline-primary/50;
+    &:not([aria-current]) .card::after {
+      @apply opacity-100;
     }
 
     &[aria-current] .card {
@@ -164,16 +165,22 @@
 /* a card: a picture running to its edges, then its words, on a gradient of the picture's own colours (--card-top and
    --card-bottom, sampled on the server, as on /games). Plain gray when they couldn't be sampled */
 .card {
-  @apply flex w-full flex-col overflow-hidden rounded-lg outline-2 outline-offset-4 outline-transparent outline-dotted transition-[outline-color,filter];
+  @apply relative flex w-full flex-col overflow-hidden rounded-lg transition-[filter];
   background: linear-gradient(
     160deg,
     color-mix(in oklab, var(--card-top, var(--secondary)) 75%, var(--background)),
     color-mix(in oklab, var(--card-bottom, var(--secondary)) 75%, var(--background))
   );
 
+  /* its edge under a mouse, over the picture */
+  &::after {
+    content: "";
+    @apply border-primary/50 pointer-events-none absolute inset-0 rounded-[inherit] border opacity-0 transition-opacity;
+  }
+
   /* the one whose page you're on, outlined as a project is */
   .slide[aria-current] & {
-    @apply outline-primary/50;
+    @apply outline-primary/50 outline-2 outline-offset-4 outline-dotted;
   }
 }
 
@@ -245,19 +252,35 @@
   @apply flex flex-col gap-4.5;
 }
 
-/* a project: a card on its side, on the same gradient of its picture's colours. Its outline is drawn outside it, taking
-   no room, so every card is one size */
+/* a project: a card on its side, on the same gradient of its picture's colours */
 .project {
-  @apply hover:outline-primary/50 focus-visible:focus-ring flex min-h-22 overflow-hidden rounded-lg outline-2 outline-offset-4 outline-transparent outline-dotted transition-[outline-color,filter];
+  @apply focus-visible:focus-ring relative flex min-h-22 overflow-hidden rounded-lg transition-[filter];
   background: linear-gradient(
     100deg,
     color-mix(in oklab, var(--card-top, var(--secondary)) 75%, var(--background)),
     color-mix(in oklab, var(--card-bottom, var(--secondary)) 75%, var(--background))
   );
 
-  /* the one whose page you're on: outlined all the time, so it lights up under a mouse instead */
-  &[aria-current] {
-    @apply outline-primary/50 hover:brightness-125;
+  /* its edge under a mouse, over the picture, as the games' and gems' cards have */
+  &::after {
+    content: "";
+    @apply border-primary/50 pointer-events-none absolute inset-0 rounded-[inherit] border opacity-0 transition-opacity;
+  }
+
+  @variant hover {
+    &:not([aria-current])::after {
+      @apply opacity-100;
+    }
+
+    &[aria-current] {
+      @apply brightness-125;
+    }
+  }
+
+  /* the one whose page you're on. The outline is drawn outside it, taking no room, so every card is one size. Not while
+     it has the focus ring, which is an outline too */
+  &[aria-current]:not(:focus-visible) {
+    @apply outline-primary/50 outline-2 outline-offset-4 outline-dotted;
   }
 }
 
@@ -291,7 +314,7 @@
 
 /* a post: its name, and its date at the right */
 .post {
-  @apply hover:border-primary/50 focus-visible:focus-ring -mx-3 flex min-h-11 items-center justify-between gap-4 rounded-md border-2 border-dotted border-transparent px-2.5 py-1.5 transition-colors;
+  @apply hover:border-primary/50 focus-visible:focus-ring -mx-3 flex min-h-11 items-center justify-between gap-4 rounded-md border border-transparent px-2.75 py-1.75 transition-colors;
 }
 
 /* the notes' projects: one to a line on a phone too narrow for two whole names side by side, as a cut name could be

@@ -359,7 +359,7 @@ export function Notes({ data, note }: Props & { note?: NoteHere }) {
   );
 }
 
-/** Me down the left, this site down the right */
+/** Me and this site, then what I use and have done, then the site's code, a line each */
 export function About() {
   return (
     <>
@@ -368,9 +368,9 @@ export function About() {
           { label: "About me", href: "/about", icon: "person" },
           // The project's page until the article about the site is published
           { label: "About this site", href: "/projects/jaygriff-v4", icon: "globe" },
+          { label: "My stack", href: "/my-stack", icon: "laptop" },
           { label: "Resume", href: "/resume", icon: "resume" },
           { label: "Source", href: "/source", icon: "code" },
-          { label: "My stack", href: "/my-stack", icon: "laptop" },
           { label: "License", href: "/license", icon: "copyright" },
         ]}
       />

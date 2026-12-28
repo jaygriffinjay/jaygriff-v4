@@ -31,15 +31,10 @@
   }
 }
 
-/* site name in dots, in the link blue, linking home. Under a mouse it brightens exactly as the big one on the homepage
-   does (page-header.module.css .titleRow) */
+/* site name in dots, in the link blue, linking home. It whitens under a mouse, as the links beside it do */
 .name {
-  @apply dot-heading text-primary focus-visible:focus-ring shrink-0 rounded-sm transition-[filter];
+  @apply dot-heading text-primary hover:text-heading focus-visible:focus-ring shrink-0 rounded-sm transition-colors;
   line-height: 1.5rem;
-
-  @variant hover {
-    filter: saturate(0.6) brightness(1.2);
-  }
 }
 
 /* on touch screens the name sits under the thumb while scrolling, so it gets no tap flash */

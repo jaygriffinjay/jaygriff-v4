@@ -31,37 +31,26 @@
   }
 }
 
-/* a section's name: big and in dots, a chevron at the line's end, the whole line to press. The name brightens under a
-   mouse, not for being open: its line stays faint either way, and the chevron says which. (The hover variant leaves out
-   touch screens, where a tapped name would stay bright) */
+/* a section's name: big and in dots, a chevron at the line's end, the whole line to press. The name and the chevron whiten
+   under a mouse, not for being open: the line under them stays faint either way, and the chevron says which. (The hover
+   variant leaves out touch screens, where a tapped name would stay white) */
 .section {
-  @apply dot-heading border-primary/25 focus-visible:focus-ring flex h-12 w-full cursor-pointer items-center justify-between rounded-sm border-b-2 border-dotted pr-1 text-left;
-
-  @variant hover {
-    & > .label {
-      filter: saturate(0.6) brightness(1.2);
-    }
-  }
+  @apply dot-heading border-primary/25 hover:text-heading focus-visible:focus-ring flex h-12 w-full cursor-pointer items-center justify-between rounded-sm border-b-2 border-dotted pr-1 text-left transition-colors duration-150;
 
   @container (width >= 40rem) {
     grid-column: 1;
 
-    /* in two halves the chevron doesn't turn, so the open one stays bright */
-    &[aria-expanded="true"] > .label {
-      filter: saturate(0.6) brightness(1.2);
+    /* in two halves the chevron doesn't turn, so the open one stays white */
+    &[aria-expanded="true"] {
+      @apply text-heading;
     }
   }
 }
 
-/* the name's words, which brighten to the pale blue of the site name (navbar.module.css .name). On the words alone, as a
-   filter on the whole line would light up its dots too */
-.label {
-  @apply transition-[filter];
-}
-
-/* its chevron: pointing right, and down while it's open. In two halves it keeps pointing right, at what it opened */
+/* its chevron, in the name's colour: pointing right, and down while it's open. In two halves it keeps pointing right, at
+   what it opened */
 .chevron {
-  @apply text-primary transition-[rotate] duration-250 ease-out motion-reduce:transition-none;
+  @apply transition-[rotate] duration-250 ease-out motion-reduce:transition-none;
 
   .section[aria-expanded="true"] > & {
     @apply rotate-90;

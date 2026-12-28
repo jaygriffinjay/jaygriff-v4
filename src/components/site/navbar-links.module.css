@@ -37,10 +37,10 @@
   @apply -ml-6 flex shrink-0 items-center gap-1;
 }
 
-/* the layout's switches: the menu chevron's 36px button (mobile-menu.module.css .trigger). From the wide breakpoint up,
-   where there's a layout to switch */
+/* the layout's switches: the menu chevron's 36px button (mobile-menu.module.css .trigger), white under a mouse like it, and
+   while its popover is open. From the wide breakpoint up, where there's a layout to switch */
 .layoutButton {
-  @apply text-primary hover:bg-muted data-popup-open:bg-muted focus-visible:focus-ring hidden size-9 shrink-0 cursor-pointer items-center justify-center rounded-md wide:inline-flex;
+  @apply text-primary hover:text-heading data-popup-open:text-heading focus-visible:focus-ring hidden size-9 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors wide:inline-flex;
 }
 
 /* their popover: a compact 16rem panel, small rounded rows close together */
