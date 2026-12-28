@@ -13,7 +13,7 @@ import { Artifact } from "./artifact";
 import { DotIcon, type DotIconName } from "./dot-icon";
 import styles from "./menu-contents.module.css";
 
-/** Without its data, a section has only its links: a block holds the place while it loads, and nothing if it failed */
+/** Without its data, a section has only its links: faint shapes hold the place while it loads, and nothing if it failed */
 type Props = { data: Loaded };
 
 // ─── parts ─────────────────────────────────────────────────────
@@ -32,9 +32,33 @@ function SeeAll({ links }: { links: { label: string; href: string }[] }) {
   );
 }
 
-/** Holds a section's height while its data loads */
-function Waiting({ kind }: { kind: "tall" | "wide" | "projects" | "threeProjects" | "boxes" | "fewBoxes" | "line" }) {
-  return <div className={styles.waiting} data-kind={kind} aria-hidden="true" />;
+// The pictures that have loaded, so opening a menu again shows them straight away instead of fading them in each time
+const seen = new Set<string>();
+
+/** A picture filling its box, which glows softly until it has loaded, then fades in */
+function Picture({ src, sizes, className }: { src: string | null; sizes: string; className: string }) {
+  const [ready, setReady] = useState(() => !src || seen.has(src));
+  function show() {
+    if (src) seen.add(src);
+    setReady(true);
+  }
+  return (
+    <span className={className} data-loading={!ready || undefined}>
+      {src && (
+        <Image
+          src={src}
+          alt=""
+          fill
+          sizes={sizes}
+          unoptimized={src.endsWith(".svg")}
+          className={styles.image}
+          onLoad={show}
+          // nothing to wait for then: only the card's colours
+          onError={() => setReady(true)}
+        />
+      )}
+    </span>
+  );
 }
 
 /** A card's sampled colours, for the module */
@@ -93,19 +117,8 @@ type CardShape = "tall" | "wide";
 function CardFace({ card, shape }: { card: MenuCard; shape: CardShape }) {
   return (
     <div className={styles.card} data-shape={shape} style={colorProps(card.colors)}>
-      <span className={styles.cardPicture}>
-        {card.picture && (
-          <Image
-            src={card.picture}
-            alt=""
-            fill
-            // the tall card shows the middle of a picture drawn 16:9 at its own height
-            sizes={shape === "tall" ? "280px" : "240px"}
-            unoptimized={card.picture.endsWith(".svg")}
-            className={styles.image}
-          />
-        )}
-      </span>
+      {/* the tall card shows the middle of a picture drawn 16:9 at its own height */}
+      <Picture src={card.picture} sizes={shape === "tall" ? "280px" : "240px"} className={styles.cardPicture} />
       <span className={styles.cardText}>
         <Text className={styles.cardTitle}>{card.title}</Text>
         {shape === "wide" && <Text className={styles.cardDetail}>{card.description}</Text>}
@@ -191,6 +204,99 @@ function Carousel({ label, cards, shape }: { label: string; cards: MenuCard[]; s
   );
 }
 
+// ─── while it loads ────────────────────────────────────────────
+
+// Each is the real thing's own boxes with soft bars for its words, so what comes takes the same room
+
+/** Words still to come, one line. `name`: a card's name; `dots`: one in dots; `text`: a full line of text; `short`: a
+ * text's last line */
+function Bar({ kind }: { kind: "name" | "dots" | "text" | "short" }) {
+  return <span className={styles.bar} data-kind={kind} />;
+}
+
+/** Holds a section's place while its data loads */
+function Waiting({ children }: { children: React.ReactNode }) {
+  return (
+    <div className={styles.waiting} aria-hidden="true">
+      {children}
+    </div>
+  );
+}
+
+const times = (count: number) => Array.from({ length: count }, (_, index) => index);
+
+function WaitingCards({ shape }: { shape: CardShape }) {
+  return (
+    <Waiting>
+      <div className={styles.carousel}>
+        <ul className={styles.track}>
+          {times(3).map((index) => (
+            <li key={index} className={styles.slide} data-shape={shape}>
+              <div className={styles.card} data-shape={shape}>
+                <span className={styles.cardPicture} data-loading />
+                <span className={styles.cardText}>
+                  {shape === "tall" ? (
+                    <Bar kind="name" />
+                  ) : (
+                    <>
+                      <span>
+                        <Bar kind="dots" />
+                        {/* a line of cards is as tall as its tallest, and one of the gems' names always runs to two */}
+                        {index === 2 && <Bar kind="dots" />}
+                      </span>
+                      <span>
+                        <Bar kind="text" />
+                        <Bar kind="short" />
+                      </span>
+                    </>
+                  )}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Waiting>
+  );
+}
+
+function WaitingProjects({ count }: { count: number }) {
+  return (
+    <Waiting>
+      <ul className={styles.projects}>
+        {times(count).map((index) => (
+          <li key={index}>
+            <div className={styles.project}>
+              <span className={styles.projectPicture} data-loading />
+              <span className={styles.projectText}>
+                <Bar kind="dots" />
+                <Bar kind="text" />
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Waiting>
+  );
+}
+
+function WaitingBoxes({ count }: { count: number }) {
+  return (
+    <Waiting>
+      <ul className={styles.noteProjects}>
+        {times(count).map((index) => (
+          <li key={index}>
+            <div className={styles.box}>
+              <DotIcon name="folder" />
+              <Bar kind="short" />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Waiting>
+  );
+}
+
 // ─── the sections ──────────────────────────────────────────────
 
 /** The game or gem whose page you're on (mobile-menu.tsx), and the section it's in */
@@ -207,7 +313,7 @@ export function Games({ data, artifact }: Props & { artifact: ArtifactHere | nul
   return (
     <>
       {cards.length > 0 && <Carousel label="Games" cards={cards} shape="tall" />}
-      {data === null && cards.length === 0 && <Waiting kind="tall" />}
+      {data === null && cards.length === 0 && <WaitingCards shape="tall" />}
       <SeeAll links={[{ label: "All games", href: "/games" }]} />
     </>
   );
@@ -218,7 +324,7 @@ export function Gems({ data, artifact }: Props & { artifact: ArtifactHere | null
   return (
     <>
       {cards.length > 0 && <Carousel label="Gems" cards={cards} shape="wide" />}
-      {data === null && cards.length === 0 && <Waiting kind="wide" />}
+      {data === null && cards.length === 0 && <WaitingCards shape="wide" />}
       <SeeAll links={[{ label: "All gems", href: "/gems" }]} />
     </>
   );
@@ -234,19 +340,8 @@ function ProjectCard({ project, current }: { project: MenuProject; current?: boo
       style={colorProps(colors)}
       aria-current={current ? "page" : undefined}
     >
-      <span className={styles.projectPicture}>
-        {picture && (
-          <Image
-            src={picture}
-            alt=""
-            fill
-            // drawn 16:9 at the strip's height, a little wider than its box
-            sizes="160px"
-            unoptimized={picture.endsWith(".svg")}
-            className={styles.image}
-          />
-        )}
-      </span>
+      {/* drawn 16:9 at the strip's height, a little wider than its box */}
+      <Picture src={picture} sizes="160px" className={styles.projectPicture} />
       <span className={styles.projectText}>
         <Text className={styles.projectName}>{title}</Text>
         <Text className={styles.cardDetail}>{tagline}</Text>
@@ -276,7 +371,7 @@ export function Projects({ data, project }: Props & { project: MenuProject | nul
           ))}
         </ul>
       )}
-      {data === null && <Waiting kind={project ? "threeProjects" : "projects"} />}
+      {data === null && <WaitingProjects count={project ? 3 : 4} />}
       <SeeAll links={[{ label: "All projects", href: "/projects" }]} />
     </>
   );
@@ -285,7 +380,11 @@ export function Projects({ data, project }: Props & { project: MenuProject | nul
 export function Posts({ data }: Props) {
   return (
     <>
-      {data === null && <Waiting kind="line" />}
+      {data === null && (
+        <Waiting>
+          <Bar kind="text" />
+        </Waiting>
+      )}
       {data &&
         data !== "failed" &&
         (data.posts.length > 0 ? (
@@ -335,7 +434,7 @@ export function Notes({ data, note }: Props & { note?: NoteHere }) {
   return (
     <>
       {note?.render(data ? (own?.count ?? total) : null)}
-      {data === null && <Waiting kind={note ? "fewBoxes" : "boxes"} />}
+      {data === null && <WaitingBoxes count={note ? 4 : 6} />}
       {others.length > 0 && (
         <ul className={styles.noteProjects}>
           {others.map(({ path, title, count }) => (

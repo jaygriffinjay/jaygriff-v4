@@ -7,9 +7,13 @@
 
 /* ─── parts ────────────────────────────────────────────────────── */
 
-/* a picture, filling its box */
+/* a picture, filling its box. It fades in once it has loaded (data-loading, on its box, until then) */
 .image {
-  @apply object-cover;
+  @apply object-cover transition-opacity duration-300;
+
+  [data-loading] > & {
+    @apply opacity-0;
+  }
 }
 
 /* a page's name */
@@ -65,45 +69,85 @@
   font-family: var(--font-mono);
 }
 
-/* a faint block as tall as what's loading, so the sections under it don't jump when it comes */
+/* ─── while it loads ───────────────────────────────────────────── */
+
+/* a slow glow, in and out */
+@keyframes glow {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.4;
+  }
+}
+
+/* the placeholders' arrival */
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* a section's shapes, in the real ones' places, so nothing jumps when those come. They only show after a moment, so a
+   quick load doesn't flash them. The carousel's don't scroll, and nothing answers the mouse */
 .waiting {
-  @apply bg-primary/5 rounded-lg;
+  @apply pointer-events-none;
+  animation: arrive 200ms ease-out 150ms backwards;
 
-  &[data-kind="tall"] {
-    height: 12.75rem;
+  & .track {
+    @apply overflow-x-hidden;
   }
 
-  &[data-kind="wide"] {
-    height: 13.875rem;
+  & .box {
+    @apply border-primary/20 text-primary/25;
+  }
+}
+
+/* a line of words to come: as tall as the line, with a bar across its middle, glowing slowly */
+.bar {
+  @apply flex h-5 min-w-0 items-center;
+
+  &::before {
+    content: "";
+    @apply bg-foreground/12 block h-2 w-full rounded-[2px] motion-reduce:animate-none!;
+    animation: glow 1.2s ease-in-out infinite alternate;
   }
 
-  &[data-kind="projects"] {
-    height: 25.375rem;
+  /* beside a folder, the rest of its box */
+  .box > & {
+    @apply flex-1;
   }
 
-  &[data-kind="threeProjects"] {
-    height: 18.75rem;
+  /* a text's last line */
+  &[data-kind="short"]::before {
+    @apply w-3/5;
   }
 
-  &[data-kind="boxes"] {
-    height: 21.125rem;
+  /* a tall card's name */
+  &[data-kind="name"]::before {
+    @apply h-2.5 w-3/4 rounded-[3px];
+  }
 
-    @container (width >= 24rem) {
-      height: 10.25rem;
+  /* a name in dots: rows of them, on the same 2px grid */
+  &[data-kind="dots"] {
+    @apply h-6;
+
+    &::before {
+      @apply h-3.5 w-2/5 rounded-none bg-transparent;
+      background-image: radial-gradient(circle, color-mix(in oklab, var(--primary) 45%, transparent) 0.8px, transparent 1px);
+      background-size: 2px 2px;
     }
   }
+}
 
-  &[data-kind="fewBoxes"] {
-    height: 13.875rem;
-
-    @container (width >= 24rem) {
-      height: 6.625rem;
-    }
-  }
-
-  &[data-kind="line"] {
-    height: 1.25rem;
-  }
+/* a box whose picture is still to come glows slowly too, in the card's own colour once that's known */
+[data-loading].cardPicture::before,
+[data-loading].projectPicture::before {
+  content: "";
+  @apply absolute inset-0 motion-reduce:animate-none!;
+  background: color-mix(in oklab, var(--card-accent, var(--foreground)) 10%, transparent);
+  animation: glow 1.2s ease-in-out infinite alternate;
 }
 
 /* ─── the carousel ─────────────────────────────────────────────── */
