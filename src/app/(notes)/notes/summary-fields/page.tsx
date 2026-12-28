@@ -237,7 +237,7 @@ async function ChosenHeader() {
         title={sample.title}
         intro={sample.description}
         byline={byline}
-        dots="note"
+        dots="page"
         ownWords={sample.ownWords}
       />
       <Paragraph>{sample.opening}</Paragraph>

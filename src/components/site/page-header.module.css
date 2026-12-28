@@ -23,14 +23,9 @@
   margin-right: -0.0625em;
 }
 
-/* gap between the heading and the intro */
+/* the intro under the title: the dot matrix look's mono font, in the dots' own blue */
 .intro {
-  @apply mt-heading-below;
-}
-
-/* the intro under a title in dots: the dot matrix look's mono font, in the dots' own blue */
-.introDisplay {
-  @apply text-primary;
+  @apply mt-heading-below text-primary;
   font-family: var(--font-mono);
 }
 
@@ -70,9 +65,10 @@
   }
 }
 
-/* a note's title, in the section headings' dots (styles/dot-heading.css), smaller than a main section's, as it can be a
-   whole sentence: capitals 20px tall on a phone and 30px from 30rem up, over lines of about the same length */
-.noteTitle {
+/* any other page's title, notes included, in the section headings' dots (styles/dot-heading.css), smaller than a main
+   section's, as it can be a whole sentence: capitals 20px tall on a phone and 30px from 30rem up, over lines of about the
+   same length */
+.pageTitle {
   @apply dot-heading text-balance;
 
   @media (width >= 30rem) {

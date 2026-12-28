@@ -1,5 +1,5 @@
 import { Lead, Title } from "@/components/typography";
-import { currentPath, getCurrentPage, isDocsPath, titleFromPath } from "@/lib/page-meta";
+import { currentPath, getCurrentPage, titleFromPath } from "@/lib/page-meta";
 import { cn } from "@/lib/utils";
 import type { BylineItem } from "./byline-chips";
 import { ReportTitle } from "./mobile-menu";
@@ -20,11 +20,10 @@ const DOT_TITLE_PATHS = new Set([
   "/my-stack",
 ]);
 
-type TitleDots = "section" | "note";
+type TitleDots = "section" | "page";
 
-/** Which titles are in dots: a main section's, and a note's. Any other page's is ordinary text */
-export const titleDots = (path: string): TitleDots | undefined =>
-  DOT_TITLE_PATHS.has(path) ? "section" : isDocsPath(path) ? "note" : undefined;
+/** How big a page's title in dots is: a main section's, or any other page's */
+export const titleDots = (path: string): TitleDots => (DOT_TITLE_PATHS.has(path) ? "section" : "page");
 
 type ArticleHeaderProps = {
   title: string;
@@ -34,7 +33,7 @@ type ArticleHeaderProps = {
   /** The page's row, for the byline; without it there's no byline. */
   byline?: BylineItem | null;
   separator?: boolean;
-  /** The title in dots, and the intro in the same blue and the mono font (titleDots). `section`: a main section's, very big, with its intro folded away under it, opened by the title or the chevron beside it (TitleDisclosure). `note`: a note's, smaller, as it can be a whole sentence, with its intro showing */
+  /** The title is in dots, and the intro in the same blue and the mono font. `section`: a main section's, very big, with its intro folded away under it, opened by the title or the chevron beside it (TitleDisclosure). `page`, unless told otherwise: any other page's, notes included, smaller, as it can be a whole sentence, with its intro showing (titleDots) */
   dots?: TitleDots;
   /** On a main section, the intro under the title as on any other page, and no chevron (the About page) */
   introBelow?: boolean;
@@ -51,7 +50,7 @@ export function HeaderBody({
   intro,
   byline,
   separator = true,
-  dots,
+  dots = "page",
   introBelow,
   ownWords,
   className,
@@ -60,13 +59,13 @@ export function HeaderBody({
   // A main section's intro is folded away under its title
   const folded = Boolean(dots === "section" && intro && !introBelow);
   // My words on a note, once I've written them
-  const words = (dots === "note" && ownWords?.trim()) || null;
+  const words = (dots === "page" && ownWords?.trim()) || null;
   const heading = (
     <Title
       id={titleId}
       className={cn(
         dots === "section" && styles.dotTitle,
-        dots === "note" && styles.noteTitle,
+        dots === "page" && styles.pageTitle,
         folded && styles.titleBesideChevron,
         titleClassName,
       )}
@@ -75,7 +74,7 @@ export function HeaderBody({
     </Title>
   );
   const introLine = intro && !folded && (
-    <Lead className={cn(styles.intro, dots && styles.introDisplay)}>{intro}</Lead>
+    <Lead className={styles.intro}>{intro}</Lead>
   );
 
   return (
