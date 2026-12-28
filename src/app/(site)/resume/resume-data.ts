@@ -1,4 +1,10 @@
+// After changing anything here or in how the page looks, make the PDF again, from the page as the dev server shows it:
+//   shot-scraper pdf <dev server>/resume --format letter -o public/jay-griffin-resume.pdf
+
 export const NAME = "Jay Griffin";
+
+/** The file behind the download button, and the name it's saved under */
+export const PDF = { href: "/jay-griffin-resume.pdf", name: "Jay Griffin Resume.pdf" };
 
 export const CONTACT = [
   { label: "jaygriff.com", href: "https://jaygriff.com" },
@@ -10,29 +16,33 @@ export const CONTACT = [
   },
 ];
 
+/** Who I am, in a line or two under my name */
+export const SUMMARY =
+  "Self-taught web developer with a master's in accounting. I design, build and run my own software, and lead moving crews for a living.";
+
 export const PROJECTS = [
   {
     name: "jaygriff.com",
-    tagline: "Personal Platform",
+    tagline: "Personal Website and Documentation Site",
     bullets: [
-      "Full-stack content and development platform powering posts, docs, and webapps in one repo",
-      "Built custom component system, dev tools, admin interface, and content pipeline for rapid iteration",
+      "Open-source Next.js site built on its own component system, with content from the GoatBoat API",
+      "Full documentation site at jaygriff.com/notes: 200+ pages organized by project, section, and tag",
     ],
   },
   {
-    name: "Deep Dive",
-    tagline: "AI Security Auditor",
+    name: "GoatBoat",
+    tagline: "CMS for AI Agents",
     bullets: [
-      "Streams an LLM-generated vulnerability report as it reads a public GitHub repo file by file",
-      "Lets users choose exactly which files to scan, rather than auditing an entire repo indiscriminately",
+      "Content database, API, and admin app behind jaygriff.com, factored out of the site itself",
+      "AI agents propose edits through an MCP server, and nothing changes until a person approves it",
     ],
   },
   {
-    name: "Food Math",
-    tagline: "AI Nutrition Logger",
+    name: "Gems",
+    tagline: "Hosting Platform for Interactive Programs",
     bullets: [
-      "Parses plain-language food descriptions into structured nutrition data using LLM structured outputs",
-      "Human-in-the-loop approval flow keeps logging fast without sacrificing accuracy",
+      "Hosts 40+ games, simulations, and tools, each sandboxed, in a shared fullscreen viewer",
+      "Served from Cloudflare R2 by a locked-down Worker, with one command to publish a new one",
     ],
   },
   {
@@ -54,17 +64,13 @@ export const PROJECTS = [
 ];
 
 export const SKILLS = [
-  {
-    label: "Languages",
-    items: "TypeScript, JavaScript, Python, SQL, Shell, HTML, CSS",
-  },
-  { label: "Frameworks", items: "Next.js, React" },
-  { label: "APIs", items: "OpenAI, Claude, Stripe, Strava" },
-  { label: "Styling", items: "Tailwind CSS, CSS Modules, Radix UI, shadcn/ui" },
-  { label: "Visualization", items: "Recharts, Vanilla JS, SVG, CSS animations" },
-  { label: "Data", items: "Turso (SQLite), Supabase (Postgres), Zod (validation)" },
-  { label: "Deployment", items: "Vercel, Cloudflare" },
-  { label: "Tooling", items: "Vite, Git, VS Code, Chrome DevTools" },
+  { label: "Languages", items: ["TypeScript", "JavaScript", "Python", "Shell", "HTML", "CSS"] },
+  { label: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "CSS Modules", "Base UI", "shadcn/ui"] },
+  { label: "Graphics", items: ["SVG", "CSS animations", "Recharts"] },
+  { label: "Data", items: ["Turso (SQLite)", "Neon and Supabase (Postgres)", "Drizzle ORM", "Zod"] },
+  { label: "AI", items: ["MCP servers", "LLM structured outputs", "OpenAI and Claude APIs", "Claude Code"] },
+  { label: "Infrastructure", items: ["Vercel", "Cloudflare", "Terraform", "GitHub Actions"] },
+  { label: "Tooling", items: ["Vite", "Vitest", "Git", "Chrome DevTools"] },
 ];
 
 export const EXPERIENCE = [

@@ -1,87 +1,175 @@
 @reference "../../globals.css";
 
-/* name and contact row, centred above the sections */
-.header {
-  @apply flex flex-col items-center gap-3 text-center;
+/* what the paper lies on, as wide as a letter page at most (8.5in is 816px). A container, as the paper scales to its width */
+.desk {
+  @apply mx-auto flex w-full max-w-[8.5in] flex-col gap-4 pt-4;
+  container-type: inline-size;
 }
 
-/* my name in Sekuya */
+/* the download button, over the paper's right edge: a dotted box with its icon, as the menu's are, whitening under a
+   mouse */
+.download {
+  @apply border-primary/50 text-primary hover:text-heading focus-visible:focus-ring flex h-10 items-center gap-2.5 self-end rounded-md border-2 border-dotted px-3 text-sm transition-colors;
+  font-family: var(--font-mono);
+}
+
+/* the width there is for the paper. Registered as a length, so it reaches the paper worked out in px, which its scale needs */
+@property --sheet-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 816px;
+}
+
+/* the paper's place: the shape of a letter page, as wide as there's room for. It has the shadow, and cuts off at its own
+   edges, as the paper in it still counts as its full size however small it's drawn */
+.sheet {
+  --sheet-width: 100cqw;
+  @apply aspect-[8.5/11] min-h-0 w-full overflow-clip shadow-2xl;
+}
+
+/* the paper: a white letter page with 0.7in margins, in black, in a font the site carries, so it's the same on every
+   computer. It's always laid out at full size, 816px wide with 10.5pt (14px) text, then scaled as one piece to its place,
+   so in a narrower window, or on a phone, it's the same page only smaller. The scale is the place's width over the
+   paper's: tan(atan2()) is how CSS divides one length by another */
+.paper {
+  --ink: #000;
+  --ink-soft: #444;
+  --rule: #333;
+  @apply h-[11in] w-[8.5in] origin-top-left bg-white p-[0.7in];
+  scale: tan(atan2(var(--sheet-width), 816px));
+  color: var(--ink);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.25;
+  /* a phone's browser would make the text bigger, as it does on anything wider than its screen, and the lines would wrap */
+  text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+  /* Inter swaps a dash between numbers for one of its own, which goes missing from the PDF's text when it's copied or
+     read by a machine */
+  font-feature-settings: "calt" 0;
+}
+
+/* my name, in Sekuya */
 .name {
-  @apply font-normal;
-  font-family: var(--font-sekuya), var(--font-geist-sans), sans-serif;
+  @apply text-center font-normal tracking-normal;
+  color: inherit;
+  font-family: var(--font-sekuya), var(--font-inter), sans-serif;
+  font-size: 2.85em;
+  line-height: 1.2;
 }
 
-/* contact links, wrapping on narrow screens instead of overflowing */
+/* the ways to reach me, across the page over a rule, a dot between each two */
 .contact {
-  @apply text-muted-foreground flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm;
+  @apply mt-[0.3em] mb-[0.6em] flex justify-between border-b-2 pb-[0.4em] whitespace-nowrap;
+  border-color: var(--rule);
 }
 
-/* one contact entry: its leading dot plus the link, kept together when wrapping */
-.contactItem {
-  @apply flex items-center gap-x-3;
-}
-
-/* separator dot, outside the link so the hover block never covers it */
-.dot {
-  @apply text-muted-foreground;
-}
-
-/* a contact link */
+/* one of them: bold, underlined under a mouse, as links on paper are only words */
 .contactLink {
-  @apply link;
+  @apply font-bold hover:underline focus-visible:focus-ring;
 }
 
-/* section title on the left, link to the fuller version on the site on the right */
+/* who I am, under the rule */
+.summary {
+  font-size: 1em;
+  line-height: 1.35;
+}
+
+/* a section's name at the left, and its link at the right */
 .sectionHeader {
-  @apply border-border mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b pb-1;
+  @apply mt-[0.7em] mb-[0.4em] flex items-baseline justify-between gap-x-[1em];
 }
 
-/* link to the fuller version of a section */
+/* the section's name, underlined with a rule as wide as itself */
+.sectionTitle {
+  @apply border-b-2 pb-[0.1em] font-bold tracking-normal;
+  border-color: var(--rule);
+  color: var(--rule);
+  font-size: 1.24em;
+  line-height: 1.25;
+}
+
+/* where the site has more of the section */
 .sectionLink {
-  @apply link text-sm;
+  @apply font-semibold hover:underline focus-visible:focus-ring;
+  color: var(--ink-soft);
+  font-size: 0.857em;
 }
 
-/* a project, job or degree */
+/* a project, a job or a degree, never split over two printed pages */
 .entry {
-  @apply mb-5 last:mb-0;
+  @apply mb-[0.5em] break-inside-avoid;
 }
 
-/* entry title and dates on one line, stacking when there isn't room */
+/* its title, and its dates at the right */
 .entryHeader {
-  @apply flex flex-wrap items-baseline justify-between gap-x-4;
+  @apply flex items-baseline justify-between gap-x-[1em];
 }
 
-/* the "— Personal Platform" half of an entry title */
-.tagline {
-  @apply text-muted-foreground font-normal;
+/* its title */
+.entryTitle {
+  @apply font-bold;
+  color: inherit;
+  font-size: 1em;
+  line-height: 1.3;
 }
 
-/* dates beside an entry title, never wrapping */
+/* its dates */
 .dates {
-  @apply shrink-0;
+  @apply shrink-0 font-medium italic;
+  color: var(--ink-soft);
+  font-size: 0.857em;
 }
 
-/* achievement list under an entry */
+/* what I did there */
 .bullets {
-  @apply mt-1;
+  @apply mt-[0.1em] space-y-[0.05em] pl-[1.35em];
+  line-height: inherit;
 }
 
-/* label/value pairs, stacked on mobile and two columns from sm up */
+/* the skills, each kind on a line of its own */
 .skills {
-  @apply space-y-1;
+  @apply flex flex-col gap-[0.15em];
 }
 
-/* one skill category */
-.skillRow {
-  @apply flex flex-col gap-x-2 sm:flex-row;
+/* one kind of skill */
+.skill {
+  @apply font-medium;
 }
 
-/* fixed-width label column so the values line up across rows */
+/* what kind it is */
 .skillLabel {
-  @apply text-foreground font-semibold sm:w-32 sm:shrink-0;
+  @apply font-bold;
+  color: inherit;
 }
 
-/* the comma-separated list of skills */
-.skillItems {
-  @apply text-muted-foreground;
+/* printed, or saved as a PDF, the page is the paper alone: letter size, with no margins but the paper's own. The page
+   has a name, so other pages print as they always do */
+@page resume {
+  size: letter;
+  margin: 0;
+}
+
+@media print {
+  .paper {
+    @apply h-auto;
+    scale: none;
+    page: resume;
+  }
+
+  /* everything the paper isn't in goes, */
+  :global(body):has(.paper) :not(:has(.paper), .paper, .paper *) {
+    display: none;
+  }
+
+  /* and what it is in takes no room and has no look of its own */
+  :global(html):has(.paper),
+  :global(html) :has(.paper) {
+    @apply m-0 block aspect-auto max-w-none overflow-visible border-0 bg-white bg-none p-0 shadow-none;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
 }

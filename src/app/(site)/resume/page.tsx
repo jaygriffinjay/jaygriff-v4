@@ -1,112 +1,119 @@
 // goatboat: 28bc7ae3-fe0e-4af8-804d-c105bbea568e
+import { Fragment } from "react";
 import NextLink from "next/link";
-import { H3, H4, List, ListItem, Small, Title } from "@/components/typography";
+import { Bold, H2, H3, List, ListItem, Paragraph, Text, Title } from "@/components/typography";
+import { DotIcon } from "@/components/site/dot-icon";
 import { PageLayout } from "@/components/site/page-layout";
-import { CONTACT, EDUCATION, EXPERIENCE, NAME, PROJECTS, SKILLS } from "./resume-data";
+import { CONTACT, EDUCATION, EXPERIENCE, NAME, PDF, PROJECTS, SKILLS, SUMMARY } from "./resume-data";
 import styles from "./page.module.css";
 
-/** The resume: projects, skills, experience and education on one page. */
+/**
+ * The resume, on a sheet of letter paper. Printed, or saved as a PDF, the page is that sheet alone, so the file behind
+ * the download button (resume-data.ts says how it's made) is the page itself.
+ */
 export default function ResumePage() {
   return (
     <PageLayout hideRelated hideToc>
-      <header className={styles.header}>
-        <Title className={styles.name}>{NAME}</Title>
-        <div className={styles.contact}>
-          {CONTACT.map(({ label, href }, index) => (
-            <span key={href} className={styles.contactItem}>
-              {index > 0 && (
-                <span className={styles.dot} aria-hidden="true">
-                  •
-                </span>
-              )}
-              <NextLink href={href} className={styles.contactLink}>
-                {label}
-              </NextLink>
-            </span>
-          ))}
-        </div>
-      </header>
+      <div className={styles.desk}>
+        <a href={PDF.href} download={PDF.name} className={styles.download}>
+          <DotIcon name="download" />
+          Download PDF
+        </a>
 
-      <section>
-        <div className={styles.sectionHeader}>
-          <H3>Projects</H3>
-          <NextLink href="/projects" className={styles.sectionLink}>
-            jaygriff.com/projects
-          </NextLink>
-        </div>
-        {PROJECTS.map(({ name, tagline, bullets }) => (
-          <article key={name} className={styles.entry}>
-            <H4>
-              {name}
-              <span className={styles.tagline}> — {tagline}</span>
-            </H4>
-            <Bullets items={bullets} />
-          </article>
-        ))}
-      </section>
-
-      <section>
-        <div className={styles.sectionHeader}>
-          <H3>Core Skills</H3>
-          <NextLink href="/my-stack" className={styles.sectionLink}>
-            jaygriff.com/my-stack
-          </NextLink>
-        </div>
-        <dl className={styles.skills}>
-          {SKILLS.map(({ label, items }) => (
-            <div key={label} className={styles.skillRow}>
-              <dt className={styles.skillLabel}>{label}</dt>
-              <dd className={styles.skillItems}>{items}</dd>
+        <div className={styles.sheet}>
+          <article className={styles.paper}>
+            <Title className={styles.name}>{NAME}</Title>
+            <div className={styles.contact}>
+              {CONTACT.map(({ label, href }, index) => (
+                <Fragment key={href}>
+                  {index > 0 && <Text aria-hidden>•</Text>}
+                  <NextLink href={href} className={styles.contactLink}>
+                    {label}
+                  </NextLink>
+                </Fragment>
+              ))}
             </div>
-          ))}
-        </dl>
-      </section>
+            <Paragraph className={styles.summary}>{SUMMARY}</Paragraph>
 
-      <section>
-        <div className={styles.sectionHeader}>
-          <H3>Experience</H3>
-        </div>
-        {EXPERIENCE.map(({ role, org, dates, bullets }) => (
-          <article key={role} className={styles.entry}>
-            <div className={styles.entryHeader}>
-              <H4>
-                {role}
-                <span className={styles.tagline}> — {org}</span>
-              </H4>
-              <Small className={styles.dates}>{dates}</Small>
-            </div>
-            <Bullets items={bullets} />
-          </article>
-        ))}
-      </section>
+            <section>
+              <SectionTitle title="Projects" link="jaygriff.com/projects" />
+              {PROJECTS.map(({ name, tagline, bullets }) => (
+                <Entry key={name} title={name} detail={tagline} bullets={bullets} />
+              ))}
+            </section>
 
-      <section>
-        <div className={styles.sectionHeader}>
-          <H3>Education</H3>
-        </div>
-        {EDUCATION.map(({ degree, school, dates, honor }) => (
-          <article key={degree} className={styles.entry}>
-            <div className={styles.entryHeader}>
-              <H4>
-                {degree}
-                <span className={styles.tagline}> — {school}</span>
-              </H4>
-              <Small className={styles.dates}>{dates}</Small>
-            </div>
-            {honor && <Small>{honor}</Small>}
+            <section>
+              <SectionTitle title="Core Skills" link="jaygriff.com/my-stack" />
+              <div className={styles.skills}>
+                {SKILLS.map(({ label, items }) => (
+                  <Text key={label} className={styles.skill}>
+                    <Bold className={styles.skillLabel}>{label}:</Bold> {items.join(" · ")}
+                  </Text>
+                ))}
+              </div>
+            </section>
+
+            <section>
+              <SectionTitle title="Experience" />
+              {EXPERIENCE.map(({ role, org, dates, bullets }) => (
+                <Entry key={role} title={role} detail={org} dates={dates} bullets={bullets} />
+              ))}
+            </section>
+
+            <section>
+              <SectionTitle title="Education" />
+              {EDUCATION.map(({ degree, school, dates, honor }) => (
+                <Entry key={degree} title={degree} detail={school} dates={dates} bullets={honor ? [honor] : []} />
+              ))}
+            </section>
           </article>
-        ))}
-      </section>
+        </div>
+      </div>
     </PageLayout>
   );
 }
 
-function Bullets({ items }: { items: string[] }) {
+/** A section's name, and where the site has more of it: the whole address, as the PDF's links have no site to be on */
+function SectionTitle({ title, link }: { title: string; link?: string }) {
   return (
-    <List className={styles.bullets}>
-      {items.map((item) => (
-        <ListItem key={item}>{item}</ListItem>
-      ))}
-    </List>
+    <div className={styles.sectionHeader}>
+      <H2 className={styles.sectionTitle}>{title}</H2>
+      {link && (
+        <NextLink href={`https://${link}`} className={styles.sectionLink}>
+          {link}
+        </NextLink>
+      )}
+    </div>
+  );
+}
+
+/** A project, a job or a degree */
+function Entry({
+  title,
+  detail,
+  dates,
+  bullets,
+}: {
+  title: string;
+  detail: string;
+  dates?: string;
+  bullets: string[];
+}) {
+  return (
+    <div className={styles.entry}>
+      <div className={styles.entryHeader}>
+        <H3 className={styles.entryTitle}>
+          {title} — {detail}
+        </H3>
+        {dates && <Text className={styles.dates}>{dates}</Text>}
+      </div>
+      {bullets.length > 0 && (
+        <List className={styles.bullets}>
+          {bullets.map((bullet) => (
+            <ListItem key={bullet}>{bullet}</ListItem>
+          ))}
+        </List>
+      )}
+    </div>
   );
 }

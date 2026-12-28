@@ -79,6 +79,19 @@ const ICONS = {
     ".#.....",
     "#......",
   ],
+  // An arrow down onto a tray
+  download: [
+    ".....#.....",
+    ".....#.....",
+    ".....#.....",
+    "..#..#..#..",
+    "...#.#.#...",
+    "....###....",
+    ".....#.....",
+    "#.........#",
+    "#.........#",
+    "###########",
+  ],
   // The box and arrow after a link that's only code (styles/link.css), in dots
   boxArrow: [
     "......#####",
