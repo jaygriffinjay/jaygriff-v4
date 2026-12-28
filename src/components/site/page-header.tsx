@@ -3,7 +3,6 @@ import { currentPath, getCurrentPage, isDocsPath, titleFromPath } from "@/lib/pa
 import { cn } from "@/lib/utils";
 import type { BylineItem } from "./byline-chips";
 import { ReportHeader } from "./mobile-menu";
-import { NoteDisclosure } from "./note-disclosure";
 import { PageByline } from "./page-byline";
 import { Speech } from "./speech";
 import { TitleDisclosure } from "./title-disclosure";
@@ -39,7 +38,7 @@ type ArticleHeaderProps = {
   dots?: TitleDots;
   /** On a main section, the intro under the title as on any other page, and no chevron (the About page) */
   introBelow?: boolean;
-  /** On a note, my own words on it, the short of it for someone deciding whether to read on: in a speech bubble folded away under the header, opened by the title or the chevron it then has. A note without them has no chevron */
+  /** On a note, my own words on it, the short of it for someone deciding whether to read on: always showing, in a speech bubble under the byline (/notes/own-words-designs compares the options) */
   ownWords?: string | null;
   className?: string;
   titleClassName?: string;
@@ -60,7 +59,7 @@ export function HeaderBody({
 }: ArticleHeaderProps) {
   // A main section's intro is folded away under its title
   const folded = Boolean(dots === "section" && intro && !introBelow);
-  // A note's title opens my words on it, once I've written them
+  // My words on a note, once I've written them
   const words = (dots === "note" && ownWords?.trim()) || null;
   const heading = (
     <Title
@@ -68,7 +67,7 @@ export function HeaderBody({
       className={cn(
         dots === "section" && styles.dotTitle,
         dots === "note" && styles.noteTitle,
-        (folded || words) && styles.titleBesideChevron,
+        folded && styles.titleBesideChevron,
         titleClassName,
       )}
     >
@@ -78,27 +77,6 @@ export function HeaderBody({
   const introLine = intro && !folded && (
     <Lead className={cn(styles.intro, dots && styles.introDisplay)}>{intro}</Lead>
   );
-  const bylineRow = byline && <PageByline item={byline} />;
-
-  if (words) {
-    return (
-      <header className={cn(styles.header, className)}>
-        <NoteDisclosure
-          label={`Jay on this note: ${title}`}
-          heading={heading}
-          className={styles.titleRow}
-          below={
-            <>
-              {introLine}
-              {bylineRow}
-            </>
-          }
-        >
-          <Speech>{words}</Speech>
-        </NoteDisclosure>
-      </header>
-    );
-  }
 
   return (
     <header className={cn(styles.header, className)}>
@@ -110,8 +88,13 @@ export function HeaderBody({
         heading
       )}
       {introLine}
-      {bylineRow}
-      {separator && <div className={cn(styles.separator, byline && styles.separatorAfterByline)} />}
+      {byline && <PageByline item={byline} />}
+      {words && (
+        <div className={styles.ownWords}>
+          <Speech>{words}</Speech>
+        </div>
+      )}
+      {separator && <div className={cn(styles.separator, (byline || words) && styles.separatorAfterByline)} />}
     </header>
   );
 }

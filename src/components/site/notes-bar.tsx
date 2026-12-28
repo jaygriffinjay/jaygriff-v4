@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { LayersIcon } from "lucide-react";
 import type { NotesNav } from "@/lib/goatboat";
+import { DotIcon } from "./dot-icon";
 import { NavPanel } from "./nav-panel";
 import { NotesList } from "./notes-list";
 import { usePanelKind } from "./panel";
-import { ProjectSwitcher, type SwitcherProps } from "./project-switcher";
+import { ProjectSwitcher, WhereYouAre, type SwitcherProps } from "./project-switcher";
 import styles from "./notes-bar.module.css";
 
 type Props = {
@@ -35,12 +35,20 @@ function NotesBarPanel({ nav, switcher, trigger, triggerClassName }: Props) {
       trigger={
         trigger ?? (
           <>
-            <LayersIcon aria-hidden="true" className={styles.barIcon} />
-            {nav.project.index
-              ? "Notes by project"
-              : nav.project.unfiled
-                ? `More in ${nav.project.title}`
-                : "Also in this project"}
+            <DotIcon name="folder" />
+            {/* the project you're in, by name, so it reads as where you are */}
+            <span className={styles.name}>
+              {nav.project.index ? (
+                "Notes by project"
+              ) : nav.project.unfiled ? (
+                `More in ${nav.project.title}`
+              ) : (
+                <>
+                  <span className={styles.srOnly}>Notes in </span>
+                  {switcher ? <WhereYouAre {...switcher} /> : nav.project.title}
+                </>
+              )}
+            </span>
           </>
         )
       }

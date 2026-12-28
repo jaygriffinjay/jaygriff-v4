@@ -88,9 +88,10 @@
   @apply max-w-content min-w-0;
 }
 
-/* the notes and contents buttons, on a phone: chips, 8px apart like the byline's, with 22px under them as above */
+/* the notes and contents buttons, on a phone: the project at one end and the contents at the other, no wider than the
+   article, with 22px under them as above */
 .buttons {
-  @apply flex min-w-0 flex-wrap items-center gap-2 pb-5.5;
+  @apply max-w-content flex min-w-0 items-center justify-between gap-6 pb-5.5;
 }
 
 /* the sidebar stands in for the notes button from wide up */
@@ -125,21 +126,23 @@
   @apply w-full min-w-0 pb-8;
 }
 
-/* a phone with the contents above the article: the notes button and the contents bar share one row */
+/* a phone with the contents above the article: the notes button and the contents button share one row, at either end of
+   it. One column as wide as the article, with both in its first row, so the contents button ends at the article's edge on
+   a wider screen too; the notes button leaves it 8rem */
 @media (width < 56rem) {
   .railTop {
-    @apply grid grid-cols-[auto_1fr] items-center gap-x-2;
-    grid-template-areas: "buttons rail" "main main";
+    @apply grid grid-cols-[minmax(0,var(--container-content))] items-center;
+    grid-template-areas: "buttons" "main";
   }
 
   .railTop .buttons {
-    @apply pb-0;
+    @apply max-w-[calc(100%-8rem)] justify-self-start pb-0;
     grid-area: buttons;
   }
 
   .railTop .rail {
-    @apply pb-0;
-    grid-area: rail;
+    @apply w-auto justify-self-end pb-0;
+    grid-area: buttons;
   }
 
   .railTop .main {
@@ -165,26 +168,27 @@
     @apply pt-5.5;
   }
 
+  /* no wider than the article, so the button at its right end stops at the article's edge */
   :global(html[data-notes-rail="hidden"]) .railTop .rail {
-    @apply pb-5.5;
+    @apply max-w-content pb-5.5;
   }
 }
 
 /* the sidebar hidden too, so both buttons show above the article: they share one row, as on a phone (.railTop under 56rem). Between 56 and 75rem the rail is a button anyway; from 75rem up, only while it's hidden as well */
 @media (width >= 56rem) and (width < 75rem) {
   :global(html[data-notes-sidebar="hidden"]) .railTop {
-    @apply grid grid-cols-[auto_1fr] items-center gap-x-2;
-    grid-template-areas: "buttons rail" "main main";
+    @apply grid grid-cols-[minmax(0,var(--container-content))] items-center;
+    grid-template-areas: "buttons" "main";
   }
 
   :global(html[data-notes-sidebar="hidden"]) .railTop .buttons {
-    @apply pb-0;
+    @apply max-w-[calc(100%-8rem)] justify-self-start pb-0;
     grid-area: buttons;
   }
 
   :global(html[data-notes-sidebar="hidden"]) .railTop .rail {
-    @apply pb-0;
-    grid-area: rail;
+    @apply w-auto justify-self-end pb-0;
+    grid-area: buttons;
   }
 
   :global(html[data-notes-sidebar="hidden"]) .railTop .main {
@@ -195,18 +199,18 @@
 
 @media (width >= 75rem) {
   :global(html[data-notes-sidebar="hidden"][data-notes-rail="hidden"]) .railTop {
-    @apply grid grid-cols-[auto_1fr] items-center gap-x-2;
-    grid-template-areas: "buttons rail" "main main";
+    @apply grid grid-cols-[minmax(0,var(--container-content))] items-center;
+    grid-template-areas: "buttons" "main";
   }
 
   :global(html[data-notes-sidebar="hidden"][data-notes-rail="hidden"]) .railTop .buttons {
-    @apply pb-0;
+    @apply max-w-[calc(100%-8rem)] justify-self-start pb-0;
     grid-area: buttons;
   }
 
   :global(html[data-notes-sidebar="hidden"][data-notes-rail="hidden"]) .railTop .rail {
-    @apply pb-0;
-    grid-area: rail;
+    @apply w-auto justify-self-end pb-0;
+    grid-area: buttons;
   }
 
   :global(html[data-notes-sidebar="hidden"][data-notes-rail="hidden"]) .railTop .main {

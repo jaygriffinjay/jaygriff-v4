@@ -15,10 +15,16 @@
   @apply hidden;
 }
 
-/* a chip (src/styles/chip.css), block-level (flex, not inline-flex) like .toggle, so it lines up with the notes button beside it */
+/* the button that opens the list in a panel (src/styles/dot-button.css), block-level (flex, not inline-flex) like .toggle, so it lines up with the notes button across from it. Always at the right end of its row, also when it's alone there: the left is the project's place */
 .toggleRail {
-  @apply chip font-structural w-fit;
+  @apply dot-button ml-auto w-fit;
   display: flex;
+
+  /* a taller target than the text, for a thumb */
+  &::after {
+    content: "";
+    @apply absolute -inset-x-2 -inset-y-3;
+  }
 }
 
 /* from 75rem up, with the rail not hidden: the list, not the bar */
@@ -42,10 +48,15 @@
   @apply text-sm;
 }
 
-/* below the wide breakpoint, opens the list in a panel: a chip, as it's a control (src/styles/chip.css). Block-level (flex, not inline-flex): it sits alone in the contents block, and an inline button would rest on that block's text line and sit a couple of pixels off from the notes button beside it */
+/* below the wide breakpoint, opens the list in a panel (src/styles/dot-button.css). Block-level (flex, not inline-flex): it sits alone in the contents block, and an inline button would rest on that block's text line and sit a couple of pixels off from the notes button across from it */
 .toggle {
-  @apply chip font-structural w-fit;
+  @apply dot-button ml-auto w-fit;
   display: flex;
+
+  &::after {
+    content: "";
+    @apply absolute -inset-x-2 -inset-y-3;
+  }
 
   @variant wide {
     display: none;
@@ -54,10 +65,10 @@
 
 /* the same opener shown at every width, for pages that use it instead of the side column */
 .toggleAlways {
-  @apply chip font-structural;
-}
+  @apply dot-button ml-auto shrink-0;
 
-/* the icon before the label */
-.toggleIcon {
-  @apply size-4 shrink-0;
+  &::after {
+    content: "";
+    @apply absolute -inset-x-2 -inset-y-3;
+  }
 }

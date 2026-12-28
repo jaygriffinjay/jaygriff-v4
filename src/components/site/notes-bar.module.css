@@ -1,11 +1,23 @@
 @reference "../../app/globals.css";
 
-/* opens the project's notes: a chip, as it's a control (src/styles/chip.css) */
+/* opens the project's notes, over a note's title where a breadcrumb would be (src/styles/dot-button.css). Never wider than
+   its place in the row, so a long project name is cut short rather than pushing the contents button out */
 .bar {
-  @apply chip font-structural;
+  @apply dot-button max-w-full min-w-0;
+
+  /* a taller target than the text, for a thumb */
+  &::after {
+    content: "";
+    @apply absolute -inset-x-2 -inset-y-3;
+  }
 }
 
-/* the icon before the label */
-.barIcon {
-  @apply size-4 shrink-0;
+/* the project's name, cut off with an ellipsis where it doesn't fit */
+.name {
+  @apply min-w-0 truncate;
+}
+
+/* what the button is, before the name, for screen readers */
+.srOnly {
+  @apply sr-only;
 }

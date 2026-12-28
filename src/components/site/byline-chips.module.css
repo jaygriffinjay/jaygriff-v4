@@ -26,38 +26,10 @@
   }
 }
 
-/* a part of the byline: a dotted icon in the link blue and its text in gray, so the row stays behind the blue title and
-   description. The text is blue too on hover and while its popover or panel is open (/notes/summary-fields compares the
-   colours) */
+/* a part of the byline, in the same look as the project and contents buttons over the title (src/styles/dot-button.css;
+   /notes/summary-fields compares the colours) */
 .chip {
-  @apply text-muted-foreground focus-visible:focus-ring relative inline-flex cursor-pointer items-center gap-2 rounded-sm text-sm transition-colors;
-
-  & > svg {
-    @apply text-primary;
-  }
-
-  /* the footer links' dotted box, on hover and while its popover or panel is open. Drawn outside it, so the first icon
-     stays in line with the title's edge */
-  &::before {
-    content: "";
-    @apply border-primary/80 pointer-events-none absolute -inset-x-2 -inset-y-1.5 rounded-[4px] border-2 border-dotted opacity-0 transition-opacity;
-  }
-
-  &[data-popup-open] {
-    @apply text-primary;
-
-    &::before {
-      @apply opacity-100;
-    }
-  }
-
-  @variant hover {
-    @apply text-primary;
-
-    &::before {
-      @apply opacity-100;
-    }
-  }
+  @apply dot-button;
 }
 
 /* the line icon in a button with a look of its own (the feed's bars) */

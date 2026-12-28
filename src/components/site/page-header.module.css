@@ -40,8 +40,13 @@
   @apply border-primary/70 mt-5.75 mb-2.75 border-t-2 border-dotted;
 }
 
-/* under a byline: the line 22px down, the same as above the byline (byline-chips.module.css .chips), so the byline
-   sits centred */
+/* my own words on a note, in their bubble, as far under the byline as it is under the description */
+.ownWords {
+  @apply mt-5.5;
+}
+
+/* under a byline or my words: the line 22px down, the same as above them (byline-chips.module.css .chips), so they sit
+   centred */
 .separatorAfterByline {
   @apply mt-5.25;
 }

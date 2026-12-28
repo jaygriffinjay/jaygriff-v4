@@ -1,0 +1,53 @@
+@reference "../../../globals.css";
+
+/* the switches, stuck to the top of the window (under the navbar while that's stuck there too), on the page's colour so
+   the designs pass behind them */
+.switches {
+  @apply bg-background sticky z-30 flex flex-wrap items-center gap-x-6 gap-y-2 py-3;
+  top: var(--navbar);
+
+  @variant wide {
+    top: 0;
+  }
+}
+
+/* one switch: its name and choices */
+.group {
+  @apply flex flex-wrap items-center gap-1.5;
+}
+
+/* the phone or desktop switch; left out on a narrow window, which is a phone's width already */
+.screenGroup {
+  @apply flex flex-wrap items-center gap-1.5 max-wide:hidden;
+}
+
+/* what a switch changes; left out on a narrow page, where the choices need the room */
+.label {
+  @apply font-structural text-muted-foreground mr-1 text-sm max-wide:hidden;
+}
+
+/* one choice: a bar 28px tall, blue in a blue ring while it's the one showing */
+.choice {
+  @apply font-structural text-muted-foreground ring-border hover:text-primary hover:ring-separator focus-visible:focus-ring inline-flex h-7 cursor-pointer items-center rounded-md px-2.5 text-sm ring-[1.25px] transition-[color,box-shadow] ring-inset;
+
+  &[aria-pressed="true"] {
+    @apply text-primary ring-primary/60;
+  }
+}
+
+/* round a design. The designs size themselves from this frame, not the window (designs.module.css), so a phone's header
+   shows as one on a desktop. On a real phone it runs edge to edge, for the same width a page has */
+.frame {
+  @apply border-border border-y px-4 py-6 max-wide:-mx-4 wide:rounded-lg wide:border;
+  container-type: inline-size;
+
+  @variant wide {
+    &[data-size="Phone"] {
+      width: 393px;
+    }
+
+    &[data-size="Desktop"] {
+      @apply p-8;
+    }
+  }
+}

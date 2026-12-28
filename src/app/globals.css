@@ -9,6 +9,7 @@
 @import "../styles/scrollbar.css";
 @import "../styles/chip.css";
 @import "../styles/chip-small.css";
+@import "../styles/dot-button.css";
 @import "../styles/glass-box.css";
 /* the text styles on elements: in page content, and wherever a typography component puts data-prose */
 @import "../styles/content.css";

@@ -1,0 +1,40 @@
+/* Something to press at the top of a page, in the dotted look: gray mono text after a DotIcon in the link blue, so a row of
+   them stays behind a blue title and description. On hover, and while its popover or panel is open, the text turns blue
+   and the footer links' dotted box shows round it. The box is drawn outside it (8px at the sides, 6px above and below), so
+   at rest its icon lines up with the edge of what's above and below.
+   For the project and contents buttons over a note's title and the author row under it (/notes/own-words-designs compares
+   the options). Use as `@apply dot-button;` in a module. It's inline-flex; a module that needs it block-level sets
+   `display` after the apply. */
+@utility dot-button {
+  @apply text-muted-foreground relative inline-flex cursor-pointer items-center gap-2 rounded-sm text-sm transition-colors;
+  font-family: var(--font-mono);
+
+  & > svg {
+    @apply text-primary;
+  }
+
+  &::before {
+    content: "";
+    @apply border-primary/80 pointer-events-none absolute -inset-x-2 -inset-y-1.5 rounded-[4px] border-2 border-dotted opacity-0 transition-opacity;
+  }
+
+  &[data-popup-open] {
+    @apply text-primary;
+
+    &::before {
+      @apply opacity-100;
+    }
+  }
+
+  @variant hover {
+    @apply text-primary;
+
+    &::before {
+      @apply opacity-100;
+    }
+  }
+
+  &:focus-visible {
+    @apply focus-ring;
+  }
+}

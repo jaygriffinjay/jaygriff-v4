@@ -75,15 +75,15 @@
   position: relative;
 }
 
-/* the notes and contents buttons above the page: chips, 8px apart like the byline's */
+/* the notes and contents buttons above the page, at either end of a row */
 .notes {
-  @apply flex min-w-0 flex-wrap items-center gap-2 pt-4;
+  @apply flex min-w-0 items-center justify-between gap-6 pt-4;
 }
 
 /* a notes page with an aside on a phone: the notes button and the contents button share one row above the page */
 @media (width < 56rem) {
   .columnsWithNotes {
-    @apply grid-cols-[auto_1fr] gap-x-2 gap-y-4;
+    @apply grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-4;
     grid-template-areas: "notes aside" "main main";
   }
 

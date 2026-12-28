@@ -269,7 +269,7 @@ export default function SummaryFieldsPage() {
       <H2>Chosen</H2>
       <Option
         name="The speech bubble is the TL;DR"
-        note="Click the title. The author row is gray with blue icons, and there's no separate TL;DR: the words in the bubble say what the note is and whether it's worth reading."
+        note="The bubble opened from the title at first; now it always shows. The author row is gray with blue icons, and there's no separate TL;DR: the words in the bubble say what the note is and whether it's worth reading."
       >
         <ChosenHeader />
       </Option>

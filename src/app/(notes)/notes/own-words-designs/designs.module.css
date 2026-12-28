@@ -1,0 +1,262 @@
+@reference "../../../globals.css";
+
+/* Sizes here follow the frame round a design (words.module.css .frame), not the window, so a phone's header can be shown
+   on a desktop: 30rem is where a note's title grows, 40rem stands in for the wide breakpoint */
+
+/* ─── the parts they share ─────────────────────────────────────── */
+
+/* the top of a note: its header's parts and first words, one under another */
+.note {
+  @apply flex flex-col gap-5;
+}
+
+/* its title, as a note's is (page-header.module.css) */
+.title {
+  @apply dot-heading text-balance;
+
+  @container (width >= 30rem) {
+    font-size: 3rem;
+  }
+}
+
+/* its description, as a note's is: the blue mono */
+.description {
+  @apply text-primary text-base;
+  font-family: var(--font-mono);
+}
+
+/* the dotted line that ends a header */
+.rule {
+  @apply border-primary/70 border-t-2 border-dotted;
+}
+
+/* parts in a row with a short rule between each two, as the author row is now (byline-chips.module.css .chips): each part
+   carries the rule before it, and one that starts a line has its rule clipped off */
+.row {
+  @apply flex flex-wrap items-center gap-x-[25px] gap-y-3;
+  clip-path: inset(-1rem -1rem -1rem -11px);
+}
+
+/* one part, holding the rule before it */
+.part {
+  @apply relative flex items-center;
+
+  & + &::before {
+    @apply bg-border absolute top-1/2 h-3.5 w-px -translate-y-1/2;
+    content: "";
+    left: -13px;
+  }
+}
+
+/* something to press: gray mono with a blue dotted icon, and the footer links' dotted box on hover */
+.button {
+  @apply text-muted-foreground focus-visible:focus-ring relative inline-flex cursor-pointer items-center gap-2 rounded-sm text-sm transition-colors;
+  font-family: var(--font-mono);
+
+  & > svg {
+    @apply text-primary;
+  }
+
+  &::before {
+    content: "";
+    @apply border-primary/80 pointer-events-none absolute -inset-x-2 -inset-y-1.5 rounded-[4px] border-2 border-dotted opacity-0 transition-opacity;
+  }
+
+  &:is(:hover, [aria-expanded="true"]) {
+    @apply text-primary;
+
+    &::before {
+      @apply opacity-100;
+    }
+  }
+}
+
+/* Jay's face, then his bubble */
+.speech {
+  @apply flex items-start gap-3.5;
+
+  @container (width >= 40rem) {
+    @apply gap-5;
+  }
+}
+
+/* his face in blue dots, with nothing round it */
+.face {
+  @apply size-10 shrink-0 rounded-full object-cover;
+
+  @container (width >= 40rem) {
+    @apply size-14;
+  }
+}
+
+/* the bubble, and the signature under it where there is one */
+.said {
+  @apply flex min-w-0 flex-col items-start gap-3;
+}
+
+/* the bubble: tinted blue, with a pointer toward the face */
+.bubble {
+  @apply bg-primary/10 relative flex min-w-0 flex-col gap-3 rounded-md px-4 py-3;
+
+  &::before {
+    content: "";
+    @apply bg-primary/10 absolute top-3 right-full h-4 w-2;
+    clip-path: polygon(100% 0, 100% 100%, 0 50%);
+
+    @container (width >= 40rem) {
+      @apply top-5;
+    }
+  }
+}
+
+/* a dotted line that opens into a box, as a note's does now (note-disclosure.module.css .box) */
+.fold {
+  @apply border-primary/70 grid border-2 border-dotted duration-250 ease-out motion-reduce:transition-none;
+  grid-template-rows: 0fr;
+  border-inline-color: transparent;
+  border-bottom-color: transparent;
+  transition-property: grid-template-rows, border-color, border-radius;
+
+  &[data-open] {
+    @apply border-primary/70 rounded-md;
+    grid-template-rows: 1fr;
+  }
+}
+
+/* cuts what's inside off at the fold */
+.foldClip {
+  @apply min-h-0 overflow-hidden;
+}
+
+/* what's inside, with room round it */
+.foldInside {
+  @apply p-4;
+}
+
+/* ─── now, and lose the box ────────────────────────────────────── */
+
+/* the two buttons over the title, 22px above it as on a real note */
+.outlinedRow {
+  @apply flex flex-wrap gap-2 pb-0.5;
+}
+
+/* one of them (src/styles/chip.css) */
+.outlined {
+  @apply chip font-structural;
+
+  & > svg {
+    @apply size-4 shrink-0;
+  }
+}
+
+/* the title and its chevron, one button */
+.titleButton {
+  @apply focus-visible:focus-ring flex w-fit max-w-full cursor-pointer items-center gap-4 rounded-md text-left;
+}
+
+/* the chevron, pointing right, and down while the words are out */
+.chevron {
+  @apply text-primary mx-0.5 transition-[rotate] duration-250 ease-out motion-reduce:transition-none;
+
+  .titleButton[aria-expanded="true"] > & {
+    @apply rotate-90;
+  }
+}
+
+/* ─── 4. the project on top ────────────────────────────────────── */
+
+/* the project at one end, the contents at the other */
+.top {
+  @apply flex items-center justify-between gap-4;
+}
+
+/* ─── 6. keys ──────────────────────────────────────────────────── */
+
+/* three keys between two dotted lines */
+.keys {
+  @apply border-primary/70 grid grid-cols-3 border-y-2 border-dotted;
+}
+
+/* one key: an icon over its word, a dotted line between it and the one before. The icons share one height, so the words
+   are level. Its background fills in blue on hover */
+.key {
+  @apply text-muted-foreground hover:bg-primary/10 hover:text-primary focus-visible:focus-ring grid h-17 cursor-pointer grid-rows-[1.25rem_auto] place-content-center place-items-center gap-1.5 text-sm transition-colors;
+  font-family: var(--font-mono);
+
+  & > svg {
+    @apply text-primary;
+  }
+
+  & + & {
+    @apply border-primary/70 border-l-2 border-dotted;
+  }
+}
+
+/* ─── 7. facts ─────────────────────────────────────────────────── */
+
+/* the rows, no wider than is easy to read across */
+.facts {
+  @apply flex w-full max-w-md flex-col;
+}
+
+/* one row: its name, a dotted leader, its answer */
+.fact {
+  @apply text-muted-foreground hover:text-primary focus-visible:focus-ring flex w-full cursor-pointer items-baseline gap-3 rounded-sm py-1.5 text-left text-sm transition-colors;
+  font-family: var(--font-mono);
+}
+
+/* the dots across from the name to the answer */
+.leader {
+  @apply border-primary/40 min-w-4 flex-1 border-b-2 border-dotted;
+}
+
+/* the answer, brighter than its name */
+.factValue {
+  @apply text-heading;
+
+  .fact:hover > & {
+    @apply text-primary;
+  }
+}
+
+/* ─── 8. one More ──────────────────────────────────────────────── */
+
+/* More's chevron, pointing down while it's open */
+.moreChevron {
+  @apply transition-[rotate] duration-250 ease-out motion-reduce:transition-none;
+
+  .button[aria-expanded="true"] > & {
+    @apply rotate-90;
+  }
+}
+
+/* one thing to open in the box: a full-width row, tall enough for a thumb */
+.moreLink {
+  @apply text-muted-foreground hover:text-primary focus-visible:focus-ring flex h-11 w-full cursor-pointer items-center gap-3 rounded-sm text-left text-sm transition-colors;
+  font-family: var(--font-mono);
+
+  & > svg {
+    @apply text-primary;
+  }
+}
+
+/* what it leads to, at the row's end */
+.moreDetail {
+  @apply text-heading ml-auto;
+}
+
+/* ─── phone or desktop ─────────────────────────────────────────── */
+
+/* what the sidebar and contents rail stand in for on a desktop. Last, so it wins over the display the class beside it sets */
+.phoneOnly {
+  @container (width >= 40rem) {
+    display: none;
+  }
+}
+
+/* and what only a desktop has room or need for */
+.desktopOnly {
+  @container (width < 40rem) {
+    display: none;
+  }
+}

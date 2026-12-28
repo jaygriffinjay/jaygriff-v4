@@ -29,6 +29,25 @@ export type SwitcherProps = {
 // Every note, first under the menu's Projects heading
 const ALL_NOTES: SwitcherOption = { title: "All", path: "/notes" };
 
+/** What you're reading, by name, and the path of its option in the menu. */
+function useWhereYouAre({ label, current, projects, nav }: SwitcherProps) {
+  const pathname = usePathname();
+  const part = useShownPart(nav);
+  const selected = part && current ? `${current}?part=${part}` : current;
+  // On a note in a subproject, the subproject is what you're in, so it's the name. On the project's notes home, the
+  // project is, even filtered to a subproject: that page is the whole project's
+  const shown =
+    part && current && pathname !== current
+      ? projects.flatMap((o) => o.parts ?? []).find((p) => p.path === selected)
+      : undefined;
+  return { name: shown?.title ?? label, selected };
+}
+
+/** The name the switcher shows, alone, for the button that stands in for the sidebar (NotesBar). */
+export function WhereYouAre(props: SwitcherProps) {
+  return useWhereYouAre(props).name;
+}
+
 /**
  * The notes sidebar's header: what you're reading (a project, a subproject on one of its notes, or every note) with up-and-down chevrons, opening a menu
  * of every note collection to jump to: all notes, then each project with notes and its subprojects. `current` is the
@@ -36,23 +55,9 @@ const ALL_NOTES: SwitcherOption = { title: "All", path: "/notes" };
  * one of them (an unfiled note, the 404). `size="heading"` sets it as a panel's title, only as wide as the name;
  * `size="wide"` sets it as a modal's title across the whole header, so its menu opens as wide.
  */
-export function ProjectSwitcher({
-  label,
-  current,
-  projects,
-  nav,
-  size = "sidebar",
-}: SwitcherProps & { size?: "sidebar" | "heading" | "wide" }) {
-  const pathname = usePathname();
-  const part = useShownPart(nav);
-  const selected = part && current ? `${current}?part=${part}` : current;
-  // On a note in a subproject, the subproject is what you're in, so it names the switcher. On the project's notes
-  // home, the project does, even filtered to a subproject: that page is the whole project's
-  const shown =
-    part && current && pathname !== current
-      ? projects.flatMap((o) => o.parts ?? []).find((p) => p.path === selected)
-      : undefined;
-  const name = shown?.title ?? label;
+export function ProjectSwitcher({ size = "sidebar", ...props }: SwitcherProps & { size?: "sidebar" | "heading" | "wide" }) {
+  const { projects } = props;
+  const { name, selected } = useWhereYouAre(props);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger

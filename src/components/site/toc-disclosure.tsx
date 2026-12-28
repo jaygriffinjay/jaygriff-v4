@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { ListIcon } from "lucide-react";
 import { useActiveHeading } from "@/hooks/use-active-heading";
 import { useJumpAfterClose } from "@/hooks/use-jump-after-close";
 import { CapsLabel } from "@/components/typography";
 import type { TocEntry } from "@/lib/goatboat";
+import { DotIcon } from "./dot-icon";
 import { NavPanel } from "./nav-panel";
 import { TableOfContents, TocList } from "./table-of-contents";
 import styles from "./toc-disclosure.module.css";
@@ -44,8 +44,8 @@ export function TocDisclosure({
       triggerClassName={buttonOnly ? styles.toggleAlways : rail ? styles.toggleRail : styles.toggle}
       trigger={
         <>
-          <ListIcon aria-hidden="true" className={styles.toggleIcon} />
-          On this page
+          <DotIcon name="list" />
+          Contents
         </>
       }
       // Titled for what it is, not the page: the list's first entry is already the page's title, the jump back to the top

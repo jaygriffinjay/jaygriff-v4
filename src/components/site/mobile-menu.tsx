@@ -4,12 +4,13 @@ import { createContext, useContext, useEffect, useRef, useState, type MouseEvent
 import { usePathname } from "next/navigation";
 import NextLink from "next/link";
 import { Dialog } from "@base-ui/react/dialog";
-import { ListIcon, XIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
 import { pinHeading, useActiveHeading } from "@/hooks/use-active-heading";
 import { CapsLabel } from "@/components/typography";
 import type { NotesNav, TocEntry } from "@/lib/goatboat";
 import { cn } from "@/lib/utils";
 import { BreadcrumbTrail, type Crumb } from "./breadcrumb-trail";
+import { DotIcon } from "./dot-icon";
 import { MenuDots } from "./menu-dots";
 import { NavPanel } from "./nav-panel";
 import { SiteNav } from "./nav";
@@ -201,8 +202,8 @@ function MobileMenuContent({
                   triggerClassName={tocStyles.toggleAlways}
                   trigger={
                     <>
-                      <ListIcon aria-hidden="true" className={tocStyles.toggleIcon} />
-                      On this page
+                      <DotIcon name="list" />
+                      Contents
                     </>
                   }
                   // As the page's own contents panel (toc-disclosure.tsx): the list's first entry is already the page's title
