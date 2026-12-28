@@ -1,46 +1,18 @@
 import NextLink from "next/link";
-import { Text } from "@/components/typography";
 import { cn } from "@/lib/utils";
-import { DotIcon } from "./dot-icon";
+import { DotIcon, type DotIconName } from "./dot-icon";
 import { Logo3d } from "./logo-3d";
 import styles from "./footer.module.css";
 
-interface FooterLink {
-  label: string;
-  href: string;
-}
-
-const columns: { title: string; links: FooterLink[] }[] = [
-  {
-    title: "Read Stuff",
-    links: [
-      { label: "Notes", href: "/notes" },
-      { label: "Posts", href: "/posts" },
-    ],
-  },
-  {
-    title: "My Work",
-    links: [
-      { label: "Projects", href: "/projects" },
-      { label: "My Stack", href: "/my-stack" },
-      { label: "Resume", href: "/resume" },
-    ],
-  },
-  {
-    title: "Elsewhere",
-    links: [
-      { label: "GitHub", href: "https://github.com/jaygriffinjay" },
-      { label: "LinkedIn", href: "https://linkedin.com/in/jaygriffinjay" },
-    ],
-  },
-  {
-    title: "Other Stuff",
-    links: [
-      { label: "Contact", href: "/contact" },
-      { label: "License", href: "/license" },
-      { label: "Source", href: "/source" },
-    ],
-  },
+/** What the navbar's own links don't say. They're in the menu and the dropdowns too, but only once one is opened, so
+ * these are the ones a search engine finds */
+const links: { label: string; href: string; icon: DotIconName }[] = [
+  { label: "Contact", href: "/contact", icon: "mail" },
+  { label: "GitHub", href: "https://github.com/jaygriffinjay", icon: "github" },
+  { label: "LinkedIn", href: "https://linkedin.com/in/jaygriffinjay", icon: "linkedin" },
+  { label: "My Stack", href: "/my-stack", icon: "laptop" },
+  { label: "Source", href: "/source", icon: "code" },
+  { label: "License", href: "/license", icon: "copyright" },
 ];
 
 interface SiteFooterProps {
@@ -49,7 +21,8 @@ interface SiteFooterProps {
   className?: string;
 }
 
-/** The site's footer: the mark, then its links in columns, in the dot matrix look (dotted headings, chevrons and rules, and the mono font). */
+/** The site's footer: the mark, then a row of links the navbar doesn't name, each after its icon, the menu's
+ * (/notes/footer-links compares the options). */
 export function SiteFooter({ backdrop = false, className }: SiteFooterProps) {
   return (
     <footer className={cn(styles.footer, className)} data-backdrop={backdrop || undefined}>
@@ -58,32 +31,21 @@ export function SiteFooter({ backdrop = false, className }: SiteFooterProps) {
           <Logo3d className={styles.logo} />
         </NextLink>
 
-        <div className={styles.columns}>
-          {columns.map((column) => (
-            <nav key={column.title} className={styles.column} aria-label={column.title}>
-              <Text className={styles.columnTitle}>{column.title}</Text>
-              {column.links.map(({ label, href }) =>
-                href.startsWith("/") ? (
-                  <NextLink key={href} href={href} className={styles.link}>
-                    <DotIcon name="chevron" className={styles.chevron} />
-                    {label}
-                  </NextLink>
-                ) : (
-                  <a
-                    key={href}
-                    href={href}
-                    className={styles.link}
-                    target="_blank"
-                    rel="noopener noreferrer me"
-                  >
-                    <DotIcon name="chevron" className={styles.chevron} />
-                    {label}
-                  </a>
-                ),
-              )}
-            </nav>
-          ))}
-        </div>
+        <nav className={styles.links} aria-label="Footer">
+          {links.map(({ label, href, icon }) =>
+            href.startsWith("/") ? (
+              <NextLink key={href} href={href} className={styles.link}>
+                <DotIcon name={icon} />
+                {label}
+              </NextLink>
+            ) : (
+              <a key={href} href={href} className={styles.link} target="_blank" rel="noopener noreferrer me">
+                <DotIcon name={icon} />
+                {label}
+              </a>
+            ),
+          )}
+        </nav>
       </div>
     </footer>
   );

@@ -45,7 +45,7 @@ const SHORTCUT: Record<string, NotesColumn> = { "[": "sidebar", "]": "rail" };
 
 /**
  * `[` and `]`, which hide and show the notes' sidebar and right rail from the keyboard. Rendered once by the notes
- * layout, since the switches (NotesLayoutSwitches) only exist while the navbar's menu is open.
+ * layout, since the switches (NotesLayoutSwitches) only exist while the layout button's popover is open.
  */
 export function NotesLayoutKeys() {
   useEffect(() => {
@@ -68,7 +68,7 @@ export function NotesLayoutKeys() {
 }
 
 /**
- * The notes layout's part of the navbar's menu, from the wide breakpoint up: switches that hide the sidebar and the
+ * What the navbar's layout button opens on the notes, from the wide breakpoint up: switches that hide the sidebar and the
  * right rail, for reading without them. Hidden, each turns into its button above the article, as on a phone.
  */
 export function NotesLayoutSwitches({ rail }: { rail: boolean }) {

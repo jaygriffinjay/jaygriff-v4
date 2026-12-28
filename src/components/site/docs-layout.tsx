@@ -42,7 +42,7 @@ interface DocsLayoutProps {
 /**
  * The notes' documentation layout: a navigation sidebar down the left edge, and beside it a bar with the
  * site name and nav over the article and its contents rail. On a phone the sidebar and the contents open
- * from buttons under the bar instead. On a wider screen the menu in the bar can hide the sidebar and the rail, which
+ * from buttons under the bar instead. On a wider screen the layout button in the bar can hide the sidebar and the rail, which
  * then open from the same buttons. PageLayout hands every page under /notes/ to this.
  */
 export function DocsLayout({
@@ -85,8 +85,8 @@ export function DocsLayout({
         )}      </aside>
 
       <div className={styles.body}>
-        {/* the site's navbar, over the article and its rail; from the wide breakpoint up its menu has the layout's switches */}
-        <Navbar menu={<NotesLayoutSwitches rail={Boolean(aside)} />} />
+        {/* the site's navbar, over the article and its rail; from the wide breakpoint up it has a button for the layout's switches */}
+        <Navbar layout={<NotesLayoutSwitches rail={Boolean(aside)} />} />
         <NotesLayoutKeys />
         {/* on a phone, where the navbar has no room for its links, they run in a row under it instead, scrolling away
             with the page, as on site pages */}

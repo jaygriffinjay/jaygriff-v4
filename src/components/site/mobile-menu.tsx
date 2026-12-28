@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type MouseEvent } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { usePathname } from "next/navigation";
 import NextLink from "next/link";
 import { Dialog } from "@base-ui/react/dialog";
@@ -120,26 +120,41 @@ export function ReportToc({ title, titleId, entries }: PageToc) {
   return null;
 }
 
-/**
- * The phone's menu: a chevron in the navbar that opens a full-screen page of the site's sections, each opening to
- * something of its own (menu-sections.tsx). It says where you are too: on a note, inside the Notes section (its project,
- * and its title); on a project's, game's or gem's page, first in its section, outlined; on another page inside a
- * section, over the sections (section › title). Phone-only unless `always`, for a header with no nav links of its own.
- */
-export function MobileMenu({ className, always }: { className?: string; always?: boolean }) {
-  const pathname = usePathname();
-  return <MobileMenuContent key={pathname} pathname={pathname} className={className} always={always} />;
+/** How far in from the window's sides the navbar's contents start and end, for the menu's to do the same; none measured
+ * while the menu is closed */
+function useNavbarEdges(open: boolean, trigger: React.RefObject<HTMLElement | null>) {
+  const [edges, setEdges] = useState<{ start: number; end: number } | null>(null);
+  useLayoutEffect(() => {
+    const row = open && trigger.current?.closest("header")?.firstElementChild;
+    if (!row) return;
+    const measure = () => {
+      const box = row.getBoundingClientRect();
+      const { paddingLeft, paddingRight } = getComputedStyle(row);
+      setEdges({
+        start: box.left + parseFloat(paddingLeft),
+        end: document.documentElement.clientWidth - box.right + parseFloat(paddingRight),
+      });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [open, trigger]);
+  return edges;
 }
 
-function MobileMenuContent({
-  pathname,
-  className,
-  always,
-}: {
-  pathname: string;
-  className?: string;
-  always?: boolean;
-}) {
+/**
+ * The site's menu, at every width: a chevron at the navbar's end that opens a full-screen page of the site's sections,
+ * each opening to something of its own (menu-sections.tsx). It's the only menu on a phone, and on a wide tablet, where
+ * the navbar's links are there but their dropdowns, which need a mouse, aren't. It says where you are too: on a note,
+ * inside the Notes section (its project, and its title); on a project's, game's or gem's page, first in its section,
+ * outlined; on another page inside a section, over the sections (section › title).
+ */
+export function MobileMenu({ className }: { className?: string }) {
+  const pathname = usePathname();
+  return <MobileMenuContent key={pathname} pathname={pathname} className={className} />;
+}
+
+function MobileMenuContent({ pathname, className }: { pathname: string; className?: string }) {
   const { title, toc, notes, project, artifact } = useContext(MenuContext);
   const [tocOpen, setTocOpen] = useState(false);
   // Tracked here, where it keeps running while the menu is closed, so the list is already right when it opens
@@ -149,6 +164,8 @@ function MobileMenuContent({
   );
   const [open, setOpen] = useState(false);
   const [layer, setLayer] = useState<HTMLElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const edges = useNavbarEdges(open, triggerRef);
   // A heading picked in the menu is scrolled to once the overlay has finished closing and released the page
   const pendingId = useRef<string | null>(null);
   const pendingTop = useRef(false);
@@ -183,15 +200,6 @@ function MobileMenuContent({
   };
   // A new page closes the menu by itself; this is for a link to the page you're already on
   const close = () => setOpen(false);
-
-  // Past the wide breakpoint (56rem, set in globals.css) the menu button is hidden, so the overlay can't stay open
-  useEffect(() => {
-    if (always) return;
-    const wide = window.matchMedia("(min-width: 56rem)");
-    const closeIfWide = () => wide.matches && setOpen(false);
-    wide.addEventListener("change", closeIfWide);
-    return () => wide.removeEventListener("change", closeIfWide);
-  }, [always]);
 
   // The site section you're in, and whether this is a page inside it rather than the section itself
   const section = navRoutes.find(({ href }) => href !== "/" && (pathname === href || pathname.startsWith(`${href}/`)));
@@ -281,14 +289,21 @@ function MobileMenuContent({
 
   return (
     <Dialog.Root open={open} onOpenChange={menuOpenChange} onOpenChangeComplete={scrollToPending}>
-      <Dialog.Trigger className={cn(styles.trigger, !always && styles.phoneOnly, className)} aria-label="Open menu">
+      <Dialog.Trigger ref={triggerRef} className={cn(styles.trigger, className)} aria-label="Open menu">
         <DotIcon name="chevronBold" />
       </Dialog.Trigger>
 
       <Dialog.Portal>
         <Dialog.Popup className={styles.overlay}>
           <div className={styles.scroller}>
-            <div className={styles.menu}>
+            <div
+              className={styles.menu}
+              style={
+                edges
+                  ? ({ "--menu-start": `${edges.start}px`, "--menu-end": `${edges.end}px` } as React.CSSProperties)
+                  : undefined
+              }
+            >
               <div className={styles.top}>
                 <Dialog.Title className={styles.srOnly}>Menu</Dialog.Title>
                 <NextLink href="/" className={styles.name} onClick={close}>

@@ -6,11 +6,6 @@
   margin-right: -11px;
 }
 
-/* below the wide breakpoint only, where the header has no nav links of its own */
-.phoneOnly {
-  @apply wide:hidden;
-}
-
 /* full-screen overlay holding the menu, and over it, a game or gem opened from it */
 .overlay {
   @apply bg-background fixed inset-0 z-50 transition-[opacity,transform] duration-200 ease-out data-ending-style:-translate-y-2 data-ending-style:opacity-0 data-starting-style:-translate-y-2 data-starting-style:opacity-0 motion-reduce:transition-none;
@@ -22,14 +17,20 @@
   container-type: inline-size;
 }
 
-/* the menu, padded like the page shell + header so the top row lines up, and at least the screen's height */
+/* the menu, in a column with the navbar's own edges (--menu-start and --menu-end, measured in the tsx), so the name stays
+   put and the × lands on the chevron, and at least the screen's height. On the notes the navbar starts after the sidebar,
+   which in a narrow window would leave the two halves too little room, so there the column starts further left, to be
+   43rem wide */
 .menu {
-  @apply flex min-h-full flex-col px-4 pt-1 pb-10;
+  @apply flex min-h-full flex-col pb-10;
+  padding-right: var(--menu-end, 1rem);
+  padding-left: clamp(1rem, 100% - var(--menu-end, 1rem) - 43rem, var(--menu-start, 1rem));
 }
 
-/* name on the left, close button on the right, where the navbar has the name and the chevron */
+/* name on the left, close button on the right, where the navbar has the name and the chevron: as tall as the navbar */
 .top {
-  @apply flex items-center justify-between gap-4 pb-3;
+  @apply mb-2 flex shrink-0 items-center justify-between gap-4;
+  height: var(--navbar);
 }
 
 /* dialog title for screen readers; the name carries the top row visually */
@@ -39,19 +40,12 @@
 
 /* site name, matching the navbar's (navbar.module.css .name): in dots, in the link blue, links home */
 .name {
-  @apply dot-heading text-primary focus-visible:focus-ring relative rounded-sm;
+  @apply dot-heading text-primary focus-visible:focus-ring rounded-sm transition-[filter];
   line-height: 1.5rem;
 
   /* the navbar's hover too */
-  &::before {
-    content: "";
-    @apply border-primary/50 pointer-events-none absolute -inset-1.5 rounded-sm border-2 border-dotted opacity-0 transition-opacity;
-  }
-
   @variant hover {
-    &::before {
-      @apply opacity-100;
-    }
+    filter: saturate(0.6) brightness(1.2);
   }
 }
 

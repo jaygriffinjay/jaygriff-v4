@@ -55,7 +55,7 @@ Metadata comes from the row too: the root layout's `generateMetadata` handles it
 | `Paragraph` | Body text |
 | `Lead` | Muted, body size: intro under a title, tagline, empty state |
 | `Muted` | Small muted paragraph: a one-line summary in a list, side-column copy |
-| `CapsLabel` | Small bold all-caps label: side-column headings, footer columns. Wrap in an `h2` when it heads a section |
+| `CapsLabel` | Small bold all-caps label: side-column headings. Wrap in an `h2` when it heads a section |
 | `Small` | Fine print, captions |
 | `Text` | Plain span |
 | `Blockquote`, `List` (`ordered`), `ListItem` | Block elements |
@@ -95,7 +95,7 @@ The scale lives in `src/styles/content.css`, on elements, in `@layer components`
 
 **Navigation and chrome**, mostly used only by the shells: `SiteHeader`, `SiteNav`, `SiteFooter`, `MobileMenu` (+ `Report*` to feed it), `Breadcrumbs` / `BreadcrumbTrail`, `PageToc` / `TocDisclosure` / `TocList`, `NotesAside` / `NotesBar` / `NotesList` / `ProjectSwitcher`, `SteadyLabel` (nav text that doesn't jump when bolded), `Logo3d` (the logo in the footer), `Logo` (the flat one, as an SVG).
 
-**The phone menu**: `mobile-menu.tsx` is the overlay and where you are; `menu-sections.tsx` the sections, in order, and how they open; `menu-contents.tsx` what's in each. Its data comes from `/api/menu` (`src/lib/menu.ts`) the first time it opens, so pages don't carry it. Pages tell it where you are with `ReportTitle`, `ReportToc`, `ReportNotes`, `ReportProject` and `ReportArtifact`; the one you're on comes first, outlined in dots. On a computer the same contents are dropdowns under the navbar's links (`nav-dropdowns.tsx`).
+**The menu**, behind the chevron at the navbar's end at every width: `mobile-menu.tsx` is the overlay and where you are; `menu-sections.tsx` the sections, in order, and how they open; `menu-contents.tsx` what's in each. Its data comes from `/api/menu` (`src/lib/menu.ts`) the first time it opens, so pages don't carry it. Pages tell it where you are with `ReportTitle`, `ReportToc`, `ReportNotes`, `ReportProject` and `ReportArtifact`; the one you're on comes first, outlined in dots. With a mouse the same contents are dropdowns under the navbar's links too (`nav-dropdowns.tsx`). A layout's own switches (`Navbar`'s `layout`, the notes') get a button beside the chevron.
 
 **Homepage**: `HomeFeed`, `HomeFeedMore`, `HomeHeader` (my name in dots, a line about the site folded under it), `NowAside`, `GamesAside`, `FeedBars`, `BylineChips` / `PageByline`.
 

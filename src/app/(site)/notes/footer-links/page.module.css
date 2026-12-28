@@ -1,0 +1,60 @@
+@reference "../../../globals.css";
+
+/* a copy of the site's footer (footer.module.css): the mark over the links, on the backdrop's dark, with the glow */
+.footer {
+  @apply relative isolate flex flex-col items-center gap-8 px-6 pt-12 pb-14;
+  overflow: clip;
+  background: var(--backdrop-base);
+
+  /* the glow along the bottom: a sweep of colours in uneven swells, blurred, as the footer's */
+  &::after {
+    content: "";
+    @apply pointer-events-none absolute inset-x-0 -bottom-10 -z-1 h-66;
+    background: linear-gradient(
+      90deg,
+      #ff2d75,
+      #ff8a00 11%,
+      #ffd23f 19%,
+      #00e0a4 31%,
+      #00b3ff 44%,
+      #5b5cff 56%,
+      #c03cff 68%,
+      #ff2d75 79%,
+      #ff8a00 86%,
+      #00e0ff 100%
+    );
+    mask-image:
+      linear-gradient(to top, rgb(0 0 0 / 0.7), transparent 30%),
+      radial-gradient(20% 70% at 6% 100%, #000, transparent 72%),
+      radial-gradient(16% 45% at 23% 100%, #000, transparent 70%),
+      radial-gradient(22% 95% at 39% 100%, #000, transparent 72%),
+      radial-gradient(14% 50% at 56% 100%, rgb(0 0 0 / 0.85), transparent 70%),
+      radial-gradient(18% 80% at 72% 100%, #000, transparent 72%),
+      radial-gradient(15% 55% at 87% 100%, #000, transparent 70%),
+      radial-gradient(12% 75% at 99% 100%, #000, transparent 70%);
+    filter: blur(20px) saturate(1.2);
+    opacity: 0.22;
+  }
+}
+
+/* the mark */
+.logo {
+  @apply h-10 w-auto shrink-0 opacity-85;
+}
+
+/* the links in one row, centred, wrapping on a phone */
+.links {
+  @apply flex max-w-3xl flex-wrap justify-center gap-x-6;
+}
+
+/* a link, with room between its word and what's beside it. All of it whitens under a mouse */
+.link {
+  @apply text-primary hover:text-heading focus-visible:focus-ring flex h-10 items-center gap-2 rounded-sm text-sm whitespace-nowrap no-underline transition-colors;
+  font-family: var(--font-mono);
+}
+
+/* the box and arrow of a link that's only code (styles/link.css), in the link's colour */
+.box {
+  @apply inline-block size-[0.9em] bg-current;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E") center / contain no-repeat;
+}

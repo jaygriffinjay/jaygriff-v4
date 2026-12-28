@@ -1,88 +1,49 @@
 @reference "../../app/globals.css";
 
-/* the links' row: takes the bar's room between the name and the menu button, as tall as the bar, and clips what runs past
+/* the links' row: takes the bar's room between the name and the buttons, as tall as the bar, and clips what runs past
    its end. The padding (taken back by the negative margin) leaves room for a link's focus ring at either side */
 .nav {
   @apply -mx-2 min-w-0 flex-1 self-stretch overflow-x-clip px-2;
 }
 
 /* the links in one line, never wrapping, with no gap between them (each has its own padding), so the mouse goes from
-   one's dropdown straight to the next's. The negative margin puts the first word where the padding would */
+   one's dropdown straight to the next's. The negative margin puts the first word where the padding would. Hidden below
+   the navlinks breakpoint, where the links are in the row under the bar */
 .list {
-  @apply -ml-2.5 flex h-full flex-nowrap items-stretch;
-}
+  @apply max-navlinks:invisible -ml-2.5 flex h-full flex-nowrap items-stretch;
 
-/* one link's slot, never squeezed. Hidden below the navlinks breakpoint, where the links are in the row under the bar */
-.item {
-  @apply max-navlinks:invisible shrink-0;
-
-  /* a link that would run into the menu button: hidden, but keeping its place so it can be measured */
+  /* and when they'd run into the buttons: hidden, but keeping their place so they can be measured */
   &[data-hidden] {
     @apply invisible;
   }
 }
 
+/* one link's slot, never squeezed */
+.item {
+  @apply shrink-0;
+}
+
 /* a link, in the mono of the row on a phone (nav.module.css). As tall as the bar, so the mouse is on it all the way
    down to its dropdown. It whitens under the mouse and while its dropdown is
-   open, as the names of the menu's sections do, rather than turning into a block like a link in text */
+   open, as small text does across the site, rather than turning into a block like a link in text */
 .link {
   @apply text-primary hover:text-heading focus-visible:focus-ring data-popup-open:text-heading flex h-full items-center rounded-sm px-2.5 text-sm transition-colors;
   font-family: var(--font-mono);
 }
 
-/* the desktop menu's chevron: the same 36px button as the phone's (mobile-menu.module.css .trigger), its negative margin
-   lining the chevron up with the edge of what holds it. It points right, and down while the menu is open */
-.trigger {
-  @apply text-primary hover:bg-muted focus-visible:focus-ring inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md;
-  margin-right: -11px;
-
-  & > svg {
-    @apply transition-[rotate] duration-250 ease-out motion-reduce:transition-none;
-  }
-
-  &[data-popup-open] > svg {
-    @apply rotate-90;
-  }
+/* the buttons at the bar's end, side by side. The negative margin takes back most of the bar's gap before them, as the
+   last link and the first button have padding of their own */
+.buttons {
+  @apply -ml-6 flex shrink-0 items-center gap-1;
 }
 
-/* the desktop menu in the navbar: not on a phone, which has its own menu, and from the wide breakpoint up on the
-   notes, for their layout switches, and elsewhere only when the links have had to be hidden */
-.barButton {
-  @apply hidden;
-
-  @variant wide {
-    &[data-show] {
-      @apply inline-flex;
-    }
-  }
+/* the layout's switches: the menu chevron's 36px button (mobile-menu.module.css .trigger). From the wide breakpoint up,
+   where there's a layout to switch */
+.layoutButton {
+  @apply text-primary hover:bg-muted data-popup-open:bg-muted focus-visible:focus-ring hidden size-9 shrink-0 cursor-pointer items-center justify-center rounded-md wide:inline-flex;
 }
 
-/* a titled part of the dropdown */
-.group {
-  @apply font-structural flex flex-col;
-}
-
-/* the menu's popover: a compact 16rem panel, small rounded rows close together */
+/* their popover: a compact 16rem panel, small rounded rows close together */
 .popover {
   @apply w-64 gap-1 rounded-xl p-1.5;
-
-  /* a line between the menu's parts */
-  & > * + * {
-    @apply border-border border-t pt-1;
-  }
-}
-
-/* a part's title, inset like the rows under it */
-.heading {
-  @apply px-2 pt-1 pb-0.5;
-}
-
-/* the hidden links, one to a line */
-.menuList {
-  @apply flex flex-col;
-}
-
-/* a hidden link in the menu: a full-width 32px row that lights up on hover, as a menu item does */
-.menuLink {
-  @apply text-foreground hover:bg-accent focus-visible:focus-ring flex min-h-8 w-full items-center rounded-md px-2 text-sm;
 }
