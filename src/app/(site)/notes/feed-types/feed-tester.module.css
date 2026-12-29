@@ -1,0 +1,91 @@
+@reference "../../../globals.css";
+
+/* the switches, then the feed */
+.tester {
+  @apply flex flex-col gap-10;
+}
+
+/* the switches, in a dotted frame, so they read as the test's and not the feed's */
+.controls {
+  @apply border-primary/40 flex flex-col gap-3 rounded-md border-2 border-dotted p-3;
+}
+
+/* one set of switches, wrapping */
+.row {
+  @apply flex flex-wrap gap-x-4 gap-y-1;
+}
+
+/* a switch: blue, white while it's on */
+.pick {
+  @apply text-primary hover:text-heading aria-pressed:text-heading focus-visible:focus-ring h-8 cursor-pointer rounded-sm text-sm transition-colors aria-pressed:underline aria-pressed:decoration-dotted aria-pressed:decoration-2 aria-pressed:underline-offset-6;
+  font-family: var(--font-mono);
+}
+
+/* the feed, as wide as text reads well */
+.feed {
+  @apply flex max-w-[40rem] flex-col gap-10;
+}
+
+/* one day's entries */
+.day {
+  @apply relative flex flex-col gap-10;
+}
+
+/* the day: small and quiet, as it only sorts what's under it */
+.date {
+  @apply text-muted-foreground text-sm font-normal tracking-normal;
+  font-family: var(--font-mono);
+}
+
+/* one entry: its icon in a narrow column, everything else beside it */
+.entry {
+  @apply relative grid grid-cols-[1.625rem_minmax(0,1fr)] gap-x-4 wide:gap-x-5;
+}
+
+/* what kind it is, in dots */
+.icon {
+  @apply text-primary/70 flex h-6 items-center justify-center;
+}
+
+/* the kind's name, what I said, then the thing itself */
+.body {
+  @apply flex min-w-0 flex-col gap-3;
+}
+
+/* the kind's name, level with its icon */
+.kind {
+  @apply text-muted-foreground flex h-6 items-center text-xs;
+  font-family: var(--font-mono);
+}
+
+/* ─── Thread: a dotted line runs from icon to icon, so a day reads as one thing ─── */
+
+.feed[data-look="thread"] .entry:not(:last-child)::before {
+  content: "";
+  /* from under this icon to over the next one's, across the gap */
+  @apply border-primary/25 absolute top-9 -bottom-7 left-3 border-l-2 border-dotted;
+}
+
+/* ─── Boxes: each entry on a pane of its own ─── */
+
+.feed[data-look="boxes"] .day {
+  @apply gap-4;
+}
+
+.feed[data-look="boxes"] .entry {
+  @apply glass-box p-4 wide:p-5;
+}
+
+/* ─── Plain: no icons, a line between entries ─── */
+
+.feed[data-look="plain"] .entry {
+  @apply grid-cols-1;
+
+  &:not(:last-child) {
+    @apply border-separator border-b pb-10;
+  }
+}
+
+.feed[data-look="plain"] .icon {
+  @apply hidden;
+}

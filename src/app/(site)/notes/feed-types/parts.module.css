@@ -1,0 +1,95 @@
+@reference "../../../globals.css";
+
+/* my words: the same size and colour in every entry, the brightest text in it, so the feed reads as one person talking */
+.words {
+  @apply flex flex-col gap-3;
+}
+
+/* one paragraph of them */
+.paragraph {
+  @apply text-heading leading-6.5;
+}
+
+/* a short article's title; an article's is in dots, as the biggest thing I can post */
+.heading {
+  @apply text-heading text-h3 font-semibold;
+
+  &[data-big] {
+    @apply dot-heading text-balance;
+  }
+}
+
+/* an article's title, going to it, whitening under a mouse */
+.headingLink {
+  @apply hover:text-heading focus-visible:focus-ring rounded-sm transition-colors;
+}
+
+/* the thing an entry opens with: a link in the sentence, bold, so it's what you see first */
+.thing {
+  @apply link font-semibold;
+}
+
+/* where I came across it, small and quiet after the thing */
+.from {
+  @apply text-muted-foreground text-sm;
+}
+
+/* that place, going to it */
+.fromLink {
+  @apply link;
+  --link-color: var(--muted-foreground);
+}
+
+/* who said it */
+.where {
+  @apply text-muted-foreground text-sm;
+}
+
+/* a quote and whose it is, with a dotted rule down its side */
+.quoted {
+  @apply border-primary/50 flex flex-col gap-2 border-l-2 border-dotted pl-4;
+}
+
+/* the quote */
+.quote {
+  @apply text-foreground text-lg leading-7 italic;
+}
+
+/* where the quote is from */
+.source {
+  @apply link;
+}
+
+/* what changed in a release: smaller than my words on it */
+.changes {
+  @apply text-muted-foreground text-sm leading-6;
+}
+
+/* the games, three across, two on a phone */
+.games {
+  @apply grid grid-cols-2 gap-3 sm:grid-cols-3;
+}
+
+/* one game */
+.game {
+  @apply min-w-0;
+}
+
+/* its picture over its name */
+.poster {
+  @apply flex flex-col gap-1.5;
+}
+
+/* its picture, framed as the homepage's are */
+.shot {
+  @apply border-border aspect-video w-full rounded-md border object-cover;
+
+  .game:hover & {
+    @apply border-primary/50;
+  }
+}
+
+/* its name */
+.gameName {
+  @apply text-foreground truncate text-sm;
+}

@@ -1,0 +1,16 @@
+@reference "../../../globals.css";
+
+/* the notes' small place beside the feed: the newest few, by name only */
+.workshop {
+  @apply flex flex-col gap-3;
+}
+
+/* their names, one under another */
+.notes {
+  @apply flex flex-col gap-2;
+}
+
+/* one of them, whitening under a mouse */
+.note {
+  @apply text-primary hover:text-heading focus-visible:focus-ring rounded-sm text-sm leading-5 transition-colors;
+}
