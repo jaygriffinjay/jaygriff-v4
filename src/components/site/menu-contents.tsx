@@ -9,6 +9,7 @@ import type { Loaded } from "@/hooks/use-menu-data";
 import { useShownPart } from "@/hooks/use-shown-part";
 import type { NotesNav } from "@/lib/goatboat";
 import type { MenuCard, MenuColors, MenuProject } from "@/lib/menu";
+import { cn } from "@/lib/utils";
 import { Artifact } from "./artifact";
 import { DotIcon, type DotIconName } from "./dot-icon";
 import styles from "./menu-contents.module.css";
@@ -130,12 +131,29 @@ function CardFace({ card, shape }: { card: MenuCard; shape: CardShape }) {
 // Between the cards, in px, as in the module (.track)
 const GAP = 18;
 
-/** Cards in a line: a finger swipes them, a mouse has arrows, each only there while there's more that way. A card opens
- * its game or gem fullscreen over the menu; minimizing it comes back to the menu as it was */
-function Carousel({ label, cards, shape }: { label: string; cards: MenuCard[]; shape: CardShape }) {
+// How long a step's smooth scroll takes at most, in ms
+const STEP_TIME = 600;
+
+/** Cards in a line: a finger swipes them, a trackpad scrolls them freely, and a mouse has arrows too, each only there
+ * while there's more that way. A card opens its game or gem fullscreen over the menu; minimizing it comes back to the menu
+ * as it was. After the last comes one that goes to `all` of them: it ends up under the forward arrow, so clicking through
+ * to the end and once more goes there */
+function Carousel({
+  label,
+  cards,
+  shape,
+  all,
+}: {
+  label: string;
+  cards: MenuCard[];
+  shape: CardShape;
+  all: string;
+}) {
   const pathname = usePathname();
   const list = useRef<HTMLUListElement>(null);
   const [more, setMore] = useState({ back: false, on: false });
+  // Where the last step is going, and when it set off
+  const aim = useRef({ left: 0, at: -STEP_TIME });
 
   function look() {
     const el = list.current;
@@ -152,14 +170,21 @@ function Carousel({ label, cards, shape }: { label: string; cards: MenuCard[]; s
     return () => observer.disconnect();
   }, [cards.length]);
 
-  // By as many whole cards as fit; the snapping settles it on one's edge
-  function step(way: 1 | -1) {
+  // By as many whole cards as fit, to a card's edge, wherever a free scroll left them. A click while the last step is still
+  // on its way goes on from where that one ends, so quick clicks each count
+  function step(way: 1 | -1, now: number) {
     const el = list.current;
     const card = el?.firstElementChild as HTMLElement | null;
     if (!el || !card) return;
     const width = card.offsetWidth + GAP;
-    el.scrollBy({
-      left: way * Math.max(1, Math.floor(el.clientWidth / width)) * width,
+    const from = (now - aim.current.at < STEP_TIME ? aim.current.left : el.scrollLeft) / width;
+    const fit = Math.max(1, Math.floor(el.clientWidth / width));
+    // the card at the left edge, or the one cut off by it; a hair's breadth off an edge is on it
+    const card0 = way === 1 ? Math.floor(from + 0.02) : Math.ceil(from - 0.02);
+    const left = Math.min(Math.max(0, (card0 + way * fit) * width), el.scrollWidth - el.clientWidth);
+    aim.current = { left, at: now };
+    el.scrollTo({
+      left,
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
   }
@@ -189,14 +214,34 @@ function Carousel({ label, cards, shape }: { label: string; cards: MenuCard[]; s
             )}
           </li>
         ))}
+        <li className={styles.slide} data-shape={shape}>
+          <NextLink href={all} className={styles.cardLink} aria-label={`View all ${label.toLowerCase()}`}>
+            <div className={cn(styles.card, styles.allCard)} data-shape={shape}>
+              <Text className={styles.allName}>View all</Text>
+              <DotIcon name="chevronBold" />
+            </div>
+          </NextLink>
+        </li>
       </ul>
       {more.back && (
-        <button type="button" className={styles.arrow} data-way="back" aria-label="Back" onClick={() => step(-1)}>
+        <button
+          type="button"
+          className={styles.arrow}
+          data-way="back"
+          aria-label="Back"
+          onClick={(event) => step(-1, event.timeStamp)}
+        >
           <DotIcon name="chevron" className={styles.arrowBack} />
         </button>
       )}
       {more.on && (
-        <button type="button" className={styles.arrow} data-way="on" aria-label="More" onClick={() => step(1)}>
+        <button
+          type="button"
+          className={styles.arrow}
+          data-way="on"
+          aria-label="More"
+          onClick={(event) => step(1, event.timeStamp)}
+        >
           <DotIcon name="chevron" />
         </button>
       )}
@@ -312,7 +357,7 @@ export function Games({ data, artifact }: Props & { artifact: ArtifactHere | nul
   const cards = withOwn("Games", artifact, data && data !== "failed" ? data.games : []);
   return (
     <>
-      {cards.length > 0 && <Carousel label="Games" cards={cards} shape="tall" />}
+      {cards.length > 0 && <Carousel label="Games" cards={cards} shape="tall" all="/games" />}
       {data === null && cards.length === 0 && <WaitingCards shape="tall" />}
       <SeeAll links={[{ label: "All games", href: "/games" }]} />
     </>
@@ -323,7 +368,7 @@ export function Gems({ data, artifact }: Props & { artifact: ArtifactHere | null
   const cards = withOwn("Gems", artifact, data && data !== "failed" ? data.gems : []);
   return (
     <>
-      {cards.length > 0 && <Carousel label="Gems" cards={cards} shape="wide" />}
+      {cards.length > 0 && <Carousel label="Gems" cards={cards} shape="wide" all="/gems" />}
       {data === null && cards.length === 0 && <WaitingCards shape="wide" />}
       <SeeAll links={[{ label: "All gems", href: "/gems" }]} />
     </>

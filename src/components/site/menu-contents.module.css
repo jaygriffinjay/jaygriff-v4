@@ -163,18 +163,19 @@
   }
 }
 
-/* the cards, each stopping at the left edge as they're swiped, as far apart as the projects are (GAP in the tsx) */
+/* the cards, as far apart as the projects are (GAP in the tsx). They scroll freely, by finger or trackpad, stopping
+   anywhere; only the arrows go from edge to edge */
 .track {
-  @apply flex snap-x snap-mandatory gap-4.5 overflow-x-auto pr-4;
+  @apply flex gap-4.5 overflow-x-auto pr-4;
   scrollbar-width: none;
   /* room round the cards for their outlines (6px with the gap), which scrolling would cut off. The negative margins give
      it back, so the cards themselves line up with everything else */
-  @apply -my-1.5 -ml-1.5 scroll-pl-1.5 py-1.5 pl-1.5;
+  @apply -my-1.5 -ml-1.5 py-1.5 pl-1.5;
 }
 
 /* one card's place. Tall ones are two and a bit to a phone, wide ones one and a bit */
 .slide {
-  @apply flex shrink-0 snap-start;
+  @apply flex shrink-0;
 
   &[data-shape="tall"] {
     @apply w-39;
@@ -263,6 +264,26 @@
   .card[data-shape] & {
     color: var(--card-accent, var(--heading));
   }
+}
+
+/* the card after the last, going to all of them: no picture, just its words and an arrow in the middle, on the same kind of
+   gradient in a deep shade of the site's own blue. The words are the link blue, and whiten under a mouse as links do */
+.allCard {
+  --card-top: color-mix(in oklab, var(--hover) 55%, black);
+  --card-bottom: color-mix(in oklab, var(--hover) 36%, black);
+  @apply text-primary items-center justify-center gap-3 transition-colors;
+}
+
+@variant hover {
+  .cardLink:hover > .allCard {
+    @apply text-heading;
+  }
+}
+
+/* its words, in dots */
+.allName {
+  @apply dot-label;
+  color: inherit;
 }
 
 /* what it is, in two lines at most */
