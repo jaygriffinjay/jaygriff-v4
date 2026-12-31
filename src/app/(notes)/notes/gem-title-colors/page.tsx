@@ -52,7 +52,7 @@ export default async function GemTitleColorsPage() {
   );
 
   return (
-    <PageLayout hideRelated hideToc>
+    <PageLayout hideToc>
       <PageHeader
         title="Gem title colours"
         meta={false}

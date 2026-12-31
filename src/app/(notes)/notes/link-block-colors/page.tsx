@@ -178,7 +178,7 @@ function InContext({ strength }: { strength: Setting }) {
 /** The link's hover block, as today, in fainter blues: a test page. */
 export default function LinkBlockColorsPage() {
   return (
-    <PageLayout hideRelated hideToc>
+    <PageLayout hideToc>
       <PageHeader meta={false} intro="The links' hover block as it is today, in fainter blues and with different text on it." />
       <Paragraph>
         The block keeps today's shape and padding; only its colour changes, and whether the thin ring a little way

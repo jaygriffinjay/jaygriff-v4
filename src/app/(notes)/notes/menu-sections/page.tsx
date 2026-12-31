@@ -99,7 +99,7 @@ async function menuData(): Promise<MenuData> {
 export default async function MenuSectionsPage() {
   const data = await menuData();
   return (
-    <PageLayout hideRelated>
+    <PageLayout>
       <PageHeader
         title="Menu sections"
         intro="The phone menu with no footer: each section opens, and has something of its own inside."

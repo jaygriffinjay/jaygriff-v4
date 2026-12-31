@@ -65,7 +65,7 @@ function Samples({ face, card }: { face?: Face; card?: { gap: number; dots: numb
 /** Pixel font designs: a test page. */
 export default function PixelFontDesignsPage() {
   return (
-    <PageLayout siteFrame hideToc hideRelated>
+    <PageLayout siteFrame hideToc>
       <PageHeader
         title="Pixel font designs"
         meta={false}

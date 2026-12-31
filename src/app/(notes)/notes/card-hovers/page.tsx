@@ -46,7 +46,7 @@ const strengths = [
 /** Card hover rings at different strengths of the blue: a test page. */
 export default function CardHoversPage() {
   return (
-    <PageLayout hideRelated hideToc>
+    <PageLayout hideToc>
       <PageHeader meta={false} intro="The note cards' hover ring at different strengths of the blue, beside today's." />
       <Paragraph>
         Hover each card. Only the ring changes on hover; the cards are the site's own (note-cards.tsx), with the ring's

@@ -278,7 +278,7 @@ function BoxModel({ balanced }: { balanced?: boolean }) {
 /** One look for both kinds of control in a page header, the top row's links and the byline's chips: a test page. */
 export default function HeaderControlsPage() {
   return (
-    <PageLayout hideRelated hideToc>
+    <PageLayout hideToc>
       <PageHeader
         meta={false}
         intro="The top row's controls and the byline's chips are two looks today. This tries one for both: just the icon and text at rest, a blue ring and text on hover."

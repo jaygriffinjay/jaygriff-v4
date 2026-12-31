@@ -21,7 +21,7 @@ export default async function NotesFinderPage() {
   }));
 
   return (
-    <PageLayout hideRelated hideToc>
+    <PageLayout hideToc>
       <PageHeader />
       <Paragraph>
         The same notes as /notes, with live data. Search, and open the menu to sort or filter.

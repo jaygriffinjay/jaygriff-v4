@@ -305,7 +305,7 @@ function SideBySide() {
 /** Ways to show a series: a card for it in lists, its home page, navigation inside a part, and comparing two parts. */
 export default function SeriesDesignsPage() {
   return (
-    <PageLayout hideRelated>
+    <PageLayout>
       <PageHeader intro="A series is pages that belong together: one document rewritten over time, or articles read in order. Each part keeps its own page; these are ways to tie them together. The series here are made up." />
 
       <H2>A series in a list</H2>

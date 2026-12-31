@@ -359,7 +359,7 @@ function UnderlineGrids({
 export default async function SpotlightHoversPage() {
   const cards = await cardSamples();
   return (
-    <PageLayout hideRelated hideToc>
+    <PageLayout hideToc>
       <PageHeader
         meta={false}
         intro="Hover styles where a light follows the cursor, for the header's chips, the byline's invisible chips and text links, beside today's."

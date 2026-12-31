@@ -37,7 +37,7 @@ export default function PortraitDotsPage() {
   const dots = PORTRAIT_DOTS;
 
   return (
-    <PageLayout siteFrame hideToc hideRelated>
+    <PageLayout siteFrame hideToc>
       <PageHeader
         title="Portrait dots"
         meta={false}

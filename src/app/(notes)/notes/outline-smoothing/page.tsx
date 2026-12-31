@@ -39,7 +39,7 @@ function Chips({ className }: { className: string }) {
 /** The byline chips' blue outline drawn several ways, to see which looks smoothest on your own screen: a test page. */
 export default function OutlineSmoothingPage() {
   return (
-    <PageLayout hideRelated hideToc>
+    <PageLayout hideToc>
       <PageHeader
         meta={false}
         intro="The byline chips' blue outline drawn several ways, to find the one that looks smoothest. Smoothness depends on the screen (1x or Retina) and the browser's zoom, so judge it here, not from a screenshot."

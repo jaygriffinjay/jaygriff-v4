@@ -227,7 +227,7 @@ export default async function ProjectGroupsPage() {
   }));
 
   return (
-    <PageLayout hideRelated>
+    <PageLayout>
       <PageHeader />
       <Paragraph>
         Ways to lay out /projects by kind of project, with the real projects. The groups are set on this page for now

@@ -12,7 +12,7 @@ export default async function DesktopMenuPage() {
   const data = await menuData().catch(() => "failed" as const);
   return (
     // the site's frame, with no columns beside the page: a full-width block needs it centred
-    <PageLayout hideRelated hideToc siteFrame>
+    <PageLayout hideToc siteFrame>
       <PageHeader title="Desktop menu" intro="The phone menu's sections, as a menu for a computer." />
       <Callout kind="note" title="TL;DR">
         <Paragraph>

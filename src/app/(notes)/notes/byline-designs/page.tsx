@@ -75,7 +75,7 @@ export default async function BylineDesignsPage() {
   }));
 
   return (
-    <PageLayout hideRelated hideToc>
+    <PageLayout hideToc>
       <PageHeader
         meta={false}
         intro="Ways to show who wrote a page, when, how much AI was involved and its tags, without a cluttered header: the short version in the byline, the rest in panels you open."

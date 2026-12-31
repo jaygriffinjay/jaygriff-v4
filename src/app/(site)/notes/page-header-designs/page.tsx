@@ -165,7 +165,7 @@ export default async function PageHeaderDesignsPage() {
   });
 
   return (
-    <PageLayout siteFrame hideToc hideRelated>
+    <PageLayout siteFrame hideToc>
       <PageHeader
         title="Page heading designs"
         meta={false}

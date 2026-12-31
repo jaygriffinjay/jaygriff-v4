@@ -118,7 +118,7 @@ function Heading({ mark, place, bright, align }: { mark: GlyphName; place: Place
 /** Home header designs: a test page. */
 export default function HomeHeaderDesignsPage() {
   return (
-    <PageLayout siteFrame hideToc hideRelated>
+    <PageLayout siteFrame hideToc>
       <PageHeader
         title="Home header designs"
         meta={false}

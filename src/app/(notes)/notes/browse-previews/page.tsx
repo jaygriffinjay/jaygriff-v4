@@ -431,7 +431,7 @@ export default async function BrowsePreviewsPage() {
   ].filter(Boolean);
 
   return (
-    <PageLayout hideRelated>
+    <PageLayout>
       <PageHeader intro="A few pages from /docs and /tests shown several ways, to pick how the docs and tests homepages should read. No boxes: one connected run of text, with date, author, project and what's left at the bottom of each entry." />
 
       <H2>Chosen so far</H2>

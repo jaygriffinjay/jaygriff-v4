@@ -56,7 +56,7 @@ function Footer({ design }: { design: Design }) {
 export default function FooterLinksPage() {
   return (
     // the site's frame, with no columns beside the page: a full-width block needs it centred
-    <PageLayout hideRelated hideToc siteFrame>
+    <PageLayout hideToc siteFrame>
       <PageHeader title="Footer links" intro="What to put beside the links in the footer." />
       <Callout kind="note" title="TL;DR">
         <Paragraph>

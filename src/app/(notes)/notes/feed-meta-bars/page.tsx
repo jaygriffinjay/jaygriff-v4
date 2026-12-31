@@ -260,7 +260,7 @@ export default async function FeedMetaBarsPage() {
   );
 
   return (
-    <PageLayout hideRelated hideToc>
+    <PageLayout hideToc>
       <PageHeader
         meta={false}
         intro="Trying the feed's type badge, time, project and tags as the site's bar badges, on the latest few entries."
