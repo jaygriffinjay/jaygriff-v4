@@ -5,9 +5,10 @@
   @apply relative isolate flex w-full flex-col items-center gap-2 pt-4 pb-5;
 }
 
-/* the dots behind it all, in the site's blue, well dimmed so the links stand out from them */
+/* the dots behind it all, in the site's blue, well dimmed so the links stand out from them. Not on a phone, where Safari has
+   a solid strip under the page, behind its toolbar, which cuts them off */
 .dots {
-  @apply absolute inset-0 -z-1 h-full;
+  @apply handheld:hidden absolute inset-0 -z-1 h-full;
   color: color-mix(in oklab, var(--primary) 32%, var(--backdrop-base));
 }
 
