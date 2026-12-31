@@ -22,11 +22,9 @@
    it. With a gutter beside the page (the gutter variant, in globals.css), it's there for screen readers, and what shows is
    the one out there (.side) */
 .heading {
-  @apply dot-heading gutter:sr-only text-[3rem];
-
-  @media (height < 37rem) {
-    @apply text-[2rem];
-  }
+  @apply dot-heading gutter:sr-only;
+  /* one or the other, as the cards' height is (.item in related-cards.module.css) */
+  font-size: clamp(2rem, (100svh - 37rem) * 999, 3rem);
 
   /* over the dotted rule a page's header has, except on a background of its own */
   .section:not([data-grounded]) & {

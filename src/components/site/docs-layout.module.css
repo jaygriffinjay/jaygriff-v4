@@ -311,7 +311,7 @@
   @apply relative mx-auto -mt-44 w-full max-w-[calc(var(--related-body)+4rem)] px-4 wide:-mt-60 wide:px-8 wide:pb-16;
 
   @variant max-wide {
-    padding-bottom: clamp(0.75rem, 100svh - 34rem, 2.5rem);
+    padding-bottom: clamp(0.75rem, 100svh - 38.5rem, 2.5rem);
   }
 
   @variant gutter {

@@ -34,10 +34,16 @@
 
 /* one card's place. A long word wraps instead of widening it. Under a mouse its card steps forward and the others step back
    (/notes/card-motion), at once for anyone who's asked for less motion. The place itself stays put, and reaches halfway to
-   the next one, so there's always one forward along the row. From the wide breakpoint up every row is as tall as a card with
-   a title of four lines, the most one has there (.title); narrower, as tall as its tallest card */
+   the next one, so there's always one forward along the row. Every row is as tall as a card with a title of four
+   lines on a wide screen, the most one has (.title). On a phone too short for that, the footer and what's between them, it's
+   only as tall as its tallest card: (100svh - 37rem) * 999 is hugely negative there and hugely positive on any other, so the
+   clamp lands on one end or the other */
 .item {
   @apply relative isolate flex min-w-0 wide:min-h-[19.875rem];
+
+  @variant max-wide {
+    min-height: clamp(0rem, (100svh - 37rem) * 999, 19.875rem);
+  }
   flex: 0 0 var(--card);
 
   &::before {
@@ -90,7 +96,7 @@
 
 /* the title, in the light of the card's own colour */
 .title {
-  @apply text-base leading-snug font-semibold text-pretty break-words wide:line-clamp-4;
+  @apply text-base leading-snug font-semibold line-clamp-4 text-pretty break-words;
   color: var(--card-accent);
 }
 
