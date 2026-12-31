@@ -1,31 +1,61 @@
 @reference "../../app/globals.css";
 
-/* the line of cards (carousel.module.css). In a narrow window it runs out past the page's padding to both edges, where the
-   next card shows it goes on. From the wide breakpoint up it's as wide as the page, with the arrows over its ends, halfway
-   down the pictures */
+/* the line of cards (carousel.module.css). A card is always the same width (--card), and as many show whole as fit. In a
+   narrow window the line runs out past the page's padding to both edges, where the next card shows it goes on, dissolving.
+   From the wide breakpoint up the whole cards are in the middle, four as wide as a page's body, or three or two, with what's
+   left either side (--side) for the next ones to dissolve in, 4.5rem at least, and the arrows at the end of that.
+   (69rem - 100%) * 999 is hugely negative in a line wider than that and hugely positive in a narrower one, so each clamp
+   lands on one end or the other: four cards from 69rem, three from 53.75rem */
 .carousel {
+  --card: 16rem;
   --carousel-gap: 0.75rem;
   --carousel-start: 1rem;
   --carousel-end: 1rem;
-  --carousel-middle: 4.5rem;
-  /* half off the cards, so lighter than the page as well */
-  --carousel-arrow: var(--secondary);
-  --carousel-arrow-hover: var(--accent);
+  --carousel-room: 1rem;
+
+  /* the others step back while one is forward (.item) */
+  @variant hover {
+    :where(&:has(.item:hover)) .item:not(:hover) > * {
+      @apply opacity-55;
+      transform: scale(0.96);
+    }
+  }
 
   @variant wide {
+    --card: 14.25rem;
     --carousel-gap: 1rem;
-    --carousel-start: 0px;
-    --carousel-end: 0px;
-    --carousel-arrows: -1.25rem;
+    --four: calc((100% - 60rem) / 2);
+    --three: calc((100% - 44.75rem) / 2);
+    --two: calc((100% - 29.5rem) / 2);
+    --side: clamp(var(--four), (69rem - 100%) * 999, clamp(var(--three), (53.75rem - 100%) * 999, var(--two)));
+    --carousel-start: var(--side);
+    --carousel-end: var(--side);
+    --carousel-overhang: 0px;
   }
 }
 
-/* one card's place: a quarter of the line where that's 44rem or wider, so four fit exactly, and 16rem otherwise, one and a
-   bit to a phone. It goes by the line's own width: (44rem - 100%) * 999 is hugely negative on a wide line and hugely
-   positive on a narrow one, so the clamp lands on one or the other. A long word wraps instead of widening it */
+/* one card's place. A long word wraps instead of widening it. Under a mouse its card steps forward and the others step back
+   (/notes/card-motion), at once for anyone who's asked for less motion. The place itself stays put, and reaches halfway to
+   the next one, so there's always one forward along the row */
 .item {
-  @apply flex min-w-0;
-  flex: 0 0 clamp(calc((100% - 3 * var(--carousel-gap)) / 4), calc((44rem - 100%) * 999), 16rem);
+  @apply relative isolate flex min-w-0;
+  flex: 0 0 var(--card);
+
+  &::before {
+    content: "";
+    @apply absolute inset-y-0 -z-1;
+    inset-inline: calc(-0.5 * var(--carousel-gap));
+  }
+
+  & > * {
+    @apply transition-[transform,opacity,color] duration-200 ease-out motion-reduce:transition-none;
+  }
+
+  @variant hover {
+    & > * {
+      transform: scale(1.05);
+    }
+  }
 }
 
 /* a card, on a gradient of its colours (--card-top and --card-bottom), as the menu's are (menu-contents.module.css) */
@@ -36,18 +66,6 @@
     color-mix(in oklab, var(--card-top) 75%, var(--background)),
     color-mix(in oklab, var(--card-bottom) 75%, var(--background))
   );
-
-  /* its thin blue edge under a mouse, over the picture */
-  &::after {
-    content: "";
-    @apply border-primary/50 pointer-events-none absolute inset-0 rounded-[inherit] border opacity-0 transition-opacity;
-  }
-
-  @variant hover {
-    &::after {
-      @apply opacity-100;
-    }
-  }
 }
 
 /* a page's shape, inside the card's top corners */
@@ -87,12 +105,61 @@
   @apply text-foreground/70 mt-auto pt-1 text-xs;
 }
 
-/* the card after the last, going to all of them: no picture, just its words and an arrow in the middle, in a deep shade of
-   the site's own blue, as the menu's carousels end. The words whiten under a mouse, as links do */
+/* the last card's place, narrower than the others: three fifths of a card, or what its words and what dissolves after them
+   need (45.5% of --dissolve-width, as dissolveMask draws it), the last letters over the first few dots, and never too little for the arrow.
+   With enough cards before it to fill the line (data-edge), it goes on over what the line runs out by (--carousel-edge),
+   to the very end, where the line dissolves; carousel.tsx measures both. From the wide breakpoint up, where that's room
+   beside the page, it starts a little before the line's side, so at the end the cards before it are pushed that far out at
+   the other side, where they still show whole */
+.allItem {
+  --last: max(8rem, 0.6 * var(--card), 4.75rem + 0.455 * var(--dissolve-width, 0px));
+  flex-basis: var(--last);
+
+  &[data-edge] {
+    margin-right: calc(-1 * var(--carousel-edge, 1rem));
+
+    @variant wide {
+      flex-basis: calc(var(--last) + var(--carousel-gap));
+      margin-left: calc(-1 * var(--carousel-gap));
+      padding-left: var(--carousel-gap);
+    }
+  }
+}
+
+/* the card after the last, going to all of them: its words, then a big chevron, on a deep shade of the site's own blue. Both
+   whiten under a mouse, as links do. At the end of a full line it's plain, as the line dissolves it like any other card;
+   elsewhere it breaks up into the page in dots of its own */
 .allCard {
-  --card-top: color-mix(in oklab, var(--hover) 55%, black);
-  --card-bottom: color-mix(in oklab, var(--hover) 36%, black);
-  @apply text-primary hover:text-heading items-center justify-center gap-3 px-4 text-center transition-colors;
+  --blue: color-mix(in oklab, var(--hover) 32%, var(--backdrop-base));
+  @apply text-primary hover:text-heading focus-visible:focus-ring relative isolate flex min-h-48 w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-lg px-3 no-underline;
+
+  [data-edge] > & {
+    background: var(--blue);
+  }
+}
+
+/* its blue, in dots */
+.allDots {
+  @apply absolute inset-0 -z-1 h-full;
+  color: var(--blue);
+
+  [data-edge] & {
+    @apply hidden;
+  }
+}
+
+/* its words, one over the other */
+.allWords {
+  @apply flex min-w-0 flex-col gap-1.5 whitespace-nowrap;
+}
+
+/* its chevron. At the end of a full line, the line's own arrow is it, and a touch screen, where you swipe, has none */
+.allChevron {
+  --dot-pitch: 4px;
+
+  [data-edge] & {
+    @apply hidden;
+  }
 }
 
 /* "View all", in dots */

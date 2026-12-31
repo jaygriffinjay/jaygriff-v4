@@ -8,6 +8,7 @@ import { projectColors, shapeOf } from "@/lib/note-shape";
 import { cn } from "@/lib/utils";
 import { Artifact } from "./artifact";
 import { Carousel } from "./carousel";
+import { DotDissolve } from "./dot-fade";
 import { DotIcon } from "./dot-icon";
 import { NoteShape } from "./note-shape";
 import styles from "./related-cards.module.css";
@@ -27,15 +28,18 @@ async function projectsOf(pages: Page[]) {
  * Pages in a carousel, as cards like the menu's: a picture fading into a gradient of its colours, then a title, a few
  * lines of its summary and its date. A page with its own picture shows that. Any other gets a shape of its own in dots,
  * in its project's colour. The whole card is the link, except a game's or gem's, whose picture opens it fullscreen right
- * there. After the last comes one that goes to `all` of them, when there's somewhere for that.
+ * there. After the last comes one that goes to `all` of them, when there's somewhere for that. `lead` is an `li` before them
+ * all, which scrolls away with them.
  */
 export async function RelatedCards({
   pages,
   all,
+  lead,
   className,
 }: {
   pages: Page[];
-  all?: { label: string; href: string } | null;
+  all?: { label: string; name: string; href: string } | null;
+  lead?: React.ReactNode;
   className?: string;
 }) {
   const [projects, sampled] = await Promise.all([
@@ -43,8 +47,18 @@ export async function RelatedCards({
     Promise.all(pages.map(({ cover }) => (cover ? glassColors(cover.url) : null))),
   ]);
 
+  // Enough to fill the line on a wide screen, where the last card is the half one at its edge
+  const full = pages.length >= 4;
+
   return (
-    <Carousel label="Related pages" className={cn(styles.carousel, className)}>
+    <Carousel
+      dissolve
+      lead={!!lead}
+      all={full ? all?.href : undefined}
+      label="Related pages"
+      className={cn(styles.carousel, className)}
+    >
+      {lead}
       {pages.map((page, i) => {
         const own = projectColors(projects[i]);
         const { top, bottom, accent } = sampled[i] ?? own;
@@ -78,11 +92,14 @@ export async function RelatedCards({
         );
       })}
       {all && (
-        <li className={styles.item}>
-          <NextLink href={all.href} className={cn(styles.card, styles.allCard)}>
-            <Text className={styles.allTitle}>View all</Text>
-            <Text className={styles.allLabel}>{all.label}</Text>
-            <DotIcon name="chevronBold" />
+        <li className={cn(styles.item, styles.allItem)} data-edge={full || undefined}>
+          <NextLink href={all.href} className={styles.allCard} aria-label={`View all ${all.name}`}>
+            <DotDissolve className={styles.allDots} />
+            <span className={styles.allWords}>
+              <Text className={styles.allTitle}>View all</Text>
+              <Text className={styles.allLabel}>{all.label}</Text>
+            </span>
+            <DotIcon name="chevronBold" className={styles.allChevron} />
           </NextLink>
         </li>
       )}

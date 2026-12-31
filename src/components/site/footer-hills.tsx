@@ -2,8 +2,11 @@
 
 import { DotCanvas } from "./dot-canvas";
 
+/** How tall the whole picture is, in pixels. With less room, it's the same hills, cropped at the foot */
+const FULL = 256;
+
 /** Three ridges, the nearest first: lowest and brightest, each hiding what's behind it. `top` is how far down each is, as
- * a share of the picture, and `sway` how far it rolls either side of that */
+ * a share of the whole picture, and `sway` how far it rolls either side of that */
 const RIDGES = [
   { top: 0.62, sway: 0.11, long: 180, phase: 4.4, strength: 1 },
   { top: 0.44, sway: 0.15, long: 115, phase: 2.6, strength: 0.65 },
@@ -24,7 +27,10 @@ function ledgeAt(fromMiddle: number) {
   return t * t * (3 - 2 * t);
 }
 
-function hills(fromMiddle: number, y: number) {
+function hills(fromMiddle: number, down: number, _: number, height: number) {
+  // how far down the whole picture this is, and where it's cropped
+  const y = (down * height) / FULL;
+  const foot = height / FULL;
   // placed from the middle, so the same hills are there at every width
   const x = fromMiddle + 590;
   for (const [i, { top, sway, long, phase, strength }] of RIDGES.entries()) {
@@ -35,7 +41,7 @@ function hills(fromMiddle: number, y: number) {
     // bright along its crest, thinning below, and out to nothing only right at the foot of the picture, so the hills sit
     // on the links under them instead of floating
     const bright = strength + (1 - strength) * level;
-    return bright * Math.exp(-Math.max(0, y - crest - LEDGE_DEPTH * level) * 5) * Math.min(1, (1 - y) * 9);
+    return bright * Math.exp(-Math.max(0, y - crest - LEDGE_DEPTH * level) * 5) * Math.min(1, (foot - y) * 9);
   }
   return 0;
 }

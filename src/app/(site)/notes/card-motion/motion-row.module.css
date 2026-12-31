@@ -1,0 +1,140 @@
+@reference "../../../globals.css";
+
+/* a row of the real cards. A card's place (the li) never moves, so the mouse stays on it: only the card in it does */
+.row {
+  /* room over and under the cards for them to move in, which the line's scrolling would cut off */
+  & ul {
+    padding-block: 2rem;
+    margin-block: -2rem;
+  }
+
+  & li > * {
+    transition:
+      transform 200ms ease-out,
+      box-shadow 200ms ease-out,
+      filter 200ms ease-out,
+      opacity 200ms ease-out;
+  }
+
+  /* without the site's own hover, which is one of these */
+  &[data-hover] li > * {
+    @apply opacity-100;
+    transform: none;
+  }
+
+  /* a thin blue edge, over the picture */
+  &[data-hover="ring"] li > *::after {
+    content: "";
+    @apply border-primary/50 pointer-events-none absolute inset-0 rounded-[inherit] border opacity-0 transition-opacity;
+  }
+
+  &[data-hover="ring"] li {
+    @variant hover {
+      & > *::after {
+        @apply opacity-100;
+      }
+    }
+  }
+}
+
+/* the ones that move, only with data-moves (motion-gate.tsx): not for anyone who has asked for less motion, until they say so */
+
+/* up, over a glow of the card's colour */
+.row[data-moves][data-hover="lift"] li {
+  @variant hover {
+    & > * {
+      transform: translateY(-0.5rem);
+      box-shadow: 0 0.75rem 1.5rem -0.5rem color-mix(in oklab, var(--card-accent, var(--primary)) 35%, transparent);
+    }
+  }
+}
+
+/* bigger */
+.row[data-moves][data-hover="grow"] li {
+  @variant hover {
+    & > * {
+      transform: scale(1.05);
+    }
+  }
+}
+
+/* toward the mouse: the side it's on goes back, as if pressed. Quicker than the rest, to keep up with it */
+.row[data-moves][data-hover="tilt"] li {
+  @variant hover {
+    & > * {
+      transform: perspective(40rem) rotateX(calc(var(--y, 0) * -9deg)) rotateY(calc(var(--x, 0) * 9deg)) scale(1.03);
+      transition-duration: 90ms;
+    }
+  }
+}
+
+/* the picture, up out of the card */
+.row[data-moves][data-hover="shape"] li {
+  & canvas {
+    transform-origin: 50% 100%;
+    transition: transform 250ms ease-out;
+  }
+
+  @variant hover {
+    & canvas {
+      transform: translateY(-0.25rem) scale(1.2);
+    }
+  }
+}
+
+/* one forward, the others back */
+.row[data-moves][data-hover="front"] ul {
+  @variant hover {
+    & li:not(:hover) > * {
+      opacity: 0.55;
+      transform: scale(0.96);
+    }
+
+    & li:hover > * {
+      transform: scale(1.05);
+    }
+  }
+}
+
+/* turned away on the edge nearest the whole cards */
+.row[data-moves][data-advance="fold"] li > * {
+  transform: perspective(50rem) rotateY(calc(var(--out, 0) * 38deg));
+  transform-origin: calc(50% - var(--out, 0) * 50%) 50%;
+  transition: none;
+}
+
+/* smaller, against the whole cards */
+.row[data-moves][data-advance="sink"] li > * {
+  transform: scale(calc(1 - 0.16 * max(var(--out, 0), -1 * var(--out, 0))));
+  transform-origin: calc(50% - var(--out, 0) * 50%) 50%;
+  transition: none;
+}
+
+/* lower */
+.row[data-moves][data-advance="drop"] li > * {
+  transform: translateY(calc(1.75rem * max(var(--out, 0), -1 * var(--out, 0))));
+  transition: none;
+}
+
+/* leaning out from the bottom, and a little lower */
+.row[data-moves][data-advance="fan"] li > * {
+  transform: translateY(calc(0.75rem * max(var(--out, 0), -1 * var(--out, 0)))) rotate(calc(var(--out, 0) * 5deg));
+  transform-origin: 50% 100%;
+  transition: none;
+}
+
+/* back from the way they're going, on their feet */
+.row[data-moves][data-advance="lean"] li > * {
+  transform: skewX(var(--lean, 0deg));
+  transform-origin: 50% 100%;
+  transition: none;
+}
+
+/* brighter, where it is */
+.row[data-hover="light"] li {
+  @variant hover {
+    & > * {
+      filter: brightness(1.35) saturate(1.15);
+    }
+  }
+}

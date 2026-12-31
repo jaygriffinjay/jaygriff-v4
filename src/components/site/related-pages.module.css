@@ -1,21 +1,49 @@
 @reference "../../app/globals.css";
 
-/* block under the page content; with none over it on a background of its own */
+/* block under the page content, with a dotted rule over it where the heading that has one doesn't show (.heading). Neither on
+   a background of its own */
 .section:not([data-grounded]) {
-  @apply mt-16;
+  @apply border-primary/70 mt-16 border-dotted wide:border-t-2;
 }
 
-/* "Related" in dots, centred over the cards, a step under a page's title */
-.heading {
-  @apply dot-heading text-center;
-
-  /* over the dotted rule a page's header has, except on a background of its own */
-  .section:not([data-grounded]) & {
-    @apply border-primary/70 border-b-2 border-dotted pb-3;
+/* the cards' line. On a page in the middle of the window, it goes out past the page by up to 10rem either side, as far as
+   the window has room, for its ends (related-cards.module.css) and the arrows, which reach 1rem past them. On a background
+   of its own, that room is already round it */
+.line {
+  .section:not([data-grounded]) > & {
+    @variant wide {
+      @apply px-4;
+      margin-inline: calc(-1 * clamp(0px, (100vw - 100%) / 2 - 0.5rem, 10rem));
+    }
   }
 }
 
-/* the cards, spaced from the heading or its rule */
+/* "Related" in dots, over the cards in a narrow window, a step under a page's title. In a wide one it's there for screen
+   readers, and what shows is the one beside the cards (.side) */
+.heading {
+  @apply dot-heading wide:sr-only;
+
+  /* over the dotted rule a page's header has, except on a background of its own */
+  .section:not([data-grounded]) & {
+    @apply border-primary/70 border-b-2 border-dotted pb-3 wide:border-none;
+  }
+}
+
+/* the cards, spaced from the heading or a rule; closer in a narrow window, to fit in a phone's with the footer
+   (footer.module.css) */
 .cards {
-  @apply mt-6;
+  @apply mt-4 wide:mt-6;
+}
+
+/* the heading's place in the row: before the first card, taking no width, in the room the row has there */
+.side {
+  @apply relative hidden w-0 shrink-0 wide:block;
+  margin-right: calc(-1 * var(--carousel-gap));
+}
+
+/* the heading there, big, reading up, halfway down the cards */
+.sideHeading {
+  @apply dot-heading absolute top-0 bottom-0 rotate-180 text-center text-[4rem] whitespace-nowrap;
+  right: 0.25rem;
+  writing-mode: vertical-rl;
 }

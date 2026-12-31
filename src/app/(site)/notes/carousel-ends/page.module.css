@@ -1,0 +1,32 @@
+@reference "../../../globals.css";
+
+/* one arrow design: its name, what it is, and a row of cards */
+.option {
+  @apply flex flex-col gap-3;
+}
+
+/* the dark the related cards stand on, the window wide */
+.floor {
+  @apply py-10;
+  background: var(--backdrop-base);
+}
+
+/* the related cards' room in it, as on a note (docs-layout.module.css, .end) */
+.column {
+  @apply mx-auto w-full max-w-[80rem] px-4;
+}
+
+/* the View all cards, three across, two on a phone, each the width a related card is */
+.cards {
+  @apply mx-auto grid w-full max-w-[calc(var(--container-content)+2rem)] grid-cols-2 gap-x-4 gap-y-10 px-4 wide:grid-cols-[repeat(3,14.25rem)] wide:justify-center wide:gap-x-14;
+}
+
+/* one of them, with its name and what it is under it */
+.card {
+  @apply flex flex-col gap-2;
+}
+
+/* its name */
+.name {
+  @apply mt-2;
+}

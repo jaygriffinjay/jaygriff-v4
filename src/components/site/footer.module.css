@@ -5,18 +5,33 @@
   @apply w-full pb-3;
 }
 
-/* the hills and the logo on them, with sky over the hills for the logo to stand against. --hills is the hills' height
-   and --ledge how far down them the logo's ledge is (footer-hills.tsx) */
+/* the hills and the logo on them, with sky over the hills for the logo to stand against (--sky). --hills is the hills'
+   whole height and --ledge how far down them the logo's ledge is (footer-hills.tsx).
+   In a narrow window, after related pages, it's only as tall as what's left of the window under the navbar once they and
+   the links are in it, the hills cropped at their foot, so the end of the page is all of them together. --rest is what they
+   take, with the room round them: the heading and cards (related-pages.module.css), a card's title on two lines, and two
+   lines of links. svh, the window with a phone's bars showing, so it fits then too and doesn't move as they come and go */
 .scene {
+  --sky: 4rem;
   --hills: 16rem;
   --ledge: 0.16;
-  @apply relative isolate h-80;
+  @apply relative isolate;
+  height: calc(var(--sky) + var(--hills));
+
+  @variant max-wide {
+    :global(body):has(:global(#related-heading)) & {
+      --sky: 3rem;
+      --rest: 28rem;
+      height: clamp(9rem, 100svh - var(--navbar) - var(--rest), var(--sky) + var(--hills));
+    }
+  }
 }
 
-/* the hills, from the scene's foot, in the site's blue a little dimmed */
+/* the hills, from under the sky to the scene's foot, in the site's blue a little dimmed */
 .hills {
-  @apply absolute inset-x-0 bottom-0 -z-2;
-  height: var(--hills);
+  @apply absolute inset-x-0 -z-2;
+  top: var(--sky);
+  height: calc(100% - var(--sky));
   color: color-mix(in oklab, var(--primary) 75%, var(--background));
 }
 
@@ -24,7 +39,7 @@
    angle, so it's a little below the ledge's back edge, with ground behind it and in front */
 .brand {
   @apply focus-visible:focus-ring absolute left-1/2 block -translate-x-1/2 rounded-sm hover:brightness-125;
-  bottom: calc(var(--hills) * (1 - var(--ledge)) - 0.875rem);
+  top: calc(var(--sky) + var(--hills) * var(--ledge) + 0.875rem - 5rem);
 
   /* its shadow on the ground, along its slanted base, darkening the dots there */
   &::before {
@@ -36,15 +51,15 @@
   }
 }
 
-/* the logo: height-driven, since it's taller than it is wide */
+/* the logo: height-driven, since it's taller than it is wide. .brand counts on the 5rem */
 .logo {
   @apply h-20 w-auto;
 }
 
-/* the links in one row close under the hills, centred, wrapping onto a second on a phone. Each is taller than its words
-   (.link), which is most of the room above and below them */
+/* the links in one row close under the hills, centred, wrapping onto a second on a phone, where they're closer together so
+   a small one doesn't need a third. Each is taller than its words (.link), which is most of the room above and below them */
 .links {
-  @apply mx-auto flex max-w-3xl flex-wrap justify-center gap-x-6 px-6;
+  @apply mx-auto flex max-w-3xl flex-wrap justify-center gap-x-4 px-4 wide:gap-x-6 wide:px-6;
 }
 
 /* a link: its icon and word in blue, in the mono font, 40px tall for a thumb. Both whiten under a mouse, as small text

@@ -281,9 +281,10 @@
 
 /* ─── the end of the page ─────────────────────────────────────── */
 
-/* the page breaking up into dots of the floor's colour, the width of the body, a pixel over it so no seam shows */
+/* the page breaking up into dots of the floor's colour, the width of the body, a pixel over it so no seam shows. Tall, so
+   it's a slow change; it starts in the room left under the article (.content), just below its last line */
 .fade {
-  @apply -mb-px h-24 flex-none;
+  @apply -mt-12 -mb-px h-64 flex-none wide:h-80;
   color: var(--backdrop-base);
 }
 
@@ -293,11 +294,13 @@
   background: var(--backdrop-base);
 }
 
-/* what's on it before the footer, in line with what's above: as wide as the article and its rail together (.content),
-   which --navbar-width follows, with their padding */
+/* what's on it before the footer: the related cards, whose line is as wide as an article (60rem) in the middle of the
+   floor, with up to 10rem either side for its ends (related-cards.module.css). It starts about halfway down the fade, over its dots, so the fade is tall without holding it far from the article; relative puts it in front of them. The room
+   under it evens out with the room over it: about as far from the cards to the logo and the hills as from the article to
+   the heading. In a narrow window there's only a little, so it and the footer fit in a phone's window together
+   (footer.module.css) */
 .end {
-  @apply mx-auto w-full px-4 pt-4 pb-10 wide:px-8;
-  max-width: var(--navbar-width, none);
+  @apply relative mx-auto -mt-32 w-full max-w-[calc(var(--container-content)+20rem)] px-4 pb-4 wide:-mt-44 wide:pb-22;
 }
 
 /* the footer, at the bottom of the floor */

@@ -1,0 +1,100 @@
+@reference "../../../globals.css";
+
+/* a heading and its cards. --side is how far in the first whole card is, as related-cards.module.css has it */
+.row {
+  --side: 0px;
+  @apply relative isolate;
+
+  @variant wide {
+    --side: clamp(
+      calc((100% - 60rem) / 2),
+      (69rem - 100%) * 999,
+      clamp(calc((100% - 44.75rem) / 2), (53.75rem - 100%) * 999, calc((100% - 29.5rem) / 2))
+    );
+  }
+}
+
+/* the heading's line, from the first whole card to the last */
+.top {
+  @apply mb-6 flex items-center gap-4;
+  padding-inline: var(--side);
+
+  [data-design="center"] > & {
+    @apply justify-center;
+  }
+
+  /* the heading is in the row, where there's room for it */
+  &[data-in-row] {
+    @apply wide:hidden;
+  }
+
+  /* the big ones set their own distance, from the letters' feet */
+  :is([data-design="big"], [data-design="bigger"], [data-design="standing"]) > & {
+    @apply mb-0;
+  }
+}
+
+/* "Related" in dots */
+.heading {
+  @apply dot-heading;
+
+  /* big, over the first card. --feet is how far its letters' feet are from the cards: there's 0.3em of the font's own room
+     under them. Sizes go in steps of 1rem, so the dots stay even */
+  :is([data-design="big"], [data-design="bigger"], [data-design="standing"]) & {
+    margin-bottom: calc(var(--feet) - 0.3em);
+  }
+
+  [data-design="big"] & {
+    --feet: 1.25rem;
+    @apply text-[3rem] wide:text-[4rem];
+  }
+
+  [data-design="bigger"] & {
+    --feet: 1.25rem;
+    @apply text-[4rem] wide:text-[6rem];
+  }
+
+  /* in the hills' kind of blue, a row of dots (a 16th of its size) further up, so the lowest one shows */
+  [data-design="standing"] & {
+    --feet: 0.0625em;
+    @apply text-[6rem] wide:text-[9rem];
+    color: color-mix(in oklab, var(--primary) 45%, var(--backdrop-base));
+  }
+}
+
+/* the dots after it, as tall as its capitals */
+.trail {
+  @apply text-primary/70 h-5.25 min-w-0 flex-1;
+}
+
+/* the cards, all at the same distance from what's over them */
+.cards {
+  @apply mt-0;
+}
+
+/* Related as the row's first card, the View all card (related-cards.module.css) the other way round: as wide, from the
+   very start of the line, where the line dissolves it */
+.leadCard {
+  @apply hidden min-w-0 items-center justify-end rounded-lg px-3 wide:flex;
+  flex: 0 0 max(8rem, 0.6 * var(--card), 4.75rem + 0.455 * var(--dissolve-width, 0px));
+  margin-left: calc(-1 * var(--carousel-edge, 1rem));
+  background: color-mix(in oklab, var(--hover) 32%, var(--backdrop-base));
+}
+
+/* its word, at the side the cards are on */
+.leadTitle {
+  @apply dot-label;
+}
+
+/* Related before the first card, taking no width in the row: it's in the room the row has there */
+.leadSide {
+  @apply relative hidden w-0 shrink-0 wide:block;
+  margin-right: calc(-1 * var(--carousel-gap));
+}
+
+/* its word, reading up, halfway down the cards */
+.sideTitle {
+  @apply dot-heading absolute top-0 bottom-0 rotate-180 text-center text-[4rem] whitespace-nowrap;
+  right: 0.25rem;
+  writing-mode: vertical-rl;
+}

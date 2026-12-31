@@ -25,6 +25,13 @@
 /* centered page frame, padded in from the screen edges; max width is the page frame plus that padding; flex-1 pushes the footer to the bottom of short pages (body is a flex column) */
 .shell {
   @apply mx-auto w-full max-w-[calc(var(--container-page)+3rem)] flex-1 px-4 pb-16 wide:px-6;
+
+  /* related pages at its end are close over the footer in a narrow window, to fit in a phone's together (footer.module.css) */
+  @variant max-wide {
+    &:has(:global(#related-heading)) {
+      @apply pb-4;
+    }
+  }
 }
 
 /* ─── a backdrop behind the page, with SiteChrome's backdrop (every page of the (site) layout): at every width, with

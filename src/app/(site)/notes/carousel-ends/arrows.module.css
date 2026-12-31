@@ -1,0 +1,153 @@
+@reference "../../../globals.css";
+
+/* one row of related cards. All but the site's own are as wide as the page's column, as these were */
+.row {
+  @apply mx-auto w-full;
+
+  &:not([data-design="real"]) {
+    @apply max-w-content;
+  }
+}
+
+/* the heading's line, with room for a chevron either side */
+.top {
+  @apply relative mx-auto mb-6 flex w-fit items-center justify-center;
+}
+
+/* "Related", as on a page */
+.heading {
+  @apply dot-heading block;
+}
+
+/* the cards, which the arrows are placed over. In a design, the real arrows are hidden, and only pressed by its own */
+.stage {
+  @apply relative isolate;
+
+  .row:not([data-design="real"]) & :is(button[aria-label="More"], button[aria-label="Back"]) {
+    @apply invisible;
+  }
+
+  /* and the line ends at the last whole card, as it did when these were made */
+  .row:not([data-design="real"]) & > :has(> ul) {
+    --carousel-start: 0px;
+    --carousel-end: 0px;
+  }
+}
+
+/* an arrow in one of the designs: its chevron whitens under a mouse, and it fades away when there's no more that way */
+.arrow {
+  @apply text-primary hover:text-heading focus-visible:focus-ring z-20 flex cursor-pointer items-center justify-center transition-[color,opacity] duration-200;
+
+  &[data-gone] {
+    @apply pointer-events-none opacity-0;
+  }
+
+  .stage > & {
+    @apply absolute top-1/2 -translate-y-1/2;
+  }
+
+  /* what it was: a gray square, half off the cards, level with their pictures */
+  [data-design="before"] .stage > & {
+    @apply hover:text-primary top-18 size-10 rounded-lg;
+    background: var(--secondary);
+
+    &[data-way="back"] {
+      @apply -left-5;
+    }
+
+    &[data-way="on"] {
+      @apply -right-5;
+    }
+  }
+
+  /* a square, half off the cards */
+  [data-design="tile"] & {
+    @apply size-12 overflow-hidden rounded-xl;
+    background: var(--backdrop-base);
+
+    &[data-way="back"] {
+      @apply -left-6;
+    }
+
+    &[data-way="on"] {
+      @apply -right-6;
+    }
+  }
+
+  /* a strip the height of the cards, over the last one. It covers the few pixels of room the line has round it */
+  [data-design="edge"] & {
+    @apply w-24;
+    height: calc(100% + 0.75rem);
+
+    &[data-way="back"] {
+      @apply -left-1.5 justify-start pl-3;
+    }
+
+    &[data-way="on"] {
+      @apply -right-1.5 justify-end pr-3;
+    }
+  }
+
+  /* a soft round of dark, over the cards' edge */
+  [data-design="glow"] & {
+    @apply size-32 rounded-full;
+
+    &[data-way="back"] {
+      @apply -left-8;
+    }
+
+    &[data-way="on"] {
+      @apply -right-8;
+    }
+  }
+
+  /* only the chevron, beside the cards */
+  [data-design="margin"] & {
+    @apply h-24 w-8;
+
+    &[data-way="back"] {
+      @apply -left-8;
+    }
+
+    &[data-way="on"] {
+      @apply -right-8;
+    }
+  }
+
+  /* only the chevron, either side of the heading */
+  [data-design="heading"] & {
+    @apply absolute top-1/2 size-12 -translate-y-1/2;
+
+    &[data-way="back"] {
+      @apply right-full mr-3;
+    }
+
+    &[data-way="on"] {
+      @apply left-full ml-3;
+    }
+  }
+}
+
+/* the dots behind a chevron, filling its arrow: gray in the square, and the page's dark in the others */
+.dots {
+  @apply absolute inset-0 -z-1 h-full;
+  color: var(--backdrop-base);
+
+  [data-design="tile"] & {
+    color: var(--accent);
+  }
+}
+
+/* the chevron, bigger than the one there was (12px wide), and turned round to go back */
+.chevron {
+  --dot-pitch: 3px;
+  @apply relative;
+
+  [data-design="before"] & {
+    --dot-pitch: 2px;
+  }
+
+  [data-way="back"] & {
+    @apply rotate-180;
+  }
+}

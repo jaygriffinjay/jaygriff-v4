@@ -2,18 +2,20 @@
 
 /* a line of cards and its arrows. What holds it can set, on the class it passes: --carousel-gap (between cards),
    --carousel-start and --carousel-end (how far the line runs out past either side, to an edge where the next card shows it
-   goes on), --carousel-middle (how far down the arrows are), --carousel-arrows (how far in from either side), and
-   --carousel-arrow and --carousel-arrow-hover (their boxes' colours) */
+   goes on), --carousel-room (round the cards, for what they do under a mouse), --carousel-middle (how far down the arrows
+   are), --carousel-arrows (how far in from either side), and --carousel-arrow and --carousel-arrow-hover (their boxes' colours). The line takes what it runs out by from outside itself,
+   unless --carousel-overhang says how much of that it takes */
 .carousel {
   @apply relative;
-  margin-inline: calc(-1 * var(--carousel-start, 0px)) calc(-1 * var(--carousel-end, 0px));
+  margin-inline: calc(-1 * var(--carousel-overhang, var(--carousel-start, 0px)))
+    calc(-1 * var(--carousel-overhang, var(--carousel-end, 0px)));
 }
 
 /* the cards. They scroll freely, by finger or trackpad, stopping anywhere; only the arrows go from edge to edge. There's at
    least 6px round them for their outlines, which scrolling would cut off; where the line doesn't run out that far
    already, a negative margin gives it back, so the cards themselves line up with everything else */
 .track {
-  --room: 0.375rem;
+  --room: var(--carousel-room, 0.375rem);
   --start: var(--carousel-start, 0px);
   --end: var(--carousel-end, 0px);
   @apply flex overflow-x-auto;
@@ -25,6 +27,30 @@
 
   [data-still] > & {
     @apply overflow-x-hidden;
+  }
+
+  /* dissolving: its sides show through masks of dots (dissolveMask, in lib/dots.ts), repeated down each edge, and what's
+     between them is whole, a pixel over each so no seam shows. Each is --dissolve-width wide, but slid out so only
+     --dissolve-start or --dissolve-end of it is over the line (carousel.tsx sets them all): where there are no cards out
+     past a side, nothing there dissolves */
+  [data-dissolve] > & {
+    /* and it stops dead at either end, with no bounce, which would pull the cards out of their dots */
+    overscroll-behavior-x: none;
+    --left: var(--dissolve-start, 0px);
+    --right: var(--dissolve-end, 0px);
+    --width: var(--dissolve-width, 0px);
+    mask-image:
+      var(--dissolve-back, linear-gradient(#000 0 0)), linear-gradient(#000 0 0),
+      var(--dissolve-on, linear-gradient(#000 0 0));
+    mask-position:
+      left calc(var(--left) - var(--width)) top 0,
+      left calc(var(--left) - 1px) top 0,
+      right calc(var(--right) - var(--width)) top 0;
+    mask-size:
+      var(--width) var(--dissolve-height, 100%),
+      calc(100% - var(--left) - var(--right) + 2px) 100%,
+      var(--width) var(--dissolve-height, 100%);
+    mask-repeat: repeat-y, no-repeat, repeat-y;
   }
 }
 
@@ -44,6 +70,21 @@
 
   &[data-way="on"] {
     right: var(--carousel-arrows, 0.5rem);
+  }
+
+  /* dissolving: only a big chevron, whitening under a mouse, over the last of the dots. The button is as tall as the cards */
+  [data-dissolve] > &[data-way] {
+    --dot-pitch: 4px;
+    @apply hover:text-heading inset-y-0 h-auto w-10 translate-y-0 bg-transparent;
+  }
+
+  /* at the edge of the page, and from the wide breakpoint up 1rem out past the dots */
+  [data-dissolve] > &[data-way="back"] {
+    @apply right-auto left-0 wide:-left-4;
+  }
+
+  [data-dissolve] > &[data-way="on"] {
+    @apply right-0 left-auto wide:-right-4;
   }
 }
 

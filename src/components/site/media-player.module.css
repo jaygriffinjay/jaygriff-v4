@@ -83,20 +83,16 @@
   @apply pointer-events-none absolute inset-0 grid place-items-center;
 }
 
-/* the play mark (and the pause a tap shows): a big triangle in blue dots on a halo, a soft dark glow fading out to
-   nothing with no edge, so the dots read over a light frame, turning white under the pointer, the halo a little darker */
+/* the play mark (and the pause a tap shows): a big triangle in blue dots straight on the picture, with nothing behind it.
+   The room round it is part of the button. Under the pointer it grows a little; it stays blue, as white would be lost on
+   a light picture */
 .bigPlay {
   --dot-pitch: 4px;
-  @apply text-primary pointer-events-auto relative flex size-24 cursor-pointer items-center justify-center rounded-full;
+  @apply text-primary pointer-events-auto relative flex size-18 cursor-pointer items-center justify-center rounded-[1.25rem] transition-transform;
   @apply focus-visible:focus-ring;
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.5) 55%, transparent);
-  transition:
-    background 0.2s ease,
-    color 0.2s ease;
 
   &:hover {
-    @apply text-white;
-    background: radial-gradient(closest-side, rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.6) 55%, transparent);
+    @apply scale-115;
   }
 
   /* pause, which shows here while a tap brings the controls back, fades in */
@@ -107,7 +103,7 @@
   /* bigger once the frame has room */
   @container (min-width: 36rem) {
     --dot-pitch: 6px;
-    @apply size-36;
+    @apply size-26 rounded-[1.875rem];
   }
 }
 
@@ -115,14 +111,13 @@
    left clear */
 .pulse {
   --dot-pitch: 4px;
-  @apply text-primary flex size-24 items-center justify-center rounded-full;
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.5) 55%, transparent);
+  @apply text-primary flex size-18 items-center justify-center;
   animation: bloom 0.6s ease-out forwards;
 
   /* bigger once the frame has room, as the play mark is */
   @container (min-width: 36rem) {
     --dot-pitch: 6px;
-    @apply size-36;
+    @apply size-26;
   }
 }
 

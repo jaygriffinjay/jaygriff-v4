@@ -1,0 +1,113 @@
+@reference "../../../globals.css";
+
+/* the card, the size a related card is, in the deep blue it has now. Its words and chevron whiten under a mouse */
+.card {
+  --deep: linear-gradient(
+    160deg,
+    color-mix(in oklab, color-mix(in oklab, var(--hover) 55%, black) 75%, var(--background)),
+    color-mix(in oklab, color-mix(in oklab, var(--hover) 36%, black) 75%, var(--background))
+  );
+  @apply text-primary hover:text-heading focus-visible:focus-ring relative isolate flex h-80 w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-lg p-4 text-center no-underline transition-colors;
+  background: var(--deep);
+
+  /* the chevron over the words */
+  &[data-design="big"] {
+    @apply flex-col-reverse gap-6;
+  }
+
+  /* words at the top left, chevron at the bottom right */
+  &[data-design="rise"] {
+    @apply items-stretch justify-between text-left;
+    background: color-mix(in oklab, var(--hover) 22%, var(--backdrop-base));
+  }
+
+  /* words and chevron on one line, the card breaking up into the page */
+  &[data-design="dissolve"] {
+    @apply flex-row justify-between text-left;
+    background: none;
+  }
+
+  /* gray breaking up into black */
+  &[data-design="gray"] {
+    @apply flex-row justify-between text-left;
+    background: var(--backdrop-base);
+  }
+
+  /* laid out as the other cards are: a picture, then words under it */
+  &[data-design="picture"] {
+    @apply flex-col-reverse items-stretch justify-end gap-0 p-0 text-left;
+  }
+}
+
+/* the dots behind it all */
+.dots {
+  @apply absolute inset-0 -z-1 h-full;
+
+  [data-design="rise"] & {
+    color: color-mix(in oklab, var(--hover) 48%, var(--backdrop-base));
+  }
+
+  [data-design="dissolve"] & {
+    color: color-mix(in oklab, var(--hover) 32%, var(--backdrop-base));
+  }
+
+  [data-design="gray"] & {
+    color: var(--accent);
+  }
+}
+
+/* the words */
+.words {
+  @apply flex flex-col gap-3;
+
+  [data-design]:not([data-design="now"], [data-design="picture"]) > & {
+    @apply gap-1.5;
+  }
+
+  [data-design="picture"] > & {
+    @apply gap-1.5 px-4;
+  }
+}
+
+/* "View all", in dots */
+.title {
+  @apply dot-label;
+  color: inherit;
+}
+
+/* all of what */
+.label {
+  @apply text-sm;
+}
+
+/* the chevron's place: in the picture, the whole of it */
+.place {
+  @apply flex;
+
+  [data-design="rise"] > & {
+    @apply self-end;
+  }
+
+  [data-design="picture"] > & {
+    @apply aspect-video items-center justify-center;
+  }
+}
+
+/* the chevron: as big as now, then bigger */
+.chevron {
+  --dot-pitch: 2px;
+
+  [data-design="big"] & {
+    --dot-pitch: 6px;
+  }
+
+  [data-design="rise"] &,
+  [data-design="dissolve"] &,
+  [data-design="gray"] & {
+    --dot-pitch: 4px;
+  }
+
+  [data-design="picture"] & {
+    --dot-pitch: 8px;
+  }
+}

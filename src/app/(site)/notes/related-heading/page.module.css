@@ -1,0 +1,17 @@
+@reference "../../../globals.css";
+
+/* one placement: its name, what it is, and a row of cards */
+.option {
+  @apply flex flex-col gap-3;
+}
+
+/* the dark the related cards stand on, the window wide */
+.floor {
+  @apply py-10;
+  background: var(--backdrop-base);
+}
+
+/* the related cards' room in it, as on a note (docs-layout.module.css, .end) */
+.column {
+  @apply mx-auto w-full max-w-[80rem] px-4;
+}
