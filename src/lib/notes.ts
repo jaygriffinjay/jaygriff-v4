@@ -88,12 +88,6 @@ export const getNotesIndexNav = cache(async (): Promise<NotesNav | null> => {
   }
 });
 
-/** Every page in nav order, each with its section, so prev/next can run across sections. Given a part, only its pages. */
-export const notesSequence = (nav: NotesNav, part?: string) =>
-  nav.sections.flatMap((section) =>
-    section.pages.filter((page) => !part || page.part === part).map((page) => ({ ...page, section })),
-  );
-
 /** Where a project's notes start: its first page. */
 export const notesStart = (nav: NotesNav): NotesPage | undefined => nav.sections[0]?.pages[0];
 

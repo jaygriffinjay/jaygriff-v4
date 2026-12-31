@@ -1,6 +1,7 @@
 import NextLink from "next/link";
 import { cn } from "@/lib/utils";
 import { DotIcon, type DotIconName } from "./dot-icon";
+import { FooterHills } from "./footer-hills";
 import { Logo3d } from "./logo-3d";
 import styles from "./footer.module.css";
 
@@ -15,38 +16,33 @@ const links: { label: string; href: string; icon: DotIconName }[] = [
   { label: "License", href: "/license", icon: "copyright" },
 ];
 
-interface SiteFooterProps {
-  /** Under a page that's a sheet on the backdrop (SiteChrome's backdrop): the sheet's edge parts them, so no rule. */
-  backdrop?: boolean;
-  className?: string;
-}
-
-/** The site's footer: the mark, then a row of links the navbar doesn't name, each after its icon, the menu's
- * (/notes/footer-links compares the options). */
-export function SiteFooter({ backdrop = false, className }: SiteFooterProps) {
+/** The site's footer: hills in dots with the logo standing on them (/notes/page-endings), then a row of links the navbar
+ * doesn't name, each after its icon, the menu's (/notes/footer-links compares the options). */
+export function SiteFooter({ className }: { className?: string }) {
   return (
-    <footer className={cn(styles.footer, className)} data-backdrop={backdrop || undefined}>
-      <div className={styles.inner}>
+    <footer className={cn(styles.footer, className)}>
+      <div className={styles.scene}>
+        <FooterHills className={styles.hills} />
         <NextLink href="/" className={styles.brand} aria-label="Jay Griffin, home">
           <Logo3d className={styles.logo} />
         </NextLink>
-
-        <nav className={styles.links} aria-label="Footer">
-          {links.map(({ label, href, icon }) =>
-            href.startsWith("/") ? (
-              <NextLink key={href} href={href} className={styles.link}>
-                <DotIcon name={icon} />
-                {label}
-              </NextLink>
-            ) : (
-              <a key={href} href={href} className={styles.link} target="_blank" rel="noopener noreferrer me">
-                <DotIcon name={icon} />
-                {label}
-              </a>
-            ),
-          )}
-        </nav>
       </div>
+
+      <nav className={styles.links} aria-label="Footer">
+        {links.map(({ label, href, icon }) =>
+          href.startsWith("/") ? (
+            <NextLink key={href} href={href} className={styles.link}>
+              <DotIcon name={icon} />
+              {label}
+            </NextLink>
+          ) : (
+            <a key={href} href={href} className={styles.link} target="_blank" rel="noopener noreferrer me">
+              <DotIcon name={icon} />
+              {label}
+            </a>
+          ),
+        )}
+      </nav>
     </footer>
   );
 }

@@ -1,0 +1,54 @@
+@reference "../../../globals.css";
+
+/* the cards, four across, two by two on a phone */
+.cards {
+  @apply grid grid-cols-2 gap-3 wide:grid-cols-4 wide:gap-4;
+}
+
+/* one card's place, which it fills, so a row's cards are one height */
+.item {
+  @apply flex min-w-0;
+}
+
+/* a card: the menu's (menu-contents.module.css .card), on a gradient of its colours */
+.card {
+  @apply focus-visible:focus-ring relative flex w-full flex-col overflow-hidden rounded-lg;
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--card-top, var(--secondary)) 75%, var(--background)),
+    color-mix(in oklab, var(--card-bottom, var(--secondary)) 75%, var(--background))
+  );
+
+  /* its thin blue edge under a mouse, over the picture */
+  &::after {
+    content: "";
+    @apply border-primary/50 pointer-events-none absolute inset-0 rounded-[inherit] border opacity-0 transition-opacity;
+  }
+
+  @variant hover {
+    &::after {
+      @apply opacity-100;
+    }
+  }
+}
+
+/* its words, up into the end of the picture's fade */
+.text {
+  @apply relative -mt-3 flex flex-1 flex-col gap-1.5 px-3 pb-3 wide:px-4 wide:pb-4;
+}
+
+/* its title, in the light of its own colour */
+.title {
+  @apply text-base leading-snug font-semibold text-pretty break-words;
+  color: var(--card-accent, var(--heading));
+}
+
+/* what it says, in three lines at most */
+.description {
+  @apply text-foreground line-clamp-3 text-sm;
+}
+
+/* when it was published, at the bottom, in line along a row */
+.date {
+  @apply text-foreground/70 mt-auto pt-1 text-xs;
+}

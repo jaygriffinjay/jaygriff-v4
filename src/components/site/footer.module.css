@@ -1,80 +1,50 @@
 @reference "../../app/globals.css";
 
-/* full-width band under the page shell */
+/* full-width band under the page shell, ending just under its links, so the hills are at the bottom of the page */
 .footer {
-  @apply border-border w-full border-t;
+  @apply w-full pb-3;
 }
 
-/* on the backdrop, at every width: the frame for the seam below, positioned and isolated so the seam sits behind the
-   links but over the backdrop, and clipped so its blur can't widen the page. From 56rem, where the page above is a
-   sheet (site-chrome.module.css), no rule either: the sheet's edge already parts them. Narrower, with no sheet, the
-   rule stays */
-.footer[data-backdrop] {
-  @apply relative isolate wide:border-t-0;
-  overflow: clip;
+/* the hills and the logo on them, with sky over the hills for the logo to stand against. --hills is the hills' height
+   and --ledge how far down them the logo's ledge is (footer-hills.tsx) */
+.scene {
+  --hills: 16rem;
+  --ledge: 0.16;
+  @apply relative isolate h-80;
 }
 
-/* the seam at the very bottom of the site, where the backdrop's deep dark thins and light from somewhere else leaks
-   through: a sweep of the whole spectrum, rising from the bottom edge in uneven swells (different widths, heights and
-   spacing; reality's edges are never straight), blurred and faint. On desktop at any window width; not on a touch
-   screen, where the bottom of the page sits behind the browser's toolbar and the home indicator, which cut it off */
-.footer[data-backdrop]::after {
-  @apply touch:hidden;
-  content: "";
-  /* reaching just below the footer's clipped bottom edge, about the blur's own width: a blur fades a shape's own
-     edges too, and this keeps that fade out of sight, so the colour runs right into the window's edge */
-  @apply pointer-events-none absolute inset-x-0 -bottom-10 -z-1 h-66;
-  background: linear-gradient(
-      90deg,
-      #ff2d75,
-      #ff8a00 11%,
-      #ffd23f 19%,
-      #00e0a4 31%,
-      #00b3ff 44%,
-      #5b5cff 56%,
-      #c03cff 68%,
-      #ff2d75 79%,
-      #ff8a00 86%,
-      #00e0ff 100%
-    );
-  /* where the seam shows: a low band right across the bottom edge, so it's lit the whole way along, with overlapping
-     swells of different widths and heights rising out of it; above them it stays dark */
-  mask-image:
-    linear-gradient(to top, rgb(0 0 0 / 0.7), transparent 30%),
-    radial-gradient(20% 70% at 6% 100%, #000, transparent 72%),
-    radial-gradient(16% 45% at 23% 100%, #000, transparent 70%),
-    radial-gradient(22% 95% at 39% 100%, #000, transparent 72%),
-    radial-gradient(14% 50% at 56% 100%, rgb(0 0 0 / 0.85), transparent 70%),
-    radial-gradient(18% 80% at 72% 100%, #000, transparent 72%),
-    radial-gradient(15% 55% at 87% 100%, #000, transparent 70%),
-    radial-gradient(12% 75% at 99% 100%, #000, transparent 70%);
-  filter: blur(20px) saturate(1.2);
-  opacity: 0.22;
+/* the hills, from the scene's foot, in the site's blue a little dimmed */
+.hills {
+  @apply absolute inset-x-0 bottom-0 -z-2;
+  height: var(--hills);
+  color: color-mix(in oklab, var(--primary) 75%, var(--background));
 }
 
-/* a centered column: mark, then links */
-.inner {
-  @apply mx-auto flex w-full max-w-3xl flex-col items-center gap-8 px-6 pt-12 pb-14;
-}
-
-/* the mark on its own, linking home; brighter on hover, instantly */
+/* the logo, linking home; brighter on hover, instantly. It stands on the ledge: its base slants, as it's seen from an
+   angle, so it's a little below the ledge's back edge, with ground behind it and in front */
 .brand {
-  @apply block h-fit w-fit opacity-85 hover:opacity-100;
-  filter: brightness(1);
+  @apply focus-visible:focus-ring absolute left-1/2 block -translate-x-1/2 rounded-sm hover:brightness-125;
+  bottom: calc(var(--hills) * (1 - var(--ledge)) - 0.875rem);
 
-  &:hover {
-    filter: brightness(1.3) saturate(1.15);
+  /* its shadow on the ground, along its slanted base, darkening the dots there */
+  &::before {
+    content: "";
+    @apply absolute -right-3 -bottom-1.5 -left-1 -z-1 h-5 -rotate-10 rounded-[50%];
+    background: var(--backdrop-base);
+    filter: blur(3px);
+    opacity: 0.75;
   }
 }
 
 /* the logo: height-driven, since it's taller than it is wide */
 .logo {
-  @apply h-10 w-auto shrink-0;
+  @apply h-20 w-auto;
 }
 
-/* the links in one row, centred, wrapping onto a second on a phone */
+/* the links in one row close under the hills, centred, wrapping onto a second on a phone. Each is taller than its words
+   (.link), which is most of the room above and below them */
 .links {
-  @apply flex flex-wrap justify-center gap-x-6;
+  @apply mx-auto flex max-w-3xl flex-wrap justify-center gap-x-6 px-6;
 }
 
 /* a link: its icon and word in blue, in the mono font, 40px tall for a thumb. Both whiten under a mouse, as small text

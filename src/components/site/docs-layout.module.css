@@ -279,6 +279,32 @@
   }
 }
 
+/* ─── the end of the page ─────────────────────────────────────── */
+
+/* the page breaking up into dots of the floor's colour, the width of the body, a pixel over it so no seam shows */
+.fade {
+  @apply -mb-px h-24 flex-none;
+  color: var(--backdrop-base);
+}
+
+/* the floor: the site pages' backdrop colour, to the bottom of the window on a short page */
+.floor {
+  @apply flex flex-1 flex-col;
+  background: var(--backdrop-base);
+}
+
+/* what's on it before the footer, in line with what's above: as wide as the article and its rail together (.content),
+   which --navbar-width follows, with their padding */
+.end {
+  @apply mx-auto w-full px-4 pt-4 pb-10 wide:px-8;
+  max-width: var(--navbar-width, none);
+}
+
+/* the footer, at the bottom of the floor */
+.footer {
+  @apply mt-auto;
+}
+
 /* a page's full-bleed background, behind the article */
 .background {
   @apply pointer-events-none absolute inset-0 z-0;

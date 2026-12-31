@@ -1,16 +1,21 @@
 @reference "../../app/globals.css";
 
-/* block under the page content */
-.section {
+/* block under the page content; with none over it on a background of its own */
+.section:not([data-grounded]) {
   @apply mt-16;
 }
 
-/* rule under the "Related" caps label */
+/* "Related" in dots, centred over the cards, a step under a page's title */
 .heading {
-  @apply border-border border-b pb-2;
+  @apply dot-heading text-center;
+
+  /* over the dotted rule a page's header has, except on a background of its own */
+  .section:not([data-grounded]) & {
+    @apply border-primary/70 border-b-2 border-dotted pb-3;
+  }
 }
 
-/* the cards, spaced from the heading's rule */
+/* the cards, spaced from the heading or its rule */
 .cards {
-  @apply mt-4;
+  @apply mt-6;
 }

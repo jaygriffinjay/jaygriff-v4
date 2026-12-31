@@ -1,0 +1,157 @@
+@reference "../../../globals.css";
+
+/* one ending, the window wide, on the notes' flat page colour rather than this page's backdrop. --ground is what the
+   related cards sit on, --floor what the footer does */
+.ending {
+  --page: #1a1a24;
+  --background: var(--page);
+  --ground: var(--page);
+  --floor: var(--page);
+  @apply border-border border-y pt-12;
+  background: var(--page);
+
+  /* darker, then darker again */
+  &[data-design="deeper"],
+  &[data-design="end"] {
+    --ground: #12121b;
+    --floor: #0a0a11;
+  }
+
+  /* darker once, down to the end */
+  &[data-design="between"],
+  &[data-design="valley"],
+  &[data-design="peak"] {
+    --ground: #101019;
+    --floor: #101019;
+  }
+
+  /* the page's own project's colour, dark enough for the cards to stand on */
+  &[data-design="project"] {
+    --ground: color-mix(in oklab, var(--project) 36%, #08080d);
+  }
+}
+
+/* the article's column, in the middle of the window */
+.column {
+  @apply mx-auto w-full max-w-[calc(var(--container-content)+2rem)] px-4;
+}
+
+/* the related cards' region */
+.related {
+  background: var(--ground);
+
+  [data-design="now"] &,
+  [data-design="hills"] & {
+    @apply pt-16 pb-16;
+  }
+
+  [data-design="deeper"] &,
+  [data-design="project"] &,
+  [data-design="between"] &,
+  [data-design="valley"] &,
+  [data-design="peak"] &,
+  [data-design="end"] & {
+    @apply pt-4 pb-10;
+  }
+}
+
+/* "Related" in small dots. On a ground of its own it needs no line */
+.heading {
+  @apply dot-label block;
+
+  [data-design="now"] &,
+  [data-design="hills"] & {
+    @apply border-primary/70 border-b-2 border-dotted pb-3;
+  }
+}
+
+/* the cards, under it */
+.cards {
+  @apply mt-5;
+}
+
+/* the page breaking up into the cards' ground, a pixel over it so no seam shows between them */
+.fadeIn {
+  @apply mt-10 -mb-px h-24;
+  color: var(--ground);
+}
+
+/* the cards' ground thinning back out to the page */
+.fadeOut {
+  @apply h-24;
+  color: var(--ground);
+}
+
+/* the cards' ground breaking up into the footer's */
+.fadeDeeper {
+  @apply -mb-px h-24;
+  color: var(--floor);
+  background: var(--ground);
+}
+
+/* the hills, over the footer, which starts where they thin out */
+.hills {
+  @apply h-52;
+  margin-bottom: -2.5rem;
+  color: color-mix(in oklab, var(--primary) 75%, var(--page));
+  background: var(--floor);
+}
+
+/* the hills with the logo on them */
+.scene {
+  @apply relative isolate h-64;
+  background: var(--floor);
+
+  [data-design="peak"] & {
+    @apply h-80;
+  }
+}
+
+/* the hills, filling the scene from its foot */
+.sceneHills {
+  @apply absolute inset-x-0 bottom-0 -z-2 h-64;
+  color: color-mix(in oklab, var(--primary) 75%, var(--page));
+}
+
+/* the logo, linking home, brighter under a mouse as in the footer. It stands on the ledge (band.tsx): its base slants, as
+   it's seen from an angle, so it's a little below the ledge's back edge, with ground behind it and in front */
+.sceneLogo {
+  @apply focus-visible:focus-ring absolute left-1/2 block -translate-x-1/2 rounded-sm hover:brightness-125;
+  bottom: calc(16rem * (1 - 0.72) - 0.875rem);
+
+  [data-design="peak"] & {
+    bottom: calc(16rem * (1 - 0.16) - 0.875rem);
+  }
+
+  /* its shadow on the ground, along its slanted base, darkening the dots there */
+  &::before {
+    content: "";
+    @apply absolute -right-3 -bottom-1.5 -left-1 -z-1 h-5 -rotate-10 rounded-[50%];
+    background: var(--floor);
+    filter: blur(3px);
+    opacity: 0.75;
+  }
+}
+
+/* the logo itself, twice the footer's */
+.logo {
+  @apply h-20 w-auto;
+}
+
+/* the hills at the very bottom, their tops rising into the room under the footer's links */
+.end {
+  @apply h-56;
+  margin-top: -3.5rem;
+  color: color-mix(in oklab, var(--primary) 75%, var(--page));
+}
+
+/* the footer's region. Where it overlaps the hills (their negative margin above), its ground starts under them */
+.foot {
+  @apply relative;
+  background: var(--floor);
+
+  [data-design="hills"] &,
+  [data-design="between"] & {
+    background: linear-gradient(transparent 2.5rem, var(--floor) 2.5rem);
+  }
+}

@@ -167,10 +167,7 @@ export type ContentPage = {
   item: ContentItem;
   breadcrumbs: { id: string; title: string; path: string }[];
   children: (Pick<ContentItem, "id" | "path" | "type" | "status" | "title" | "description"> & { projectStatus?: Status | null })[];
-  // Optional until every goatboat deploy sends them
-  prev?: PageLink | null;
-  next?: PageLink | null;
-  /** `html` is where a related artifact's file is hosted. Both optional until every goatboat deploy sends them. */
+  /** Up to ten, best first. `html` is where a related artifact's file is hosted. Optional until every goatboat deploy sends them. */
   related?: (PageLink & { cover?: FeedItem["cover"]; html?: string | null })[];
 };
 

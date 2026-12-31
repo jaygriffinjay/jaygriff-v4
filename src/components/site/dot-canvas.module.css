@@ -1,0 +1,6 @@
+@reference "../../app/globals.css";
+
+/* a picture in dots, as wide as what holds it. Its height and colour come from the caller */
+.canvas {
+  @apply pointer-events-none block w-full;
+}

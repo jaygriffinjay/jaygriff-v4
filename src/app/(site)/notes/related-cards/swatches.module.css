@@ -1,0 +1,18 @@
+@reference "../../../globals.css";
+
+/* a pattern's colours in a row, wrapping */
+.swatches {
+  @apply flex flex-wrap gap-2;
+}
+
+/* one colour, as a card would have it, with what it stands for in its accent */
+.swatch {
+  @apply flex h-7 items-center rounded-[8px] px-2.5 text-xs;
+  font-family: var(--font-mono);
+  color: var(--accent);
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--top) 75%, var(--background)),
+    color-mix(in oklab, var(--bottom) 75%, var(--background))
+  );
+}

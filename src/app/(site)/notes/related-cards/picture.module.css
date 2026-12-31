@@ -1,0 +1,7 @@
+@reference "../../../globals.css";
+
+/* the picture's canvas, as wide as its card. The font is what the letters effect draws in */
+.picture {
+  @apply block aspect-video w-full shrink-0;
+  font-family: var(--font-mono);
+}

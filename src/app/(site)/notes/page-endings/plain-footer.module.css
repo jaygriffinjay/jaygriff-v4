@@ -1,0 +1,32 @@
+@reference "../../../globals.css";
+
+/* the old footer: a centred column, the logo then the links */
+.footer {
+  @apply flex w-full flex-col items-center gap-8 px-6 pt-12 pb-14;
+
+  /* its dotted line on top */
+  &[data-ruled] {
+    @apply border-primary/70 border-t-2 border-dotted;
+  }
+
+  /* only the links, close under the hills */
+  &[data-links-only] {
+    @apply pt-2 pb-8;
+  }
+}
+
+/* the logo */
+.logo {
+  @apply h-10 w-auto opacity-85;
+}
+
+/* the links in one row, wrapping onto a second on a phone */
+.links {
+  @apply flex max-w-3xl flex-wrap justify-center gap-x-6;
+}
+
+/* a link: its icon and word, whitening under a mouse */
+.link {
+  @apply text-primary hover:text-heading focus-visible:focus-ring flex h-10 items-center gap-2 rounded-sm text-sm whitespace-nowrap no-underline transition-colors;
+  font-family: var(--font-mono);
+}

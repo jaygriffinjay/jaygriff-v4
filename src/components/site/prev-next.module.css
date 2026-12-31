@@ -1,6 +1,0 @@
-@reference "../../app/globals.css";
-
-/* wraps the previous and next boxes, with room above them */
-.nav {
-  @apply mt-16;
-}

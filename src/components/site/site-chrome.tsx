@@ -19,7 +19,7 @@ export function SiteChrome({ backdrop = false, children }: { backdrop?: boolean;
         <SiteNav className={styles.phoneNav} />
         {children}
       </div>
-      <SiteFooter backdrop={backdrop} />
+      <SiteFooter />
     </>
   );
 }

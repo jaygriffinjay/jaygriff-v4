@@ -6,7 +6,6 @@ import { DocsLayout } from "./docs-layout";
 import { NotesBar } from "./notes-bar";
 import { NotesAside, notesHome } from "./notes-aside";
 import { PageToc, PageTocButton } from "./page-toc";
-import { PrevNext } from "./prev-next";
 import { RelatedPages } from "./related-pages";
 import type { TocEntry } from "@/lib/goatboat";
 import styles from "./page-layout.module.css";
@@ -21,7 +20,7 @@ interface PageLayoutProps {
   stickyAside?: boolean;
   /** Where the aside goes when the page is one column: above the article (a table of contents) or below it. */
   asideOnMobile?: "top" | "bottom";
-  /** For pages with no place in the tree (the 404): no related pages or prev/next. */
+  /** For pages with no place in the tree (the 404): no related pages. */
   outsideTree?: boolean;
   /** Section index pages list their children instead, so they turn related pages off. */
   hideRelated?: boolean;
@@ -132,7 +131,6 @@ export async function PageLayout({
         <main className={cn(styles.main, aside && asideOnMobile === "top" && styles.mainUnderAside)}>
           <PageBody>{children}</PageBody>
           {!outsideTree && !hideRelated && <RelatedPages />}
-          {!outsideTree && <PrevNext />}
         </main>
         {asideOnMobile === "bottom" && asideBlock}
       </div>

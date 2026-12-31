@@ -1,0 +1,53 @@
+@reference "../../app/globals.css";
+
+/* a line of cards and its arrows. What holds it can set, on the class it passes: --carousel-gap (between cards),
+   --carousel-start and --carousel-end (how far the line runs out past either side, to an edge where the next card shows it
+   goes on), --carousel-middle (how far down the arrows are), --carousel-arrows (how far in from either side), and
+   --carousel-arrow and --carousel-arrow-hover (their boxes' colours) */
+.carousel {
+  @apply relative;
+  margin-inline: calc(-1 * var(--carousel-start, 0px)) calc(-1 * var(--carousel-end, 0px));
+}
+
+/* the cards. They scroll freely, by finger or trackpad, stopping anywhere; only the arrows go from edge to edge. There's at
+   least 6px round them for their outlines, which scrolling would cut off; where the line doesn't run out that far
+   already, a negative margin gives it back, so the cards themselves line up with everything else */
+.track {
+  --room: 0.375rem;
+  --start: var(--carousel-start, 0px);
+  --end: var(--carousel-end, 0px);
+  @apply flex overflow-x-auto;
+  gap: var(--carousel-gap, 1.125rem);
+  padding: var(--room) max(var(--room), var(--end)) var(--room) max(var(--room), var(--start));
+  margin: calc(-1 * var(--room)) min(0px, var(--end) - var(--room)) calc(-1 * var(--room))
+    min(0px, var(--start) - var(--room));
+  scrollbar-width: none;
+
+  [data-still] > & {
+    @apply overflow-x-hidden;
+  }
+}
+
+/* an arrow over either end of the line. Not on a touch screen, where you swipe */
+.arrow {
+  @apply text-primary focus-visible:focus-ring touch:hidden absolute z-10 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg transition-colors;
+  top: var(--carousel-middle, 50%);
+  background: var(--carousel-arrow, color-mix(in oklab, var(--background) 90%, transparent));
+
+  @variant hover {
+    background: var(--carousel-arrow-hover, var(--secondary));
+  }
+
+  &[data-way="back"] {
+    left: calc(var(--carousel-start, 0px) + var(--carousel-arrows, 0.5rem));
+  }
+
+  &[data-way="on"] {
+    right: var(--carousel-arrows, 0.5rem);
+  }
+}
+
+/* the chevron, turned to point back */
+.arrowBack {
+  @apply rotate-180;
+}

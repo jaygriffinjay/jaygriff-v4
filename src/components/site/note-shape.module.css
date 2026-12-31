@@ -1,0 +1,6 @@
+@reference "../../app/globals.css";
+
+/* the shape's canvas, 16:9 as its picture is, as wide as its card */
+.shape {
+  @apply block aspect-video w-full shrink-0;
+}

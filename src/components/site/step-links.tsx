@@ -19,7 +19,7 @@ type StepLinkProps = {
   rel?: "prev" | "next";
 };
 
-/** A link to the previous or next page, in the dot matrix look: a dotted chevron, the label, and the destination's title. A dotted box shows round it on hover. */
+/** A link to the previous or next page, in the dot matrix look: a dotted chevron, the label, and the destination's title. It all whitens on hover. */
 export function StepLink({ direction, href, label, title, rel }: StepLinkProps) {
   return (
     <NextLink href={href} rel={rel} className={cn(styles.item, styles[direction])}>

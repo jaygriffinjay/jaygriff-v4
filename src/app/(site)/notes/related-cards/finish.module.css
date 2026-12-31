@@ -1,0 +1,18 @@
+@reference "../../../globals.css";
+
+/* the switch: effects, then sizes. With room, it stays at the top while the cards scroll under it, so they can be compared
+   anywhere on the page */
+.switch {
+  @apply bg-background border-primary/40 z-20 mb-6 flex w-fit flex-wrap gap-x-8 rounded-md border-2 border-dotted px-3 py-1 wide:sticky wide:top-3;
+}
+
+/* one row of choices, wrapping on a phone */
+.group {
+  @apply flex flex-wrap gap-x-4;
+}
+
+/* one choice: blue, white while it's on */
+.pick {
+  @apply text-primary hover:text-heading aria-pressed:text-heading focus-visible:focus-ring h-8 cursor-pointer rounded-sm text-sm transition-colors aria-pressed:underline aria-pressed:decoration-dotted aria-pressed:decoration-2 aria-pressed:underline-offset-6;
+  font-family: var(--font-mono);
+}

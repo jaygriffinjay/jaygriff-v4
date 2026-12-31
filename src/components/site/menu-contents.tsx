@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import NextLink from "next/link";
@@ -11,6 +11,7 @@ import type { NotesNav } from "@/lib/goatboat";
 import type { MenuCard, MenuColors, MenuProject } from "@/lib/menu";
 import { cn } from "@/lib/utils";
 import { Artifact } from "./artifact";
+import { Carousel } from "./carousel";
 import { DotIcon, type DotIconName } from "./dot-icon";
 import styles from "./menu-contents.module.css";
 
@@ -128,17 +129,9 @@ function CardFace({ card, shape }: { card: MenuCard; shape: CardShape }) {
   );
 }
 
-// Between the cards, in px, as in the module (.track)
-const GAP = 18;
-
-// How long a step's smooth scroll takes at most, in ms
-const STEP_TIME = 600;
-
-/** Cards in a line: a finger swipes them, a trackpad scrolls them freely, and a mouse has arrows too, each only there
- * while there's more that way. A card opens its game or gem fullscreen over the menu; minimizing it comes back to the menu
- * as it was. After the last comes one that goes to `all` of them: it ends up under the forward arrow, so clicking through
- * to the end and once more goes there */
-function Carousel({
+/** Games or gems in a line (carousel.tsx). A card opens its game or gem fullscreen over the menu; minimizing it comes back
+ * to the menu as it was. After the last comes one that goes to `all` of them */
+function MenuCarousel({
   label,
   cards,
   shape,
@@ -150,102 +143,39 @@ function Carousel({
   all: string;
 }) {
   const pathname = usePathname();
-  const list = useRef<HTMLUListElement>(null);
-  const [more, setMore] = useState({ back: false, on: false });
-  // Where the last step is going, and when it set off
-  const aim = useRef({ left: 0, at: -STEP_TIME });
-
-  function look() {
-    const el = list.current;
-    if (!el) return;
-    setMore({ back: el.scrollLeft > 4, on: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
-  }
-
-  // Whether there's more to see depends on the width too, and on the cards: the one you're on can be there before the rest
-  useEffect(() => {
-    const el = list.current;
-    if (!el) return;
-    const observer = new ResizeObserver(look);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [cards.length]);
-
-  // By as many whole cards as fit, to a card's edge, wherever a free scroll left them. A click while the last step is still
-  // on its way goes on from where that one ends, so quick clicks each count
-  function step(way: 1 | -1, now: number) {
-    const el = list.current;
-    const card = el?.firstElementChild as HTMLElement | null;
-    if (!el || !card) return;
-    const width = card.offsetWidth + GAP;
-    const from = (now - aim.current.at < STEP_TIME ? aim.current.left : el.scrollLeft) / width;
-    const fit = Math.max(1, Math.floor(el.clientWidth / width));
-    // the card at the left edge, or the one cut off by it; a hair's breadth off an edge is on it
-    const card0 = way === 1 ? Math.floor(from + 0.02) : Math.ceil(from - 0.02);
-    const left = Math.min(Math.max(0, (card0 + way * fit) * width), el.scrollWidth - el.clientWidth);
-    aim.current = { left, at: now };
-    el.scrollTo({
-      left,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-    });
-  }
-
   return (
-    <div className={styles.carousel} data-shape={shape}>
-      <ul ref={list} className={styles.track} onScroll={look} aria-label={label}>
-        {cards.map((card) => (
-          <li
-            key={card.path}
-            className={styles.slide}
-            data-shape={shape}
-            aria-current={card.path === pathname ? "page" : undefined}
-          >
-            {card.html ? (
-              <Artifact
-                src={card.html}
-                title={card.title}
-                description={card.description}
-                href={card.path === pathname ? undefined : card.path}
-                poster={<CardFace card={card} shape={shape} />}
-              />
-            ) : (
-              <NextLink href={card.path} className={styles.cardLink}>
-                <CardFace card={card} shape={shape} />
-              </NextLink>
-            )}
-          </li>
-        ))}
-        <li className={styles.slide} data-shape={shape}>
-          <NextLink href={all} className={styles.cardLink} aria-label={`View all ${label.toLowerCase()}`}>
-            <div className={cn(styles.card, styles.allCard)} data-shape={shape}>
-              <Text className={styles.allName}>View all</Text>
-              <DotIcon name="chevronBold" />
-            </div>
-          </NextLink>
+    <Carousel label={label} className={cn(styles.carousel, shape === "wide" && styles.wideCarousel)}>
+      {cards.map((card) => (
+        <li
+          key={card.path}
+          className={styles.slide}
+          data-shape={shape}
+          aria-current={card.path === pathname ? "page" : undefined}
+        >
+          {card.html ? (
+            <Artifact
+              src={card.html}
+              title={card.title}
+              description={card.description}
+              href={card.path === pathname ? undefined : card.path}
+              poster={<CardFace card={card} shape={shape} />}
+            />
+          ) : (
+            <NextLink href={card.path} className={styles.cardLink}>
+              <CardFace card={card} shape={shape} />
+            </NextLink>
+          )}
         </li>
-      </ul>
-      {more.back && (
-        <button
-          type="button"
-          className={styles.arrow}
-          data-way="back"
-          aria-label="Back"
-          onClick={(event) => step(-1, event.timeStamp)}
-        >
-          <DotIcon name="chevron" className={styles.arrowBack} />
-        </button>
-      )}
-      {more.on && (
-        <button
-          type="button"
-          className={styles.arrow}
-          data-way="on"
-          aria-label="More"
-          onClick={(event) => step(1, event.timeStamp)}
-        >
-          <DotIcon name="chevron" />
-        </button>
-      )}
-    </div>
+      ))}
+      <li className={styles.slide} data-shape={shape}>
+        <NextLink href={all} className={styles.cardLink} aria-label={`View all ${label.toLowerCase()}`}>
+          <div className={cn(styles.card, styles.allCard)} data-shape={shape}>
+            <Text className={styles.allName}>View all</Text>
+            <DotIcon name="chevronBold" />
+          </div>
+        </NextLink>
+      </li>
+    </Carousel>
   );
 }
 
@@ -273,34 +203,32 @@ const times = (count: number) => Array.from({ length: count }, (_, index) => ind
 function WaitingCards({ shape }: { shape: CardShape }) {
   return (
     <Waiting>
-      <div className={styles.carousel}>
-        <ul className={styles.track}>
-          {times(3).map((index) => (
-            <li key={index} className={styles.slide} data-shape={shape}>
-              <div className={styles.card} data-shape={shape}>
-                <span className={styles.cardPicture} data-loading />
-                <span className={styles.cardText}>
-                  {shape === "tall" ? (
-                    <Bar kind="name" />
-                  ) : (
-                    <>
-                      <span>
-                        <Bar kind="dots" />
-                        {/* a line of cards is as tall as its tallest, and one of the gems' names always runs to two */}
-                        {index === 2 && <Bar kind="dots" />}
-                      </span>
-                      <span>
-                        <Bar kind="text" />
-                        <Bar kind="short" />
-                      </span>
-                    </>
-                  )}
-                </span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <Carousel still className={styles.carousel}>
+        {times(3).map((index) => (
+          <li key={index} className={styles.slide} data-shape={shape}>
+            <div className={styles.card} data-shape={shape}>
+              <span className={styles.cardPicture} data-loading />
+              <span className={styles.cardText}>
+                {shape === "tall" ? (
+                  <Bar kind="name" />
+                ) : (
+                  <>
+                    <span>
+                      <Bar kind="dots" />
+                      {/* a line of cards is as tall as its tallest, and one of the gems' names always runs to two */}
+                      {index === 2 && <Bar kind="dots" />}
+                    </span>
+                    <span>
+                      <Bar kind="text" />
+                      <Bar kind="short" />
+                    </span>
+                  </>
+                )}
+              </span>
+            </div>
+          </li>
+        ))}
+      </Carousel>
     </Waiting>
   );
 }
@@ -357,7 +285,7 @@ export function Games({ data, artifact }: Props & { artifact: ArtifactHere | nul
   const cards = withOwn("Games", artifact, data && data !== "failed" ? data.games : []);
   return (
     <>
-      {cards.length > 0 && <Carousel label="Games" cards={cards} shape="tall" all="/games" />}
+      {cards.length > 0 && <MenuCarousel label="Games" cards={cards} shape="tall" all="/games" />}
       {data === null && cards.length === 0 && <WaitingCards shape="tall" />}
       <SeeAll links={[{ label: "All games", href: "/games" }]} />
     </>
@@ -368,7 +296,7 @@ export function Gems({ data, artifact }: Props & { artifact: ArtifactHere | null
   const cards = withOwn("Gems", artifact, data && data !== "failed" ? data.gems : []);
   return (
     <>
-      {cards.length > 0 && <Carousel label="Gems" cards={cards} shape="wide" all="/gems" />}
+      {cards.length > 0 && <MenuCarousel label="Gems" cards={cards} shape="wide" all="/gems" />}
       {data === null && cards.length === 0 && <WaitingCards shape="wide" />}
       <SeeAll links={[{ label: "All gems", href: "/gems" }]} />
     </>

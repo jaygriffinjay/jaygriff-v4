@@ -40,7 +40,7 @@ export default function ThingPage() {
 
 Metadata comes from the row too: the root layout's `generateMetadata` handles it, so a page exports none unless it needs to override.
 
-**`PageLayout`** (`components/site/page-layout.tsx`) runs `requireVisible()`, wraps children in `PageBody`, adds related pages and prev/next, and an automatic "On this page" when the row has 2+ headings. Props: `aside` (right rail; wrap in `<Aside>` + `<AsideSection title>`), `asideOnMobile` (`"top"` | `"bottom"`), `stickyAside`, `hideNav`, `hideToc`, `hideRelated` (index pages that list their children), `outsideTree` (404s), `tocButton` (button instead of rail), `background` (full-bleed layer behind the panel).
+**`PageLayout`** (`components/site/page-layout.tsx`) runs `requireVisible()`, wraps children in `PageBody`, adds related pages, and an automatic "On this page" when the row has 2+ headings. Props: `aside` (right rail; wrap in `<Aside>` + `<AsideSection title>`), `asideOnMobile` (`"top"` | `"bottom"`), `stickyAside`, `hideNav`, `hideToc`, `hideRelated` (index pages that list their children), `outsideTree` (404s), `tocButton` (button instead of rail), `background` (full-bleed layer behind the panel).
 
 **`PageHeader`** (`components/site/page-header.tsx`): `intro` (fallback when the row has none), `showIntro`, `separator`, `meta` (force the byline on or off), `titleClassName`. On the main sections (`DOT_TITLE_PATHS`) the title is big and in dots (the `dot-title` utility), and the intro is folded away under it (`TitleDisclosure`), opened in place by the title or the chevron beside it (`TitleToggle`); `introBelow` shows it always, with no chevron (About). Any other page's title, notes included, is in dots too, smaller (`dot-heading`), its intro showing in the blue mono font; once its row has `inMyOwnWords`, they always show in a `Speech` bubble under the byline. Over a note's title, wherever the sidebar or contents rail isn't showing (a phone, or hidden from the menu), sit two buttons like a breadcrumb: the project's name (`NotesBar`) at one end, Contents (`TocDisclosure`) at the other. The home page's title folds the same way. The chevron points right, and down while open.
 
@@ -72,7 +72,7 @@ The scale lives in `src/styles/content.css`, on elements, in `@layer components`
 **Lists and cards of pages**
 - `NoteCards` (`note-cards.tsx`): grid of page cards. `columns` 3 or 4, `ellipsis="bright"` for a few cards.
 - `Feed` (`feed.tsx`): rows of `FeedItem`s with cover, type, date, title, summary.
-- `ChildPages`, `PageStream`, `RelatedPages`, `PrevNext`: the current page's children, children as a dated stream, related cards, previous/next. All async, read the current path themselves.
+- `ChildPages`, `PageStream`, `RelatedPages`: the current page's children, children as a dated stream, related cards in a carousel. All async, read the current path themselves.
 - `NotesTable`, `NotesFinder`: every note as a sortable/searchable table or list.
 - `ProjectEntry`, `ProjectLinks`, `ProjectTree`, `StageDot` / `StageTag` / `StageKey`: project rows, their links, subproject cards, stage indicators.
 - `Pagination` + `PageJump` (`pageHref` from `@/lib/page-href`): numbered paging.
@@ -85,7 +85,8 @@ The scale lives in `src/styles/content.css`, on elements, in `@layer components`
 **On-page structure**
 - `PageTabs` (`page-tabs.tsx`): tabs `{ id, label, children }[]`; all panels stay in the HTML, the chosen tab sits in the URL hash. `listClassName`, `tabClassName` for restyling.
 - `QuestionList` (`question-list.tsx`): Q&A, a question reveals its answer. `ExpandAllToggle` beside it.
-- `StepLinks` + `StepLink`: a previous/next pair with dotted chevrons, a dotted box round each on hover.
+- `StepLinks` + `StepLink`: a previous/next pair with dotted chevrons, whitening on hover, for numbered paging.
+- `Carousel` (`carousel.tsx`): `li` cards in a line that scrolls freely, with arrows for a mouse; the caller sizes the cards (the menu's games and gems, related pages).
 - `Speech` (`speech.tsx`): Jay's own words in a speech bubble beside his face. Only for words he wrote.
 - `Aside` + `AsideSection`: the right rail's wrapper and titled sections.
 - `ClampedSummary`, `TrailingEllipsis`: text cut to a few lines with the site's blue ellipsis.

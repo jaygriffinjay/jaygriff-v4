@@ -1,13 +1,14 @@
 import { cn } from "@/lib/utils";
 import { PageBody } from "@/components/layout/PageBody";
 import type { NotesNav } from "@/lib/goatboat";
+import { getCurrentPage } from "@/lib/page-meta";
+import { DotFade } from "./dot-fade";
 import { SiteFooter } from "./footer";
 import { ReportNotes } from "./mobile-menu";
 import { NotesBar } from "./notes-bar";
 import { NotesList } from "./notes-list";
 import { NotesLayoutKeys, NotesLayoutSwitches } from "./notes-settings";
 import { PageTocButton } from "./page-toc";
-import { PrevNext } from "./prev-next";
 import { ProjectSwitcher, type SwitcherOption } from "./project-switcher";
 import { RelatedPages } from "./related-pages";
 import { SiteNav } from "./nav";
@@ -45,7 +46,7 @@ interface DocsLayoutProps {
  * from buttons under the bar instead. On a wider screen the layout button in the bar can hide the sidebar and the rail, which
  * then open from the same buttons. PageLayout hands every page under /notes/ to this.
  */
-export function DocsLayout({
+export async function DocsLayout({
   children,
   nav,
   home,
@@ -61,6 +62,7 @@ export function DocsLayout({
   className,
 }: DocsLayoutProps) {
   const switcher = { label: home.label, current, projects, nav };
+  const related = !outsideTree && !hideRelated && Boolean((await getCurrentPage())?.related?.length);
   const asideBlock = aside && (
     // data-run-out-stop: a gallery's slides, which run on past the column, stop short of the rail when it's beside them
     // (media-gallery.tsx)
@@ -112,14 +114,21 @@ export function DocsLayout({
           {asideOnMobile === "top" && asideBlock}
           <main className={styles.main}>
             <PageBody>{children}</PageBody>
-            {!outsideTree && !hideRelated && <RelatedPages />}
-            {!outsideTree && <PrevNext />}
           </main>
           {asideOnMobile === "bottom" && asideBlock}
           {background && <div className={styles.background}>{background}</div>}
         </div>
 
-        <SiteFooter />
+        {/* the page breaks up into a darker floor, which the related pages and the footer stand on */}
+        <DotFade className={styles.fade} />
+        <div className={styles.floor}>
+          {related && (
+            <div className={styles.end}>
+              <RelatedPages grounded />
+            </div>
+          )}
+          <SiteFooter className={styles.footer} />
+        </div>
       </div>
     </div>
   );

@@ -1,0 +1,107 @@
+@reference "../../app/globals.css";
+
+/* the line of cards (carousel.module.css). In a narrow window it runs out past the page's padding to both edges, where the
+   next card shows it goes on. From the wide breakpoint up it's as wide as the page, with the arrows over its ends, halfway
+   down the pictures */
+.carousel {
+  --carousel-gap: 0.75rem;
+  --carousel-start: 1rem;
+  --carousel-end: 1rem;
+  --carousel-middle: 4.5rem;
+  /* half off the cards, so lighter than the page as well */
+  --carousel-arrow: var(--secondary);
+  --carousel-arrow-hover: var(--accent);
+
+  @variant wide {
+    --carousel-gap: 1rem;
+    --carousel-start: 0px;
+    --carousel-end: 0px;
+    --carousel-arrows: -1.25rem;
+  }
+}
+
+/* one card's place: a quarter of the line where that's 44rem or wider, so four fit exactly, and 16rem otherwise, one and a
+   bit to a phone. It goes by the line's own width: (44rem - 100%) * 999 is hugely negative on a wide line and hugely
+   positive on a narrow one, so the clamp lands on one or the other. A long word wraps instead of widening it */
+.item {
+  @apply flex min-w-0;
+  flex: 0 0 clamp(calc((100% - 3 * var(--carousel-gap)) / 4), calc((44rem - 100%) * 999), 16rem);
+}
+
+/* a card, on a gradient of its colours (--card-top and --card-bottom), as the menu's are (menu-contents.module.css) */
+.card {
+  @apply focus-visible:focus-ring relative flex w-full min-w-0 flex-col rounded-lg no-underline;
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--card-top) 75%, var(--background)),
+    color-mix(in oklab, var(--card-bottom) 75%, var(--background))
+  );
+
+  /* its thin blue edge under a mouse, over the picture */
+  &::after {
+    content: "";
+    @apply border-primary/50 pointer-events-none absolute inset-0 rounded-[inherit] border opacity-0 transition-opacity;
+  }
+
+  @variant hover {
+    &::after {
+      @apply opacity-100;
+    }
+  }
+}
+
+/* a page's shape, inside the card's top corners */
+.shape {
+  @apply rounded-t-lg;
+}
+
+/* a page's own picture, inside the card's top corners, fading out over its last third into the card's colours */
+.cover {
+  @apply block aspect-video h-auto w-full rounded-t-lg object-cover;
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+/* a game's or gem's words, which go to its page, while its picture opens it */
+.textLink {
+  @apply focus-visible:focus-ring flex min-w-0 flex-1 rounded-lg no-underline;
+}
+
+/* the words, up into the end of the picture's fade */
+.text {
+  @apply relative -mt-3 flex min-w-0 flex-1 flex-col gap-1.5 px-3 pb-3 wide:px-4 wide:pb-4;
+}
+
+/* the title, in the light of the card's own colour */
+.title {
+  @apply text-base leading-snug font-semibold text-pretty break-words;
+  color: var(--card-accent);
+}
+
+/* what it says, in three lines at most */
+.description {
+  @apply text-foreground line-clamp-3 text-sm;
+}
+
+/* when it was published, at the bottom, in line along a row */
+.date {
+  @apply text-foreground/70 mt-auto pt-1 text-xs;
+}
+
+/* the card after the last, going to all of them: no picture, just its words and an arrow in the middle, in a deep shade of
+   the site's own blue, as the menu's carousels end. The words whiten under a mouse, as links do */
+.allCard {
+  --card-top: color-mix(in oklab, var(--hover) 55%, black);
+  --card-bottom: color-mix(in oklab, var(--hover) 36%, black);
+  @apply text-primary hover:text-heading items-center justify-center gap-3 px-4 text-center transition-colors;
+}
+
+/* "View all", in dots */
+.allTitle {
+  @apply dot-label;
+  color: inherit;
+}
+
+/* all of what */
+.allLabel {
+  @apply text-sm text-balance;
+}
