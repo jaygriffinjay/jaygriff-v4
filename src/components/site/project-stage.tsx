@@ -3,6 +3,7 @@
 import { InfoIcon } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { STAY_PUT, useSteadyPopover } from "@/hooks/use-steady-popover";
 import type { ProjectStage } from "@/lib/goatboat";
 import { cn } from "@/lib/utils";
 import styles from "./project-stage.module.css";
@@ -37,11 +38,11 @@ export function StageTag({ stage, className }: { stage: ProjectStage; className?
 export function StageKey() {
   return (
     <div className={styles.key}>
-      <Popover>
+      <Popover {...useSteadyPopover()}>
         <PopoverTrigger className={styles.keyButton} aria-label="What the project stages mean">
           <InfoIcon aria-hidden="true" />
         </PopoverTrigger>
-        <PopoverContent align="start" className={styles.keyPopover}>
+        <PopoverContent align="start" collisionAvoidance={STAY_PUT} className={styles.keyPopover}>
           <Table>
             <TableBody>
               {stages.map((s) => (

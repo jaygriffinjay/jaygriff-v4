@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { STAY_PUT, useSteadyPopover } from "@/hooks/use-steady-popover";
 import { DotIcon } from "./dot-icon";
 import { MobileMenu } from "./mobile-menu";
 import { navRoutes } from "./nav";
@@ -63,14 +64,21 @@ export function NavbarLinks({ layout }: { layout?: React.ReactNode }) {
   );
 }
 
-/** A layout's switches (the notes' sidebar and contents), in a popover from a button of their own */
+/** A layout's switches (the notes' sidebar and contents), in a popover from a button of their own. It closes when the page
+ * scrolls, as the links' cards do */
 function LayoutButton({ children }: { children: React.ReactNode }) {
   return (
-    <Popover>
+    <Popover {...useSteadyPopover()}>
       <PopoverTrigger className={styles.layoutButton} aria-label="Layout">
         <DotIcon name="columns" />
       </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} aria-label="Layout" className={styles.popover}>
+      <PopoverContent
+        align="end"
+        sideOffset={8}
+        collisionAvoidance={STAY_PUT}
+        aria-label="Layout"
+        className={styles.popover}
+      >
         {children}
       </PopoverContent>
     </Popover>

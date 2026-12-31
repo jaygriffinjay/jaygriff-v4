@@ -1,9 +1,10 @@
 "use client";
 
-import { createContext, useContext, useEffect, useEffectEvent, useRef, useState } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 import NextLink from "next/link";
 import { PreviewCard } from "@base-ui/react/preview-card";
 import { loadMenu, useMenuData } from "@/hooks/use-menu-data";
+import { slideToFit, STAY_PUT, useCloseOnScroll } from "@/hooks/use-steady-popover";
 import { FullscreenLayer } from "./fullscreen";
 import { About, Contact, Games, Gems, Notes, Posts, Projects } from "./menu-contents";
 import { useMenuPage } from "./mobile-menu";
@@ -19,6 +20,10 @@ const hasDropdown = (label: string): label is Label => (labels as readonly strin
 // to come back after slipping off the card
 const OPEN_AFTER = 100;
 const CLOSE_AFTER = 200;
+
+// The card's padding and border (17px) less a link's padding (10px), so what's in the card lines up with the link's first
+// letter
+const ALIGN = -7;
 
 /** What a navbar link tells the card: `onFollow`, it's been followed, so the card closes; `onMouse`, where the mouse is, as
  * it comes onto the link, moves on it and leaves it */
@@ -53,15 +58,9 @@ function Contents({ label }: { label: Label }) {
   }
 }
 
-/** In the card, so it listens only while there is one: scrolling the page closes it. Not scrolling inside the card, or its
- * carousels, which the window doesn't hear */
+/** In the card, so it listens only while there is one: scrolling the page closes it */
 function CloseOnScroll({ onScroll }: { onScroll: () => void }) {
-  const scrolled = useEffectEvent(onScroll);
-  useEffect(() => {
-    const listener = () => scrolled();
-    window.addEventListener("scroll", listener, { passive: true });
-    return () => window.removeEventListener("scroll", listener);
-  }, []);
+  useCloseOnScroll(true, onScroll);
   return null;
 }
 
@@ -78,6 +77,8 @@ export function NavDropdowns({ children }: { children: React.ReactNode }) {
   // card straight back up. So `still`: it left from where it last was on the link, which a mouse that's moving never
   // does, and came back to the same place
   const mouse = useRef({ x: -1, y: -1, still: false });
+  // the link the card is under
+  const link = useRef<Element | null>(null);
 
   function onMouse({ type, clientX: x, clientY: y }: React.PointerEvent) {
     const { current: last } = mouse;
@@ -101,6 +102,7 @@ export function NavDropdowns({ children }: { children: React.ReactNode }) {
   // and take the game with it. It's still there when the game is minimized
   function onOpenChange(open: boolean, details: PreviewCard.Root.ChangeEventDetails) {
     if (open && details.reason === "trigger-hover" && mouse.current.still) return details.cancel();
+    if (open) link.current = details.trigger ?? null;
     if (open || details.reason === "imperative-action") return;
     const taken = details.reason === "escape-key" && details.event.defaultPrevented;
     if (taken || layer?.firstElementChild) details.cancel();
@@ -113,16 +115,12 @@ export function NavDropdowns({ children }: { children: React.ReactNode }) {
           <>
             {children}
             <PreviewCard.Portal>
-              {/* starting under its link, a little below the bar; the way across the gap keeps it open. The offset is
-                  the card's padding and border (17px) less the link's padding (10px), so what's in the card lines up
-                  with the link's first letter */}
+              {/* starting under its link, a little below the bar; the way across the gap keeps it open */}
               <PreviewCard.Positioner
                 align="start"
-                alignOffset={-7}
+                alignOffset={({ positioner }) => slideToFit(link.current, positioner.width, ALIGN)}
                 sideOffset={8}
-                collisionPadding={12}
-                // short of room at the right, it slides over as far as it needs, rather than to the link's other side
-                collisionAvoidance={{ align: "shift" }}
+                collisionAvoidance={STAY_PUT}
                 className={styles.positioner}
               >
                 <PreviewCard.Popup className={styles.card} onClick={close}>

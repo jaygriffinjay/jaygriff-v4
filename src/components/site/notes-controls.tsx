@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { ListFilter, Search } from "lucide-react";
 import { CapsLabel } from "@/components/typography";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { STAY_PUT, useSteadyPopover } from "@/hooks/use-steady-popover";
 import styles from "./notes-controls.module.css";
 
 /** The "no filter" choice */
@@ -22,9 +24,26 @@ type Props = {
   sections: FilterOption[];
 };
 
+// What's between the panel and its button, and at least between it and the window's edge, in pixels
+const GAP = 4;
+const EDGE = 12;
+// Under the button unless there's less room there than this, and more over it
+const ENOUGH = 320;
+
+/** Which side of its button the panel opens on, and how tall it can be there. It closes when the page scrolls, so all of it
+ * has to be in the window */
+function placeBy(button: Element) {
+  const { top, bottom } = button.getBoundingClientRect();
+  const under = document.documentElement.clientHeight - bottom - GAP - EDGE;
+  const over = top - GAP - EDGE;
+  return under < ENOUGH && over > under ? { side: "top" as const, room: over } : { side: "bottom" as const, room: under };
+}
+
 /** The search bar, and a filter button that opens a panel of the projects and sections to pick from. */
 export function NotesControls({ query, onQuery, project, onProject, projects, section, onSection, sections }: Props) {
   const active = (project !== ANY ? 1 : 0) + (section !== ANY ? 1 : 0);
+  const { open, onOpenChange } = useSteadyPopover();
+  const [place, setPlace] = useState<ReturnType<typeof placeBy>>({ side: "bottom", room: 0 });
   const clear = () => {
     onProject(ANY);
     onSection(ANY);
@@ -44,11 +63,24 @@ export function NotesControls({ query, onQuery, project, onProject, projects, se
         />
       </label>
 
-      <Popover>
+      <Popover
+        open={open}
+        onOpenChange={(next, details) => {
+          if (next && details.trigger) setPlace(placeBy(details.trigger));
+          onOpenChange(next, details);
+        }}
+      >
         <PopoverTrigger render={<button type="button" className={styles.filterButton} aria-label="Filter by project and section" />}>
           <ListFilter aria-hidden="true" className={styles.filterIcon} data-on={active > 0} />
         </PopoverTrigger>
-        <PopoverContent align="end" className={styles.panel}>
+        <PopoverContent
+          align="end"
+          side={place.side}
+          sideOffset={GAP}
+          collisionAvoidance={STAY_PUT}
+          className={styles.panel}
+          style={{ "--room": `${place.room}px` } as React.CSSProperties}
+        >
           <div className={styles.panelHead}>
             <div className={styles.panelText}>
               <span className={styles.panelTitle}>

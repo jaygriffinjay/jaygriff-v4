@@ -5,11 +5,13 @@
   @apply isolate z-50;
 }
 
-/* the card, floating under its link: as wide as a big phone, so its contents
-   look as they do in the phone's menu, and scrolling if the window is too short for it. It grows a little from the link */
+/* the card, floating under its link: as wide as a big phone, so its contents look as they do in the phone's menu, and
+   scrolling if the window is too short for it: 8px below the bar, 12px from the foot of the window. By the window, not
+   --available-height, which goes by the part of it in view, so zooming in would shrink the card. It grows a little from the
+   link */
 .card {
   @apply border-border bg-background w-[27rem] max-w-[calc(100vw-2rem)] origin-(--transform-origin) overflow-x-clip overflow-y-auto overscroll-contain rounded-xl border px-4 pt-4 pb-2 shadow-2xl outline-none transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-97 data-starting-style:opacity-0 motion-reduce:transition-none;
-  max-height: var(--available-height);
+  max-height: calc(100dvh - var(--navbar) - 1.25rem);
 }
 
 /* what's in it, spaced as in a section of the menu. A container, as the contents go by the width of what holds them */

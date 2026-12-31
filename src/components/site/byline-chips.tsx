@@ -6,6 +6,7 @@ import { InfoIcon, TagsIcon } from "lucide-react";
 import { CapsLabel } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { isDrag, slideToFit, STAY_PUT, useCloseOnScroll } from "@/hooks/use-steady-popover";
 import { formatDate, sameDay } from "@/lib/dates";
 import type { ContentItem } from "@/lib/goatboat";
 import { noteTagHref } from "@/lib/page-href";
@@ -76,7 +77,8 @@ const updatedOf = (item: BylineItem) =>
 
 /**
  * A chip that opens its popover on click (or a tap, or Enter or Space), and closes it on another click, a click
- * outside or Escape. No hover. The byline says which one is open, so clicking the other chip swaps them.
+ * outside or Escape, or the page scrolling. No hover. The byline says which one is open, so clicking the other chip swaps
+ * them.
  */
 function ChipPopover({
   trigger,
@@ -91,13 +93,22 @@ function ChipPopover({
   onOpenChange: (open: boolean) => void;
   children: React.ReactNode;
 }) {
+  const chip = useRef<HTMLButtonElement>(null);
+  useCloseOnScroll(open, () => onOpenChange(false));
+
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger className={styles.chip}>
+    <Popover open={open} onOpenChange={(next, { event }) => (next || !isDrag(event)) && onOpenChange(next)}>
+      <PopoverTrigger ref={chip} className={styles.chip}>
         {trigger}
       </PopoverTrigger>
       {/* clear of the dotted box round the chip, which sticks out 6px below it */}
-      <PopoverContent align="start" sideOffset={12} className={styles.popover}>
+      <PopoverContent
+        align="start"
+        alignOffset={({ positioner }) => slideToFit(chip.current, positioner.width)}
+        sideOffset={12}
+        collisionAvoidance={STAY_PUT}
+        className={styles.popover}
+      >
         <CapsLabel>{label}</CapsLabel>
         {children}
       </PopoverContent>

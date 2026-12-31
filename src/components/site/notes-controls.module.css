@@ -34,9 +34,11 @@
   @apply text-primary;
 }
 
-/* the panel the button opens: wide enough for projects in two columns, with room to breathe */
+/* the panel the button opens: wide enough for projects in two columns, with room to breathe, and no taller than the room it
+   has in the window (--room, from notes-controls.tsx) */
 .panel {
   @apply w-[min(40rem,calc(100vw-2rem))] gap-5 rounded-lg p-5;
+  max-height: var(--room);
 }
 
 /* the panel's title and hint at the left, its clear button at the right */
@@ -69,7 +71,7 @@
 
 /* the projects and sections, scrolling if there are many; a gutter is kept for the scrollbar so it never covers a bar */
 .scroll {
-  @apply scrollbar-blue flex max-h-[min(34rem,75dvh)] flex-col gap-6 overflow-y-auto pr-4;
+  @apply scrollbar-blue flex max-h-[34rem] min-h-0 flex-col gap-6 overflow-y-auto overscroll-contain pr-4;
   scrollbar-gutter: stable;
 }
 
