@@ -78,13 +78,13 @@
     @apply hover:text-heading inset-y-0 h-auto w-10 translate-y-0 bg-transparent;
   }
 
-  /* at the edge of the page, and from the wide breakpoint up 1rem out past the dots */
+  /* at the line's edge, and in a gutter beside the page (globals.css) 1rem out past the dots */
   [data-dissolve] > &[data-way="back"] {
-    @apply right-auto left-0 wide:-left-4;
+    @apply right-auto left-0 gutter:-left-4;
   }
 
   [data-dissolve] > &[data-way="on"] {
-    @apply right-0 left-auto wide:-right-4;
+    @apply right-0 left-auto gutter:-right-4;
   }
 }
 

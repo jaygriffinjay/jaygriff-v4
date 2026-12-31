@@ -47,8 +47,9 @@ export async function RelatedCards({
     Promise.all(pages.map(({ cover }) => (cover ? glassColors(cover.url) : null))),
   ]);
 
-  // Enough to fill the line on a wide screen, where the last card is the half one at its edge
-  const full = pages.length >= 4;
+  // Enough to fill the line at its widest, on a note with its contents beside it, where the last card is the one cut off by
+  // its edge
+  const full = pages.length >= 6;
 
   return (
     <Carousel

@@ -1,0 +1,6 @@
+@reference "../../../globals.css";
+
+/* a flourish, in the middle, in the site's blue, its edge dots let out past its box */
+.flourish {
+  @apply text-primary mx-auto block max-w-full overflow-visible fill-current;
+}

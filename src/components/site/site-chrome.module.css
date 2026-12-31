@@ -26,10 +26,13 @@
 .shell {
   @apply mx-auto w-full max-w-[calc(var(--container-page)+3rem)] flex-1 px-4 pb-16 wide:px-6;
 
-  /* related pages at its end are close over the footer in a narrow window, to fit in a phone's together (footer.module.css) */
-  @variant max-wide {
-    &:has(:global(#related-heading)) {
-      @apply pb-4;
+  /* related pages at its end are closer to the footer, about as far from it as from the page over them. In a narrow window
+     that gives way on a short phone, so they and the footer fit in the window together */
+  &:has(:global(#related-heading)) {
+    @apply pb-4;
+
+    @variant max-wide {
+      padding-bottom: clamp(0.75rem, 100svh - 34rem, 2.5rem);
     }
   }
 }

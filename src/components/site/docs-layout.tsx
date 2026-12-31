@@ -3,6 +3,7 @@ import { PageBody } from "@/components/layout/PageBody";
 import type { NotesNav } from "@/lib/goatboat";
 import { getCurrentPage } from "@/lib/page-meta";
 import { DotFade } from "./dot-fade";
+import { DotIcon } from "./dot-icon";
 import { SiteFooter } from "./footer";
 import { ReportNotes } from "./mobile-menu";
 import { NotesBar } from "./notes-bar";
@@ -86,7 +87,8 @@ export async function DocsLayout({
           </div>
         )}      </aside>
 
-      <div className={styles.body}>
+      {/* data-docs and data-rail: for the gutter variant (globals.css) */}
+      <div className={styles.body} data-docs="" data-rail={aside ? "" : undefined}>
         {/* the site's navbar, over the article and its rail; from the wide breakpoint up it has a button for the layout's switches */}
         <Navbar layout={<NotesLayoutSwitches rail={Boolean(aside)} />} />
         <NotesLayoutKeys />
@@ -114,6 +116,8 @@ export async function DocsLayout({
           {asideOnMobile === "top" && asideBlock}
           <main className={styles.main}>
             <PageBody>{children}</PageBody>
+            {/* the article is over, before the related pages (/notes/article-ends has the other marks tried) */}
+            {related && <DotIcon name="end" className={styles.mark} />}
           </main>
           {asideOnMobile === "bottom" && asideBlock}
           {background && <div className={styles.background}>{background}</div>}

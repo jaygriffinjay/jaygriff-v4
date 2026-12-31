@@ -21,7 +21,7 @@ function allLike({ path, type, tags, project }: ContentItem) {
   return path.startsWith("/projects/") ? { label: "Projects", name: "projects", href: "/projects" } : null;
 }
 
-/** Pages that share tags, a project or a parent with the current page, from goatboat, best first, in a carousel of cards in their projects' colours; a related artifact's picture opens it right there. The heading is on its side before the first card, and scrolls away with the cards; a narrow window has no room there, so it's over them. With `grounded`, it's on a background of its own, which parts it from the page, so it has no rule or room above. */
+/** Pages that share tags, a project or a parent with the current page, from goatboat, best first, in a carousel of cards in their projects' colours; a related artifact's picture opens it right there. With a gutter beside the page, the heading is out there on its side, and scrolls away with the cards; without one, it's over them. With `grounded`, it's on a background of its own, which parts it from the page, so it has no rule or room above. */
 export async function RelatedPages({ grounded = false, className }: { grounded?: boolean; className?: string }) {
   const page = await getCurrentPage();
   if (!page?.related?.length) return null;

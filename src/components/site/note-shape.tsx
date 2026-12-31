@@ -31,8 +31,9 @@ function brightnessOf({ width, height, data }: ImageData, cols: number, rows: nu
   return cells.map((light) => Math.min(1, light / bright));
 }
 
-/** Draws the picture as dots, each there or not, thinning out over its last two fifths into the card */
-function draw(canvas: HTMLCanvasElement, picture: ImageData, dot: string, lit: string) {
+/** Draws the picture as dots, each there or not, thinning out over its last two fifths into the card, or `alone`, just at
+ * its edges all round, as some shapes run out past them */
+function draw(canvas: HTMLCanvasElement, picture: ImageData, dot: string, lit: string, alone: boolean) {
   const { width, height } = canvas.getBoundingClientRect();
   const context = canvas.getContext("2d");
   if (!width || !context) return;
@@ -48,7 +49,10 @@ function draw(canvas: HTMLCanvasElement, picture: ImageData, dot: string, lit: s
     const col = i % cols;
     const row = Math.floor(i / cols);
     const order = ORDER[(row % 4) * 4 + (col % 4)];
-    const fade = Math.min(1, (1 - (row + 0.5) / rows) / 0.4);
+    const [x, y] = [(col + 0.5) / cols, (row + 0.5) / rows];
+    // alone, inside a rounded box, so a shape that fills its picture isn't one with corners
+    const out = Math.cbrt(Math.abs(2 * x - 1) ** 3 + Math.abs(2 * y - 1) ** 3);
+    const fade = Math.max(0, Math.min(1, alone ? (1 - out) / 0.25 : (1 - y) / 0.4));
     if (Math.min(1, (light - 0.1) / 0.6) * fade < order) return;
     context.fillStyle = ((light - 0.55) / 0.4) * fade > order ? lit : dot;
     context.beginPath();
@@ -57,8 +61,21 @@ function draw(canvas: HTMLCanvasElement, picture: ImageData, dot: string, lit: s
   });
 }
 
-/** A page's shape (lib/note-shape.ts), drawn in its project's colour in dots like the dotted headings'. Only decoration */
-export function NoteShape({ src, dot, lit, className }: { src: string; dot: string; lit: string; className?: string }) {
+/** A page's shape (lib/note-shape.ts), drawn in its project's colour in dots like the dotted headings', on a card, or
+ * `alone` on the page. Only decoration */
+export function NoteShape({
+  src,
+  dot,
+  lit,
+  alone = false,
+  className,
+}: {
+  src: string;
+  dot: string;
+  lit: string;
+  alone?: boolean;
+  className?: string;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -66,7 +83,7 @@ export function NoteShape({ src, dot, lit, className }: { src: string; dot: stri
     if (!canvas) return;
     let picture: ImageData | null = null;
     const paint = () => {
-      if (picture) draw(canvas, picture, dot, lit);
+      if (picture) draw(canvas, picture, dot, lit, alone);
     };
     const image = new Image();
     image.onload = () => {
@@ -86,7 +103,7 @@ export function NoteShape({ src, dot, lit, className }: { src: string; dot: stri
       image.onload = null;
       observer.disconnect();
     };
-  }, [src, dot, lit]);
+  }, [src, dot, lit, alone]);
 
   return <canvas ref={ref} aria-hidden className={cn(styles.shape, className)} />;
 }

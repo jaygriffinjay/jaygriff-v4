@@ -1,0 +1,56 @@
+@reference "../../../globals.css";
+
+/* one mark: its name, what it is, and the end of a page with it */
+.option {
+  @apply flex flex-col gap-3;
+}
+
+/* the end of a page, the window wide, on the notes' own page colour rather than this page's backdrop */
+.ending {
+  --page: #1a1a24;
+  --background: var(--page);
+  @apply border-border border-t pt-10;
+  background: var(--page);
+}
+
+/* the article's column */
+.column {
+  @apply mx-auto flex w-full max-w-[calc(var(--container-content)+4rem)] flex-col gap-4 px-4 pb-16 wide:px-8;
+}
+
+/* a mark, a little apart from the article's last line */
+.mark {
+  @apply mt-8;
+}
+
+/* the page's shape, as on a note (docs-layout.module.css, .mark) */
+.shape {
+  @apply mx-auto mt-6 w-56;
+}
+
+/* the page breaking up into the dark, as on a note (docs-layout.module.css) */
+.fade {
+  @apply -mt-12 -mb-px h-64 wide:h-80;
+  color: var(--backdrop-base);
+}
+
+/* the dark. A flex column, so the cards' negative margin moves them up over the fade, and not the dark with them */
+.floor {
+  @apply flex flex-col pb-12;
+  background: var(--backdrop-base);
+}
+
+/* the related cards, up over the fade */
+.related {
+  @apply relative mx-auto -mt-44 w-full max-w-[calc(var(--container-content)+4rem)] px-4 wide:-mt-60 wide:px-8;
+}
+
+/* "Related", over the cards */
+.heading {
+  @apply dot-heading block text-[3rem];
+}
+
+/* the cards, in line with the article */
+.cards {
+  @apply mt-4;
+}

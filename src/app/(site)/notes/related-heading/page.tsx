@@ -55,7 +55,7 @@ export default async function RelatedHeadingPage() {
       <Callout kind="note" title="TL;DR">
         <Paragraph>
           Where the related cards' heading goes, since the row starts at one side. The winner: big and on its side, in the
-          empty space before the first card.
+          empty space before the first card, or over the cards where there's no such space.
         </Paragraph>
       </Callout>
       <Paragraph>

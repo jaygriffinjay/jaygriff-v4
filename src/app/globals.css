@@ -117,6 +117,44 @@
   }
 }
 
+/* gutter: there's room beside a page's body for the related heading, on its side (related-pages.module.css): 5.5rem from its
+   left edge. Only for the end of a page, which is laid out another way without it. How wide a window that takes depends on
+   what else is in it. A site page is 60rem in the middle. The notes (data-docs, in docs-layout.tsx) have a sidebar of 17rem,
+   and on a page with contents (data-rail) those beside the body from 75rem, which move it 10rem left; either can be hidden,
+   marked on <html> */
+@custom-variant gutter {
+  @media (width >= 72rem) {
+    &:not([data-docs] *) {
+      @slot;
+    }
+  }
+  @media (width >= 108rem) {
+    [data-docs] & {
+      @slot;
+    }
+  }
+  @media (width >= 91rem) {
+    html[data-notes-sidebar="hidden"] [data-docs] & {
+      @slot;
+    }
+  }
+  @media (width >= 88rem) {
+    :is(html[data-notes-rail="hidden"] [data-docs], [data-docs]:not([data-rail])) & {
+      @slot;
+    }
+  }
+  @media (width >= 71rem) {
+    html[data-notes-sidebar="hidden"] [data-docs]:is(html[data-notes-rail="hidden"] *, :not([data-rail])) & {
+      @slot;
+    }
+  }
+  @media (71rem <= width < 75rem) {
+    html[data-notes-sidebar="hidden"] [data-docs] & {
+      @slot;
+    }
+  }
+}
+
 /* Smaller text on a phone in the hand. The sizes above shrink with the window's width only, so a phone sits at their
    minimum, the same as a narrow desktop window; a phone held close reads well a step smaller. The headings shrink
    less than the text, so they still stand well above it (an h3 is 17px, over 14px text and callouts). Desktops keep

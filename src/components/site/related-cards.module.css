@@ -1,11 +1,10 @@
 @reference "../../app/globals.css";
 
-/* the line of cards (carousel.module.css). A card is always the same width (--card), and as many show whole as fit. In a
-   narrow window the line runs out past the page's padding to both edges, where the next card shows it goes on, dissolving.
-   From the wide breakpoint up the whole cards are in the middle, four as wide as a page's body, or three or two, with what's
-   left either side (--side) for the next ones to dissolve in, 4.5rem at least, and the arrows at the end of that.
-   (69rem - 100%) * 999 is hugely negative in a line wider than that and hugely positive in a narrower one, so each clamp
-   lands on one end or the other: four cards from 69rem, three from 53.75rem */
+/* the line of cards (carousel.module.css). A card is always the same width (--card), and as many show whole as fit. The line
+   runs out 1rem past the page's body to both sides, and the next card shows it goes on, dissolving. With a gutter beside the
+   page (the gutter variant, in globals.css), the cards start at its body's edge, and four whole ones are as wide as it, with what's
+   left either side for the next ones to dissolve in, and the arrows at the end of that. What holds the line can say how wide
+   that body is (--related-body), as the notes do (docs-layout.module.css) */
 .carousel {
   --card: 16rem;
   --carousel-gap: 0.75rem;
@@ -24,21 +23,21 @@
   @variant wide {
     --card: 14.25rem;
     --carousel-gap: 1rem;
-    --four: calc((100% - 60rem) / 2);
-    --three: calc((100% - 44.75rem) / 2);
-    --two: calc((100% - 29.5rem) / 2);
-    --side: clamp(var(--four), (69rem - 100%) * 999, clamp(var(--three), (53.75rem - 100%) * 999, var(--two)));
-    --carousel-start: var(--side);
-    --carousel-end: var(--side);
+  }
+
+  @variant gutter {
+    --carousel-start: calc((100% - var(--related-body, 60rem)) / 2);
+    --carousel-end: var(--carousel-start);
     --carousel-overhang: 0px;
   }
 }
 
 /* one card's place. A long word wraps instead of widening it. Under a mouse its card steps forward and the others step back
    (/notes/card-motion), at once for anyone who's asked for less motion. The place itself stays put, and reaches halfway to
-   the next one, so there's always one forward along the row */
+   the next one, so there's always one forward along the row. From the wide breakpoint up every row is as tall as a card with
+   a title of four lines, the most one has there (.title); narrower, as tall as its tallest card */
 .item {
-  @apply relative isolate flex min-w-0;
+  @apply relative isolate flex min-w-0 wide:min-h-[19.875rem];
   flex: 0 0 var(--card);
 
   &::before {
@@ -91,7 +90,7 @@
 
 /* the title, in the light of the card's own colour */
 .title {
-  @apply text-base leading-snug font-semibold text-pretty break-words;
+  @apply text-base leading-snug font-semibold text-pretty break-words wide:line-clamp-4;
   color: var(--card-accent);
 }
 
@@ -108,7 +107,7 @@
 /* the last card's place, narrower than the others: three fifths of a card, or what its words and what dissolves after them
    need (45.5% of --dissolve-width, as dissolveMask draws it), the last letters over the first few dots, and never too little for the arrow.
    With enough cards before it to fill the line (data-edge), it goes on over what the line runs out by (--carousel-edge),
-   to the very end, where the line dissolves; carousel.tsx measures both. From the wide breakpoint up, where that's room
+   to the very end, where the line dissolves; carousel.tsx measures both. With a gutter, where that's room
    beside the page, it starts a little before the line's side, so at the end the cards before it are pushed that far out at
    the other side, where they still show whole */
 .allItem {
@@ -118,7 +117,7 @@
   &[data-edge] {
     margin-right: calc(-1 * var(--carousel-edge, 1rem));
 
-    @variant wide {
+    @variant gutter {
       flex-basis: calc(var(--last) + var(--carousel-gap));
       margin-left: calc(-1 * var(--carousel-gap));
       padding-left: var(--carousel-gap);
