@@ -1,14 +1,19 @@
 @reference "../../app/globals.css";
 
-/* block under the page content, with a dotted rule over it where the heading that has one doesn't show (.heading). Neither on
-   a background of its own */
+/* block under the page content, apart from it. On a background of its own, that's its background's to do */
 .section:not([data-grounded]) {
-  @apply border-primary/70 mt-16 border-dotted gutter:border-t-2;
+  @apply mt-12;
 }
 
-/* the cards' line. On a page in the middle of the window, with a gutter beside it, it goes out past the page by up to 10rem either side, as far as
-   the window has room, for its ends (related-cards.module.css) and the arrows, which reach 1rem past them. On a background
-   of its own, that room is already round it */
+/* the page is over: three dots in the middle, as at the end of a note (docs-layout.module.css) */
+.mark {
+  --dot-pitch: 3px;
+  @apply text-primary mx-auto mb-12;
+}
+
+/* the cards' line. On a page in the middle of the window, with a gutter beside it, it goes out past the page by up to 10rem
+   either side, as far as the window has room, for its ends (related-cards.module.css) and the arrows, which reach 1rem past
+   them. On a background of its own, that room is already round it */
 .line {
   .section:not([data-grounded]) > & {
     @variant gutter {
@@ -23,16 +28,11 @@
    the one out there (.side) */
 .heading {
   @apply dot-heading gutter:sr-only;
-  /* one or the other, as the cards' height is (.item in related-cards.module.css) */
+  /* one or the other, as the notes' cards' height is (.end in docs-layout.module.css) */
   font-size: clamp(2rem, (100svh - 37rem) * 999, 3rem);
-
-  /* over the dotted rule a page's header has, except on a background of its own */
-  .section:not([data-grounded]) & {
-    @apply border-primary/70 border-b-2 border-dotted pb-3 gutter:border-none;
-  }
 }
 
-/* the cards, spaced from the heading or a rule; closer under the heading, to fit in a phone's with the footer */
+/* the cards, spaced from what's over them; closer under the heading, to fit in a phone's with the footer */
 .cards {
   @apply mt-4 gutter:mt-6;
 }

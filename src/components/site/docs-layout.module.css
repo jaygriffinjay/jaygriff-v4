@@ -305,12 +305,18 @@
    front of it. There's a little more room over them, where the page changes, than under, with the footer's own. In a narrow
    window the room under them gives way on a short phone, so they and the footer fit in the window together.
    With a gutter beside the article (the gutter variant, in globals.css), the line goes up to 10rem out past it either side,
-   for the heading and its ends (related-cards.module.css) */
+   for the heading and its ends (related-cards.module.css).
+   Every row is as tall as a card with a title of four lines on a wide screen, the most one has (--related-height), as notes'
+   titles run long. On a phone too short for that, the footer and what's between them, it's only as tall as its tallest card:
+   (100svh - 37rem) * 999 is hugely negative there and hugely positive on any other, so the clamp lands on one end or the
+   other */
 .end {
   --related-body: var(--container-content);
+  --related-height: 19.875rem;
   @apply relative mx-auto -mt-44 w-full max-w-[calc(var(--related-body)+4rem)] px-4 wide:-mt-60 wide:px-8 wide:pb-16;
 
   @variant max-wide {
+    --related-height: clamp(0rem, (100svh - 37rem) * 999, 19.875rem);
     padding-bottom: clamp(0.75rem, 100svh - 38.5rem, 2.5rem);
   }
 

@@ -32,7 +32,7 @@
     @apply pb-4;
 
     @variant max-wide {
-      padding-bottom: clamp(0.75rem, 100svh - 38.5rem, 2.5rem);
+      padding-bottom: clamp(0.75rem, 100svh - 34rem, 2.5rem);
     }
   }
 }
