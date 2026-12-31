@@ -41,11 +41,11 @@ export default function VideoPlayerDesignsPage() {
         </Paragraph>
       </Callout>
       <Paragraph>
-        Every video a reader plays gets the site's own controls instead of the browser's, drawn straight over the
-        picture with a light shade under them, the played part and its handle in the site's blue. Until it first plays
-        there are no controls, only a big blue triangle in the middle, turning white under the pointer; it comes back
-        at the end. A play or pause after that shows its mark on a soft dark halo for a moment, growing as it fades, so
-        a paused frame is left clear. The controls fade while it plays and the pointer is still. On a phone, a tap on a
+        Every video a reader plays gets the site's own controls instead of the browser's, their icons in blue dots,
+        drawn straight over the picture with a dark shade under them. The seek bar is a row of dots too, blue as far as
+        it's played, and two rows under the pointer. Until it first plays there are no controls, only a big dotted
+        triangle in the middle on a soft dark halo, turning white under the pointer; it comes back at the end. A play or
+        pause after that shows its mark for a moment, growing as it fades, so a paused frame is left clear. The controls fade while it plays and the pointer is still. On a phone, a tap on a
         playing video shows or hides them, with pause in the middle. Click a player, then try the keys: space or k
         plays, ← → five seconds, j and l ten, ↑ ↓ volume, m mutes, f fullscreen, , and . the speed, 0 to 9 a tenth of
         the way each.

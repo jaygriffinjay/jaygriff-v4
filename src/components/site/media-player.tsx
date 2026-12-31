@@ -1,22 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import {
-  CheckIcon,
-  GaugeIcon,
-  Loader2Icon,
-  MaximizeIcon,
-  MinimizeIcon,
-  PauseIcon,
-  PlayIcon,
-  RotateCcwIcon,
-  RotateCwIcon,
-  Volume1Icon,
-  Volume2Icon,
-  VolumeXIcon,
-} from "lucide-react";
 import type { ImageAlign } from "@/components/site/content-image";
 import { cn } from "@/lib/utils";
+import { DotIcon, type DotIconName } from "./dot-icon";
 import styles from "./media-player.module.css";
 
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
@@ -42,24 +29,12 @@ const useHydrated = () =>
     () => false,
   );
 
-type Flash = { id: number; icon?: React.ReactNode; text: string };
+type Flash = { id: number; icon?: DotIconName; text: string };
 
 /**
- * The big play mark's triangle: sharper than lucide's play icon, whose path rounds each corner, only a little round
- * from its stroke, and placed so its middle (not its box's) is the middle, so it looks centred in its circle.
- */
-function PlayMark() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden data-mark-triangle>
-      <path d="M7.5 3.5 21 12 7.5 20.5Z" strokeWidth="2" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-/**
- * A video with the site's own controls, drawn straight over the picture with no panel behind them: a dark shade
- * rises from the bottom and darkens the edges while they show. Until it plays, the site's play mark in the middle.
- * Then a seek bar across the bottom, played in the site's blue, and under it play, ten seconds back and forward,
+ * A video with the site's own controls, their icons in blue dots, drawn straight over the picture with no panel behind
+ * them: a dark shade rises from the bottom and darkens the edges while they show. Until it plays, the site's play mark in
+ * the middle. Then a dotted seek bar across the bottom, played in the site's blue, and under it play, ten seconds back and forward,
  * volume and the time, with speed and fullscreen at the end. They fade while it plays and the pointer is still, and
  * stay while a key has focus in them. With a finger, as on runeshift's player, a tap on a playing video shows or hides
  * them, with pause in the middle while they show, so a tap never stops it by accident. Keys, once it has focus: space or k
@@ -161,7 +136,7 @@ export function MediaPlayer({
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
 
-  const show = (text: string, icon?: React.ReactNode) => setFlash({ id: ++flashId.current, text, icon });
+  const show = (text: string, icon?: DotIconName) => setFlash({ id: ++flashId.current, text, icon });
 
   // the play mark unmounts once it plays, so focus moves to the player, where the keys work
   const keepFocus = () =>
@@ -184,7 +159,7 @@ export function MediaPlayer({
     if (!v) return;
     v.currentTime = Math.min(Math.max(0, v.currentTime + seconds), v.duration || 0);
     paint();
-    show(`${seconds > 0 ? "+" : "−"}${Math.abs(seconds)}s`, seconds > 0 ? <RotateCwIcon /> : <RotateCcwIcon />);
+    show(`${seconds > 0 ? "+" : "−"}${Math.abs(seconds)}s`, seconds > 0 ? "skipForward" : "skipBack");
     wake();
   };
 
@@ -196,7 +171,7 @@ export function MediaPlayer({
     v.muted = level === 0;
     setVolume(level);
     setMuted(level === 0);
-    if (announce) show(`${Math.round(level * 100)}%`, <Volume2Icon />);
+    if (announce) show(`${Math.round(level * 100)}%`, "volumeHigh");
   };
 
   const toggleMute = () => {
@@ -205,7 +180,7 @@ export function MediaPlayer({
     v.muted = !v.muted;
     setMuted(v.muted);
     if (!v.muted && v.volume === 0) applyVolume(0.6);
-    show(v.muted ? "Muted" : "Sound on", v.muted ? <VolumeXIcon /> : <Volume2Icon />);
+    show(v.muted ? "Muted" : "Sound on", v.muted ? "volumeOff" : "volumeHigh");
   };
 
   const setSpeed = (next: number) => {
@@ -214,7 +189,7 @@ export function MediaPlayer({
     v.playbackRate = next;
     setRate(next);
     setSpeedOpen(false);
-    show(`${next}×`, <GaugeIcon />);
+    show(`${next}×`, "gauge");
   };
 
   // the player itself goes fullscreen, controls and all; an iPhone can only take the video into its own player
@@ -289,7 +264,7 @@ export function MediaPlayer({
     wake();
   };
 
-  const VolumeIcon = muted || volume === 0 ? VolumeXIcon : volume < 0.5 ? Volume1Icon : Volume2Icon;
+  const volumeIcon = muted || volume === 0 ? "volumeOff" : volume < 0.5 ? "volumeLow" : "volumeHigh";
   // the controls never fade from under a drag
   const hidden = idle && playing && !speedOpen && !scrubbing && !draggingVolume;
   const large = size ? size.width >= BLEED_MIN_WIDTH : false;
@@ -381,10 +356,10 @@ export function MediaPlayer({
           just did */}
       <div className={styles.center}>
         {waiting && playing ? (
-          <Loader2Icon className={styles.spinner} />
+          <span className={styles.spinner} role="status" aria-label="Loading" />
         ) : pulse ? (
           <span key={pulse.id} className={styles.pulse} onAnimationEnd={() => setPulse(null)} aria-hidden>
-            {pulse.playing ? <PlayMark /> : <PauseIcon />}
+            <DotIcon name={pulse.playing ? "play" : "pause"} />
           </span>
         ) : !playing && !started ? (
           <button
@@ -397,15 +372,15 @@ export function MediaPlayer({
             }}
             aria-label="Play"
           >
-            <PlayMark />
+            <DotIcon name="play" />
           </button>
         ) : touch && !hidden ? (
           <button type="button" className={styles.bigPlay} onClick={togglePlay} aria-label="Pause">
-            <PauseIcon />
+            <DotIcon name="pause" />
           </button>
         ) : flash ? (
           <span key={flash.id} className={styles.flash} onAnimationEnd={() => setFlash(null)}>
-            {flash.icon}
+            {flash.icon && <DotIcon name={flash.icon} />}
             {flash.text}
           </span>
         ) : null}
@@ -452,18 +427,18 @@ export function MediaPlayer({
 
         <div className={styles.row}>
           <button type="button" className={styles.button} onClick={togglePlay} aria-label={playing ? "Pause" : "Play"}>
-            {playing ? <PauseIcon data-filled /> : <PlayIcon data-filled />}
+            <DotIcon name={playing ? "pause" : "play"} />
           </button>
           <button type="button" className={styles.button} data-skip onClick={() => seekBy(-10)} aria-label="Back 10 seconds">
-            <RotateCcwIcon />
+            <DotIcon name="skipBack" />
           </button>
           <button type="button" className={styles.button} data-skip onClick={() => seekBy(10)} aria-label="Forward 10 seconds">
-            <RotateCwIcon />
+            <DotIcon name="skipForward" />
           </button>
 
           <div className={styles.volume}>
             <button type="button" className={styles.button} onClick={toggleMute} aria-label={muted ? "Unmute" : "Mute"}>
-              <VolumeIcon />
+              <DotIcon name={volumeIcon} />
             </button>
             <div
               ref={volumeRef}
@@ -515,7 +490,7 @@ export function MediaPlayer({
                 aria-expanded={speedOpen}
                 aria-label="Playback speed"
               >
-                {rate === 1 ? <GaugeIcon /> : `${rate}×`}
+                {rate === 1 ? <DotIcon name="gauge" /> : `${rate}×`}
               </button>
               {speedOpen && (
                 <div className={styles.menu} role="menu" aria-label="Playback speed">
@@ -529,7 +504,7 @@ export function MediaPlayer({
                       onClick={() => setSpeed(s)}
                     >
                       {s === 1 ? "Normal" : `${s}×`}
-                      {s === rate && <CheckIcon />}
+                      {s === rate && <DotIcon name="check" />}
                     </button>
                   ))}
                 </div>
@@ -541,7 +516,7 @@ export function MediaPlayer({
               onClick={toggleFullscreen}
               aria-label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
             >
-              {fullscreen ? <MinimizeIcon /> : <MaximizeIcon />}
+              <DotIcon name={fullscreen ? "fullscreenExit" : "fullscreen"} />
             </button>
           </div>
         </div>
